@@ -1,6 +1,15 @@
-# Ilumina
+# Iluminary
 
 Plataformas en un mapa a oscuras. La luz no es un farol: nace de cada paso, salto y golpe. Si te quedas quieto, el nivel se cierra.
+
+## Probarlo
+
+```bash
+npm install
+npm run dev
+```
+
+Abre la dirección que imprime Vite (por defecto `http://127.0.0.1:8080`).
 
 ## Controles
 

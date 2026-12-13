@@ -18,7 +18,7 @@ const COYOTE = 0.11;
 const BUFFER = 0.13;
 const STEP = 1 / 60;
 
-const SAVE_KEY = "ilumina-v1";
+const SAVE_KEY = "iluminary-v1";
 
 type Tint = "ember" | "spark" | "rose" | "gold";
 

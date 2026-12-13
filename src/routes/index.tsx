@@ -1,10 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Ilumina } from "@/game/Ilumina";
+import { Iluminary } from "@/game/Iluminary";
 
 export const Route = createFileRoute("/")({
   component: Home,
 });
 
 function Home() {
-  return <Ilumina />;
+  return <Iluminary />;
 }

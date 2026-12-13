@@ -15,7 +15,7 @@ const initial: Snapshot = {
   muted: false,
 };
 
-export function Ilumina() {
+export function Iluminary() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const api = useRef<GameApi | null>(null);
   const [snap, setSnap] = useState<Snapshot>(initial);
@@ -35,7 +35,7 @@ export function Ilumina() {
       <canvas
         ref={canvasRef}
         className="absolute inset-0 h-full w-full touch-none"
-        aria-label="Ilumina, plataformas a oscuras"
+        aria-label="Iluminary, plataformas a oscuras"
       />
 
       {snap.mode === "play" && (
@@ -77,7 +77,7 @@ export function Ilumina() {
         <section className="rise absolute inset-x-0 bottom-0 flex justify-center p-4 md:inset-0 md:items-center md:p-8">
           <div className="w-full max-w-md rounded-lg border border-border bg-surface/95 p-6 shadow-none md:p-8">
             <p className="text-sm tracking-wide text-ember">Un mapa sin farol</p>
-            <h1 className="mt-2 font-display text-5xl leading-none text-fg">Ilumina</h1>
+            <h1 className="mt-2 font-display text-5xl leading-none text-fg">Iluminary</h1>
             <p className="mt-4 text-base leading-relaxed text-muted">
               Todo está a oscuras. La luz no te sigue: nace de cada paso, de cada salto y de
               cada golpe contra el muro. Muévete o el nivel se cierra.
