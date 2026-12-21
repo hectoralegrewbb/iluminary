@@ -9,10 +9,12 @@ import { HERO_H, HERO_SPEED, HERO_W, createPlayer, stepPlayer, type PhysEvent, t
 import * as draw from "@/game/render";
 import { countBits, loadSave, storeSave } from "@/game/save";
 import { buildSprites } from "@/game/sprites";
-import { GOAL_TIME, createStage, solidPlatforms, updateCrystals, updateMovers, type Stage } from "@/game/stage";
+import { drawLife, lifeLights, updateLife } from "@/game/life";
+import { GOAL_TIME, createStage, solidPlatforms, updateCrystals, updateFireflies, updateMovers, type Stage } from "@/game/stage";
+import { drawEnding, drawIntro } from "@/game/story";
 import { drawHint, drawHud, drawMenu, drawPanel, drawTitle, drawTouch, formatTime, inRect, touchLayout, type Hit, type MenuItem, type Rect } from "@/game/ui";
 
-type Mode = "title" | "levels" | "options" | "play" | "pause" | "win";
+type Mode = "title" | "levels" | "options" | "play" | "pause" | "win" | "story" | "ending";
 
 const STEP = 1 / 60;
 const BRASA_DRAIN = 1 / 3;
@@ -64,6 +66,8 @@ export function startGame(screen: HTMLCanvasElement) {
   let hintT = 0;
   let deathT = 0;
   let deathMsg = "";
+  let lifeFound = 0;
+  let storyT = 0;
   let iris = 1;
   let introT = 0;
   let winT = 0;
@@ -115,6 +119,7 @@ export function startGame(screen: HTMLCanvasElement) {
     stage = createStage(index, save.levels[index].sparks);
     spawn = { x: stage.def.spawn.x * TILE + TILE / 2, y: stage.def.spawn.y * TILE };
     attempts = 1;
+    lifeFound = 0;
     levelTime = 0;
     hintT = 5;
     introT = 1.6;
@@ -159,14 +164,34 @@ export function startGame(screen: HTMLCanvasElement) {
     return {
       x: player.x + HERO_W / 2,
       y: player.y + HERO_H * 0.55,
-      r: 28 + brasa * 40 + motion * 8 + flick,
+      r: 28 + brasa * 40 + motion * 8 + flick + followers() * 5,
       a: 0.5 + brasa * 0.5,
       tint: brasa < 0.3 ? "rose" : "ember",
     };
   }
 
+  function followers() {
+    return stage.sparks.filter((s) => s.taken).length;
+  }
+
+  /** Luz viva: la que enciende cristales (destellos de acciones y luciérnagas que te siguen). */
+  function liveLights(): Light[] {
+    const live = fx.lights();
+    for (const s of stage.sparks) if (s.taken) live.push({ x: s.x, y: s.y, r: 20, a: 0.7, tint: "life" });
+    return live;
+  }
+
+  function dawnAmbient(camY: number) {
+    if (!stage.def.dawn) return 0;
+    const k = 1 - (camY + VH / 2) / (stage.pxH * 0.85);
+    return Math.max(0, Math.min(0.75, k * 0.85));
+  }
+
   function worldLights(): Light[] {
     const lights: Light[] = [];
+    if (stage.def.dawn) {
+      for (let i = 0; i < 3; i++) lights.push({ x: 10 * TILE + Math.sin(t * 0.4 + i) * 6, y: 12 + i * 26, r: 70 - i * 10, a: 0.9, tint: "gold" });
+    }
     if (mode !== "title" && deathT <= 0) lights.push(heroLight());
     for (const c of stage.checkpoints) {
       if (c.on) lights.push({ x: c.x, y: c.y - 8, r: 40 + Math.sin(t * 3) * 2, a: 0.75, tint: "gold" });
@@ -175,7 +200,9 @@ export function startGame(screen: HTMLCanvasElement) {
     const pulse = Math.sin(t * 2.2) * 0.5 + 0.5;
     lights.push({ x: stage.goal.x, y: stage.goal.y, r: 30 + pulse * 10 + (stage.charge / GOAL_TIME) * 30, a: 0.8, tint: "spark" });
     for (const m of stage.movers) lights.push({ x: m.x + m.w / 2, y: m.y + 3, r: 22, a: 0.45, tint: "spark" });
-    for (const s of stage.sparks) if (!s.taken) lights.push({ x: s.x, y: s.y, r: 14 + Math.sin(t * 5 + s.bob) * 2, a: 0.6, tint: "ember" });
+    for (const s of stage.sparks) lights.push({ x: s.x, y: s.y, r: s.taken ? 20 : 14 + Math.sin(t * 5 + s.bob) * 3, a: s.taken ? 0.7 : 0.6, tint: "life" });
+    lights.push(...lifeLights(stage.life, t));
+    lights.push(...draw.cableLights(stage, t, cam.x, cam.y, W, VH));
     for (const c of stage.crystals) if (c.energy > 0) lights.push({ x: c.x + c.w / 2, y: c.y + 2, r: 24, a: Math.min(1, c.energy * 2) * 0.6, tint: "spark" });
     return lights.concat(fx.lights());
   }
@@ -281,12 +308,11 @@ export function startGame(screen: HTMLCanvasElement) {
     deathMsg = msg;
     const cx = player.x + HERO_W / 2;
     const cy = player.y + HERO_H / 2;
-    fx.flash(cx, cy, 60, 0.6, "rose", 1);
-    fx.burst(cx, cy, PAL.rose, 16, 120, 160);
-    fx.burst(cx, cy, PAL.emberLight, 10, 80, 160);
-    fx.shake(0.5);
-    fx.hitstop(0.08);
-    fx.haptic([40, 30, 70]);
+    fx.flash(cx, cy, 50, 0.6, msg === "Cortocircuito" ? "spark" : "ember", 0.9);
+    fx.burst(cx, cy, msg === "Cortocircuito" ? PAL.sparkLight : PAL.emberLight, 12, 70, 120);
+    fx.shake(0.25);
+    fx.hitstop(0.06);
+    fx.haptic([30, 30, 40]);
     audio.die();
   }
 
@@ -321,7 +347,7 @@ export function startGame(screen: HTMLCanvasElement) {
 
     if (deathT > 0) {
       deathT -= dt;
-      updateCrystals(stage, fx.lights(), dt);
+      updateCrystals(stage, liveLights(), dt);
       if (deathT <= 0) {
         attempts += 1;
         placeHero();
@@ -387,7 +413,7 @@ export function startGame(screen: HTMLCanvasElement) {
       brasa = Math.min(1, brasa + dt * 0.6);
     } else {
       stillT += dt;
-      if (stillT > BRASA_GRACE) brasa -= dt * BRASA_DRAIN;
+      if (stillT > BRASA_GRACE) brasa -= dt * BRASA_DRAIN * Math.max(0.4, 1 - followers() * 0.2);
     }
     if (armed && brasa < 0.3 && !moving) {
       lowT -= dt;
@@ -399,22 +425,22 @@ export function startGame(screen: HTMLCanvasElement) {
     }
     if (brasa <= 0) {
       brasa = 0;
-      die("Tu brasa se apagó");
+      die("Tu luz se apagó");
       return;
     }
 
-    for (const id of updateCrystals(stage, fx.lights(), dt)) {
+    for (const id of updateCrystals(stage, liveLights(), dt)) {
       const c = stage.crystals.find((item) => item.id === id);
       if (c) fx.burst(c.x + c.w / 2, c.y + 2, PAL.sparkLight, 4, 30, 30);
       audio.crystal();
     }
 
     if (hazardHit()) {
-      die("Las púas apagaron tu luz");
+      die("Cortocircuito");
       return;
     }
     if (player.y > stage.pxH + 16) {
-      die("La oscuridad te tragó");
+      die("Caíste a la oscuridad");
       return;
     }
 
@@ -437,12 +463,20 @@ export function startGame(screen: HTMLCanvasElement) {
         s.taken = true;
         brasa = Math.min(1, brasa + 0.4);
         const got = stage.sparks.filter((x) => x.taken).length;
-        fx.flash(s.x, s.y, 60, 0.8, "ember");
-        fx.burst(s.x, s.y, PAL.emberHot, 12, 70, 40);
+        fx.flash(s.x, s.y, 70, 0.9, "life");
+        fx.burst(s.x, s.y, PAL.firefly, 12, 60, 10);
         audio.collect(got - 1);
         fx.haptic(12);
       }
     });
+
+    updateFireflies(stage, player.x + HERO_W / 2, player.y + HERO_H / 2, dt);
+    for (const l of updateLife(stage.life, worldLights(), dt, t, { x: player.x + HERO_W / 2, y: player.y + HERO_H })) {
+      lifeFound++;
+      fx.burst(l.x + 2, l.y - 3, l.kind === "mushroom" ? PAL.sparkLight : PAL.firefly, 4, 24, -10);
+      audio.bloom();
+      if (l.kind === "mouse" || l.kind === "snail" || l.kind === "moth") fx.haptic(5);
+    }
 
     const gx = player.x + HERO_W / 2 - stage.goal.x;
     const gy = player.y + HERO_H / 2 - stage.goal.y;
@@ -460,6 +494,7 @@ export function startGame(screen: HTMLCanvasElement) {
     stage.sparks.forEach((s, i) => {
       if (s.taken) rec.sparks |= 1 << i;
     });
+    rec.life = Math.max(rec.life, lifeFound);
     save.unlocked = Math.max(save.unlocked, Math.min(LEVELS.length, stage.index + 2));
     persist();
     fx.flash(stage.goal.x, stage.goal.y, 200, 1.6, "spark");
@@ -467,9 +502,14 @@ export function startGame(screen: HTMLCanvasElement) {
     fx.shake(0.3);
     fx.haptic([20, 40, 20, 40, 60]);
     audio.win();
-    mode = "win";
     sel = 0;
     winT = 0;
+    if (stage.index === LEVELS.length - 1) {
+      storyT = 0;
+      mode = "ending";
+      return;
+    }
+    mode = "win";
   }
 
   // ---------- Menús ----------
@@ -489,7 +529,7 @@ export function startGame(screen: HTMLCanvasElement) {
       case "title": {
         const next = save.levels.findIndex((l) => l.bestAttempts === null);
         return [
-          { label: next > 0 ? "Seguir" : "Jugar", run: () => loadLevel(next < 0 ? 0 : next) },
+          { label: next > 0 ? "Seguir" : "Jugar", run: () => (next === 0 ? startStory() : loadLevel(next < 0 ? 0 : next)) },
           { label: "Niveles", run: () => go("levels") },
           { label: "Opciones", run: () => openOptions("title") },
         ];
@@ -498,7 +538,7 @@ export function startGame(screen: HTMLCanvasElement) {
         return [
           ...LEVELS.map((l, i) => {
             const rec = save.levels[i];
-            const best = rec.bestAttempts === null ? "nuevo" : `${countBits(rec.sparks)}/3 x${rec.bestAttempts}`;
+            const best = rec.bestAttempts === null ? "nuevo" : `vida ${rec.life}  ${countBits(rec.sparks)}/3`;
             return { label: `${i + 1} ${l.name}`, value: best, run: () => loadLevel(i) };
           }),
           { label: "Volver", run: () => go("title") },
@@ -540,6 +580,25 @@ export function startGame(screen: HTMLCanvasElement) {
     mode = next;
     sel = 0;
     audio.ui();
+  }
+
+  function startStory() {
+    storyT = 0;
+    mode = "story";
+    audio.ui();
+  }
+
+  /** Intro y final: avanzan solos y se saltean con salto, confirmar o un toque. */
+  function stepStory(dt: number) {
+    t += dt;
+    storyT += dt;
+    const skip = input.pressed("confirm") || input.pressed("jump") || input.taps.length > 0;
+    if (!skip || storyT < 0.5) return;
+    if (mode === "story") {
+      if (storyT < 5.5) storyT = 5.5;
+      else loadLevel(0);
+    } else if (storyT > 6) go("title");
+    else storyT = Math.max(storyT, 6);
   }
 
   function stepMenu(dt: number) {
@@ -594,7 +653,8 @@ export function startGame(screen: HTMLCanvasElement) {
     draw.drawCrystals(view, stage);
     draw.drawCheckpoints(view, stage);
     draw.drawPortal(view, stage);
-    draw.drawSparks(view, stage);
+    drawLife(wg, stage.life, sprites, view.camX, view.camY, t, W, VH);
+    draw.drawFireflies(view, stage);
     if (withHero) {
       draw.drawGhosts(view, ghosts);
       if (deathT <= 0) draw.drawHero(view, player, look);
@@ -602,8 +662,9 @@ export function startGame(screen: HTMLCanvasElement) {
     draw.drawParticles(view, fx);
     let lights = worldLights();
     if (mode === "title" || mode === "levels" || mode === "options") lights = lights.concat(titleLights(view));
-    wg.drawImage(lighting.render(lights, view.camX, view.camY, 0), 0, 0);
+    wg.drawImage(lighting.render(lights, view.camX, view.camY, dawnAmbient(view.camY)), 0, 0);
     draw.drawCrystalGhosts(view, stage);
+    draw.drawCableSparks(view, stage);
     draw.drawMotes(view, stage.index);
   }
 
@@ -643,6 +704,17 @@ export function startGame(screen: HTMLCanvasElement) {
     g.fillStyle = PAL.void;
     g.fillRect(0, 0, W, H);
     const playing = mode === "play" || mode === "pause" || mode === "win";
+    if (mode === "story" || mode === "ending") {
+      input.setZones([], null);
+      if (mode === "story") drawIntro(g, W, H, storyT, sprites);
+      else {
+        const total = save.levels.reduce((n, l) => n + l.life, 0);
+        const flies = save.levels.reduce((n, l) => n + countBits(l.sparks), 0);
+        drawEnding(g, W, H, storyT, sprites, [`Vida descubierta: ${total}`, `Luciérnagas: ${flies}/${LEVELS.length * 3}`]);
+      }
+      present();
+      return;
+    }
     if (playing) {
       if (mode === "play") {
         const tgt = cameraTarget();
@@ -666,7 +738,10 @@ export function startGame(screen: HTMLCanvasElement) {
       input.setZones(lay.zones, lay.stickArea);
       drawTouch(g, lay, input.stick, input.held("jump"), input.held("dash"), player.dashReady || player.grounded);
     } else input.setZones([], null);
+    present();
+  }
 
+  function present() {
     sctx.fillStyle = PAL.void;
     sctx.fillRect(0, 0, screen.width, screen.height);
     sctx.imageSmoothingEnabled = false;
@@ -689,7 +764,8 @@ export function startGame(screen: HTMLCanvasElement) {
       level: stage.index + 1,
       total: LEVELS.length,
       name: stage.def.name,
-      attempts,
+      life: lifeFound,
+      lifeTotal: stage.life.length,
       brasa,
       dashReady: player.dashReady || player.grounded,
       sparks: stage.sparks.map((s) => s.taken || s.had),
@@ -703,7 +779,7 @@ export function startGame(screen: HTMLCanvasElement) {
         drawTextCentered(g, stage.def.name, W / 2, y + 10, PAL.emberHot, 2, PAL.void);
       }
     } else if (hintT > 0) drawHint(g, W, stage.def.hint, Math.min(1, hintT));
-    if (deathT > 0 && deathMsg) drawTextCentered(g, deathMsg, W / 2, Math.round(VH * 0.42), PAL.rose, 1, PAL.void);
+    if (deathT > 0 && deathMsg) drawTextCentered(g, deathMsg, W / 2, Math.round(VH * 0.42), PAL.emberLight, 1, PAL.void);
     g.restore();
   }
 
@@ -719,7 +795,7 @@ export function startGame(screen: HTMLCanvasElement) {
       drawTextCentered(g, help, cx, H - 12, PAL.ashDark);
       return;
     }
-    const titles: Record<string, string> = { levels: "Niveles", options: "Opciones", pause: "Pausa", win: stage.index === LEVELS.length - 1 ? "El mapa se encendió" : "Claro" };
+    const titles: Record<string, string> = { levels: "Niveles", options: "Opciones", pause: "Pausa", win: "Un rincón encendido" };
     const width = mode === "levels" ? Math.min(W - 16, 220) : 150;
     const extra = mode === "win" ? 34 : 0;
     const h = 26 + extra + items.length * 14 + 6;
@@ -736,9 +812,9 @@ export function startGame(screen: HTMLCanvasElement) {
       const got = stage.sparks.filter((s) => s.taken).length;
       const rows = [
         ["Nivel", stage.def.name],
-        ["Intentos", `${attempts}`],
+        ["Vida descubierta", `${lifeFound}/${stage.life.length}`],
+        ["Luciérnagas", `${got}/3`],
         ["Tiempo", formatTime(levelTime)],
-        ["Chispas", `${got}/3`],
       ];
       rows.forEach(([k, v], i) => {
         const y = panel.y + 18 + i * 8;
@@ -763,6 +839,7 @@ export function startGame(screen: HTMLCanvasElement) {
     let steps = 0;
     while (acc >= STEP && steps < 5) {
       if (mode === "play") stepPlay(STEP);
+      else if (mode === "story" || mode === "ending") stepStory(STEP);
       else stepMenu(STEP);
       acc -= STEP;
       steps++;

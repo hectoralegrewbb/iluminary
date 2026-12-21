@@ -32,10 +32,12 @@ export type LevelDef = {
   thorns: TRect[];
   /** Plataformas de luz: solo son sólidas mientras una luz las toca. */
   lightPlats?: TRect[];
+  /** Último nivel: la luz del sol se filtra desde arriba. */
+  dawn?: boolean;
   checkpoints: Feet[];
   movers: MoverDef[];
   goal: Feet;
-  /** Chispas coleccionables: centro en tiles. */
+  /** Luciérnagas: centro en tiles. */
   sparks: Feet[];
 };
 
@@ -43,7 +45,7 @@ export const LEVELS: LevelDef[] = [
   {
     id: 1,
     name: "Primer destello",
-    hint: "Corré y saltá. Si te quedás quieto, tu brasa se apaga.",
+    hint: "Caminá y saltá. Tu luz despierta lo que dormía. Si te quedás quieto, se apaga.",
     mood: "ember",
     w: 88,
     h: 27,
@@ -99,7 +101,7 @@ export const LEVELS: LevelDef[] = [
   {
     id: 3,
     name: "Muro vivo",
-    hint: "Pegate al muro para deslizarte. Saltá desde el muro para cruzar.",
+    hint: "Bajá por el pozo. Pegate al muro para frenar y saltá desde ahí para cruzar.",
     mood: "moss",
     w: 15,
     h: 84,
@@ -135,7 +137,7 @@ export const LEVELS: LevelDef[] = [
   {
     id: 4,
     name: "Deriva",
-    hint: "Las plataformas se mueven en la oscuridad. Quedate encima sin frenar.",
+    hint: "Las chapas flotan en la oscuridad. Subite y seguí caminando.",
     mood: "spark",
     w: 102,
     h: 30,
@@ -164,8 +166,8 @@ export const LEVELS: LevelDef[] = [
   },
   {
     id: 5,
-    name: "Espinas",
-    hint: "Las púas apagan tu luz. Abajo y salto te deja caer de las tablas finas.",
+    name: "Cables pelados",
+    hint: "Los cables chispean: no los toques. Abajo y salto te deja caer de las vigas.",
     mood: "rose",
     w: 118,
     h: 32,
@@ -206,7 +208,7 @@ export const LEVELS: LevelDef[] = [
   {
     id: 6,
     name: "Estallido",
-    hint: "En el aire, X o el botón de luz te impulsa y enciende todo. Se recarga al pisar.",
+    hint: "En el aire, X o el botón LUZ te impulsa y enciende todo. Se recarga al pisar.",
     mood: "ember",
     w: 110,
     h: 30,
@@ -238,7 +240,7 @@ export const LEVELS: LevelDef[] = [
   {
     id: 7,
     name: "Cristal",
-    hint: "Los cristales solo te sostienen si tu luz los toca. Encendelos antes de saltar.",
+    hint: "Los cristales solo te sostienen si tus pasos los encienden. No te quedes quieto encima.",
     mood: "spark",
     w: 100,
     h: 30,
@@ -273,6 +275,48 @@ export const LEVELS: LevelDef[] = [
       { x: 28, y: 14 },
       { x: 53, y: 16 },
       { x: 77, y: 11 },
+    ],
+  },
+  {
+    id: 8,
+    name: "Superficie",
+    hint: "Arriba se filtra una luz que no es tuya. Subí.",
+    mood: "ember",
+    dawn: true,
+    w: 20,
+    h: 64,
+    spawn: { x: 14, y: 60 },
+    solids: [
+      { x: 0, y: 0, w: 2, h: 64 },
+      { x: 18, y: 0, w: 2, h: 64 },
+      { x: 2, y: 60, w: 16, h: 4 },
+      { x: 2, y: 40, w: 7, h: 1 },
+      { x: 12, y: 19, w: 6, h: 1 },
+      { x: 2, y: 0, w: 7, h: 3 },
+      { x: 11, y: 0, w: 7, h: 3 },
+    ],
+    oneways: [
+      { x: 11, y: 55, w: 5, h: 1 },
+      { x: 4, y: 50, w: 5, h: 1 },
+      { x: 11, y: 45, w: 5, h: 1 },
+      { x: 14, y: 14, w: 4, h: 1 },
+      { x: 8, y: 11, w: 4, h: 1 },
+      { x: 6, y: 8, w: 8, h: 1 },
+    ],
+    spikes: [{ x: 3, y: 59, w: 4, h: 1 }],
+    thorns: [],
+    lightPlats: [
+      { x: 10, y: 36, w: 4, h: 1 },
+      { x: 5, y: 32, w: 4, h: 1 },
+      { x: 11, y: 28, w: 4, h: 1 },
+    ],
+    checkpoints: [{ x: 5, y: 40 }, { x: 15, y: 19 }],
+    movers: [{ x: 7, y: 24, w: 4, h: 1, axis: "y", amp: 2, period: 3 }],
+    goal: { x: 10, y: 8 },
+    sparks: [
+      { x: 15, y: 51 },
+      { x: 4, y: 28 },
+      { x: 4, y: 14 },
     ],
   },
 ];

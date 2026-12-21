@@ -79,7 +79,8 @@ export type HudState = {
   level: number;
   total: number;
   name: string;
-  attempts: number;
+  life: number;
+  lifeTotal: number;
   brasa: number;
   dashReady: boolean;
   sparks: boolean[];
@@ -116,11 +117,11 @@ export function drawHud(g: CanvasRenderingContext2D, w: number, hud: HudState, t
   const pause: Rect = { x: w - 20, y: 2, w: 18, h: 18 };
   px(g, pause.x + 6, pause.y + 5, PAL.bone, 2, 8);
   px(g, pause.x + 10, pause.y + 5, PAL.bone, 2, 8);
-  const att = `x${hud.attempts}`;
-  drawText(g, att, w - 24 - textWidth(att), 6, PAL.bone, 1, PAL.void);
+  const att = `vida ${hud.life}/${hud.lifeTotal}`;
+  drawText(g, att, w - 24 - textWidth(att), 6, PAL.leaf, 1, PAL.void);
   hud.sparks.forEach((got, i) => {
     const sx = w - 24 - 3 * 7 + i * 7;
-    const c = got ? PAL.emberHot : PAL.stoneDark;
+    const c = got ? PAL.firefly : PAL.stoneDark;
     px(g, sx + 2, 14, c);
     px(g, sx + 1, 15, c, 3, 1);
     px(g, sx + 2, 16, c);

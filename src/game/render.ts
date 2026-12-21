@@ -2,6 +2,7 @@ import type { Fx } from "@/game/fx";
 import { HERO_H, HERO_W, type Player } from "@/game/player";
 import { PAL } from "@/game/palette";
 import type { HeroPose, Sprite, SpriteBank } from "@/game/sprites";
+import { T_SPIKE, T_THORN, TILE } from "@/game/levels";
 import { GOAL_TIME, type Stage } from "@/game/stage";
 
 /** Dibujo del mundo en la resolución lógica. Todo en coordenadas enteras. */
@@ -88,28 +89,64 @@ export function drawCrystalGhosts(v: View, stage: Stage) {
 export function drawCheckpoints(v: View, stage: Stage) {
   const { g, sprites } = v;
   for (const c of stage.checkpoints) {
-    const s = c.on ? sprites.crystalOn : sprites.crystalOff;
+    const s = c.on ? sprites.lampOn : sprites.lampOff;
     const x = Math.round(c.x - s.w / 2 - v.camX);
     const y = Math.round(c.y - s.h - v.camY);
     g.drawImage(s.right, x, y);
-    if (c.on && Math.sin(v.t * 9 + c.x) > 0.6) px(g, x + 3, y - 2 - Math.floor((v.t * 8) % 4), PAL.emberHot);
+    if (c.on && Math.sin(v.t * 9 + c.x) > 0.7) px(g, x + 3 + (Math.floor(v.t * 5) % 2), y - 1 - Math.floor((v.t * 8) % 3), PAL.emberHot);
   }
 }
 
-export function drawSparks(v: View, stage: Stage) {
+/** Luciérnagas: las que esperan titilan solas, las encontradas siguen al robot. */
+export function drawFireflies(v: View, stage: Stage) {
   const { g, sprites } = v;
-  for (const s of stage.sparks) {
-    if (s.taken) continue;
-    const frame: Sprite = sprites.spark[Math.floor(v.t * 5 + s.bob) % 2];
-    const bob = Math.round(Math.sin(v.t * 3 + s.bob) * 1.5);
-    const x = Math.round(s.x - 2 - v.camX);
-    const y = Math.round(s.y - 2 + bob - v.camY);
-    if (s.had) {
-      g.globalAlpha = 0.45;
-      g.drawImage(frame.right, x, y);
-      g.globalAlpha = 1;
-    } else g.drawImage(frame.right, x, y);
+  for (const f of stage.sparks) {
+    const frame: Sprite = sprites.firefly[Math.floor(v.t * (f.taken ? 9 : 4) + f.bob) % 2];
+    const x = Math.round(f.x - 1 - v.camX);
+    const y = Math.round(f.y - 1 - v.camY);
+    g.globalAlpha = !f.taken && f.had ? 0.5 : 1;
+    g.drawImage(frame.right, x, y);
+    g.globalAlpha = 1;
   }
+}
+
+/** Chispas de los cables pelados: avisan dónde están aunque esté oscuro. */
+export function drawCableSparks(v: View, stage: Stage) {
+  const { g } = v;
+  const tx0 = Math.max(0, Math.floor(v.camX / TILE));
+  const tx1 = Math.min(stage.grid.w - 1, Math.ceil((v.camX + v.w) / TILE));
+  const ty0 = Math.max(0, Math.floor(v.camY / TILE));
+  const ty1 = Math.min(stage.grid.h - 1, Math.ceil((v.camY + v.h) / TILE));
+  for (let ty = ty0; ty <= ty1; ty++) {
+    for (let tx = tx0; tx <= tx1; tx++) {
+      const c = stage.grid.cells[ty * stage.grid.w + tx];
+      if (c !== T_SPIKE && c !== T_THORN) continue;
+      const beat = Math.sin(v.t * 13 + tx * 1.7 + ty * 3.1);
+      if (beat < 0.75) continue;
+      const x = tx * TILE + 1 + ((tx * 5 + Math.floor(v.t * 20)) % 6) - v.camX;
+      const y = ty * TILE + (c === T_SPIKE ? 2 : 1 + ((ty + Math.floor(v.t * 17)) % 6)) - v.camY;
+      px(g, x, y, PAL.sparkLight);
+      px(g, x + 1, y - 1, PAL.bone);
+    }
+  }
+}
+
+/** Luz de los cables: un parpadeo celeste cuando chispean. */
+export function cableLights(stage: Stage, t: number, camX: number, camY: number, w: number, h: number) {
+  const out: { x: number; y: number; r: number; a: number; tint: "spark" }[] = [];
+  const tx0 = Math.max(0, Math.floor(camX / TILE) - 2);
+  const tx1 = Math.min(stage.grid.w - 1, Math.ceil((camX + w) / TILE) + 2);
+  const ty0 = Math.max(0, Math.floor(camY / TILE) - 2);
+  const ty1 = Math.min(stage.grid.h - 1, Math.ceil((camY + h) / TILE) + 2);
+  for (let ty = ty0; ty <= ty1; ty++) {
+    for (let tx = tx0; tx <= tx1; tx++) {
+      const c = stage.grid.cells[ty * stage.grid.w + tx];
+      if (c !== T_SPIKE && c !== T_THORN) continue;
+      if (Math.sin(t * 13 + tx * 1.7 + ty * 3.1) < 0.75) continue;
+      out.push({ x: tx * TILE + 4, y: ty * TILE + 4, r: 14, a: 0.5, tint: "spark" });
+    }
+  }
+  return out;
 }
 
 export function drawPortal(v: View, stage: Stage) {
@@ -190,6 +227,6 @@ export function drawMotes(v: View, seed: number) {
     const x = Math.round(((sx * (v.w + 40) + v.t * (3 + (i % 4)) - v.camX * 0.2) % (v.w + 40) + v.w + 40) % (v.w + 40)) - 20;
     const y = Math.round(((sy * v.h + Math.sin(v.t * 0.7 + i) * 6 - v.camY * 0.2) % v.h + v.h) % v.h);
     const on = Math.sin(v.t * (1.2 + (i % 5) * 0.3) + i) > 0.2;
-    if (on) px(g, x, y, i % 7 === 0 ? PAL.emberDark : PAL.stoneDark);
+    if (on) px(g, x, y, i % 6 === 0 ? PAL.fireflyDark : i % 4 === 0 ? PAL.emberDeep : PAL.stoneDark);
   }
 }

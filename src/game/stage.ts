@@ -1,5 +1,6 @@
 import { intensityAt, type Light } from "@/game/lighting";
 import { LEVELS, TILE, buildGrid, type Grid, type LevelDef } from "@/game/levels";
+import { spawnLife, type Life } from "@/game/life";
 import type { Platform } from "@/game/player";
 import { bakeBackground, bakeTiles } from "@/game/terrain";
 
@@ -11,7 +12,8 @@ export type Crystal = { id: string; x: number; y: number; w: number; h: number; 
 
 export type Checkpoint = { x: number; y: number; on: boolean };
 
-export type SparkItem = { x: number; y: number; taken: boolean; had: boolean; bob: number };
+/** Luciérnaga: espera quieta hasta que la encontrás y después te sigue todo el nivel. */
+export type Firefly = { x: number; y: number; hx: number; hy: number; taken: boolean; had: boolean; bob: number };
 
 export type Stage = {
   index: number;
@@ -22,7 +24,8 @@ export type Stage = {
   movers: Mover[];
   crystals: Crystal[];
   checkpoints: Checkpoint[];
-  sparks: SparkItem[];
+  sparks: Firefly[];
+  life: Life[];
   goal: { x: number; y: number };
   charge: number;
   tiles: HTMLCanvasElement;
@@ -75,11 +78,14 @@ export function createStage(index: number, takenMask: number): Stage {
     sparks: def.sparks.map((s, i) => ({
       x: s.x * TILE + TILE / 2,
       y: s.y * TILE + TILE / 2,
+      hx: s.x * TILE + TILE / 2,
+      hy: s.y * TILE + TILE / 2,
       taken: false,
       had: ((takenMask >> i) & 1) === 1,
       bob: i * 1.7,
     })),
     goal: { x: def.goal.x * TILE + TILE / 2, y: def.goal.y * TILE - 10 },
+    life: spawnLife(def, grid),
     charge: 0,
     tiles: bakeTiles(def, grid),
     bgFar: bakeBackground(def, pxW, pxH, 0.35, "far"),
@@ -125,4 +131,20 @@ export function solidPlatforms(stage: Stage): Platform[] {
     if (c.energy > 0) list.push({ id: c.id, x: c.x, y: c.y, w: c.w, h: c.h, dx: 0, dy: 0 });
   }
   return list;
+}
+
+/** Las luciérnagas encontradas orbitan al robot; las que esperan flotan en su lugar. */
+export function updateFireflies(stage: Stage, heroX: number, heroY: number, dt: number) {
+  stage.sparks.forEach((f, i) => {
+    if (f.taken) {
+      const a = stage.t * (1.6 + i * 0.3) + i * 2.1;
+      const tx = heroX + Math.cos(a) * (9 + i * 2);
+      const ty = heroY - 8 + Math.sin(a * 1.3) * 5;
+      f.x += (tx - f.x) * Math.min(1, dt * 4);
+      f.y += (ty - f.y) * Math.min(1, dt * 4);
+    } else {
+      f.x = f.hx + Math.sin(stage.t * 1.3 + f.bob) * 3;
+      f.y = f.hy + Math.sin(stage.t * 2.1 + f.bob) * 2;
+    }
+  });
 }

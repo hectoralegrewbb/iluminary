@@ -17,6 +17,7 @@ export type Sfx = {
   crystal: () => void;
   low: () => void;
   ui: () => void;
+  bloom: () => void;
 };
 
 export function createAudio(): Sfx {
@@ -196,6 +197,10 @@ export function createAudio(): Sfx {
     },
     ui() {
       tone(520, 0.05, "square", 0.03);
+    },
+    bloom() {
+      const notes = [587.3, 659.3, 784, 880, 1046.5, 1174.7];
+      tone(notes[Math.floor(Math.random() * notes.length)], 0.35, "triangle", 0.035);
     },
   };
 }

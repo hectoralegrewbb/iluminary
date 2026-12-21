@@ -6,38 +6,39 @@ type ColorMap = Record<string, string>;
 
 export type Sprite = { right: HTMLCanvasElement; left: HTMLCanvasElement; w: number; h: number };
 
-const HERO_COLORS: ColorMap = {
+const ROBOT_COLORS: ColorMap = {
   k: PAL.void,
-  l: PAL.stoneLight,
-  s: PAL.stone,
-  d: PAL.stoneDark,
-  e: PAL.emberHot,
+  l: PAL.metalLight,
+  s: PAL.metal,
+  d: PAL.metalDark,
   y: PAL.emberLight,
   r: PAL.ember,
+  e: PAL.sparkLight,
+  b: PAL.spark,
 };
 
-const HERO_BODY = [
-  "...kkkk...",
-  "..klllsk..",
-  ".kllsssk..",
-  ".klskkkkk.",
-  ".klkkekek.",
-  ".klskkkkk.",
-  "..kslllk..",
+const ROBOT_BODY = [
+  "....k.....",
+  "...kyk....",
+  "....k.....",
+  ".kkkkkkk..",
+  "kllllllsk.",
+  "klkkkkksk.",
+  "klkkkebsk.",
+  "kllllllsk.",
   ".kssyrsk..",
-  ".kssrysk..",
-  ".ksssssk..",
+  ".ksdrydk..",
 ];
 
-const HERO_BODY_BLINK = HERO_BODY.map((row, i) => (i === 4 ? ".klkkkkkk." : row));
+const ROBOT_BODY_BLINK = ROBOT_BODY.map((row, i) => (i === 6 ? "klkkkkksk." : row));
 
 const LEGS = {
-  stand: [".kdsssdk..", "..kdddk...", "..kdkdk...", "..kk.kk..."],
-  runA: [".kdsssdk..", "..kdddk...", ".kdk.kdk..", ".kk...kk.."],
-  runB: [".kdsssdk..", "..kddddk..", "..kdkdk...", "..kk.kk..."],
-  runC: [".kdsssdk..", "..kdddk...", "..kdk.kdk.", "..kk...kk."],
-  jump: [".kdsssdk..", ".kdddddk..", "..kk.kk...", ".........."],
-  fall: [".kdsssdk..", "kdsssssdk.", ".kdk..kdk.", ".k.....k.."],
+  stand: [".ksssssk..", "..kd.dk...", "..kd.dk...", ".kkk.kkk.."],
+  runA: [".ksssssk..", "..kd.kd...", ".kd...kd..", ".kk....kk."],
+  runB: [".ksssssk..", "..kd.dk...", "..kdkdk...", "..kkkkk..."],
+  runC: [".ksssssk..", "...kd.kd..", "..kd...kd.", "..kk...kk."],
+  jump: [".ksssssk..", ".kdk.kdk..", "..kk.kk...", ".........."],
+  fall: [".ksssssk..", "kd.....dk.", "kd.....dk.", "k.......k."],
 };
 
 function bake(rows: string[], colors: ColorMap): Sprite {
@@ -67,48 +68,110 @@ function bake(rows: string[], colors: ColorMap): Sprite {
 
 export type HeroPose = "idle" | "blink" | "runA" | "runB" | "runC" | "jump" | "fall";
 
+export type LifeKind = "grass" | "sprout" | "flower" | "mushroom" | "fern" | "mouse" | "snail" | "moth";
+
 export type SpriteBank = {
   hero: Record<HeroPose, Sprite>;
-  crystalOff: Sprite;
-  crystalOn: Sprite;
-  spark: [Sprite, Sprite];
+  lampOff: Sprite;
+  lampOn: Sprite;
+  firefly: [Sprite, Sprite];
+  life: Record<LifeKind, { asleep: Sprite | null; awake: Sprite[] }>;
 };
 
-const CRYSTAL = [
-  "...k...",
-  "..k3k..",
-  ".k332k.",
-  ".k322k.",
-  ".k322k.",
-  ".k321k.",
-  ".k221k.",
-  "..k21k.",
-  "..k2k..",
+const LAMP = [
   ".kkkkk.",
-  "kslllsk",
-  "kdddddk",
+  "kgg3ggk",
+  "kg333gk",
+  "kgg3ggk",
+  ".kkkkk.",
+  "..kmk..",
+  "..kmk..",
+  "..kmk..",
+  "..kmk..",
+  "..kmk..",
+  "..kmk..",
+  "..kmk..",
+  "..kmk..",
+  "..kmk..",
+  "..kmk..",
+  "..kmk..",
+  ".kmmmk.",
+  "kmmmmmk",
 ];
 
-const SPARK_A = ["..y..", ".yhy.", "yhhhy", ".yhy.", "..y.."];
-const SPARK_B = [".....", "..y..", ".yhy.", "..y..", "....."];
+const FIREFLY_A = [".f.", "fFf", ".f."];
+const FIREFLY_B = ["...", ".F.", "..."];
+
+const LIFE_ROWS: Record<LifeKind, { asleep: string[] | null; awake: string[][] }> = {
+  grass: { asleep: ["a.a.a", ".aaa.", "aaaaa"], awake: [["l.l.l", ".lgl.", "ggggg"], [".l.l.", "lglgl", "ggggg"]] },
+  sprout: { asleep: ["...", ".a.", ".a.", "aaa"], awake: [[".l.", "lgl", ".g.", "ggg"], ["l..", ".gl", ".g.", "ggg"]] },
+  flower: {
+    asleep: ["..a..", "..a..", ".aa..", "..a..", "..a..", ".aaa."],
+    awake: [
+      [".ppp.", "ppYpp", ".ppp.", "..g.l", "l.g..", ".ggg."],
+      ["..p..", ".pYp.", "..p..", "..g.l", "l.g..", ".ggg."],
+    ],
+  },
+  mushroom: { asleep: [".aa.", "aaaa", ".a..", ".a.."], awake: [[".cc.", "cCCc", ".w..", ".w.."], [".cc.", "cCcc", ".w..", ".w.."]] },
+  fern: {
+    asleep: ["a...a", ".a.a.", "a.a.a", ".aaa.", "..a.."],
+    awake: [["l...l", ".l.l.", "l.g.l", ".lgl.", "..g.."], [".l.l.", "l.l.l", ".lgl.", ".lgl.", "..g.."]],
+  },
+  mouse: { asleep: null, awake: [["..aa.", "aaaaw", "k.a.a"], ["..aa.", "aaaaw", ".ka.a"]] },
+  snail: { asleep: [".ss..", "sSs..", "bbbb."], awake: [[".ss..", "sSs.e", "bbbbb"], [".ss.e", "sSs..", "bbbbb"]] },
+  moth: { asleep: null, awake: [["w.w", ".a."], [".w.", "waw"]] },
+};
+
+const FLOWER_TINTS = [PAL.rose, PAL.gold, PAL.sparkLight];
+
+function lifeColors(tint: number): ColorMap {
+  return {
+    a: PAL.ashDark,
+    l: PAL.leaf,
+    g: PAL.moss,
+    p: FLOWER_TINTS[tint % FLOWER_TINTS.length],
+    Y: PAL.gold,
+    c: PAL.spark,
+    C: PAL.sparkLight,
+    w: PAL.bone,
+    k: PAL.ashDark,
+    s: PAL.gold,
+    S: PAL.goldDark,
+    b: PAL.ash,
+    e: PAL.ash,
+  };
+}
+
+function asleepColors(): ColorMap {
+  const c = lifeColors(0);
+  for (const key of Object.keys(c)) c[key] = key === "a" ? PAL.stoneLight : PAL.stone;
+  return c;
+}
 
 export function buildSprites(): SpriteBank {
   const hero = {} as Record<HeroPose, Sprite>;
-  hero.idle = bake([...HERO_BODY, ...LEGS.stand], HERO_COLORS);
-  hero.blink = bake([...HERO_BODY_BLINK, ...LEGS.stand], HERO_COLORS);
-  hero.runA = bake([...HERO_BODY, ...LEGS.runA], HERO_COLORS);
-  hero.runB = bake([...HERO_BODY, ...LEGS.runB], HERO_COLORS);
-  hero.runC = bake([...HERO_BODY, ...LEGS.runC], HERO_COLORS);
-  hero.jump = bake([...HERO_BODY, ...LEGS.jump], HERO_COLORS);
-  hero.fall = bake([...HERO_BODY, ...LEGS.fall], HERO_COLORS);
-  const base = { k: PAL.void, s: PAL.stone, l: PAL.stoneLight, d: PAL.stoneDark };
+  hero.idle = bake([...ROBOT_BODY, ...LEGS.stand], ROBOT_COLORS);
+  hero.blink = bake([...ROBOT_BODY_BLINK, ...LEGS.stand], ROBOT_COLORS);
+  hero.runA = bake([...ROBOT_BODY, ...LEGS.runA], ROBOT_COLORS);
+  hero.runB = bake([...ROBOT_BODY, ...LEGS.runB], ROBOT_COLORS);
+  hero.runC = bake([...ROBOT_BODY, ...LEGS.runC], ROBOT_COLORS);
+  hero.jump = bake([...ROBOT_BODY, ...LEGS.jump], ROBOT_COLORS);
+  hero.fall = bake([...ROBOT_BODY, ...LEGS.fall], ROBOT_COLORS);
+  const life = {} as SpriteBank["life"];
+  (Object.keys(LIFE_ROWS) as LifeKind[]).forEach((kind) => {
+    const def = LIFE_ROWS[kind];
+    const tints = kind === "flower" ? [0, 1, 2] : [0];
+    life[kind] = {
+      asleep: def.asleep ? bake(def.asleep, asleepColors()) : null,
+      awake: tints.flatMap((tint) => def.awake.map((rows) => bake(rows, lifeColors(tint)))),
+    };
+  });
+  const lampBase = { k: PAL.void, m: PAL.metalDark };
   return {
     hero,
-    crystalOff: bake(CRYSTAL, { ...base, "1": PAL.stoneDark, "2": PAL.stone, "3": PAL.sparkDark }),
-    crystalOn: bake(CRYSTAL, { ...base, "1": PAL.goldDark, "2": PAL.gold, "3": PAL.emberHot }),
-    spark: [
-      bake(SPARK_A, { y: PAL.emberLight, h: PAL.emberHot }),
-      bake(SPARK_B, { y: PAL.emberLight, h: PAL.emberHot }),
-    ],
+    lampOff: bake(LAMP, { ...lampBase, g: PAL.stoneDark, "3": PAL.deep }),
+    lampOn: bake(LAMP, { ...lampBase, g: PAL.gold, "3": PAL.emberHot }),
+    firefly: [bake(FIREFLY_A, { f: PAL.fireflyDark, F: PAL.firefly }), bake(FIREFLY_B, { f: PAL.fireflyDark, F: PAL.firefly })],
+    life,
   };
 }
