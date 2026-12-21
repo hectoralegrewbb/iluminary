@@ -7,6 +7,7 @@ import type { LevelDef, MoverDef, TRect } from "@/game/levelTypes";
  * Leyenda: # sólido · = viga fina · ^ cable pelado · % maraña · P inicio · F farol · G salida
  * * luciérnaga · L cristal de luz · S resorte · O recarga de luz · C losa · H cortina de hollín
  * ~ corriente que sube · > viento a la derecha · < viento a la izquierda · M chapa móvil
+ * @ techo: sólido que sigue hacia arriba hasta el borde del mapa (no cuenta como piso de entrada o salida)
  */
 
 export type Chunk = {
@@ -75,6 +76,10 @@ export function composeMap(ids: string[], chunks: Record<string, Chunk>): { map:
             const mv = p.chunk.moves?.[moverIdx++] ?? { axis: "x" as const, amp: 3, period: 3 };
             movers.push({ x: p.ox + c, y: top + r, w: len, h: 1, ...mv });
           }
+          continue;
+        }
+        if (ch === "@") {
+          for (let y = 0; y <= top + r; y++) grid[y][p.ox + c] = "#";
           continue;
         }
         if (ch !== "." && ch !== " ") grid[top + r][p.ox + c] = ch;

@@ -27,10 +27,10 @@ Build estático: `npm run build` (sale en `dist/`). `npm run build:docs` deja un
 - **Luciérnagas:** tres por nivel. Cuando las encontrás te siguen, suman luz y mantienen encendidos los cristales.
 - **Cristales de luz:** solo son sólidos mientras luz viva (pasos, saltos, estallidos, luciérnagas) los toca.
 - **Cables pelados:** chispean y te reinician en el último farol.
-- **Ocho niveles:** el último, Superficie, sube hacia la luz del sol.
+- **35 niveles en 5 capítulos:** Despertar, Avenida, Subte, Invernadero y Ascenso. Cada capítulo suma un elemento (resortes, recargas de luz, losas, hollín y viento) y cada nivel tiene una idea propia: subir, bajar, techos bajos, ritmo, caída. El último, Superficie, sube hacia la luz del sol.
 
 Para probar: `?nivel=N` abre un nivel, `?final` muestra el final, `?tactil` fuerza los controles táctiles.
 
 ## Código
 
-`src/game/`: `game.ts` (estados y bucle), `life.ts` (vida que despierta), `story.ts` (intro y final), `player.ts` (física), `stage.ts` (nivel vivo), `levels.ts` (mapas en tiles), `lighting.ts` (luz en bandas con tramado), `render.ts`, `terrain.ts`, `sprites.ts`, `font.ts`, `ui.ts`, `input.ts`, `fx.ts`, `audio.ts`, `save.ts`, `palette.ts`.
+`src/game/`: `game.ts` (estados y bucle), `life.ts` (vida que despierta), `story.ts` (intro y final), `player.ts` (física), `stage.ts` (nivel vivo), `levels.ts` (plan de los 35 niveles), `compose.ts` (une salas dibujadas en texto), `chunks.ts` y `rooms1.ts` a `rooms5.ts` (salas por capítulo), `gadgets.ts` (lógica de los elementos), `lighting.ts` (luz en bandas con tramado), `render.ts`, `terrain.ts`, `sprites.ts`, `font.ts`, `ui.ts`, `input.ts`, `fx.ts`, `audio.ts`, `save.ts`, `palette.ts`.

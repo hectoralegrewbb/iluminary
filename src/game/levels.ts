@@ -18,45 +18,45 @@ type PlanEntry = number | LevelSpec;
 const S = (name: string, chapter: number, mood: LevelDef["mood"], hint: string, chunks: string[]): LevelSpec => ({ name, chapter, mood, hint, chunks });
 
 const PLAN: PlanEntry[] = [
-  // Capítulo 1: Despertar
+  // Capítulo 1: Despertar. Correr y saltar; cada nivel cambia la dirección del recorrido.
   0,
   1,
-  S("Escalones", 1, "ember", "Los escalones esperan. No frenes arriba.", ["start", "stepUp3", "gap4", "stepUp3", "rest", "pillars", "stepDown3", "gap7", "end"]),
+  S("Escalones", 1, "ember", "La ciudad sube. Mirá arriba: no todo está en el camino.", ["start", "escalinata", "saltoEscalon", "rest", "torreEscalones", "cornisas", "end"]),
   2,
-  S("Grietas", 1, "moss", "Entre dos paredes, saltá de una a otra para subir.", ["start", "gap7", "wall7", "rest", "shaftUp", "gap11", "pillars", "end"]),
-  S("Vigas", 1, "ember", "Abajo y salto te deja caer de una viga.", ["start", "girders", "dropThrough", "rest", "zigzag", "gap4", "girders", "end"]),
-  S("Sótano", 1, "moss", "Todo lo que aprendiste, junto. Tomate tu tiempo.", ["start", "pillars", "gap11", "wall7", "rest", "shaftUp", "dropThrough", "zigzag", "rest", "wall9", "gap11", "end"]),
-  // Capítulo 2: Avenida
+  S("Grietas", 1, "moss", "Para bajar, deslizate por la pared. Para subir, rebotá entre dos.", ["start", "zanja", "grieta", "rest", "chimeneaDoble", "caida", "shaftUp", "end"]),
+  S("Vigas", 1, "ember", "Las vigas se atraviesan desde abajo. Abajo y salto te deja caer.", ["start", "andamio", "bajada", "rest", "girders", "torreVigas", "zigzag", "end"]),
+  S("Sótano", 1, "moss", "Techos bajos: saltos cortos y precisos.", ["start", "sotanoEntrada", "pasilloBajo", "rest", "dropThrough", "sotanoSalida", "rest", "wall9", "cornisas", "end"]),
+  // Capítulo 2: Avenida. Cables, chapas y resortes a cielo abierto.
   4,
   3,
-  S("Resortes", 2, "spark", "Los resortes viejos todavía saltan. Pisalos.", ["start", "springUp", "cablePit", "rest", "springPit", "flat", "springUp", "end"]),
-  S("Rebote largo", 2, "spark", "Corré antes de pisar el resorte para llegar más lejos.", ["start", "cableField", "springChain", "rest", "springPit", "tangleCeiling", "end"]),
-  S("Semáforos", 2, "spark", "Las chapas tienen su ritmo. Esperá el momento.", ["start", "moverX", "cablePit", "rest", "moverY", "moverX", "cableSteps", "end"]),
-  S("Tendido", 2, "rose", "Los cables cuelgan de las paredes. Deslizate con cuidado.", ["start", "cableSteps", "slideTangle", "rest", "shaftTangle", "gap11Cables", "tangleCeiling", "end"]),
-  S("Avenida", 2, "spark", "La avenida entera. Cada farol es un respiro.", ["start", "cableField", "moverChain", "rest", "springCeiling", "slideTangle", "shaftTangle", "rest", "springChain", "moverY", "gap11Cables", "end"]),
-  // Capítulo 3: Subte
+  S("Resortes", 2, "spark", "Los resortes viejos todavía saltan. Después del rebote te queda el doble salto.", ["start", "resorteMuro", "resorteIsla", "rest", "resorteTecho", "springChain", "end"]),
+  S("Rebote largo", 2, "spark", "Corré antes de pisar el resorte para llegar más lejos.", ["start", "rebotesCalle", "rest", "reboteSubida", "reboteMaranas", "end"]),
+  S("Semáforos", 2, "spark", "Las chapas tienen su ritmo. Esperá el momento justo.", ["start", "chapaSola", "chapasDesfasadas", "rest", "ascensor", "moverY", "end"]),
+  S("Tendido", 2, "rose", "Las marañas cuelgan de las paredes. Elegí dónde apoyarte.", ["start", "paredCables", "bajadaCables", "rest", "posteMaranas", "slideTangle", "cableSteps", "end"]),
+  S("Avenida", 2, "spark", "La avenida entera. Cada farol es un respiro.", ["start", "avenidaA", "resorteIsla", "rest", "avenidaB", "posteMaranas", "rest", "springCeiling", "end"]),
+  // Capítulo 3: Subte. Estallido, recargas y losas, casi todo bajo techo.
   5,
-  S("Recargas", 3, "rose", "Las esferas de luz te devuelven el estallido en el aire.", ["start", "dashGap", "orbGap", "rest", "orbClimb", "dashUp", "end"]),
-  S("Andén", 3, "rose", "Las losas se desmoronan si te quedás arriba. Seguí.", ["start", "crumbleBridge", "crumbleStairs", "rest", "cablePit", "crumbleBridge", "end"]),
-  S("Túnel", 3, "spark", "Bajo el techo de cables, el estallido va derecho.", ["start", "dashCables", "orbWall", "rest", "crumbleDash", "orbGap", "end"]),
-  S("Vías", 3, "rose", "Losas, chapas y cables. Mirá antes de saltar.", ["start", "dashGap", "crumbleWall", "rest", "dashCables", "moverX", "crumbleStairs", "end"]),
-  S("Derrumbe", 3, "rose", "Todo se cae. Subí rápido.", ["start", "crumbleStairs", "shaftTangle", "rest", "crumbleDash", "crumbleWall", "orbClimb", "end"]),
-  S("Subte", 3, "spark", "El último andén antes del invernadero.", ["start", "orbChain", "crumbleBridge", "rest", "dashUp", "dashCables", "orbWall", "rest", "crumbleDash", "springCeiling", "orbGap", "end"]),
-  // Capítulo 4: Invernadero
+  S("Recargas", 3, "rose", "Las esferas de luz te devuelven el estallido y el salto en el aire.", ["start", "recargaUna", "recargaAlta", "rest", "recargaZigzag", "orbChain", "end"]),
+  S("Andén", 3, "rose", "Las losas se desmoronan si te quedás arriba. No frenes.", ["start", "andenLosas", "andenEscalera", "rest", "andenTecho", "crumbleStairs", "end"]),
+  S("Túnel", 3, "spark", "Bajo el techo de cables, el estallido va derecho.", ["start", "tunelRecto", "tunelSube", "rest", "tunelOrbes", "dashCables", "end"]),
+  S("Vías", 3, "rose", "Losas y chapas. Mirá el ritmo antes de saltar.", ["start", "viasChapa", "viasCruce", "rest", "crumbleDash", "chapasDesfasadas", "end"]),
+  S("Derrumbe", 3, "rose", "Todo se cae y el camino es hacia arriba. Subí rápido.", ["start", "derrumbeTorre", "derrumbeOrbes", "rest", "crumbleWall", "crumbleBridge", "orbClimb", "end"]),
+  S("Subte", 3, "spark", "La última estación antes del invernadero.", ["start", "subteA", "recargaZigzag", "rest", "subteB", "tunelOrbes", "rest", "andenTecho", "viasCruce", "end"]),
+  // Capítulo 4: Invernadero. Cristales que piden luz y hollín que la teme.
   6,
-  S("Hollín", 4, "moss", "El hollín es sólido en la oscuridad. Saltá cerca para abrirlo. Caminando no se abre.", ["start", "curtainWall", "curtainFloor", "rest", "curtainMaze", "flat", "end"]),
-  S("Vitrales", 4, "spark", "Los cristales lejanos necesitan un estallido para encenderse.", ["start", "crystalBridge", "crystalStairs", "rest", "crystalDash", "dashGap", "end"]),
-  S("Raíces", 4, "moss", "Sobre el hollín, no saltes: tu luz lo abre bajo tus pies.", ["start", "curtainWall", "shaftTangle", "rest", "hollinPit", "curtainMaze", "end"]),
-  S("Penumbra", 4, "moss", "Cristales que necesitan luz y hollín que la odia.", ["start", "crystalDash", "hollinPit", "rest", "orbGap", "curtainFloor", "crystalStairs", "end"]),
-  S("Brotes", 4, "moss", "Resortes, cristales y hollín: todo crece junto.", ["start", "sproutSprings", "crystalBridge", "rest", "springPit", "curtainWall", "sproutSprings", "end"]),
-  S("Invernadero", 4, "moss", "El invernadero roto. Respirá en cada farol.", ["start", "crystalStairs", "curtainMaze", "rest", "hollinPit", "orbChain", "rest", "crystalDash", "sproutSprings", "crumbleWall", "curtainFloor", "end"]),
-  // Capítulo 5: Ascenso
-  S("Ventilación", 5, "ember", "Las corrientes de aire te suben. Dejate llevar.", ["start", "updraftPit", "flat", "chimney", "rest", "updraftChain", "end"]),
-  S("Corriente", 5, "spark", "El viento empuja de costado. A favor volás, en contra estallá.", ["start", "windHelp", "rest", "windAgainst", "windCables", "end"]),
-  S("Chimenea", 5, "ember", "Arriba se siente un aire distinto.", ["start", "chimney", "shaftTangle", "rest", "updraftChain", "finalClimb", "end"]),
-  S("Tormenta", 5, "rose", "Viento, losas y cables. La ciudad no te la hace fácil.", ["start", "windCables", "crumbleDash", "rest", "windAgainst", "crumbleBridge", "updraftPit", "end"]),
-  S("Grúa", 5, "spark", "Las grúas todavía se mueven solas.", ["start", "moverChain", "windHelp", "rest", "orbChain", "finalClimb", "end"]),
-  S("Último tramo", 5, "ember", "Todo lo que sabés, una última vez. El sol está cerca.", ["start", "updraftChain", "crystalDash", "rest", "windCables", "hollinPit", "springCeiling", "rest", "orbChain", "chimney", "finalClimb", "dashUp", "end"]),
+  S("Hollín", 4, "moss", "El hollín es sólido en la oscuridad. Saltá cerca para abrirlo. Caminando no se abre.", ["start", "hollinPuerta", "hollinEscalera", "rest", "hollinTecho", "curtainWall", "curtainMaze", "end"]),
+  S("Vitrales", 4, "spark", "Los cristales lejanos necesitan un estallido para encenderse.", ["start", "vitralPuente", "vitralTorre", "rest", "vitralLejos", "crystalDash", "end"]),
+  S("Raíces", 4, "moss", "Sobre el hollín no saltes: tu luz lo abre bajo tus pies. O sí, si querés bajar.", ["start", "raicesPiso", "raicesSotano", "rest", "hollinPit", "curtainWall", "curtainFloor", "end"]),
+  S("Penumbra", 4, "moss", "Cristales que necesitan luz y hollín que se abre con ella.", ["start", "penumbraA", "rest", "penumbraB", "crystalStairs", "hollinEscalera", "end"]),
+  S("Brotes", 4, "moss", "Resortes entre cristales y hollín. Todo crece junto.", ["start", "brotesA", "sproutSprings", "rest", "brotesB", "resorteTecho", "end"]),
+  S("Invernadero", 4, "moss", "El invernadero roto. Respirá en cada farol.", ["start", "vitralTorre", "hollinTecho", "rest", "penumbraA", "brotesB", "rest", "raicesSotano", "vitralLejos", "end"]),
+  // Capítulo 5: Ascenso. El aire empuja hacia la superficie.
+  S("Ventilación", 5, "ember", "Las corrientes de aire te suben. Dejate llevar.", ["start", "ventilaUna", "ventilaHueco", "rest", "updraftPit", "updraftChain", "end"]),
+  S("Corriente", 5, "spark", "El viento empuja de costado. A favor volás, en contra estallá.", ["start", "vientoAFavor", "rest", "vientoEnContra", "vientoCruzado", "windHelp", "end"]),
+  S("Chimenea", 5, "ember", "Arriba se siente un aire distinto. No pares de subir.", ["start", "chimeneaAlta", "rest", "chimeneaParedes", "shaftTangle", "chimney", "updraftChain", "end"]),
+  S("Tormenta", 5, "rose", "Viento, losas y cables. La ciudad no te la hace fácil.", ["start", "tormentaLosas", "tormentaSube", "rest", "windCables", "crumbleBridge", "windAgainst", "end"]),
+  S("Grúa", 5, "spark", "Las grúas todavía se mueven solas, y el viento las empuja.", ["start", "gruaViento", "gruaAlta", "rest", "moverChain", "vientoCruzado", "end"]),
+  S("Último tramo", 5, "ember", "Todo lo que sabés, una última vez. El sol está cerca.", ["start", "ultimoA", "rest", "ultimoB", "chimeneaParedes", "rest", "tormentaSube", "gruaAlta", "rest", "finalClimb", "end"]),
   7,
 ];
 
