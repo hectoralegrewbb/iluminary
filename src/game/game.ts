@@ -856,6 +856,10 @@ export function startGame(screen: HTMLCanvasElement) {
   resize();
   const direct = Number(new URLSearchParams(location.search).get("nivel"));
   if (direct >= 1 && direct <= LEVELS.length) loadLevel(direct - 1);
+  if (new URLSearchParams(location.search).has("final")) {
+    storyT = 0;
+    mode = "ending";
+  }
   snapCamera();
   window.addEventListener("resize", resize);
   document.addEventListener("visibilitychange", onVisibility);
