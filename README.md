@@ -1,6 +1,6 @@
 # Iluminary
 
-Plataformas en pixel art en un mapa a oscuras. La luz no es un farol: nace de cada paso, salto y golpe. Tu brasa se apaga si te quedás quieto.
+Plataformas cozy en pixel art. La guerra terminó hace tanto que nadie recuerda quién ganó, y la ciudad quedó tapada por sus escombros. Un pequeño robot se enciende en la oscuridad: cada paso, salto y estallido ilumina el camino y despierta la vida que sobrevivió (plantas, hongos, ratones, caracoles, polillas). Al final, si cruzás toda la destrucción, el sol todavía brilla.
 
 ## Probarlo
 
@@ -22,10 +22,15 @@ Build estático: `npm run build` (sale en `dist/`). `npm run build:docs` deja un
 
 ## Mecánicas
 
-- **Brasa:** se carga moviéndote y baja si te quedás quieto. Si se apaga, volvés al último cristal.
-- **Cristales de luz:** solo son sólidos mientras luz viva (pasos, saltos, estallidos) los toca.
-- **Chispas:** tres por nivel. Recargan la brasa y quedan guardadas.
+- **Luz del robot:** se carga moviéndote y baja si te quedás quieto. Si se apaga, el robot se reinicia en el último farol.
+- **Vida escondida:** despierta cuando la iluminás y sigue brillando. Cada nivel cuenta cuánta descubriste.
+- **Luciérnagas:** tres por nivel. Cuando las encontrás te siguen, suman luz y mantienen encendidos los cristales.
+- **Cristales de luz:** solo son sólidos mientras luz viva (pasos, saltos, estallidos, luciérnagas) los toca.
+- **Cables pelados:** chispean y te reinician en el último farol.
+- **Ocho niveles:** el último, Superficie, sube hacia la luz del sol.
+
+Para probar: `?nivel=N` abre un nivel, `?final` muestra el final, `?tactil` fuerza los controles táctiles.
 
 ## Código
 
-`src/game/`: `game.ts` (estados y bucle), `player.ts` (física), `stage.ts` (nivel vivo), `levels.ts` (mapas en tiles), `lighting.ts` (luz en bandas con tramado), `render.ts`, `terrain.ts`, `sprites.ts`, `font.ts`, `ui.ts`, `input.ts`, `fx.ts`, `audio.ts`, `save.ts`, `palette.ts`.
+`src/game/`: `game.ts` (estados y bucle), `life.ts` (vida que despierta), `story.ts` (intro y final), `player.ts` (física), `stage.ts` (nivel vivo), `levels.ts` (mapas en tiles), `lighting.ts` (luz en bandas con tramado), `render.ts`, `terrain.ts`, `sprites.ts`, `font.ts`, `ui.ts`, `input.ts`, `fx.ts`, `audio.ts`, `save.ts`, `palette.ts`.
