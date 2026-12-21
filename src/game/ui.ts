@@ -155,8 +155,8 @@ export type TouchLayout = { zones: TouchZone[]; stickArea: Rect; jump: Rect; das
 
 /** Zonas táctiles en coordenadas lógicas. Los botones son grandes y la zona de toque más aún. */
 export function touchLayout(w: number, h: number, safeBottom: number): TouchLayout {
-  const size = 26;
-  const by = h - safeBottom - size - 8;
+  const size = h > 300 ? 34 : 26;
+  const by = h - safeBottom - size - (h > 300 ? 24 : 8);
   const jump = { x: w - size - 10, y: by, w: size, h: size };
   const dash = { x: w - size * 2 - 18, y: by - 12, w: size, h: size };
   const zones: TouchZone[] = [
@@ -170,11 +170,13 @@ export function drawTouch(g: CanvasRenderingContext2D, lay: TouchLayout, stick: 
   const j = lay.jump;
   const d = lay.dash;
   g.globalAlpha = 0.75;
-  circle(g, j.x + j.w / 2, j.y + j.h / 2, 12, jumpHeld ? PAL.ember : PAL.emberDeep);
-  circle(g, j.x + j.w / 2, j.y + j.h / 2, 12, PAL.emberLight, true);
+  const jr = Math.floor(j.w / 2) - 1;
+  const dr = Math.floor(d.w / 2) - 2;
+  circle(g, j.x + j.w / 2, j.y + j.h / 2, jr, jumpHeld ? PAL.ember : PAL.emberDeep);
+  circle(g, j.x + j.w / 2, j.y + j.h / 2, jr, PAL.emberLight, true);
   drawTextCentered(g, "SALTO", j.x + j.w / 2, j.y + j.h / 2 - 2, PAL.emberHot);
-  circle(g, d.x + d.w / 2, d.y + d.h / 2, 11, dashHeld ? PAL.spark : PAL.sparkDark);
-  circle(g, d.x + d.w / 2, d.y + d.h / 2, 11, dashReady ? PAL.sparkLight : PAL.stone, true);
+  circle(g, d.x + d.w / 2, d.y + d.h / 2, dr, dashHeld ? PAL.spark : PAL.sparkDark);
+  circle(g, d.x + d.w / 2, d.y + d.h / 2, dr, dashReady ? PAL.sparkLight : PAL.stone, true);
   drawTextCentered(g, "LUZ", d.x + d.w / 2, d.y + d.h / 2 - 2, dashReady ? PAL.bone : PAL.ashDark);
   if (stick.active) {
     circle(g, stick.ox, stick.oy, 16, PAL.stone, true);
