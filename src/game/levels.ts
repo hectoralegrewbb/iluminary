@@ -44,7 +44,7 @@ const PLAN: PlanEntry[] = [
   S("Subte", 3, "spark", "El último andén antes del invernadero.", ["start", "orbChain", "crumbleBridge", "rest", "dashUp", "dashCables", "orbWall", "rest", "crumbleDash", "springCeiling", "orbGap", "end"]),
   // Capítulo 4: Invernadero
   6,
-  S("Hollín", 4, "moss", "El hollín es sólido en la oscuridad. Saltá cerca para abrirlo; caminando no se abre.", ["start", "curtainWall", "curtainFloor", "rest", "curtainMaze", "flat", "end"]),
+  S("Hollín", 4, "moss", "El hollín es sólido en la oscuridad. Saltá cerca para abrirlo. Caminando no se abre.", ["start", "curtainWall", "curtainFloor", "rest", "curtainMaze", "flat", "end"]),
   S("Vitrales", 4, "spark", "Los cristales lejanos necesitan un estallido para encenderse.", ["start", "crystalBridge", "crystalStairs", "rest", "crystalDash", "dashGap", "end"]),
   S("Raíces", 4, "moss", "Sobre el hollín, no saltes: tu luz lo abre bajo tus pies.", ["start", "curtainWall", "shaftTangle", "rest", "hollinPit", "curtainMaze", "end"]),
   S("Penumbra", 4, "moss", "Cristales que necesitan luz y hollín que la odia.", ["start", "crystalDash", "hollinPit", "rest", "orbGap", "curtainFloor", "crystalStairs", "end"]),
@@ -52,7 +52,7 @@ const PLAN: PlanEntry[] = [
   S("Invernadero", 4, "moss", "El invernadero roto. Respirá en cada farol.", ["start", "crystalStairs", "curtainMaze", "rest", "hollinPit", "orbChain", "rest", "crystalDash", "sproutSprings", "crumbleWall", "curtainFloor", "end"]),
   // Capítulo 5: Ascenso
   S("Ventilación", 5, "ember", "Las corrientes de aire te suben. Dejate llevar.", ["start", "updraftPit", "flat", "chimney", "rest", "updraftChain", "end"]),
-  S("Corriente", 5, "spark", "El viento empuja de costado. A favor, volás; en contra, estallá.", ["start", "windHelp", "rest", "windAgainst", "windCables", "end"]),
+  S("Corriente", 5, "spark", "El viento empuja de costado. A favor volás, en contra estallá.", ["start", "windHelp", "rest", "windAgainst", "windCables", "end"]),
   S("Chimenea", 5, "ember", "Arriba se siente un aire distinto.", ["start", "chimney", "shaftTangle", "rest", "updraftChain", "finalClimb", "end"]),
   S("Tormenta", 5, "rose", "Viento, losas y cables. La ciudad no te la hace fácil.", ["start", "windCables", "crumbleDash", "rest", "windAgainst", "crumbleBridge", "updraftPit", "end"]),
   S("Grúa", 5, "spark", "Las grúas todavía se mueven solas.", ["start", "moverChain", "windHelp", "rest", "orbChain", "finalClimb", "end"]),
