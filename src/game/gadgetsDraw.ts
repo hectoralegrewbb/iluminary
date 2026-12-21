@@ -1,0 +1,133 @@
+import type { Gadgets } from "@/game/gadgets";
+import { TILE } from "@/game/levelTypes";
+import type { Light } from "@/game/lighting";
+import { PAL } from "@/game/palette";
+
+/** Dibujo y luz de los elementos del mapa: resortes, recargas, losas, hollín y viento. */
+
+function px(g: CanvasRenderingContext2D, x: number, y: number, c: string, w = 1, h = 1) {
+  g.fillStyle = c;
+  g.fillRect(Math.round(x), Math.round(y), w, h);
+}
+
+function hash(x: number, y: number) {
+  let h = (x * 374761393 + y * 668265263) | 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
+}
+
+function visible(x: number, y: number, camX: number, camY: number, w: number, h: number) {
+  return x > camX - 16 && x < camX + w + 16 && y > camY - 16 && y < camY + h + 16;
+}
+
+/** Resorte: base de hierro, espiral y plato. Se aplasta cuando lo pisás. */
+export function drawSprings(g: CanvasRenderingContext2D, gd: Gadgets, camX: number, camY: number, w: number, h: number) {
+  for (const s of gd.springs) {
+    if (!visible(s.x, s.y, camX, camY, w, h)) continue;
+    const x = s.x - camX;
+    const by = s.y + TILE - camY;
+    const lift = s.squash > 0 ? Math.round(Math.sin(s.squash * 9) * 3 * s.squash) : 0;
+    const coil = Math.max(1, 3 + lift);
+    px(g, x, by - 1, PAL.metalDark, TILE, 1);
+    for (let i = 0; i < coil; i++) px(g, x + 2 + (i % 2), by - 2 - i, i % 2 ? PAL.metal : PAL.metalLight, 4, 1);
+    const top = by - 2 - coil;
+    px(g, x, top, PAL.rustLight, TILE, 1);
+    px(g, x + 1, top + 1, PAL.rust, TILE - 2, 1);
+  }
+}
+
+/** Recarga de luz: un rombo que gira. Usado, queda como contorno hasta que vuelve. */
+export function drawOrbs(g: CanvasRenderingContext2D, gd: Gadgets, camX: number, camY: number, w: number, h: number, t: number) {
+  for (const o of gd.orbs) {
+    if (!visible(o.x, o.y, camX, camY, w, h)) continue;
+    const x = Math.round(o.x - camX);
+    const y = Math.round(o.y - camY + Math.sin(t * 3 + o.x) * 1.5);
+    if (o.cool > 0) {
+      if (o.cool < 0.4 && Math.floor(t * 20) % 2) continue;
+      px(g, x, y - 3, PAL.sparkDark);
+      px(g, x - 3, y, PAL.sparkDark);
+      px(g, x + 3, y, PAL.sparkDark);
+      px(g, x, y + 3, PAL.sparkDark);
+      continue;
+    }
+    const spin = Math.floor(t * 6) % 4;
+    const half = spin === 1 || spin === 3 ? 1 : 2;
+    for (let i = -3; i <= 3; i++) {
+      const span = Math.max(0, half - Math.abs(i) + 1);
+      px(g, x - span, y + i, i === 0 ? PAL.bone : PAL.sparkLight, span * 2 + 1, 1);
+    }
+    px(g, x - 1, y - 1, PAL.bone);
+  }
+}
+
+/** Losa: hormigón agrietado que tiembla antes de caer. */
+export function drawCrumbles(g: CanvasRenderingContext2D, gd: Gadgets, camX: number, camY: number, w: number, h: number, t: number) {
+  for (const c of gd.crumbles) {
+    if (c.state === 2) continue;
+    const wx = c.tx * TILE;
+    const wy = c.ty * TILE;
+    if (!visible(wx, wy, camX, camY, w, h)) continue;
+    const shake = c.state === 1 ? Math.round(Math.sin(t * 70 + c.tx) * 1) : 0;
+    const x = wx - camX + shake;
+    const y = wy - camY;
+    px(g, x, y, PAL.stoneLight, TILE, 1);
+    px(g, x, y + 1, PAL.stone, TILE, TILE - 2);
+    px(g, x, y + TILE - 1, PAL.stoneDark, TILE, 1);
+    px(g, x + 2 + Math.floor(hash(c.tx, c.ty) * 3), y + 1, PAL.deep, 1, 3);
+    px(g, x + 3 + Math.floor(hash(c.tx, c.ty) * 3), y + 4, PAL.deep, 1, 3);
+    px(g, x, y, PAL.void, 1, TILE);
+  }
+}
+
+/** Cortina de hollín: humo espeso que se mueve. Abierta, solo deja unas motas. */
+export function drawCurtains(g: CanvasRenderingContext2D, gd: Gadgets, camX: number, camY: number, w: number, h: number, t: number) {
+  for (const c of gd.curtains) {
+    const wx = c.tx * TILE;
+    const wy = c.ty * TILE;
+    if (!visible(wx, wy, camX, camY, w, h)) continue;
+    const x = wx - camX;
+    const y = wy - camY;
+    if (c.open > 0) {
+      if (Math.floor(t * 8 + c.tx) % 3 === 0) px(g, x + Math.floor(hash(c.tx, Math.floor(t * 4)) * 8), y + Math.floor(hash(c.ty, Math.floor(t * 5)) * 8), PAL.stoneDark);
+      continue;
+    }
+    for (let j = 0; j < TILE; j++) {
+      for (let i = 0; i < TILE; i++) {
+        const n = hash(wx + i + Math.floor(t * 3), wy + j - Math.floor(t * 5));
+        px(g, x + i, y + j, n > 0.7 ? PAL.stoneDark : n > 0.35 ? PAL.night : PAL.void);
+      }
+    }
+    if (Math.floor(t * 3 + c.tx + c.ty) % 5 === 0) px(g, x + 3, y + 3, PAL.emberDeep);
+  }
+}
+
+/** Corrientes de aire: rayitas de polvo que viajan. Se dibujan arriba de la oscuridad. */
+export function drawWind(g: CanvasRenderingContext2D, gd: Gadgets, camX: number, camY: number, w: number, h: number, t: number) {
+  const tx0 = Math.max(0, Math.floor(camX / TILE));
+  const tx1 = Math.min(gd.w - 1, Math.ceil((camX + w) / TILE));
+  const rows = gd.wind.length / gd.w;
+  const ty0 = Math.max(0, Math.floor(camY / TILE));
+  const ty1 = Math.min(rows - 1, Math.ceil((camY + h) / TILE));
+  for (let ty = ty0; ty <= ty1; ty++) {
+    for (let tx = tx0; tx <= tx1; tx++) {
+      const v = gd.wind[ty * gd.w + tx];
+      if (!v) continue;
+      const seed = hash(tx, ty);
+      if (seed > 0.45) continue;
+      const k = (t * 1.6 + seed * 7) % 1;
+      const x = tx * TILE - camX;
+      const y = ty * TILE - camY;
+      const color = seed < 0.12 ? PAL.ash : PAL.ashDark;
+      if (v === 1) px(g, x + Math.floor(seed * 8), y + TILE - k * TILE * 2, color, 1, 2);
+      else if (v === 2) px(g, x + TILE - k * TILE * 2, y + Math.floor(seed * 8), color, 3, 1);
+      else px(g, x + k * TILE * 2, y + Math.floor(seed * 8), color, 3, 1);
+    }
+  }
+}
+
+export function gadgetLights(gd: Gadgets, t: number): Light[] {
+  const out: Light[] = [];
+  for (const o of gd.orbs) if (o.cool <= 0) out.push({ x: o.x, y: o.y, r: 20 + Math.sin(t * 4 + o.x) * 2, a: 0.7, tint: "spark" });
+  for (const s of gd.springs) out.push({ x: s.x + 4, y: s.y + 4, r: 12 + s.squash * 20, a: 0.45, tint: "ember" });
+  return out;
+}

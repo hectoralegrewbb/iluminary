@@ -18,6 +18,10 @@ export type Sfx = {
   low: () => void;
   ui: () => void;
   bloom: () => void;
+  spring: () => void;
+  orb: () => void;
+  crumble: (fall: boolean) => void;
+  curtain: () => void;
 };
 
 export function createAudio(): Sfx {
@@ -201,6 +205,25 @@ export function createAudio(): Sfx {
     bloom() {
       const notes = [587.3, 659.3, 784, 880, 1046.5, 1174.7];
       tone(notes[Math.floor(Math.random() * notes.length)], 0.35, "triangle", 0.035);
+    },
+    spring() {
+      tone(160, 0.22, "square", 0.05, 700);
+      tone(420, 0.18, "triangle", 0.05, 500);
+    },
+    orb() {
+      tone(988, 0.08, "triangle", 0.06);
+      window.setTimeout(() => tone(1319, 0.14, "triangle", 0.05), 50);
+      noise(0.06, 0.05, 2400);
+    },
+    crumble(fall) {
+      if (fall) {
+        noise(0.22, 0.14, 160);
+        tone(70, 0.2, "sine", 0.08, -20);
+      } else noise(0.12, 0.06, 600);
+    },
+    curtain() {
+      noise(0.3, 0.07, 1400);
+      tone(330, 0.25, "sine", 0.03, 220);
     },
   };
 }

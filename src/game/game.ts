@@ -2,7 +2,10 @@ import { createAudio } from "@/game/audio";
 import { drawTextCentered, textWidth, drawText } from "@/game/font";
 import { createFx } from "@/game/fx";
 import { createInput } from "@/game/input";
-import { LEVELS, T_SPIKE, T_THORN, TILE, cellAt } from "@/game/levels";
+import { drawCrumbles, drawCurtains, drawOrbs, drawSprings, drawWind, gadgetLights } from "@/game/gadgetsDraw";
+import { resetGadgets, stepGadgets, windFor } from "@/game/gadgets";
+import { gadgetFeedback, strongLight } from "@/game/gadgetsPlay";
+import { CHAPTERS, LEVELS, T_SPIKE, T_THORN, TILE, cellAt } from "@/game/levels";
 import { createLighting, type Light } from "@/game/lighting";
 import { PAL } from "@/game/palette";
 import { HERO_H, HERO_SPEED, HERO_W, createPlayer, stepPlayer, type PhysEvent, type Player } from "@/game/player";
@@ -51,6 +54,8 @@ export function startGame(screen: HTMLCanvasElement) {
   let mode: Mode = "title";
   let optionsBack: Mode = "title";
   let sel = 0;
+  let levelsChapter = -1;
+  let chapterCard = false;
   let hits: Hit[] = [];
   let pauseRect: Rect | null = null;
   let t = 0;
@@ -122,7 +127,8 @@ export function startGame(screen: HTMLCanvasElement) {
     lifeFound = 0;
     levelTime = 0;
     hintT = 5;
-    introT = 1.6;
+    chapterCard = index === 0 || LEVELS[index - 1].chapter !== stage.def.chapter;
+    introT = chapterCard ? 2.6 : 1.6;
     fx.clear();
     ghosts.length = 0;
     placeHero();
@@ -136,6 +142,7 @@ export function startGame(screen: HTMLCanvasElement) {
     stillT = 0;
     armed = false;
     iris = 0;
+    resetGadgets(stage.gadgets, stage.grid);
     fx.flash(spawn.x, spawn.y - 8, 70, 0.9, "gold");
     fx.burst(spawn.x, spawn.y - 6, PAL.gold, 10, 50, 40);
   }
@@ -202,6 +209,7 @@ export function startGame(screen: HTMLCanvasElement) {
     for (const m of stage.movers) lights.push({ x: m.x + m.w / 2, y: m.y + 3, r: 22, a: 0.45, tint: "spark" });
     for (const s of stage.sparks) lights.push({ x: s.x, y: s.y, r: s.taken ? 20 : 14 + Math.sin(t * 5 + s.bob) * 3, a: s.taken ? 0.7 : 0.6, tint: "life" });
     lights.push(...lifeLights(stage.life, t));
+    lights.push(...gadgetLights(stage.gadgets, t));
     lights.push(...draw.cableLights(stage, t, cam.x, cam.y, W, VH));
     for (const c of stage.crystals) if (c.energy > 0) lights.push({ x: c.x + c.w / 2, y: c.y + 2, r: 24, a: Math.min(1, c.energy * 2) * 0.6, tint: "spark" });
     return lights.concat(fx.lights());
@@ -356,9 +364,11 @@ export function startGame(screen: HTMLCanvasElement) {
     }
     levelTime += dt;
 
+    const wind = windFor(stage.gadgets, stage.grid, player);
     const events = stepPlayer(
       player,
       {
+        ...wind,
         moveX: input.moveX(),
         up: input.held("up"),
         down: input.held("down"),
@@ -371,6 +381,18 @@ export function startGame(screen: HTMLCanvasElement) {
       dt,
     );
     events.forEach(onEvent);
+    const heard = new Set<string>();
+    for (const e of stepGadgets(stage.gadgets, stage.grid, player, dt, strongLight(fx), true)) {
+      if (heard.has(e.type) && e.type !== "spring" && e.type !== "orb") continue;
+      heard.add(e.type);
+      gadgetFeedback(e, fx, audio);
+      if (e.type === "spring" || e.type === "orb") {
+        brasa = Math.min(1, brasa + 0.12);
+        look.sx = 0.7;
+        look.sy = 1.35;
+      }
+    }
+    if (wind.windUp && Math.random() < 0.3) fx.puff(player.x + HERO_W / 2, player.y + HERO_H, PAL.ash, 1, 20, 40);
     look.dashing = player.dashT > 0;
     look.sx += (1 - look.sx) * Math.min(1, dt * 12);
     look.sy += (1 - look.sy) * Math.min(1, dt * 12);
@@ -534,15 +556,27 @@ export function startGame(screen: HTMLCanvasElement) {
           { label: "Opciones", run: () => openOptions("title") },
         ];
       }
-      case "levels":
+      case "levels": {
+        if (levelsChapter < 0) {
+          return [
+            ...CHAPTERS.map((name, c) => {
+              const ids = LEVELS.map((l, i) => (l.chapter === c + 1 ? i : -1)).filter((i) => i >= 0);
+              const done = ids.filter((i) => save.levels[i].bestAttempts !== null).length;
+              return { label: `${c + 1} ${name}`, value: `${done}/${ids.length}`, run: () => { levelsChapter = c; sel = 0; } };
+            }),
+            { label: "Volver", run: () => go("title") },
+          ];
+        }
+        const list = LEVELS.map((l, i) => ({ l, i })).filter(({ l }) => l.chapter === levelsChapter + 1);
         return [
-          ...LEVELS.map((l, i) => {
+          ...list.map(({ l, i }) => {
             const rec = save.levels[i];
             const best = rec.bestAttempts === null ? "nuevo" : `vida ${rec.life}  ${countBits(rec.sparks)}/3`;
             return { label: `${i + 1} ${l.name}`, value: best, run: () => loadLevel(i) };
           }),
-          { label: "Volver", run: () => go("title") },
+          { label: "Volver", run: () => { levelsChapter = -1; sel = 0; } },
         ];
+      }
       case "options":
         return [
           { label: "Sonido", value: onOff(!save.mute), run: () => { save.mute = !save.mute; audio.setMuted(save.mute); persist(); } },
@@ -577,6 +611,7 @@ export function startGame(screen: HTMLCanvasElement) {
 
   function go(next: Mode) {
     if (next === "title") stage = createStage(0, save.levels[0].sparks);
+    if (next === "levels") levelsChapter = mode !== "title" && stage.def.chapter ? stage.def.chapter - 1 : -1;
     mode = next;
     sel = 0;
     audio.ui();
@@ -623,7 +658,10 @@ export function startGame(screen: HTMLCanvasElement) {
     if (input.pressed("back")) {
       if (mode === "pause") mode = "play";
       else if (mode === "options") go(optionsBack);
-      else if (mode === "levels") go("title");
+      else if (mode === "levels" && levelsChapter >= 0) {
+        levelsChapter = -1;
+        sel = 0;
+      } else if (mode === "levels") go("title");
       return;
     }
     if (mode === "win" && winT < 0.4) return;
@@ -651,6 +689,9 @@ export function startGame(screen: HTMLCanvasElement) {
     draw.drawTerrain(view, stage);
     draw.drawMovers(view, stage);
     draw.drawCrystals(view, stage);
+    drawCrumbles(wg, stage.gadgets, view.camX, view.camY, W, VH, t);
+    drawSprings(wg, stage.gadgets, view.camX, view.camY, W, VH);
+    drawOrbs(wg, stage.gadgets, view.camX, view.camY, W, VH, t);
     draw.drawCheckpoints(view, stage);
     draw.drawPortal(view, stage);
     drawLife(wg, stage.life, sprites, view.camX, view.camY, t, W, VH);
@@ -663,6 +704,8 @@ export function startGame(screen: HTMLCanvasElement) {
     let lights = worldLights();
     if (mode === "title" || mode === "levels" || mode === "options") lights = lights.concat(titleLights(view));
     wg.drawImage(lighting.render(lights, view.camX, view.camY, dawnAmbient(view.camY)), 0, 0);
+    drawCurtains(wg, stage.gadgets, view.camX, view.camY, W, VH, t);
+    drawWind(wg, stage.gadgets, view.camX, view.camY, W, VH, t);
     draw.drawCrystalGhosts(view, stage);
     draw.drawCableSparks(view, stage);
     draw.drawMotes(view, stage.index);
@@ -775,6 +818,10 @@ export function startGame(screen: HTMLCanvasElement) {
     if (introT > 0) {
       const y = Math.round(VH * 0.36);
       if (introT > 0.15 || Math.floor(introT * 40) % 2) {
+        if (chapterCard && stage.def.chapter) {
+          drawTextCentered(g, `Capítulo ${stage.def.chapter}`, W / 2, y - 26, PAL.ash, 1, PAL.void);
+          drawTextCentered(g, CHAPTERS[stage.def.chapter - 1], W / 2, y - 18, PAL.gold, 1, PAL.void);
+        }
         drawTextCentered(g, `Nivel ${stage.index + 1}`, W / 2, y, PAL.ember, 1, PAL.void);
         drawTextCentered(g, stage.def.name, W / 2, y + 10, PAL.emberHot, 2, PAL.void);
       }
@@ -796,6 +843,7 @@ export function startGame(screen: HTMLCanvasElement) {
       return;
     }
     const titles: Record<string, string> = { levels: "Niveles", options: "Opciones", pause: "Pausa", win: "Un rincón encendido" };
+    if (mode === "levels" && levelsChapter >= 0) titles.levels = `Capítulo ${levelsChapter + 1}  ${CHAPTERS[levelsChapter]}`;
     const width = mode === "levels" ? Math.min(W - 16, 220) : 150;
     const extra = mode === "win" ? 34 : 0;
     const h = 26 + extra + items.length * 14 + 6;

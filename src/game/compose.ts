@@ -1,0 +1,163 @@
+import type { LevelDef, MoverDef, TRect } from "@/game/levelTypes";
+
+/**
+ * Arma niveles uniendo piezas dibujadas en texto. Cada pieza se apoya en el piso de la anterior:
+ * la fila de entrada es la del primer '#' en la columna izquierda y la de salida, en la derecha.
+ *
+ * Leyenda: # sólido · = viga fina · ^ cable pelado · % maraña · P inicio · F farol · G salida
+ * * luciérnaga · L cristal de luz · S resorte · O recarga de luz · C losa · H cortina de hollín
+ * ~ corriente que sube · > viento a la derecha · < viento a la izquierda · M chapa móvil
+ */
+
+export type Chunk = {
+  rows: string[];
+  /** Una entrada por cada chapa móvil (tira de M), en orden de lectura. */
+  moves?: { axis: "x" | "y"; amp: number; period: number; phase?: number }[];
+};
+
+export type LevelSpec = {
+  name: string;
+  hint: string;
+  mood: LevelDef["mood"];
+  chapter: number;
+  chunks: string[];
+};
+
+const TOP_PAD = 6;
+const BOTTOM_PAD = 3;
+
+type Placed = { chunk: Chunk; ox: number; oy: number };
+
+function firstSolidRow(rows: string[], col: number): number {
+  for (let r = 0; r < rows.length; r++) if (rows[r][col] === "#") return r;
+  throw new Error(`Pieza sin piso en la columna ${col}`);
+}
+
+function width(rows: string[]) {
+  return Math.max(...rows.map((r) => r.length));
+}
+
+/** Une las piezas y devuelve el mapa de texto completo y las chapas móviles. */
+export function composeMap(ids: string[], chunks: Record<string, Chunk>): { map: string[]; movers: MoverDef[] } {
+  const placed: Placed[] = [];
+  let x = 1;
+  let floor = 0;
+  for (const id of ids) {
+    const chunk = chunks[id];
+    if (!chunk) throw new Error(`Pieza desconocida: ${id}`);
+    const rows = chunk.rows;
+    const w = width(rows);
+    const entry = firstSolidRow(rows, 0);
+    const exit = firstSolidRow(rows, w - 1);
+    const oy = floor - entry;
+    placed.push({ chunk, ox: x, oy });
+    floor = oy + exit;
+    x += w;
+  }
+  const minY = Math.min(...placed.map((p) => p.oy)) - TOP_PAD;
+  const maxY = Math.max(...placed.map((p) => p.oy + p.chunk.rows.length)) + BOTTOM_PAD;
+  const W = x + 1;
+  const H = maxY - minY;
+  const grid: string[][] = Array.from({ length: H }, () => Array.from({ length: W }, () => "."));
+  const movers: MoverDef[] = [];
+  for (const p of placed) {
+    const rows = p.chunk.rows;
+    const w = width(rows);
+    const top = p.oy - minY;
+    let moverIdx = 0;
+    for (let r = 0; r < rows.length; r++) {
+      for (let c = 0; c < w; c++) {
+        const ch = rows[r][c] ?? ".";
+        if (ch === "M") {
+          if (c === 0 || rows[r][c - 1] !== "M") {
+            let len = 1;
+            while (rows[r][c + len] === "M") len++;
+            const mv = p.chunk.moves?.[moverIdx++] ?? { axis: "x" as const, amp: 3, period: 3 };
+            movers.push({ x: p.ox + c, y: top + r, w: len, h: 1, ...mv });
+          }
+          continue;
+        }
+        if (ch !== "." && ch !== " ") grid[top + r][p.ox + c] = ch;
+      }
+    }
+    const last = rows[rows.length - 1];
+    for (let c = 0; c < w; c++) {
+      if (last[c] !== "#") continue;
+      for (let y = top + rows.length; y < H; y++) grid[y][p.ox + c] = "#";
+    }
+  }
+  for (let y = 0; y < H; y++) {
+    grid[y][0] = "#";
+    grid[y][W - 1] = "#";
+  }
+  return { map: grid.map((r) => r.join("")), movers };
+}
+
+function runs(map: string[], ch: string): TRect[] {
+  const out: TRect[] = [];
+  map.forEach((row, y) => {
+    let x = 0;
+    while (x < row.length) {
+      if (row[x] !== ch) {
+        x++;
+        continue;
+      }
+      let len = 1;
+      while (row[x + len] === ch) len++;
+      out.push({ x, y, w: len, h: 1 });
+      x += len;
+    }
+  });
+  return out;
+}
+
+function points(map: string[], ch: string) {
+  const out: { x: number; y: number }[] = [];
+  map.forEach((row, y) => {
+    for (let x = 0; x < row.length; x++) if (row[x] === ch) out.push({ x, y });
+  });
+  return out;
+}
+
+/** Elige hasta tres luciérnagas repartidas a lo largo del nivel. */
+function pickThree<T>(list: T[]): T[] {
+  if (list.length <= 3) return list;
+  return [0, Math.floor((list.length - 1) / 2), list.length - 1].map((i) => list[i]);
+}
+
+export function composeLevel(id: number, spec: LevelSpec, chunks: Record<string, Chunk>): LevelDef {
+  const { map, movers } = composeMap(spec.chunks, chunks);
+  const feet = (ch: string) => points(map, ch).map((p) => ({ x: p.x, y: p.y + 1 }));
+  const spawn = feet("P")[0];
+  const goal = feet("G")[0];
+  if (!spawn || !goal) throw new Error(`Nivel ${spec.name} sin inicio o salida`);
+  const sparks = pickThree(points(map, "*").sort((a, b) => a.x - b.x));
+  return {
+    id,
+    name: spec.name,
+    hint: spec.hint,
+    mood: spec.mood,
+    chapter: spec.chapter,
+    w: map[0].length,
+    h: map.length,
+    spawn,
+    solids: runs(map, "#"),
+    oneways: runs(map, "="),
+    spikes: runs(map, "^"),
+    thorns: runs(map, "%"),
+    lightPlats: runs(map, "L"),
+    crumbles: runs(map, "C"),
+    curtains: runs(map, "H"),
+    winds: [
+      ...runs(map, "~").map((r) => ({ ...r, dir: "up" as const })),
+      ...runs(map, "<").map((r) => ({ ...r, dir: "left" as const })),
+      ...runs(map, ">").map((r) => ({ ...r, dir: "right" as const })),
+    ],
+    springs: points(map, "S"),
+    orbs: points(map, "O"),
+    checkpoints: feet("F"),
+    movers,
+    goal,
+    sparks,
+  };
+}

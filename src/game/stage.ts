@@ -1,5 +1,6 @@
 import { intensityAt, type Light } from "@/game/lighting";
-import { LEVELS, TILE, buildGrid, type Grid, type LevelDef } from "@/game/levels";
+import { createGadgets, type Gadgets } from "@/game/gadgets";
+import { LEVELS, TILE, buildGrid, staticGrid, type Grid, type LevelDef } from "@/game/levels";
 import { spawnLife, type Life } from "@/game/life";
 import type { Platform } from "@/game/player";
 import { bakeBackground, bakeTiles } from "@/game/terrain";
@@ -26,6 +27,7 @@ export type Stage = {
   checkpoints: Checkpoint[];
   sparks: Firefly[];
   life: Life[];
+  gadgets: Gadgets;
   goal: { x: number; y: number };
   charge: number;
   tiles: HTMLCanvasElement;
@@ -40,6 +42,7 @@ const CRYSTAL_HOLD = 0.55;
 export function createStage(index: number, takenMask: number): Stage {
   const def = LEVELS[index];
   const grid = buildGrid(def);
+  const still = staticGrid(def);
   const pxW = def.w * TILE;
   const pxH = def.h * TILE;
   const movers: Mover[] = def.movers.map((m, i) => ({
@@ -85,9 +88,10 @@ export function createStage(index: number, takenMask: number): Stage {
       bob: i * 1.7,
     })),
     goal: { x: def.goal.x * TILE + TILE / 2, y: def.goal.y * TILE - 10 },
-    life: spawnLife(def, grid),
+    life: spawnLife(def, still),
+    gadgets: createGadgets(def),
     charge: 0,
-    tiles: bakeTiles(def, grid),
+    tiles: bakeTiles(def, still),
     bgFar: bakeBackground(def, pxW, pxH, 0.35, "far"),
     bgNear: bakeBackground(def, pxW, pxH, 0.65, "near"),
     t: 0,

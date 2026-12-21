@@ -1,4 +1,4 @@
-import { T_ONEWAY, T_SOLID, TILE, cellAt, type Grid } from "@/game/levels";
+import { T_ONEWAY, T_SOLID, TILE, cellAt, type Grid } from "@/game/levelTypes";
 
 /** Física del héroe. No dibuja ni suena: devuelve eventos para que el juego los decore. */
 
@@ -32,6 +32,10 @@ export type PlayerInput = {
   jump: boolean;
   jumpPressed: boolean;
   dashPressed: boolean;
+  /** Viento lateral en px/s (empuja aunque no camines). */
+  windX?: number;
+  /** Corriente de aire que sube. */
+  windUp?: boolean;
 };
 
 export type PhysEvent =
@@ -230,6 +234,10 @@ export function stepPlayer(p: Player, inp: PlayerInput, grid: Grid, plats: Platf
     if (p.sliding) g = 500;
     p.vy = Math.min(TERMINAL, p.vy + g * dt);
     if (p.sliding && p.vy > SLIDE_MAX) p.vy = SLIDE_MAX;
+    if (inp.windUp) {
+      p.vy = Math.max(-150, p.vy - 1900 * dt);
+      p.jumps = Math.max(p.jumps, 1);
+    }
     if (!inp.jump && p.jumpCut && p.vy < 0) {
       p.vy *= 0.45;
       p.jumpCut = false;
@@ -291,8 +299,9 @@ export function stepPlayer(p: Player, inp: PlayerInput, grid: Grid, plats: Platf
   const keepRide = p.rideId;
   p.rideId = null;
 
-  const xs = Math.max(1, Math.ceil(Math.abs(p.vx * dt) / 3));
-  for (let i = 0; i < xs; i++) moveX(p, grid, (p.vx * dt) / xs);
+  const dxTotal = p.vx * dt + (inp.windX ?? 0) * dt;
+  const xs = Math.max(1, Math.ceil(Math.abs(dxTotal) / 3));
+  for (let i = 0; i < xs; i++) moveX(p, grid, dxTotal / xs);
   probeWalls(p, grid);
 
   const ys = Math.max(1, Math.ceil(Math.abs(p.vy * dt) / 3));
