@@ -22,6 +22,8 @@ export function startGame(screen: HTMLCanvasElement) {
   const sctx = screen.getContext("2d")!;
   const scene = document.createElement("canvas");
   const g = scene.getContext("2d")!;
+  const worldC = document.createElement("canvas");
+  const wg = worldC.getContext("2d")!;
   const sprites = buildSprites();
   const lighting = createLighting();
   const fx = createFx();
@@ -33,6 +35,9 @@ export function startGame(screen: HTMLCanvasElement) {
 
   let W = 320;
   let H = 180;
+  /** Alto de la vista del mundo y su posición: en vertical el mundo va arriba y los controles abajo. */
+  let VH = 180;
+  let VY = 0;
   let scale = 1;
   let offX = 0;
   let offY = 0;
@@ -96,7 +101,11 @@ export function startGame(screen: HTMLCanvasElement) {
     offY = Math.floor((ch - H * scale) / 2);
     scene.width = W;
     scene.height = H;
-    lighting.resize(W, H);
+    VH = portrait ? Math.min(H, Math.round(W * 1.05)) : H;
+    VY = portrait ? Math.max(0, Math.floor((H - VH) * 0.3)) : 0;
+    worldC.width = W;
+    worldC.height = VH;
+    lighting.resize(W, VH);
     sctx.imageSmoothingEnabled = false;
   }
 
@@ -136,9 +145,9 @@ export function startGame(screen: HTMLCanvasElement) {
     const lookX = player.facing * 26 + player.vx * 0.12;
     const lookY = player.vy > 120 ? 30 : 0;
     let x = player.x + HERO_W / 2 + lookX - W / 2;
-    let y = player.y + HERO_H / 2 + lookY - H * 0.55;
+    let y = player.y + HERO_H / 2 + lookY - VH * 0.55;
     x = stage.pxW <= W ? (stage.pxW - W) / 2 : Math.max(0, Math.min(stage.pxW - W, x));
-    y = stage.pxH <= H ? (stage.pxH - H) / 2 : Math.max(0, Math.min(stage.pxH - H, y));
+    y = stage.pxH <= VH ? (stage.pxH - VH) / 2 : Math.max(0, Math.min(stage.pxH - VH, y));
     return { x, y };
   }
 
@@ -578,7 +587,7 @@ export function startGame(screen: HTMLCanvasElement) {
 
   function renderWorld(withHero: boolean) {
     const sh = fx.offset();
-    const view: draw.View = { g, w: W, h: H, camX: Math.round(cam.x) + sh.x, camY: Math.round(cam.y) + sh.y, t, sprites };
+    const view: draw.View = { g: wg, w: W, h: VH, camX: Math.round(cam.x) + sh.x, camY: Math.round(cam.y) + sh.y, t, sprites };
     draw.drawBackground(view, stage);
     draw.drawTerrain(view, stage);
     draw.drawMovers(view, stage);
@@ -593,14 +602,14 @@ export function startGame(screen: HTMLCanvasElement) {
     draw.drawParticles(view, fx);
     let lights = worldLights();
     if (mode === "title" || mode === "levels" || mode === "options") lights = lights.concat(titleLights(view));
-    g.drawImage(lighting.render(lights, view.camX, view.camY, 0), 0, 0);
+    wg.drawImage(lighting.render(lights, view.camX, view.camY, 0), 0, 0);
     draw.drawCrystalGhosts(view, stage);
     draw.drawMotes(view, stage.index);
   }
 
   function titleLights(view: draw.View): Light[] {
     const x = view.camX + W / 2 + Math.sin(titleCamT * 0.7) * W * 0.35;
-    const y = view.camY + H * 0.62 + Math.sin(titleCamT * 1.9) * 14;
+    const y = view.camY + VH * 0.62 + Math.sin(titleCamT * 1.9) * 14;
     if (Math.random() < 0.08) fx.puff(x, y, PAL.emberLight, 1, 8, 10);
     return [
       { x, y, r: 60, a: 0.95, tint: "ember" },
@@ -612,24 +621,27 @@ export function startGame(screen: HTMLCanvasElement) {
     if (iris >= 1) return;
     const cx = Math.round(player.x + HERO_W / 2 - cam.x);
     const cy = Math.round(player.y + HERO_H / 2 - cam.y);
-    const r = Math.max(0, Math.floor((iris * Math.max(W, H) * 1.2) / 4) * 4);
-    g.fillStyle = PAL.void;
-    for (let y = 0; y < H; y += 2) {
+    const r = Math.max(0, Math.floor((iris * Math.max(W, VH) * 1.2) / 4) * 4);
+    wg.fillStyle = PAL.void;
+    for (let y = 0; y < VH; y += 2) {
       const dy = y - cy;
       if (Math.abs(dy) >= r) {
-        g.fillRect(0, y, W, 2);
+        wg.fillRect(0, y, W, 2);
         continue;
       }
       const half = Math.floor(Math.sqrt(r * r - dy * dy) / 2) * 2;
-      g.fillRect(0, y, Math.max(0, cx - half), 2);
-      g.fillRect(cx + half, y, W, 2);
+      wg.fillRect(0, y, Math.max(0, cx - half), 2);
+      wg.fillRect(cx + half, y, W, 2);
     }
   }
 
   function render() {
     g.imageSmoothingEnabled = false;
+    wg.imageSmoothingEnabled = false;
     pauseRect = null;
     hits = [];
+    g.fillStyle = PAL.void;
+    g.fillRect(0, 0, W, H);
     const playing = mode === "play" || mode === "pause" || mode === "win";
     if (playing) {
       if (mode === "play") {
@@ -639,11 +651,13 @@ export function startGame(screen: HTMLCanvasElement) {
       }
       renderWorld(true);
       drawIris();
+      placeWorld();
       if (mode === "play") renderPlayUi();
     } else {
       cam.x = Math.max(0, Math.min(stage.pxW - W, (Math.sin(titleCamT * 0.05) * 0.5 + 0.5) * (stage.pxW - W)));
-      cam.y = Math.max(0, stage.pxH - H);
+      cam.y = Math.max(0, stage.pxH - VH);
       renderWorld(false);
+      placeWorld();
     }
     renderMenus();
     const touch = isTouch();
@@ -659,8 +673,19 @@ export function startGame(screen: HTMLCanvasElement) {
     sctx.drawImage(scene, offX, offY, W * scale, H * scale);
   }
 
+  function placeWorld() {
+    g.drawImage(worldC, 0, VY);
+    if (VY > 0) {
+      g.fillStyle = PAL.stoneDark;
+      g.fillRect(0, VY - 1, W, 1);
+      g.fillRect(0, VY + VH, W, 1);
+    }
+  }
+
   function renderPlayUi() {
-    pauseRect = drawHud(g, W, {
+    g.save();
+    g.translate(0, VY);
+    const pr = drawHud(g, W, {
       level: stage.index + 1,
       total: LEVELS.length,
       name: stage.def.name,
@@ -670,14 +695,16 @@ export function startGame(screen: HTMLCanvasElement) {
       sparks: stage.sparks.map((s) => s.taken || s.had),
       time: levelTime,
     }, t);
+    pauseRect = { ...pr, y: pr.y + VY };
     if (introT > 0) {
-      const y = Math.round(H * 0.36);
+      const y = Math.round(VH * 0.36);
       if (introT > 0.15 || Math.floor(introT * 40) % 2) {
         drawTextCentered(g, `Nivel ${stage.index + 1}`, W / 2, y, PAL.ember, 1, PAL.void);
         drawTextCentered(g, stage.def.name, W / 2, y + 10, PAL.emberHot, 2, PAL.void);
       }
     } else if (hintT > 0) drawHint(g, W, stage.def.hint, Math.min(1, hintT));
-    if (deathT > 0 && deathMsg) drawTextCentered(g, deathMsg, W / 2, Math.round(H * 0.42), PAL.rose, 1, PAL.void);
+    if (deathT > 0 && deathMsg) drawTextCentered(g, deathMsg, W / 2, Math.round(VH * 0.42), PAL.rose, 1, PAL.void);
+    g.restore();
   }
 
   function renderMenus() {
