@@ -1,0 +1,56 @@
+/** Progreso guardado en este navegador. */
+
+const KEY = "iluminary-pixel-v1";
+
+export type LevelRecord = { bestAttempts: number | null; bestTime: number | null; sparks: number };
+
+export type SaveData = {
+  levels: LevelRecord[];
+  unlocked: number;
+  mute: boolean;
+  shake: boolean;
+  haptics: boolean;
+};
+
+export function loadSave(count: number): SaveData {
+  const empty: SaveData = {
+    levels: Array.from({ length: count }, () => ({ bestAttempts: null, bestTime: null, sparks: 0 })),
+    unlocked: 1,
+    mute: false,
+    shake: !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches,
+    haptics: true,
+  };
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return empty;
+    const p = JSON.parse(raw) as Partial<SaveData>;
+    for (let i = 0; i < count; i++) {
+      const l = p.levels?.[i];
+      if (!l) continue;
+      empty.levels[i] = {
+        bestAttempts: typeof l.bestAttempts === "number" ? l.bestAttempts : null,
+        bestTime: typeof l.bestTime === "number" ? l.bestTime : null,
+        sparks: typeof l.sparks === "number" ? l.sparks & 7 : 0,
+      };
+    }
+    empty.unlocked = Math.max(1, Math.min(count, Number(p.unlocked) || 1));
+    empty.mute = p.mute === true;
+    empty.shake = p.shake !== false && empty.shake;
+    empty.haptics = p.haptics !== false;
+    return empty;
+  } catch {
+    return empty;
+  }
+}
+
+export function storeSave(data: SaveData) {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(data));
+  } catch {
+    /* modo privado o sin espacio: el juego sigue sin guardar */
+  }
+}
+
+export function countBits(n: number) {
+  return (n & 1) + ((n >> 1) & 1) + ((n >> 2) & 1);
+}

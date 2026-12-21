@@ -1,150 +1,304 @@
-export const PLAYER_W = 18;
-export const PLAYER_H = 34;
+/**
+ * Niveles en unidades de tile (8 px). Cada rect es { x, y, w, h } en tiles.
+ * Pinchos: fila de púas que miran hacia arriba. Zarzas: bloque que mata por todos lados.
+ * Las posiciones de checkpoint, meta y spawn son "pies": columna y fila del piso que pisan.
+ */
 
-export type Rect = { x: number; y: number; w: number; h: number };
+export const TILE = 8;
 
-export type MoverDef = Rect & {
-  axis: "x" | "y";
-  amp: number;
-  period: number;
-  phase?: number;
-};
+export const T_EMPTY = 0;
+export const T_SOLID = 1;
+export const T_ONEWAY = 2;
+export const T_SPIKE = 3;
+export const T_THORN = 4;
+
+export type TRect = { x: number; y: number; w: number; h: number };
+export type Feet = { x: number; y: number };
+
+export type MoverDef = TRect & { axis: "x" | "y"; amp: number; period: number; phase?: number };
 
 export type LevelDef = {
   id: number;
   name: string;
   hint: string;
+  /** Acento del fondo: cambia el color de las ruinas lejanas. */
+  mood: "ember" | "spark" | "moss" | "rose";
   w: number;
   h: number;
-  /** Feet position on solid ground. */
-  spawn: { x: number; y: number };
-  solids: Rect[];
-  oneways: Rect[];
-  hazards: Rect[];
-  /** Crystal base sits on a surface. y is the surface. */
-  checkpoints: { x: number; y: number }[];
+  spawn: Feet;
+  solids: TRect[];
+  oneways: TRect[];
+  spikes: TRect[];
+  thorns: TRect[];
+  /** Plataformas de luz: solo son sólidas mientras una luz las toca. */
+  lightPlats?: TRect[];
+  checkpoints: Feet[];
   movers: MoverDef[];
-  /** Portal center. */
-  goal: { x: number; y: number };
+  goal: Feet;
+  /** Chispas coleccionables: centro en tiles. */
+  sparks: Feet[];
 };
 
 export const LEVELS: LevelDef[] = [
   {
     id: 1,
     name: "Primer destello",
-    hint: "Corre y salta. Cada acción enciende el mapa; si te detienes, vuelve la oscuridad.",
-    w: 1760,
-    h: 540,
-    spawn: { x: 96, y: 400 },
+    hint: "Corré y saltá. Si te quedás quieto, tu brasa se apaga.",
+    mood: "ember",
+    w: 88,
+    h: 27,
+    spawn: { x: 5, y: 20 },
     solids: [
-      { x: 0, y: 400, w: 440, h: 140 },
-      { x: 560, y: 400, w: 280, h: 140 },
-      { x: 960, y: 328, w: 220, h: 212 },
-      { x: 1300, y: 400, w: 460, h: 140 },
+      { x: 0, y: 20, w: 22, h: 7 },
+      { x: 28, y: 20, w: 14, h: 7 },
+      { x: 34, y: 15, w: 4, h: 1 },
+      { x: 48, y: 17, w: 11, h: 10 },
+      { x: 65, y: 20, w: 23, h: 7 },
+      { x: 0, y: 0, w: 1, h: 20 },
     ],
     oneways: [],
-    hazards: [],
-    checkpoints: [{ x: 1060, y: 328 }],
+    spikes: [],
+    thorns: [],
+    checkpoints: [{ x: 53, y: 17 }],
     movers: [],
-    goal: { x: 1620, y: 364 },
+    goal: { x: 82, y: 20 },
+    sparks: [
+      { x: 25, y: 15 },
+      { x: 36, y: 12 },
+      { x: 62, y: 14 },
+    ],
   },
   {
     id: 2,
     name: "Segundo aliento",
-    hint: "Hay huecos que un solo salto no cruza. Vuelve a saltar en el aire.",
-    w: 2280,
-    h: 640,
-    spawn: { x: 80, y: 460 },
+    hint: "Hay huecos que un salto no cruza. Volvé a saltar en el aire.",
+    mood: "spark",
+    w: 114,
+    h: 32,
+    spawn: { x: 4, y: 23 },
     solids: [
-      { x: 0, y: 460, w: 340, h: 180 },
-      { x: 560, y: 460, w: 260, h: 180 },
-      { x: 980, y: 300, w: 200, h: 340 },
-      { x: 1340, y: 460, w: 240, h: 180 },
-      { x: 1740, y: 380, w: 540, h: 260 },
+      { x: 0, y: 23, w: 17, h: 9 },
+      { x: 28, y: 23, w: 13, h: 9 },
+      { x: 49, y: 16, w: 10, h: 16 },
+      { x: 67, y: 23, w: 12, h: 9 },
+      { x: 87, y: 19, w: 27, h: 13 },
+      { x: 0, y: 0, w: 1, h: 23 },
     ],
-    oneways: [],
-    hazards: [],
-    checkpoints: [{ x: 680, y: 460 }],
+    oneways: [{ x: 70, y: 17, w: 6, h: 1 }],
+    spikes: [],
+    thorns: [],
+    checkpoints: [{ x: 34, y: 23 }, { x: 72, y: 23 }],
     movers: [],
-    goal: { x: 2060, y: 344 },
+    goal: { x: 106, y: 19 },
+    sparks: [
+      { x: 22, y: 16 },
+      { x: 54, y: 10 },
+      { x: 73, y: 13 },
+    ],
   },
   {
     id: 3,
     name: "Muro vivo",
-    hint: "Pégate al muro para deslizarte. Salta mientras deslizas para cruzar al otro lado.",
-    w: 300,
-    h: 1680,
-    spawn: { x: 96, y: 120 },
+    hint: "Pegate al muro para deslizarte. Saltá desde el muro para cruzar.",
+    mood: "moss",
+    w: 15,
+    h: 84,
+    spawn: { x: 4, y: 6 },
     solids: [
-      { x: 0, y: 0, w: 44, h: 1680 },
-      { x: 256, y: 0, w: 44, h: 1680 },
-      { x: 44, y: 120, w: 96, h: 22 },
-      { x: 150, y: 360, w: 106, h: 20 },
-      { x: 44, y: 620, w: 110, h: 20 },
-      { x: 146, y: 880, w: 110, h: 20 },
-      { x: 44, y: 1140, w: 110, h: 20 },
-      { x: 44, y: 1400, w: 212, h: 280 },
+      { x: 0, y: 0, w: 2, h: 84 },
+      { x: 13, y: 0, w: 2, h: 84 },
+      { x: 2, y: 6, w: 5, h: 1 },
+      { x: 8, y: 18, w: 5, h: 1 },
+      { x: 2, y: 31, w: 6, h: 1 },
+      { x: 7, y: 44, w: 6, h: 1 },
+      { x: 2, y: 57, w: 6, h: 1 },
+      { x: 2, y: 70, w: 11, h: 14 },
     ],
     oneways: [],
-    hazards: [
-      { x: 44, y: 210, w: 78, h: 26 },
-      { x: 178, y: 470, w: 78, h: 26 },
-      { x: 44, y: 740, w: 78, h: 26 },
-      { x: 178, y: 1000, w: 78, h: 26 },
-      { x: 44, y: 1260, w: 70, h: 26 },
+    spikes: [],
+    thorns: [
+      { x: 2, y: 11, w: 4, h: 1 },
+      { x: 9, y: 24, w: 4, h: 1 },
+      { x: 2, y: 37, w: 4, h: 1 },
+      { x: 9, y: 50, w: 4, h: 1 },
+      { x: 2, y: 63, w: 4, h: 1 },
     ],
-    checkpoints: [{ x: 100, y: 620 }],
+    checkpoints: [{ x: 5, y: 31 }, { x: 4, y: 57 }],
     movers: [],
-    goal: { x: 180, y: 1364 },
+    goal: { x: 9, y: 70 },
+    sparks: [
+      { x: 11, y: 14 },
+      { x: 3, y: 46 },
+      { x: 11, y: 66 },
+    ],
   },
   {
     id: 4,
     name: "Deriva",
-    hint: "Las plataformas se mueven en la oscuridad. Ilumina el salto y quédate encima.",
-    w: 2040,
-    h: 600,
-    spawn: { x: 90, y: 420 },
+    hint: "Las plataformas se mueven en la oscuridad. Quedate encima sin frenar.",
+    mood: "spark",
+    w: 102,
+    h: 30,
+    spawn: { x: 4, y: 21 },
     solids: [
-      { x: 0, y: 420, w: 300, h: 180 },
-      { x: 980, y: 420, w: 230, h: 180 },
-      { x: 1700, y: 360, w: 340, h: 240 },
+      { x: 0, y: 21, w: 15, h: 9 },
+      { x: 49, y: 21, w: 12, h: 9 },
+      { x: 85, y: 18, w: 17, h: 12 },
+      { x: 0, y: 0, w: 1, h: 21 },
     ],
     oneways: [],
-    hazards: [],
-    checkpoints: [{ x: 1090, y: 420 }],
+    spikes: [],
+    thorns: [],
+    checkpoints: [{ x: 54, y: 21 }],
     movers: [
-      { x: 390, y: 400, w: 128, h: 20, axis: "x", amp: 78, period: 3.1 },
-      { x: 700, y: 330, w: 118, h: 20, axis: "y", amp: 72, period: 2.6 },
-      { x: 1280, y: 390, w: 136, h: 20, axis: "x", amp: 110, period: 3.5, phase: 1.1 },
+      { x: 20, y: 20, w: 6, h: 1, axis: "x", amp: 4, period: 3.1 },
+      { x: 36, y: 16, w: 6, h: 1, axis: "y", amp: 4, period: 2.6 },
+      { x: 67, y: 19, w: 7, h: 1, axis: "x", amp: 5, period: 3.5, phase: 1.1 },
     ],
-    goal: { x: 1900, y: 324 },
+    goal: { x: 95, y: 18 },
+    sparks: [
+      { x: 30, y: 13 },
+      { x: 39, y: 8 },
+      { x: 79, y: 12 },
+    ],
   },
   {
     id: 5,
     name: "Espinas",
-    hint: "Las púas apagan la luz. Abajo y salto suelta las plataformas finas.",
-    w: 2360,
-    h: 640,
-    spawn: { x: 80, y: 480 },
+    hint: "Las púas apagan tu luz. Abajo y salto te deja caer de las tablas finas.",
+    mood: "rose",
+    w: 118,
+    h: 32,
+    spawn: { x: 4, y: 24 },
     solids: [
-      { x: 0, y: 480, w: 520, h: 160 },
-      { x: 760, y: 480, w: 400, h: 160 },
-      { x: 1320, y: 480, w: 1040, h: 160 },
-      { x: 1860, y: 330, w: 150, h: 18 },
-      { x: 1992, y: 330, w: 22, h: 150 },
+      { x: 0, y: 24, w: 26, h: 8 },
+      { x: 26, y: 30, w: 12, h: 2 },
+      { x: 38, y: 24, w: 20, h: 8 },
+      { x: 58, y: 30, w: 8, h: 2 },
+      { x: 66, y: 24, w: 52, h: 8 },
+      { x: 93, y: 17, w: 7, h: 1 },
+      { x: 100, y: 17, w: 1, h: 7 },
+      { x: 0, y: 0, w: 1, h: 24 },
     ],
-    oneways: [{ x: 1080, y: 340, w: 160, h: 14 }],
-    hazards: [
-      { x: 250, y: 456, w: 84, h: 24 },
-      { x: 400, y: 456, w: 72, h: 24 },
-      { x: 530, y: 568, w: 220, h: 28 },
-      { x: 900, y: 456, w: 100, h: 24 },
-      { x: 1180, y: 568, w: 130, h: 28 },
-      { x: 1500, y: 456, w: 96, h: 24 },
-      { x: 1720, y: 456, w: 110, h: 24 },
+    oneways: [
+      { x: 54, y: 17, w: 8, h: 1 },
+      { x: 84, y: 19, w: 5, h: 1 },
     ],
-    checkpoints: [{ x: 840, y: 480 }],
-    movers: [{ x: 548, y: 448, w: 128, h: 18, axis: "x", amp: 70, period: 2.9 }],
-    goal: { x: 2160, y: 444 },
+    spikes: [
+      { x: 12, y: 23, w: 4, h: 1 },
+      { x: 20, y: 23, w: 4, h: 1 },
+      { x: 26, y: 29, w: 12, h: 1 },
+      { x: 45, y: 23, w: 5, h: 1 },
+      { x: 58, y: 29, w: 8, h: 1 },
+      { x: 75, y: 23, w: 5, h: 1 },
+      { x: 86, y: 23, w: 5, h: 1 },
+    ],
+    thorns: [],
+    checkpoints: [{ x: 42, y: 24 }, { x: 70, y: 24 }],
+    movers: [{ x: 27, y: 22, w: 6, h: 1, axis: "x", amp: 3, period: 2.9 }],
+    goal: { x: 108, y: 24 },
+    sparks: [
+      { x: 18, y: 19 },
+      { x: 57, y: 14 },
+      { x: 96, y: 14 },
+    ],
+  },
+  {
+    id: 6,
+    name: "Estallido",
+    hint: "En el aire, X o el botón de luz te impulsa y enciende todo. Se recarga al pisar.",
+    mood: "ember",
+    w: 110,
+    h: 30,
+    spawn: { x: 5, y: 22 },
+    solids: [
+      { x: 0, y: 22, w: 18, h: 8 },
+      { x: 32, y: 22, w: 12, h: 8 },
+      { x: 52, y: 12, w: 10, h: 18 },
+      { x: 70, y: 22, w: 14, h: 8 },
+      { x: 84, y: 22, w: 26, h: 8 },
+      { x: 0, y: 0, w: 1, h: 22 },
+    ],
+    oneways: [],
+    spikes: [
+      { x: 18, y: 29, w: 14, h: 1 },
+      { x: 44, y: 29, w: 8, h: 1 },
+      { x: 89, y: 21, w: 6, h: 1 },
+    ],
+    thorns: [{ x: 86, y: 15, w: 12, h: 1 }],
+    checkpoints: [{ x: 38, y: 22 }, { x: 74, y: 22 }],
+    movers: [],
+    goal: { x: 104, y: 22 },
+    sparks: [
+      { x: 25, y: 14 },
+      { x: 57, y: 6 },
+      { x: 92, y: 18 },
+    ],
+  },
+  {
+    id: 7,
+    name: "Cristal",
+    hint: "Los cristales solo te sostienen si tu luz los toca. Encendelos antes de saltar.",
+    mood: "spark",
+    w: 100,
+    h: 30,
+    spawn: { x: 5, y: 22 },
+    solids: [
+      { x: 0, y: 22, w: 12, h: 8 },
+      { x: 12, y: 28, w: 36, h: 2 },
+      { x: 48, y: 22, w: 10, h: 8 },
+      { x: 58, y: 28, w: 32, h: 2 },
+      { x: 90, y: 22, w: 10, h: 8 },
+      { x: 0, y: 0, w: 1, h: 22 },
+    ],
+    oneways: [],
+    spikes: [
+      { x: 12, y: 27, w: 36, h: 1 },
+      { x: 58, y: 27, w: 32, h: 1 },
+    ],
+    thorns: [],
+    lightPlats: [
+      { x: 16, y: 20, w: 4, h: 1 },
+      { x: 24, y: 18, w: 4, h: 1 },
+      { x: 32, y: 20, w: 4, h: 1 },
+      { x: 40, y: 17, w: 4, h: 1 },
+      { x: 62, y: 18, w: 4, h: 1 },
+      { x: 72, y: 15, w: 4, h: 1 },
+      { x: 82, y: 18, w: 4, h: 1 },
+    ],
+    checkpoints: [{ x: 52, y: 22 }],
+    movers: [],
+    goal: { x: 95, y: 22 },
+    sparks: [
+      { x: 28, y: 14 },
+      { x: 53, y: 16 },
+      { x: 77, y: 11 },
+    ],
   },
 ];
+
+export type Grid = { w: number; h: number; cells: Uint8Array };
+
+export function buildGrid(def: LevelDef): Grid {
+  const cells = new Uint8Array(def.w * def.h);
+  const paint = (list: TRect[], t: number) => {
+    for (const r of list) {
+      for (let y = r.y; y < r.y + r.h; y++) {
+        for (let x = r.x; x < r.x + r.w; x++) {
+          if (x >= 0 && y >= 0 && x < def.w && y < def.h) cells[y * def.w + x] = t;
+        }
+      }
+    }
+  };
+  paint(def.solids, T_SOLID);
+  paint(def.oneways, T_ONEWAY);
+  paint(def.spikes, T_SPIKE);
+  paint(def.thorns, T_THORN);
+  return { w: def.w, h: def.h, cells };
+}
+
+export function cellAt(grid: Grid, tx: number, ty: number): number {
+  if (tx < 0 || tx >= grid.w) return T_SOLID;
+  if (ty < 0 || ty >= grid.h) return T_EMPTY;
+  return grid.cells[ty * grid.w + tx];
+}

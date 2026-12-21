@@ -1,0 +1,760 @@
+import { createAudio } from "@/game/audio";
+import { drawTextCentered, textWidth, drawText } from "@/game/font";
+import { createFx } from "@/game/fx";
+import { createInput } from "@/game/input";
+import { LEVELS, T_SPIKE, T_THORN, TILE, cellAt } from "@/game/levels";
+import { createLighting, type Light } from "@/game/lighting";
+import { PAL } from "@/game/palette";
+import { HERO_H, HERO_SPEED, HERO_W, createPlayer, stepPlayer, type PhysEvent, type Player } from "@/game/player";
+import * as draw from "@/game/render";
+import { countBits, loadSave, storeSave } from "@/game/save";
+import { buildSprites } from "@/game/sprites";
+import { GOAL_TIME, createStage, solidPlatforms, updateCrystals, updateMovers, type Stage } from "@/game/stage";
+import { drawHint, drawHud, drawMenu, drawPanel, drawTitle, drawTouch, formatTime, inRect, touchLayout, type Hit, type MenuItem, type Rect } from "@/game/ui";
+
+type Mode = "title" | "levels" | "options" | "play" | "pause" | "win";
+
+const STEP = 1 / 60;
+const BRASA_DRAIN = 1 / 3;
+const BRASA_GRACE = 0.35;
+
+export function startGame(screen: HTMLCanvasElement) {
+  const sctx = screen.getContext("2d")!;
+  const scene = document.createElement("canvas");
+  const g = scene.getContext("2d")!;
+  const sprites = buildSprites();
+  const lighting = createLighting();
+  const fx = createFx();
+  const audio = createAudio();
+  const save = loadSave(LEVELS.length);
+  fx.settings.shake = save.shake;
+  fx.settings.haptics = save.haptics;
+  audio.setMuted(save.mute);
+
+  let W = 320;
+  let H = 180;
+  let scale = 1;
+  let offX = 0;
+  let offY = 0;
+  let dpr = 1;
+
+  const input = createInput(screen, (cx, cy) => ({ x: (cx * dpr - offX) / scale, y: (cy * dpr - offY) / scale }));
+  input.onFirstGesture(() => audio.unlock());
+
+  let mode: Mode = "title";
+  let optionsBack: Mode = "title";
+  let sel = 0;
+  let hits: Hit[] = [];
+  let pauseRect: Rect | null = null;
+  let t = 0;
+
+  let stage: Stage = createStage(0, save.levels[0].sparks);
+  let player: Player = createPlayer(0, 0);
+  let brasa = 1;
+  let stillT = 0;
+  let armed = false;
+  let lowT = 0;
+  let attempts = 1;
+  let levelTime = 0;
+  let hintT = 0;
+  let deathT = 0;
+  let deathMsg = "";
+  let iris = 1;
+  let introT = 0;
+  let winT = 0;
+  let spawn = { x: 0, y: 0 };
+  let ghostT = 0;
+  let trailT = 0;
+  let blinkT = 2;
+  const ghosts: draw.Ghost[] = [];
+  const look: draw.HeroLook = { sx: 1, sy: 1, blink: false, dashing: false, flicker: false };
+  const cam = { x: 0, y: 0 };
+  let titleCamT = 0;
+
+  function persist() {
+    save.shake = fx.settings.shake;
+    save.haptics = fx.settings.haptics;
+    storeSave(save);
+  }
+
+  // ---------- Pantalla ----------
+
+  function resize() {
+    dpr = Math.min(3, window.devicePixelRatio || 1);
+    const cw = Math.floor(window.innerWidth * dpr);
+    const ch = Math.floor(window.innerHeight * dpr);
+    screen.width = cw;
+    screen.height = ch;
+    scale = Math.max(1, Math.floor(Math.min(cw / 300, ch / 170)));
+    W = Math.min(480, Math.floor(cw / scale));
+    H = Math.min(420, Math.floor(ch / scale));
+    offX = Math.floor((cw - W * scale) / 2);
+    offY = Math.floor((ch - H * scale) / 2);
+    scene.width = W;
+    scene.height = H;
+    lighting.resize(W, H);
+    sctx.imageSmoothingEnabled = false;
+  }
+
+  // ---------- Niveles ----------
+
+  function loadLevel(index: number) {
+    stage = createStage(index, save.levels[index].sparks);
+    spawn = { x: stage.def.spawn.x * TILE + TILE / 2, y: stage.def.spawn.y * TILE };
+    attempts = 1;
+    levelTime = 0;
+    hintT = 5;
+    introT = 1.6;
+    fx.clear();
+    ghosts.length = 0;
+    placeHero();
+    snapCamera();
+    mode = "play";
+  }
+
+  function placeHero() {
+    player = createPlayer(spawn.x, spawn.y);
+    brasa = 1;
+    stillT = 0;
+    armed = false;
+    iris = 0;
+    fx.flash(spawn.x, spawn.y - 8, 70, 0.9, "gold");
+    fx.burst(spawn.x, spawn.y - 6, PAL.gold, 10, 50, 40);
+  }
+
+  function snapCamera() {
+    const tgt = cameraTarget();
+    cam.x = tgt.x;
+    cam.y = tgt.y;
+  }
+
+  function cameraTarget() {
+    const lookX = player.facing * 26 + player.vx * 0.12;
+    const lookY = player.vy > 120 ? 30 : 0;
+    let x = player.x + HERO_W / 2 + lookX - W / 2;
+    let y = player.y + HERO_H / 2 + lookY - H * 0.55;
+    x = stage.pxW <= W ? (stage.pxW - W) / 2 : Math.max(0, Math.min(stage.pxW - W, x));
+    y = stage.pxH <= H ? (stage.pxH - H) / 2 : Math.max(0, Math.min(stage.pxH - H, y));
+    return { x, y };
+  }
+
+  // ---------- Juego ----------
+
+  function heroLight(): Light {
+    const motion = Math.min(1, Math.abs(player.vx) / HERO_SPEED);
+    const flick = Math.sin(t * 23) * 1.2 + Math.sin(t * 7.3) * 1.5;
+    return {
+      x: player.x + HERO_W / 2,
+      y: player.y + HERO_H * 0.55,
+      r: 20 + brasa * 36 + motion * 8 + flick,
+      a: 0.5 + brasa * 0.5,
+      tint: brasa < 0.3 ? "rose" : "ember",
+    };
+  }
+
+  function worldLights(): Light[] {
+    const lights: Light[] = [];
+    if (mode !== "title" && deathT <= 0) lights.push(heroLight());
+    for (const c of stage.checkpoints) {
+      if (c.on) lights.push({ x: c.x, y: c.y - 8, r: 40 + Math.sin(t * 3) * 2, a: 0.75, tint: "gold" });
+      else if (Math.sin(t * 2 + c.x) > 0) lights.push({ x: c.x, y: c.y - 8, r: 16, a: 0.4, tint: "gold" });
+    }
+    const pulse = Math.sin(t * 2.2) * 0.5 + 0.5;
+    lights.push({ x: stage.goal.x, y: stage.goal.y, r: 30 + pulse * 10 + (stage.charge / GOAL_TIME) * 30, a: 0.8, tint: "spark" });
+    for (const m of stage.movers) lights.push({ x: m.x + m.w / 2, y: m.y + 3, r: 22, a: 0.45, tint: "spark" });
+    for (const s of stage.sparks) if (!s.taken) lights.push({ x: s.x, y: s.y, r: 14 + Math.sin(t * 5 + s.bob) * 2, a: 0.6, tint: "ember" });
+    for (const c of stage.crystals) if (c.energy > 0) lights.push({ x: c.x + c.w / 2, y: c.y + 2, r: 24, a: Math.min(1, c.energy * 2) * 0.6, tint: "spark" });
+    return lights.concat(fx.lights());
+  }
+
+  function feet() {
+    return { x: player.x + HERO_W / 2, y: player.y + HERO_H };
+  }
+
+  function onEvent(e: PhysEvent) {
+    const f = feet();
+    const cy = player.y + HERO_H / 2;
+    switch (e.type) {
+      case "jump":
+        fx.flash(f.x, f.y - 4, 50, 0.55, "ember", 0.95);
+        fx.puff(f.x, f.y, PAL.ash, 5, 40);
+        audio.jump(false);
+        fx.haptic(8);
+        look.sx = 0.72;
+        look.sy = 1.3;
+        brasa = Math.min(1, brasa + 0.06);
+        break;
+      case "djump":
+        fx.flash(f.x, cy, 60, 0.65, "spark", 1);
+        fx.burst(f.x, f.y, PAL.sparkLight, 10, 60, 60);
+        audio.jump(true);
+        fx.haptic(12);
+        look.sx = 0.7;
+        look.sy = 1.35;
+        brasa = Math.min(1, brasa + 0.08);
+        break;
+      case "walljump": {
+        const wx = player.facing === 1 ? player.x : player.x + HERO_W;
+        fx.flash(wx, cy, 46, 0.5, "gold", 0.9);
+        fx.puff(wx, cy, PAL.gold, 5, 30, 20);
+        audio.jump(false);
+        fx.haptic(10);
+        look.sx = 0.75;
+        look.sy = 1.25;
+        break;
+      }
+      case "land": {
+        const hard = e.impact > 230;
+        fx.flash(f.x, f.y - 2, hard ? 40 : 28, 0.4, "ember", 0.6);
+        fx.puff(f.x, f.y, PAL.ash, hard ? 8 : 4, hard ? 70 : 40, 8);
+        audio.land();
+        if (hard) {
+          fx.shake(0.18);
+          fx.haptic(14);
+        }
+        look.sx = hard ? 1.4 : 1.2;
+        look.sy = hard ? 0.65 : 0.82;
+        break;
+      }
+      case "step":
+        fx.flash(f.x, f.y - 2, 24, 0.35, "ember", 0.5);
+        fx.puff(f.x - player.facing * 3, f.y, PAL.ashDark, 1, 12, 6);
+        audio.step();
+        break;
+      case "slide": {
+        const wx = player.wallL ? player.x : player.x + HERO_W;
+        fx.flash(wx, cy, 20, 0.3, "gold", 0.55);
+        fx.puff(wx, cy + 3, PAL.gold, 1, 10, 4);
+        audio.slide();
+        break;
+      }
+      case "dash":
+        fx.flash(player.x + HERO_W / 2, cy, 110, 1.0, "spark", 1);
+        fx.burst(player.x + HERO_W / 2, cy, PAL.sparkLight, 18, 110, 20);
+        audio.dash();
+        fx.shake(0.22);
+        fx.hitstop(0.035);
+        fx.haptic(22);
+        brasa = Math.min(1, brasa + 0.15);
+        look.sx = e.dx !== 0 ? 1.35 : 0.75;
+        look.sy = e.dx !== 0 ? 0.75 : 1.35;
+        break;
+      case "drop":
+        fx.puff(f.x, f.y, PAL.ashDark, 3, 20, 4);
+        break;
+    }
+  }
+
+  function hazardHit(): boolean {
+    const r = { x: player.x + 1, y: player.y + 2, w: HERO_W - 2, h: HERO_H - 3 };
+    const tx0 = Math.floor(r.x / TILE);
+    const tx1 = Math.floor((r.x + r.w) / TILE);
+    const ty0 = Math.floor(r.y / TILE);
+    const ty1 = Math.floor((r.y + r.h) / TILE);
+    for (let ty = ty0; ty <= ty1; ty++) {
+      for (let tx = tx0; tx <= tx1; tx++) {
+        const c = cellAt(stage.grid, tx, ty);
+        if (c !== T_SPIKE && c !== T_THORN) continue;
+        const hurt = c === T_SPIKE ? { x: tx * TILE + 1, y: ty * TILE + 4, w: 6, h: 4 } : { x: tx * TILE + 1, y: ty * TILE + 1, w: 6, h: 6 };
+        if (r.x < hurt.x + hurt.w && r.x + r.w > hurt.x && r.y < hurt.y + hurt.h && r.y + r.h > hurt.y) return true;
+      }
+    }
+    return false;
+  }
+
+  function die(msg: string) {
+    if (deathT > 0) return;
+    deathT = 0.75;
+    deathMsg = msg;
+    const cx = player.x + HERO_W / 2;
+    const cy = player.y + HERO_H / 2;
+    fx.flash(cx, cy, 60, 0.6, "rose", 1);
+    fx.burst(cx, cy, PAL.rose, 16, 120, 160);
+    fx.burst(cx, cy, PAL.emberLight, 10, 80, 160);
+    fx.shake(0.5);
+    fx.hitstop(0.08);
+    fx.haptic([40, 30, 70]);
+    audio.die();
+  }
+
+  function stepPlay(dt: number) {
+    if (fx.frozen()) {
+      fx.update(dt);
+      return;
+    }
+    t += dt;
+    updateMovers(stage, dt);
+    fx.update(dt);
+    if (introT > 0) introT -= dt;
+    if (hintT > 0) hintT -= dt;
+    if (iris < 1) iris = Math.min(1, iris + dt * 2.6);
+    for (let i = ghosts.length - 1; i >= 0; i--) {
+      ghosts[i].life -= dt;
+      if (ghosts[i].life <= 0) ghosts.splice(i, 1);
+    }
+
+    if (input.pressed("pause")) {
+      openPause();
+      return;
+    }
+    if (input.pressed("restart")) {
+      loadLevel(stage.index);
+      return;
+    }
+    if (pauseRect && input.taps.some((p) => inRect(p, pauseRect!))) {
+      openPause();
+      return;
+    }
+
+    if (deathT > 0) {
+      deathT -= dt;
+      updateCrystals(stage, fx.lights(), dt);
+      if (deathT <= 0) {
+        attempts += 1;
+        placeHero();
+      }
+      return;
+    }
+    levelTime += dt;
+
+    const events = stepPlayer(
+      player,
+      {
+        moveX: input.moveX(),
+        up: input.held("up"),
+        down: input.held("down"),
+        jump: input.held("jump"),
+        jumpPressed: input.pressed("jump"),
+        dashPressed: input.pressed("dash"),
+      },
+      stage.grid,
+      solidPlatforms(stage),
+      dt,
+    );
+    events.forEach(onEvent);
+    look.dashing = player.dashT > 0;
+    look.sx += (1 - look.sx) * Math.min(1, dt * 12);
+    look.sy += (1 - look.sy) * Math.min(1, dt * 12);
+    blinkT -= dt;
+    look.blink = blinkT < 0.12;
+    if (blinkT < 0) blinkT = 2 + Math.random() * 3;
+
+    if (player.dashT > 0) {
+      ghostT -= dt;
+      if (ghostT <= 0) {
+        ghostT = 0.025;
+        ghosts.push({ x: player.x, y: player.y, life: 0.22, facing: player.facing });
+      }
+    }
+    trailT -= dt;
+    if (trailT <= 0) {
+      trailT = 0.06;
+      if (Math.abs(player.vx) > 30 || !player.grounded) {
+        fx.particles.push({
+          x: player.x + HERO_W / 2 - player.facing * 3,
+          y: player.y + 7,
+          vx: -player.facing * 10,
+          vy: -12,
+          life: 0.35,
+          max: 0.4,
+          color: brasa < 0.3 ? PAL.rose : Math.random() < 0.5 ? PAL.emberLight : PAL.ember,
+          grav: -10,
+          size: 1,
+        });
+      }
+    }
+
+    // Brasa: se carga moviéndote, se apaga si te quedás quieto.
+    const moving = Math.abs(player.vx) > 20 || !player.grounded || player.sliding;
+    if (moving) armed = true;
+    if (!armed) {
+      brasa = 1;
+    } else if (moving) {
+      stillT = 0;
+      brasa = Math.min(1, brasa + dt * 0.6);
+    } else {
+      stillT += dt;
+      if (stillT > BRASA_GRACE) brasa -= dt * BRASA_DRAIN;
+    }
+    if (armed && brasa < 0.3 && !moving) {
+      lowT -= dt;
+      if (lowT <= 0) {
+        lowT = 0.45;
+        audio.low();
+        fx.haptic(6);
+      }
+    }
+    if (brasa <= 0) {
+      brasa = 0;
+      die("Tu brasa se apagó");
+      return;
+    }
+
+    for (const id of updateCrystals(stage, fx.lights(), dt)) {
+      const c = stage.crystals.find((item) => item.id === id);
+      if (c) fx.burst(c.x + c.w / 2, c.y + 2, PAL.sparkLight, 4, 30, 30);
+      audio.crystal();
+    }
+
+    if (hazardHit()) {
+      die("Las púas apagaron tu luz");
+      return;
+    }
+    if (player.y > stage.pxH + 16) {
+      die("La oscuridad te tragó");
+      return;
+    }
+
+    const f = feet();
+    for (const c of stage.checkpoints) {
+      if (Math.abs(f.x - c.x) < 9 && Math.abs(f.y - c.y) < 12 && !c.on) {
+        stage.checkpoints.forEach((o) => (o.on = false));
+        c.on = true;
+        spawn = { x: c.x, y: c.y };
+        brasa = 1;
+        fx.flash(c.x, c.y - 8, 90, 1.1, "gold");
+        fx.burst(c.x, c.y - 10, PAL.gold, 14, 70, 30);
+        audio.check();
+        fx.haptic(16);
+      }
+    }
+    stage.sparks.forEach((s) => {
+      if (s.taken) return;
+      if (Math.abs(f.x - s.x) < 8 && Math.abs(player.y + HERO_H / 2 - s.y) < 10) {
+        s.taken = true;
+        brasa = Math.min(1, brasa + 0.4);
+        const got = stage.sparks.filter((x) => x.taken).length;
+        fx.flash(s.x, s.y, 60, 0.8, "ember");
+        fx.burst(s.x, s.y, PAL.emberHot, 12, 70, 40);
+        audio.collect(got - 1);
+        fx.haptic(12);
+      }
+    });
+
+    const gx = player.x + HERO_W / 2 - stage.goal.x;
+    const gy = player.y + HERO_H / 2 - stage.goal.y;
+    if (gx * gx + gy * gy < 12 * 12) {
+      stage.charge += dt;
+      if (Math.random() < 0.4) audio.portal();
+      if (stage.charge >= GOAL_TIME) win();
+    } else stage.charge = Math.max(0, stage.charge - dt * 1.5);
+  }
+
+  function win() {
+    const rec = save.levels[stage.index];
+    if (rec.bestAttempts === null || attempts < rec.bestAttempts) rec.bestAttempts = attempts;
+    if (rec.bestTime === null || levelTime < rec.bestTime) rec.bestTime = levelTime;
+    stage.sparks.forEach((s, i) => {
+      if (s.taken) rec.sparks |= 1 << i;
+    });
+    save.unlocked = Math.max(save.unlocked, Math.min(LEVELS.length, stage.index + 2));
+    persist();
+    fx.flash(stage.goal.x, stage.goal.y, 200, 1.6, "spark");
+    fx.burst(stage.goal.x, stage.goal.y, PAL.gold, 30, 140, 40);
+    fx.shake(0.3);
+    fx.haptic([20, 40, 20, 40, 60]);
+    audio.win();
+    mode = "win";
+    sel = 0;
+    winT = 0;
+  }
+
+  // ---------- Menús ----------
+
+  function openPause() {
+    mode = "pause";
+    sel = 0;
+    audio.ui();
+  }
+
+  function onOff(v: boolean) {
+    return v ? "SÍ" : "NO";
+  }
+
+  function menuItems(): MenuItem[] {
+    switch (mode) {
+      case "title": {
+        const next = save.levels.findIndex((l) => l.bestAttempts === null);
+        return [
+          { label: next > 0 ? "Seguir" : "Jugar", run: () => loadLevel(next < 0 ? 0 : next) },
+          { label: "Niveles", run: () => go("levels") },
+          { label: "Opciones", run: () => openOptions("title") },
+        ];
+      }
+      case "levels":
+        return [
+          ...LEVELS.map((l, i) => {
+            const rec = save.levels[i];
+            const best = rec.bestAttempts === null ? "nuevo" : `${countBits(rec.sparks)}/3 x${rec.bestAttempts}`;
+            return { label: `${i + 1} ${l.name}`, value: best, run: () => loadLevel(i) };
+          }),
+          { label: "Volver", run: () => go("title") },
+        ];
+      case "options":
+        return [
+          { label: "Sonido", value: onOff(!save.mute), run: () => { save.mute = !save.mute; audio.setMuted(save.mute); persist(); } },
+          { label: "Vibración", value: onOff(fx.settings.haptics), run: () => { fx.settings.haptics = !fx.settings.haptics; persist(); fx.haptic(20); } },
+          { label: "Temblor", value: onOff(fx.settings.shake), run: () => { fx.settings.shake = !fx.settings.shake; persist(); fx.shake(0.3); } },
+          { label: "Volver", run: () => go(optionsBack) },
+        ];
+      case "pause":
+        return [
+          { label: "Continuar", run: () => (mode = "play") },
+          { label: "Reiniciar nivel", run: () => loadLevel(stage.index) },
+          { label: "Opciones", run: () => openOptions("pause") },
+          { label: "Salir al inicio", run: () => go("title") },
+        ];
+      case "win": {
+        const last = stage.index === LEVELS.length - 1;
+        return [
+          last ? { label: "Volver al inicio", run: () => go("title") } : { label: "Siguiente", run: () => loadLevel(stage.index + 1) },
+          { label: "Repetir", run: () => loadLevel(stage.index) },
+          { label: "Niveles", run: () => go("levels") },
+        ];
+      }
+      default:
+        return [];
+    }
+  }
+
+  function openOptions(from: Mode) {
+    optionsBack = from;
+    go("options");
+  }
+
+  function go(next: Mode) {
+    if (next === "title") stage = createStage(0, save.levels[0].sparks);
+    mode = next;
+    sel = 0;
+    audio.ui();
+  }
+
+  function stepMenu(dt: number) {
+    t += dt;
+    fx.update(dt);
+    if (mode === "win") winT += dt;
+    if (mode === "title" || mode === "levels" || mode === "options") {
+      titleCamT += dt;
+      updateMovers(stage, dt);
+    }
+    const items = menuItems();
+    if (input.pressed("up")) {
+      sel = (sel + items.length - 1) % items.length;
+      audio.ui();
+      fx.haptic(4);
+    }
+    if (input.pressed("down")) {
+      sel = (sel + 1) % items.length;
+      audio.ui();
+      fx.haptic(4);
+    }
+    if (input.pressed("back")) {
+      if (mode === "pause") mode = "play";
+      else if (mode === "options") go(optionsBack);
+      else if (mode === "levels") go("title");
+      return;
+    }
+    if (mode === "win" && winT < 0.4) return;
+    for (const tap of input.taps) {
+      const hit = hits.find((h) => inRect(tap, h));
+      if (hit) {
+        sel = hit.index;
+        fx.haptic(8);
+        items[hit.index].run();
+        return;
+      }
+    }
+    if (input.pressed("confirm")) {
+      fx.haptic(8);
+      items[sel]?.run();
+    }
+  }
+
+  // ---------- Dibujo ----------
+
+  function renderWorld(withHero: boolean) {
+    const sh = fx.offset();
+    const view: draw.View = { g, w: W, h: H, camX: Math.round(cam.x) + sh.x, camY: Math.round(cam.y) + sh.y, t, sprites };
+    draw.drawBackground(view, stage);
+    draw.drawTerrain(view, stage);
+    draw.drawMovers(view, stage);
+    draw.drawCrystals(view, stage);
+    draw.drawCheckpoints(view, stage);
+    draw.drawPortal(view, stage);
+    draw.drawSparks(view, stage);
+    if (withHero) {
+      draw.drawGhosts(view, ghosts);
+      if (deathT <= 0) draw.drawHero(view, player, look);
+    }
+    draw.drawParticles(view, fx);
+    let lights = worldLights();
+    if (mode === "title" || mode === "levels" || mode === "options") lights = lights.concat(titleLights(view));
+    g.drawImage(lighting.render(lights, view.camX, view.camY, 0), 0, 0);
+    draw.drawCrystalGhosts(view, stage);
+    draw.drawMotes(view, stage.index);
+  }
+
+  function titleLights(view: draw.View): Light[] {
+    const x = view.camX + W / 2 + Math.sin(titleCamT * 0.7) * W * 0.35;
+    const y = view.camY + H * 0.62 + Math.sin(titleCamT * 1.9) * 14;
+    if (Math.random() < 0.08) fx.puff(x, y, PAL.emberLight, 1, 8, 10);
+    return [
+      { x, y, r: 60, a: 0.95, tint: "ember" },
+      { x: view.camX + W / 2, y: view.camY + 34, r: 90, a: 0.55, tint: "ember" },
+    ];
+  }
+
+  function drawIris() {
+    if (iris >= 1) return;
+    const cx = Math.round(player.x + HERO_W / 2 - cam.x);
+    const cy = Math.round(player.y + HERO_H / 2 - cam.y);
+    const r = Math.max(0, Math.floor((iris * Math.max(W, H) * 1.2) / 4) * 4);
+    g.fillStyle = PAL.void;
+    for (let y = 0; y < H; y += 2) {
+      const dy = y - cy;
+      if (Math.abs(dy) >= r) {
+        g.fillRect(0, y, W, 2);
+        continue;
+      }
+      const half = Math.floor(Math.sqrt(r * r - dy * dy) / 2) * 2;
+      g.fillRect(0, y, Math.max(0, cx - half), 2);
+      g.fillRect(cx + half, y, W, 2);
+    }
+  }
+
+  function render() {
+    g.imageSmoothingEnabled = false;
+    pauseRect = null;
+    hits = [];
+    const playing = mode === "play" || mode === "pause" || mode === "win";
+    if (playing) {
+      if (mode === "play") {
+        const tgt = cameraTarget();
+        cam.x += (tgt.x - cam.x) * 0.12;
+        cam.y += (tgt.y - cam.y) * 0.1;
+      }
+      renderWorld(true);
+      drawIris();
+      if (mode === "play") renderPlayUi();
+    } else {
+      cam.x = Math.max(0, Math.min(stage.pxW - W, (Math.sin(titleCamT * 0.05) * 0.5 + 0.5) * (stage.pxW - W)));
+      cam.y = Math.max(0, stage.pxH - H);
+      renderWorld(false);
+    }
+    renderMenus();
+    const touch = input.touchUsed() || window.matchMedia?.("(pointer: coarse)").matches;
+    if (mode === "play" && touch) {
+      const lay = touchLayout(W, H, 4);
+      input.setZones(lay.zones, lay.stickArea);
+      drawTouch(g, lay, input.stick, input.held("jump"), input.held("dash"), player.dashReady || player.grounded);
+    } else input.setZones([], null);
+
+    sctx.fillStyle = PAL.void;
+    sctx.fillRect(0, 0, screen.width, screen.height);
+    sctx.imageSmoothingEnabled = false;
+    sctx.drawImage(scene, offX, offY, W * scale, H * scale);
+  }
+
+  function renderPlayUi() {
+    pauseRect = drawHud(g, W, {
+      level: stage.index + 1,
+      total: LEVELS.length,
+      name: stage.def.name,
+      attempts,
+      brasa,
+      dashReady: player.dashReady || player.grounded,
+      sparks: stage.sparks.map((s) => s.taken || s.had),
+      time: levelTime,
+    }, t);
+    if (introT > 0) {
+      const y = Math.round(H * 0.36);
+      if (introT > 0.15 || Math.floor(introT * 40) % 2) {
+        drawTextCentered(g, `Nivel ${stage.index + 1}`, W / 2, y, PAL.ember, 1, PAL.void);
+        drawTextCentered(g, stage.def.name, W / 2, y + 10, PAL.emberHot, 2, PAL.void);
+      }
+    } else if (hintT > 0) drawHint(g, W, stage.def.hint, Math.min(1, hintT));
+    if (deathT > 0 && deathMsg) drawTextCentered(g, deathMsg, W / 2, Math.round(H * 0.42), PAL.rose, 1, PAL.void);
+  }
+
+  function renderMenus() {
+    const items = menuItems();
+    if (items.length === 0) return;
+    const cx = W / 2;
+    if (mode === "title") {
+      drawTitle(g, cx, Math.round(H * 0.16), t);
+      drawTextCentered(g, "La luz nace de cada paso", cx, Math.round(H * 0.16) + 22, PAL.ash, 1, PAL.void);
+      hits = drawMenu(g, items, sel, cx, Math.round(H * 0.5), t);
+      const help = input.touchUsed() ? "Stick a la izquierda. Salto y luz a la derecha" : "Flechas: mover  Z: salto  X: luz  Esc: pausa";
+      drawTextCentered(g, help, cx, H - 12, PAL.ashDark);
+      return;
+    }
+    const titles: Record<string, string> = { levels: "Niveles", options: "Opciones", pause: "Pausa", win: stage.index === LEVELS.length - 1 ? "El mapa se encendió" : "Claro" };
+    const width = mode === "levels" ? Math.min(W - 16, 220) : 150;
+    const extra = mode === "win" ? 34 : 0;
+    const h = 26 + extra + items.length * 14 + 6;
+    const panel = { x: Math.round(cx - width / 2 - 8), y: Math.max(4, Math.round(H / 2 - h / 2)), w: width + 16, h };
+    if (mode === "pause" || mode === "win") {
+      g.globalAlpha = 0.55;
+      g.fillStyle = PAL.void;
+      g.fillRect(0, 0, W, H);
+      g.globalAlpha = 1;
+    }
+    drawPanel(g, panel, mode === "win" ? PAL.gold : PAL.ember);
+    drawTextCentered(g, titles[mode] ?? "", cx, panel.y + 7, mode === "win" ? PAL.gold : PAL.emberLight, 1);
+    if (mode === "win") {
+      const got = stage.sparks.filter((s) => s.taken).length;
+      const rows = [
+        ["Nivel", stage.def.name],
+        ["Intentos", `${attempts}`],
+        ["Tiempo", formatTime(levelTime)],
+        ["Chispas", `${got}/3`],
+      ];
+      rows.forEach(([k, v], i) => {
+        const y = panel.y + 18 + i * 8;
+        drawText(g, k, panel.x + 12, y, PAL.ash);
+        drawText(g, v, panel.x + panel.w - 12 - textWidth(v), y, PAL.bone);
+      });
+    }
+    hits = drawMenu(g, items, sel, cx, panel.y + 20 + extra, t, width);
+  }
+
+  // ---------- Bucle ----------
+
+  let acc = 0;
+  let last = performance.now();
+  let raf = 0;
+
+  function frame(now: number) {
+    raf = requestAnimationFrame(frame);
+    acc += Math.min(0.1, (now - last) / 1000);
+    last = now;
+    input.poll();
+    let steps = 0;
+    while (acc >= STEP && steps < 5) {
+      if (mode === "play") stepPlay(STEP);
+      else stepMenu(STEP);
+      acc -= STEP;
+      steps++;
+      input.endFrame();
+    }
+    render();
+  }
+
+  function onVisibility() {
+    if (document.hidden && mode === "play") openPause();
+    else audio.resume();
+  }
+
+  resize();
+  snapCamera();
+  window.addEventListener("resize", resize);
+  document.addEventListener("visibilitychange", onVisibility);
+  raf = requestAnimationFrame(frame);
+
+  return () => {
+    cancelAnimationFrame(raf);
+    input.destroy();
+    window.removeEventListener("resize", resize);
+    document.removeEventListener("visibilitychange", onVisibility);
+  };
+}

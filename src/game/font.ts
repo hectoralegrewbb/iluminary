@@ -1,0 +1,147 @@
+/** Fuente pixel propia de 5 filas, ancho variable. Todo el texto del juego pasa por acá. */
+
+const GLYPHS: Record<string, string[]> = {
+  A: [".#.", "#.#", "###", "#.#", "#.#"],
+  B: ["##.", "#.#", "##.", "#.#", "##."],
+  C: [".##", "#..", "#..", "#..", ".##"],
+  D: ["##.", "#.#", "#.#", "#.#", "##."],
+  E: ["###", "#..", "##.", "#..", "###"],
+  F: ["###", "#..", "##.", "#..", "#.."],
+  G: [".##", "#..", "#.#", "#.#", ".##"],
+  H: ["#.#", "#.#", "###", "#.#", "#.#"],
+  I: ["###", ".#.", ".#.", ".#.", "###"],
+  J: ["..#", "..#", "..#", "#.#", ".#."],
+  K: ["#.#", "#.#", "##.", "#.#", "#.#"],
+  L: ["#..", "#..", "#..", "#..", "###"],
+  M: ["#...#", "##.##", "#.#.#", "#...#", "#...#"],
+  N: ["#..#", "##.#", "#.##", "#..#", "#..#"],
+  O: [".#.", "#.#", "#.#", "#.#", ".#."],
+  P: ["##.", "#.#", "##.", "#..", "#.."],
+  Q: [".#.", "#.#", "#.#", "#.#", ".##"],
+  R: ["##.", "#.#", "##.", "#.#", "#.#"],
+  S: [".##", "#..", ".#.", "..#", "##."],
+  T: ["###", ".#.", ".#.", ".#.", ".#."],
+  U: ["#.#", "#.#", "#.#", "#.#", "###"],
+  V: ["#.#", "#.#", "#.#", "#.#", ".#."],
+  W: ["#...#", "#...#", "#.#.#", "##.##", "#...#"],
+  X: ["#.#", "#.#", ".#.", "#.#", "#.#"],
+  Y: ["#.#", "#.#", ".#.", ".#.", ".#."],
+  Z: ["###", "..#", ".#.", "#..", "###"],
+  "0": [".#.", "#.#", "#.#", "#.#", ".#."],
+  "1": [".#.", "##.", ".#.", ".#.", "###"],
+  "2": ["##.", "..#", ".#.", "#..", "###"],
+  "3": ["##.", "..#", ".#.", "..#", "##."],
+  "4": ["#.#", "#.#", "###", "..#", "..#"],
+  "5": ["###", "#..", "##.", "..#", "##."],
+  "6": [".##", "#..", "###", "#.#", "###"],
+  "7": ["###", "..#", ".#.", ".#.", ".#."],
+  "8": ["###", "#.#", "###", "#.#", "###"],
+  "9": ["###", "#.#", "###", "..#", "##."],
+  " ": ["..", "..", "..", "..", ".."],
+  ".": [".", ".", ".", ".", "#"],
+  ",": ["..", "..", "..", ".#", "#."],
+  ":": [".", "#", ".", "#", "."],
+  "!": ["#", "#", "#", ".", "#"],
+  "¡": ["#", ".", "#", "#", "#"],
+  "?": ["##.", "..#", ".#.", "...", ".#."],
+  "¿": [".#.", "...", ".#.", "#..", ".##"],
+  "-": ["...", "...", "###", "...", "..."],
+  "+": ["...", ".#.", "###", ".#.", "..."],
+  "/": ["..#", "..#", ".#.", "#..", "#.."],
+  "(": [".#", "#.", "#.", "#.", ".#"],
+  ")": ["#.", ".#", ".#", ".#", "#."],
+  "'": ["#", "#", ".", ".", "."],
+  "%": ["#.#", "..#", ".#.", "#..", "#.#"],
+  "x": ["...", "#.#", ".#.", "#.#", "..."],
+  "<": ["..#", ".#.", "#..", ".#.", "..#"],
+  ">": ["#..", ".#.", "..#", ".#.", "#.."],
+  "*": ["...", "#.#", ".#.", "#.#", "..."],
+};
+
+const ACCENTS: Record<string, string> = { Á: "A", É: "E", Í: "I", Ó: "O", Ú: "U", Ü: "U" };
+
+export const FONT_H = 5;
+export const LINE_H = 8;
+
+function glyphOf(ch: string): { rows: string[]; accent: "acute" | "tilde" | null } {
+  if (ch === "Ñ") return { rows: GLYPHS.N, accent: "tilde" };
+  const base = ACCENTS[ch];
+  if (base) return { rows: GLYPHS[base], accent: "acute" };
+  return { rows: GLYPHS[ch] ?? GLYPHS["?"], accent: null };
+}
+
+function normalize(text: string): string {
+  return text.replace(/×/g, "x").toUpperCase().replace(/X(?=\d)/g, "x");
+}
+
+export function textWidth(text: string, scale = 1): number {
+  let w = 0;
+  for (const ch of normalize(text)) w += (glyphOf(ch).rows[0].length + 1) * scale;
+  return Math.max(0, w - scale);
+}
+
+export function drawText(
+  g: CanvasRenderingContext2D,
+  text: string,
+  x: number,
+  y: number,
+  color: string,
+  scale = 1,
+  shadow: string | null = null,
+): number {
+  const t = normalize(text);
+  if (shadow) paint(g, t, x + scale, y + scale, shadow, scale);
+  return paint(g, t, x, y, color, scale);
+}
+
+function paint(g: CanvasRenderingContext2D, t: string, x: number, y: number, color: string, s: number) {
+  g.fillStyle = color;
+  let cx = Math.round(x);
+  const cy = Math.round(y);
+  for (const ch of t) {
+    const { rows, accent } = glyphOf(ch);
+    for (let r = 0; r < rows.length; r++) {
+      const row = rows[r];
+      for (let c = 0; c < row.length; c++) {
+        if (row[c] === "#") g.fillRect(cx + c * s, cy + r * s, s, s);
+      }
+    }
+    const mid = Math.floor(rows[0].length / 2);
+    if (accent === "acute") g.fillRect(cx + (mid + 1) * s - s, cy - 2 * s, s, s);
+    if (accent === "tilde") {
+      g.fillRect(cx, cy - 2 * s, s, s);
+      g.fillRect(cx + s, cy - 2 * s + s, s, s);
+      g.fillRect(cx + 2 * s, cy - 2 * s, s, s);
+    }
+    cx += (rows[0].length + 1) * s;
+  }
+  return cx;
+}
+
+export function drawTextCentered(
+  g: CanvasRenderingContext2D,
+  text: string,
+  cx: number,
+  y: number,
+  color: string,
+  scale = 1,
+  shadow: string | null = null,
+) {
+  drawText(g, text, Math.round(cx - textWidth(text, scale) / 2), y, color, scale, shadow);
+}
+
+/** Corta un texto en líneas que entren en `maxW` pixeles. */
+export function wrapText(text: string, maxW: number, scale = 1): string[] {
+  const words = text.split(" ");
+  const lines: string[] = [];
+  let line = "";
+  for (const w of words) {
+    const next = line ? `${line} ${w}` : w;
+    if (textWidth(next, scale) > maxW && line) {
+      lines.push(line);
+      line = w;
+    } else line = next;
+  }
+  if (line) lines.push(line);
+  return lines;
+}

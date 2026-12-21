@@ -1,0 +1,186 @@
+import { LINE_H, drawText, drawTextCentered, textWidth, wrapText } from "@/game/font";
+import type { Stick, TouchZone } from "@/game/input";
+import { PAL } from "@/game/palette";
+
+/** Interfaz en pixel art: paneles, menús, HUD y controles táctiles, todo en el canvas lógico. */
+
+export type Rect = { x: number; y: number; w: number; h: number };
+export type MenuItem = { label: string; value?: string; disabled?: boolean; run: () => void };
+export type Hit = Rect & { index: number };
+
+function px(g: CanvasRenderingContext2D, x: number, y: number, c: string, w = 1, h = 1) {
+  g.fillStyle = c;
+  g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+}
+
+export function drawPanel(g: CanvasRenderingContext2D, r: Rect, accent: string = PAL.stoneLight) {
+  px(g, r.x + 1, r.y + 1, PAL.void, r.w - 2, r.h - 2);
+  px(g, r.x + 1, r.y, accent, r.w - 2, 1);
+  px(g, r.x + 1, r.y + r.h - 1, PAL.stoneDark, r.w - 2, 1);
+  px(g, r.x, r.y + 1, PAL.stone, 1, r.h - 2);
+  px(g, r.x + r.w - 1, r.y + 1, PAL.stoneDark, 1, r.h - 2);
+  px(g, r.x + 2, r.y + 2, PAL.night, r.w - 4, 1);
+}
+
+export function inRect(p: { x: number; y: number }, r: Rect) {
+  return p.x >= r.x && p.y >= r.y && p.x < r.x + r.w && p.y < r.y + r.h;
+}
+
+/** Dibuja un menú vertical centrado y devuelve las zonas tocables de cada ítem. */
+export function drawMenu(
+  g: CanvasRenderingContext2D,
+  items: MenuItem[],
+  selected: number,
+  cx: number,
+  y: number,
+  t: number,
+  width = 120,
+): Hit[] {
+  const hits: Hit[] = [];
+  const rowH = 14;
+  items.forEach((item, i) => {
+    const ry = y + i * rowH;
+    const r = { x: Math.round(cx - width / 2), y: ry, w: width, h: rowH - 2, index: i };
+    hits.push(r);
+    const sel = i === selected;
+    if (sel) {
+      px(g, r.x, r.y, PAL.emberDeep, r.w, r.h);
+      px(g, r.x, r.y, PAL.ember, 2, r.h);
+      const bob = Math.floor(t * 6) % 2;
+      drawText(g, ">", r.x + 5 + bob, r.y + 3, PAL.emberHot);
+    }
+    const color = item.disabled ? PAL.ashDark : sel ? PAL.emberHot : PAL.bone;
+    drawText(g, item.label, r.x + 13, r.y + 3, color);
+    if (item.value) {
+      drawText(g, item.value, r.x + r.w - 6 - textWidth(item.value), r.y + 3, sel ? PAL.gold : PAL.ash);
+    }
+  });
+  return hits;
+}
+
+export function drawTitle(g: CanvasRenderingContext2D, cx: number, y: number, t: number) {
+  const text = "ILUMINARY";
+  const s = 3;
+  const w = textWidth(text, s);
+  const x = Math.round(cx - w / 2);
+  drawText(g, text, x + 1, y + 2, PAL.emberDeep, s);
+  drawText(g, text, x, y + 1, PAL.emberDark, s);
+  drawText(g, text, x, y, PAL.emberLight, s);
+  const sweep = ((t * 60) % (w + 40)) - 20;
+  g.save();
+  g.beginPath();
+  g.rect(x + sweep, y, 6, 5 * s);
+  g.clip();
+  drawText(g, text, x, y, PAL.emberHot, s);
+  g.restore();
+}
+
+export type HudState = {
+  level: number;
+  total: number;
+  name: string;
+  attempts: number;
+  brasa: number;
+  dashReady: boolean;
+  sparks: boolean[];
+  time: number;
+};
+
+export function formatTime(sec: number) {
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  const d = Math.floor((sec * 10) % 10);
+  return `${m}:${s.toString().padStart(2, "0")}.${d}`;
+}
+
+export function drawHud(g: CanvasRenderingContext2D, w: number, hud: HudState, t: number): Rect {
+  drawText(g, `${hud.level}/${hud.total} ${hud.name}`, 6, 6, PAL.ash, 1, PAL.void);
+  const segs = 12;
+  const lit = Math.ceil(hud.brasa * segs);
+  const low = hud.brasa < 0.3;
+  for (let i = 0; i < segs; i++) {
+    const on = i < lit;
+    let c: string = on ? (i > segs * 0.66 ? PAL.emberHot : i > segs * 0.33 ? PAL.emberLight : PAL.ember) : PAL.stoneDark;
+    if (on && low) c = Math.floor(t * 10) % 2 ? PAL.rose : PAL.ember;
+    px(g, 6 + i * 4, 15, PAL.void, 4, 5);
+    px(g, 7 + i * 4, 16, c, 3, 3);
+  }
+  const dx = 6 + segs * 4 + 4;
+  const dc = hud.dashReady ? PAL.sparkLight : PAL.stoneDark;
+  px(g, dx + 2, 14, dc, 1, 1);
+  px(g, dx + 1, 15, dc, 3, 1);
+  px(g, dx, 16, dc, 5, 1);
+  px(g, dx + 1, 17, dc, 3, 1);
+  px(g, dx + 2, 18, dc, 1, 1);
+
+  const pause: Rect = { x: w - 20, y: 2, w: 18, h: 18 };
+  px(g, pause.x + 6, pause.y + 5, PAL.bone, 2, 8);
+  px(g, pause.x + 10, pause.y + 5, PAL.bone, 2, 8);
+  const att = `x${hud.attempts}`;
+  drawText(g, att, w - 24 - textWidth(att), 6, PAL.bone, 1, PAL.void);
+  hud.sparks.forEach((got, i) => {
+    const sx = w - 24 - 3 * 7 + i * 7;
+    const c = got ? PAL.emberHot : PAL.stoneDark;
+    px(g, sx + 2, 14, c);
+    px(g, sx + 1, 15, c, 3, 1);
+    px(g, sx + 2, 16, c);
+  });
+  drawText(g, formatTime(hud.time), w - 24 - textWidth(formatTime(hud.time)), 20, PAL.ashDark);
+  return pause;
+}
+
+export function drawHint(g: CanvasRenderingContext2D, w: number, text: string, alpha: number) {
+  if (alpha <= 0) return;
+  const maxW = Math.min(w - 24, 220);
+  const lines = wrapText(text, maxW - 12);
+  const h = lines.length * LINE_H + 8;
+  const r = { x: Math.round(w / 2 - maxW / 2), y: 30, w: maxW, h };
+  if (alpha < 1 && Math.floor(alpha * 20) % 2 === 0) return;
+  drawPanel(g, r, PAL.ember);
+  lines.forEach((line, i) => drawTextCentered(g, line, w / 2, r.y + 5 + i * LINE_H, PAL.bone));
+}
+
+function circle(g: CanvasRenderingContext2D, cx: number, cy: number, r: number, c: string, ring = false) {
+  for (let y = -r; y <= r; y++) {
+    for (let x = -r; x <= r; x++) {
+      const d = x * x + y * y;
+      if (d > r * r + r * 0.6) continue;
+      if (ring && d < (r - 1.4) * (r - 1.4)) continue;
+      px(g, cx + x, cy + y, c);
+    }
+  }
+}
+
+export type TouchLayout = { zones: TouchZone[]; stickArea: Rect; jump: Rect; dash: Rect };
+
+/** Zonas táctiles en coordenadas lógicas. Los botones son grandes y la zona de toque más aún. */
+export function touchLayout(w: number, h: number, safeBottom: number): TouchLayout {
+  const size = 26;
+  const by = h - safeBottom - size - 8;
+  const jump = { x: w - size - 10, y: by, w: size, h: size };
+  const dash = { x: w - size * 2 - 18, y: by - 12, w: size, h: size };
+  const zones: TouchZone[] = [
+    { action: "jump", x: jump.x - 8, y: jump.y - 10, w: w - jump.x + 8, h: h - jump.y + 10 },
+    { action: "dash", x: dash.x - 10, y: dash.y - 12, w: jump.x - 8 - (dash.x - 10), h: h - dash.y + 12 },
+  ];
+  return { zones, stickArea: { x: 0, y: 24, w: Math.floor(w * 0.5), h: h - 24 }, jump, dash };
+}
+
+export function drawTouch(g: CanvasRenderingContext2D, lay: TouchLayout, stick: Stick, jumpHeld: boolean, dashHeld: boolean, dashReady: boolean) {
+  const j = lay.jump;
+  const d = lay.dash;
+  g.globalAlpha = 0.75;
+  circle(g, j.x + j.w / 2, j.y + j.h / 2, 12, jumpHeld ? PAL.ember : PAL.emberDeep);
+  circle(g, j.x + j.w / 2, j.y + j.h / 2, 12, PAL.emberLight, true);
+  drawTextCentered(g, "SALTO", j.x + j.w / 2, j.y + j.h / 2 - 2, PAL.emberHot);
+  circle(g, d.x + d.w / 2, d.y + d.h / 2, 11, dashHeld ? PAL.spark : PAL.sparkDark);
+  circle(g, d.x + d.w / 2, d.y + d.h / 2, 11, dashReady ? PAL.sparkLight : PAL.stone, true);
+  drawTextCentered(g, "LUZ", d.x + d.w / 2, d.y + d.h / 2 - 2, dashReady ? PAL.bone : PAL.ashDark);
+  if (stick.active) {
+    circle(g, stick.ox, stick.oy, 16, PAL.stone, true);
+    const dx = Math.max(-14, Math.min(14, stick.x - stick.ox));
+    const dy = Math.max(-14, Math.min(14, stick.y - stick.oy));
+    circle(g, stick.ox + dx, stick.oy + dy, 6, PAL.stoneLight);
+  }
+  g.globalAlpha = 1;
+}

@@ -1,6 +1,6 @@
 # Iluminary
 
-Plataformas en un mapa a oscuras. La luz no es un farol: nace de cada paso, salto y golpe. Si te quedas quieto, el nivel se cierra.
+Plataformas en pixel art en un mapa a oscuras. La luz no es un farol: nace de cada paso, salto y golpe. Tu brasa se apaga si te quedás quieto.
 
 ## Probarlo
 
@@ -9,28 +9,23 @@ npm install
 npm run dev
 ```
 
-Abre la dirección que imprime Vite (por defecto `http://127.0.0.1:8080`).
+Build estático: `npm run build` (sale en `dist/`). `npm run build:docs` deja una copia jugable en `docs/` para GitHub Pages o raw.githack.
 
 ## Controles
 
-- Correr: A D o flechas
-- Saltar: W, flecha arriba o espacio. Mantén para saltar más alto.
-- Doble salto: vuelve a saltar en el aire
-- Deslizar: pégate a un muro. Salta mientras deslizas para impulsarte
-- Plataformas finas: abajo y salto para caer
-- Reiniciar nivel: R
-- Pausa: Esc
+- Mover: flechas o WASD. Celular: stick flotante en la mitad izquierda.
+- Saltar: Z, K o espacio. Mantené para saltar más alto. Otro salto en el aire.
+- Estallido (luz): X, J, C o Shift. En el aire te impulsa hacia donde apuntes e ilumina todo. Se recarga al pisar o deslizar.
+- Muro: pegate para deslizar, saltá para impulsarte.
+- Tablas finas: abajo + salto para caer.
+- Pausa: Esc. Reiniciar nivel: R. Joystick compatible.
 
-En el móvil hay botones táctiles.
+## Mecánicas
 
-## Niveles
+- **Brasa:** se carga moviéndote y baja si te quedás quieto. Si se apaga, volvés al último cristal.
+- **Cristales de luz:** solo son sólidos mientras luz viva (pasos, saltos, estallidos) los toca.
+- **Chispas:** tres por nivel. Recargan la brasa y quedan guardadas.
 
-1. Primer destello — correr y saltar
-2. Segundo aliento — doble salto
-3. Muro vivo — deslizar y saltar desde el muro
-4. Deriva — plataformas móviles
-5. Espinas — púas, plataformas finas y un último muro
+## Código
 
-Cada nivel tiene puntos de control. Al caer reapareces en el último. El contador de intentos sube con cada caída. El portal giratorio cierra el nivel cuando te quedas dentro un instante.
-
-El mejor número de intentos se guarda en este navegador.
+`src/game/`: `game.ts` (estados y bucle), `player.ts` (física), `stage.ts` (nivel vivo), `levels.ts` (mapas en tiles), `lighting.ts` (luz en bandas con tramado), `render.ts`, `terrain.ts`, `sprites.ts`, `font.ts`, `ui.ts`, `input.ts`, `fx.ts`, `audio.ts`, `save.ts`, `palette.ts`.

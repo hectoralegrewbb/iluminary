@@ -12,6 +12,11 @@ export type Sfx = {
   check: () => void;
   win: () => void;
   portal: () => void;
+  dash: () => void;
+  collect: (n: number) => void;
+  crystal: () => void;
+  low: () => void;
+  ui: () => void;
 };
 
 export function createAudio(): Sfx {
@@ -51,6 +56,7 @@ export function createAudio(): Sfx {
     const bus = ctx.createGain();
     bus.gain.value = 0.45;
     bus.connect(music);
+    startMotif(bus);
     for (const freq of [73, 110, 146]) {
       const o = ctx.createOscillator();
       o.type = "sine";
@@ -61,6 +67,31 @@ export function createAudio(): Sfx {
       g.connect(bus);
       o.start();
     }
+  }
+
+  /** Motivo ambiental: notas sueltas de una escala pentatónica, como gotas de luz. */
+  function startMotif(bus: GainNode) {
+    const scale = [293.7, 329.6, 392, 440, 523.3, 587.3, 659.3];
+    const tick = () => {
+      if (!ctx) return;
+      if (!muted && Math.random() < 0.75) {
+        const f = scale[Math.floor(Math.random() * scale.length)];
+        const t = ctx.currentTime;
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = "triangle";
+        o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.22, t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 1.4);
+        o.connect(g);
+        g.connect(bus);
+        o.start(t);
+        o.stop(t + 1.5);
+      }
+      window.setTimeout(tick, 420 + Math.random() * 900);
+    };
+    tick();
   }
 
   function tone(freq: number, dur: number, type: OscillatorType, gain: number, slide = 0) {
@@ -147,6 +178,24 @@ export function createAudio(): Sfx {
     },
     portal() {
       tone(860 + Math.random() * 40, 0.07, "sine", 0.028, 30);
+    },
+    dash() {
+      noise(0.18, 0.12, 900);
+      tone(180, 0.18, "square", 0.05, 520);
+    },
+    collect(n) {
+      const base = [660, 784, 988][Math.min(2, n)];
+      tone(base, 0.08, "square", 0.04);
+      window.setTimeout(() => tone(base * 1.5, 0.16, "triangle", 0.06), 60);
+    },
+    crystal() {
+      tone(1180 + Math.random() * 120, 0.12, "triangle", 0.025, -200);
+    },
+    low() {
+      tone(98, 0.16, "sine", 0.09, -20);
+    },
+    ui() {
+      tone(520, 0.05, "square", 0.03);
     },
   };
 }
