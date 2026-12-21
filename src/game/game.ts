@@ -146,7 +146,7 @@ export function startGame(screen: HTMLCanvasElement) {
     return {
       x: player.x + HERO_W / 2,
       y: player.y + HERO_H * 0.55,
-      r: 20 + brasa * 36 + motion * 8 + flick,
+      r: 28 + brasa * 40 + motion * 8 + flick,
       a: 0.5 + brasa * 0.5,
       tint: brasa < 0.3 ? "rose" : "ember",
     };
@@ -746,6 +746,8 @@ export function startGame(screen: HTMLCanvasElement) {
   }
 
   resize();
+  const direct = Number(new URLSearchParams(location.search).get("nivel"));
+  if (direct >= 1 && direct <= LEVELS.length) loadLevel(direct - 1);
   snapCamera();
   window.addEventListener("resize", resize);
   document.addEventListener("visibilitychange", onVisibility);
