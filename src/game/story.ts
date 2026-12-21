@@ -21,7 +21,7 @@ function px(g: CanvasRenderingContext2D, x: number, y: number, c: string, w = 1,
 }
 
 /** Texto que aparece línea por línea; devuelve true cuando ya se mostró todo. */
-function revealLines(g: CanvasRenderingContext2D, lines: string[], w: number, y0: number, t: number, color: string): boolean {
+function revealLines(g: CanvasRenderingContext2D, lines: string[], w: number, y0: number, t: number, color: string, shadow: string = PAL.void): boolean {
   const maxW = Math.min(w - 24, 240);
   let y = y0;
   let shown = 0;
@@ -32,7 +32,7 @@ function revealLines(g: CanvasRenderingContext2D, lines: string[], w: number, y0
     const wrapped = wrapText(line, maxW);
     wrapped.forEach((ln) => {
       const chars = Math.floor(ln.length * k);
-      drawTextCentered(g, ln.slice(0, chars), w / 2, y, color, 1, PAL.void);
+      drawTextCentered(g, ln.slice(0, chars), w / 2, y, color, 1, shadow);
       y += LINE_H;
     });
     y += 4;
@@ -96,7 +96,7 @@ export function drawEnding(g: CanvasRenderingContext2D, w: number, h: number, t:
   const rise = Math.min(1, t / 4);
   g.drawImage(sky(w, h, Math.round(rise * 8)), 0, 0);
   const sx = Math.round(w * 0.62);
-  const sy = Math.round(h * 0.62 - rise * h * 0.3);
+  const sy = Math.round(h * 0.72 - rise * h * 0.26);
   for (let r = 22; r >= 10; r -= 4) {
     for (let y = -r; y <= r; y++) {
       const half = Math.floor(Math.sqrt(r * r - y * y));
@@ -127,8 +127,8 @@ export function drawEnding(g: CanvasRenderingContext2D, w: number, h: number, t:
     const f = sprites.firefly[Math.floor(t * 8 + i) % 2];
     g.drawImage(f.right, Math.round(w * 0.3 + 4 + Math.cos(a) * 12), Math.round(ground - 16 + Math.sin(a * 1.3) * 6));
   }
-  const done = revealLines(g, ENDING_LINES, w, 18, Math.max(0, t - 2), PAL.void);
-  if (done) stats.forEach((line, i) => drawTextCentered(g, line, w / 2, 48 + i * LINE_H, PAL.deep));
-  if (done && t > 6 && Math.floor(t * 2) % 2 === 0) drawTextCentered(g, "Gracias por iluminar. Tocá para volver", w / 2, h - 14, PAL.bone, 1, PAL.void);
+  const done = revealLines(g, ENDING_LINES, w, 18, Math.max(0, t - 2), PAL.bone, PAL.skyTop);
+  if (done) stats.forEach((line, i) => drawTextCentered(g, line, w / 2, 48 + i * LINE_H, PAL.night));
+  if (done && t > 6 && Math.floor(t * 2) % 2 === 0) drawTextCentered(g, "Gracias por iluminar. Tocá para volver", w / 2, h - 14, PAL.ash);
   return done && t > 6;
 }
