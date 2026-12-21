@@ -70,6 +70,9 @@ export function startGame(screen: HTMLCanvasElement) {
   const look: draw.HeroLook = { sx: 1, sy: 1, blink: false, dashing: false, flicker: false };
   const cam = { x: 0, y: 0 };
   let titleCamT = 0;
+  const forceTouch = new URLSearchParams(location.search).has("tactil");
+  const coarse = window.matchMedia?.("(pointer: coarse)").matches ?? false;
+  const isTouch = () => forceTouch || coarse || input.touchUsed();
 
   function persist() {
     save.shake = fx.settings.shake;
@@ -85,9 +88,10 @@ export function startGame(screen: HTMLCanvasElement) {
     const ch = Math.floor(window.innerHeight * dpr);
     screen.width = cw;
     screen.height = ch;
-    scale = Math.max(1, Math.floor(Math.min(cw / 300, ch / 170)));
+    const portrait = ch > cw;
+    scale = Math.max(1, Math.floor(Math.min(cw / (portrait ? 260 : 300), ch / 170)));
     W = Math.min(480, Math.floor(cw / scale));
-    H = Math.min(420, Math.floor(ch / scale));
+    H = Math.min(640, Math.floor(ch / scale));
     offX = Math.floor((cw - W * scale) / 2);
     offY = Math.floor((ch - H * scale) / 2);
     scene.width = W;
@@ -642,7 +646,7 @@ export function startGame(screen: HTMLCanvasElement) {
       renderWorld(false);
     }
     renderMenus();
-    const touch = input.touchUsed() || window.matchMedia?.("(pointer: coarse)").matches;
+    const touch = isTouch();
     if (mode === "play" && touch) {
       const lay = touchLayout(W, H, 4);
       input.setZones(lay.zones, lay.stickArea);
@@ -684,7 +688,7 @@ export function startGame(screen: HTMLCanvasElement) {
       drawTitle(g, cx, Math.round(H * 0.16), t);
       drawTextCentered(g, "La luz nace de cada paso", cx, Math.round(H * 0.16) + 22, PAL.ash, 1, PAL.void);
       hits = drawMenu(g, items, sel, cx, Math.round(H * 0.5), t);
-      const help = input.touchUsed() ? "Stick a la izquierda. Salto y luz a la derecha" : "Flechas: mover  Z: salto  X: luz  Esc: pausa";
+      const help = isTouch() ? "Stick a la izquierda. Salto y luz a la derecha" : "Flechas: mover  Z: salto  X: luz  Esc: pausa";
       drawTextCentered(g, help, cx, H - 12, PAL.ashDark);
       return;
     }
