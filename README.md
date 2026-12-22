@@ -34,3 +34,5 @@ Para probar: `?nivel=N` abre un nivel, `?final` muestra el final, `?tactil` fuer
 ## Código
 
 `src/game/`: `game.ts` (estados y bucle), `life.ts` (vida que despierta), `story.ts` (intro y final), `player.ts` (física), `stage.ts` (nivel vivo), `levels.ts` (plan de los 35 niveles), `compose.ts` (une salas dibujadas en texto), `chunks.ts` y `rooms1.ts` a `rooms5.ts` (salas por capítulo), `gadgets.ts` (lógica de los elementos), `lighting.ts` (luz en bandas con tramado), `render.ts`, `terrain.ts`, `sprites.ts`, `font.ts`, `ui.ts`, `input.ts`, `fx.ts`, `audio.ts`, `save.ts`, `palette.ts`.
+
+`src/audio/`: todo el sonido por código. `engine.ts` (buses de efectos, música y ambiente con eco), `sfx.ts` (efectos 8 bits), `ambience.ts` (ambiente de cada zona), `themes.ts` (temas chiptune de título, los 5 capítulos y el final), `music.ts` (secuenciador; si hay un archivo en `public/music` anotado en `FILES`, suena ese). Para escuchar un tema solo: `?tema=subte`.
