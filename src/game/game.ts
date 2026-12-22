@@ -5,6 +5,7 @@ import { createInput } from "@/game/input";
 import { drawCrumbles, drawCurtains, drawOrbs, drawSprings, drawWind, gadgetLights } from "@/game/gadgetsDraw";
 import { resetGadgets, stepGadgets, windFor } from "@/game/gadgets";
 import { gadgetFeedback, strongLight } from "@/game/gadgetsPlay";
+import { canInstall, installApp } from "@/pwa";
 import { CHAPTERS, LEVELS, T_SPIKE, T_THORN, TILE, cellAt } from "@/game/levels";
 import { createLighting, type Light } from "@/game/lighting";
 import { PAL } from "@/game/palette";
@@ -554,6 +555,7 @@ export function startGame(screen: HTMLCanvasElement) {
           { label: next > 0 ? "Seguir" : "Jugar", run: () => (next === 0 ? startStory() : loadLevel(next < 0 ? 0 : next)) },
           { label: "Niveles", run: () => go("levels") },
           { label: "Opciones", run: () => openOptions("title") },
+          ...(canInstall() ? [{ label: "Instalar app", run: () => void installApp() }] : []),
         ];
       }
       case "levels": {
