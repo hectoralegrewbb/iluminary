@@ -85,7 +85,8 @@ export function staticGrid(def: LevelDef): Grid {
 }
 
 export function cellAt(grid: Grid, tx: number, ty: number): number {
-  if (tx < 0 || tx >= grid.w) return T_SOLID;
-  if (ty < 0 || ty >= grid.h) return T_EMPTY;
+  // Bordes y techo del mapa son sólidos: no se puede pasar por encima del nivel.
+  if (tx < 0 || tx >= grid.w || ty < 0) return T_SOLID;
+  if (ty >= grid.h) return T_EMPTY;
   return grid.cells[ty * grid.w + tx];
 }

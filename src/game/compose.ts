@@ -26,6 +26,7 @@ export type LevelSpec = {
 
 const TOP_PAD = 6;
 const BOTTOM_PAD = 3;
+const HEADROOM = 5;
 
 type Placed = { chunk: Chunk; ox: number; oy: number };
 
@@ -39,7 +40,7 @@ function width(rows: string[]) {
 }
 
 /** Une las piezas y devuelve el mapa de texto completo y las chapas móviles. */
-export function composeMap(ids: string[], chunks: Record<string, Chunk>): { map: string[]; movers: MoverDef[] } {
+export function composeMap(ids: string[], chunks: Record<string, Chunk>): { map: string[]; movers: MoverDef[]; tops: number[] } {
   const placed: Placed[] = [];
   let x = 1;
   let floor = 0;
@@ -61,6 +62,7 @@ export function composeMap(ids: string[], chunks: Record<string, Chunk>): { map:
   const H = maxY - minY;
   const grid: string[][] = Array.from({ length: H }, () => Array.from({ length: W }, () => "."));
   const movers: MoverDef[] = [];
+  const tops: number[] = Array.from({ length: W }, () => 0);
   for (const p of placed) {
     const rows = p.chunk.rows;
     const w = width(rows);
@@ -85,6 +87,20 @@ export function composeMap(ids: string[], chunks: Record<string, Chunk>): { map:
         if (ch !== "." && ch !== " ") grid[top + r][p.ox + c] = ch;
       }
     }
+    // Techo: deja HEADROOM filas libres sobre la pieza y cierra el resto; las paredes que tocan
+    // el borde de arriba de la pieza siguen hasta el techo. Así no se saltea el nivel por arriba.
+    for (let c = 0; c < w; c++) tops[p.ox + c] = top;
+    const ledge = (c: number) => {
+      // tira de '#' arriba de todo pegada al borde: es el piso de entrada o de salida, no una pared
+      let a = c, b = c;
+      while (a > 0 && rows[0][a - 1] === "#") a--;
+      while (b < w - 1 && rows[0][b + 1] === "#") b++;
+      return a === 0 || b === w - 1;
+    };
+    for (let c = 0; c < w; c++) {
+      const wall = rows[0][c] === "#" && !ledge(c);
+      for (let y = 0; y < top; y++) if (wall || y < top - HEADROOM) grid[y][p.ox + c] = "#";
+    }
     const last = rows[rows.length - 1];
     for (let c = 0; c < w; c++) {
       if (last[c] !== "#") continue;
@@ -95,7 +111,7 @@ export function composeMap(ids: string[], chunks: Record<string, Chunk>): { map:
     grid[y][0] = "#";
     grid[y][W - 1] = "#";
   }
-  return { map: grid.map((r) => r.join("")), movers };
+  return { map: grid.map((r) => r.join("")), movers, tops };
 }
 
 function runs(map: string[], ch: string): TRect[] {
