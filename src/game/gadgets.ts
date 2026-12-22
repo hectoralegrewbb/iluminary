@@ -1,5 +1,5 @@
 import { T_EMPTY, T_SOLID, TILE, type Grid, type LevelDef } from "@/game/levelTypes";
-import { HERO_H, HERO_W, type Player } from "@/game/player";
+import { HERO_H, HERO_W, ORB_LIFT, type Player } from "@/game/player";
 
 /**
  * Elementos del mapa que alteran las mecánicas. Lógica pura (sin dibujo) para que el juego
@@ -26,6 +26,7 @@ export type GadgetEvent =
 
 const SPRING_V = -345;
 const ORB_COOL = 2.5;
+const ORB_REACH = 13;
 const CRUMBLE_SHAKE = 0.42;
 const CRUMBLE_GONE = 2.6;
 const CURTAIN_HOLD = 0.7;
@@ -98,9 +99,12 @@ export function stepGadgets(g: Gadgets, grid: Grid, p: Player, dt: number, lit: 
     if (!alive) continue;
     const dx = p.x + HERO_W / 2 - o.x;
     const dy = p.y + HERO_H / 2 - o.y;
-    if (dx * dx + dy * dy < 10 * 10 && (!p.dashReady || p.jumps === 0)) {
+    if (dx * dx + dy * dy < ORB_REACH * ORB_REACH && (!p.dashReady || p.jumps === 0)) {
       p.dashReady = true;
       p.jumps = 1;
+      if (p.dashT > 0) p.orbLift = true;
+      else p.vy = Math.min(p.vy, ORB_LIFT);
+      p.jumpCut = false;
       o.cool = ORB_COOL;
       ev.push({ type: "orb", x: o.x, y: o.y });
     }

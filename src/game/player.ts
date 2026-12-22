@@ -22,6 +22,8 @@ const COYOTE = 0.1;
 const BUFFER = 0.12;
 const DASH_V = 250;
 const DASH_T = 0.14;
+/** Impulso chico hacia arriba al tocar una recarga de luz. Si estás en pleno estallido, llega al terminarlo. */
+export const ORB_LIFT = -140;
 
 export type Platform = { id: string; x: number; y: number; w: number; h: number; dx: number; dy: number };
 
@@ -61,6 +63,8 @@ export type Player = {
   buffer: number;
   dashReady: boolean;
   dashT: number;
+  /** Impulso de una recarga que espera a que termine el estallido. */
+  orbLift: boolean;
   dashDx: number;
   dashDy: number;
   rideId: string | null;
@@ -89,6 +93,7 @@ export function createPlayer(feetX: number, feetY: number): Player {
     buffer: 0,
     dashReady: true,
     dashT: 0,
+    orbLift: false,
     dashDx: 0,
     dashDy: 0,
     rideId: null,
@@ -215,6 +220,8 @@ export function stepPlayer(p: Player, inp: PlayerInput, grid: Grid, plats: Platf
     if (p.dashT <= 0) {
       p.vx = p.dashDx * SPEED;
       p.vy = p.dashDy < 0 ? p.vy * 0.45 : p.vy * 0.6;
+      if (p.orbLift) p.vy = Math.min(p.vy, ORB_LIFT);
+      p.orbLift = false;
     }
   } else {
     const accel = p.grounded ? ACCEL_G : ACCEL_A;
