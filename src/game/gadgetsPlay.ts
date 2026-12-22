@@ -51,6 +51,7 @@ export function gadgetFeedback(e: GadgetEvent, fx: Fx, audio: Sfx) {
       break;
     case "crumbleBack":
       fx.puff(e.x, e.y - 4, PAL.stoneLight, 3, 16, 8);
+      audio.crumbleBack();
       break;
     case "curtainOpen":
       fx.puff(e.x, e.y, PAL.ashDark, 5, 50, 24);

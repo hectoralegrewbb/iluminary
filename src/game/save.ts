@@ -8,6 +8,8 @@ export type SaveData = {
   levels: LevelRecord[];
   unlocked: number;
   mute: boolean;
+  music: boolean;
+  sfx: boolean;
   shake: boolean;
   haptics: boolean;
 };
@@ -17,6 +19,8 @@ export function loadSave(count: number): SaveData {
     levels: Array.from({ length: count }, () => ({ bestAttempts: null, bestTime: null, sparks: 0, life: 0 })),
     unlocked: 1,
     mute: false,
+    music: true,
+    sfx: true,
     shake: !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches,
     haptics: true,
   };
@@ -36,6 +40,9 @@ export function loadSave(count: number): SaveData {
     }
     empty.unlocked = Math.max(1, Math.min(count, Number(p.unlocked) || 1));
     empty.mute = p.mute === true;
+    empty.music = p.music !== false && !empty.mute;
+    empty.sfx = p.sfx !== false && !empty.mute;
+    empty.mute = false;
     empty.shake = p.shake !== false && empty.shake;
     empty.haptics = p.haptics !== false;
     return empty;

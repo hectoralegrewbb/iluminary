@@ -38,6 +38,9 @@ export function startGame(screen: HTMLCanvasElement) {
   fx.settings.shake = save.shake;
   fx.settings.haptics = save.haptics;
   audio.setMuted(save.mute);
+  audio.setMusic(save.music);
+  audio.setSfx(save.sfx);
+  let windNow = 0;
 
   let W = 320;
   let H = 180;
@@ -130,6 +133,7 @@ export function startGame(screen: HTMLCanvasElement) {
     hintT = 5;
     chapterCard = index === 0 || LEVELS[index - 1].chapter !== stage.def.chapter;
     introT = chapterCard ? 2.6 : 1.6;
+    if (chapterCard) audio.chapter();
     fx.clear();
     ghosts.length = 0;
     placeHero();
@@ -246,7 +250,7 @@ export function startGame(screen: HTMLCanvasElement) {
         const wx = player.facing === 1 ? player.x : player.x + HERO_W;
         fx.flash(wx, cy, 46, 0.5, "gold", 0.9);
         fx.puff(wx, cy, PAL.gold, 5, 30, 20);
-        audio.jump(false);
+        audio.walljump();
         fx.haptic(10);
         look.sx = 0.75;
         look.sy = 1.25;
@@ -256,7 +260,7 @@ export function startGame(screen: HTMLCanvasElement) {
         const hard = e.impact > 230;
         fx.flash(f.x, f.y - 2, hard ? 40 : 28, 0.4, "ember", 0.6);
         fx.puff(f.x, f.y, PAL.ash, hard ? 8 : 4, hard ? 70 : 40, 8);
-        audio.land();
+        audio.land(hard);
         if (hard) {
           fx.shake(0.18);
           fx.haptic(14);
@@ -360,12 +364,14 @@ export function startGame(screen: HTMLCanvasElement) {
       if (deathT <= 0) {
         attempts += 1;
         placeHero();
+        audio.respawn();
       }
       return;
     }
     levelTime += dt;
 
     const wind = windFor(stage.gadgets, stage.grid, player);
+    windNow = wind.windUp || wind.windX ? 1 : 0;
     const events = stepPlayer(
       player,
       {
@@ -581,7 +587,8 @@ export function startGame(screen: HTMLCanvasElement) {
       }
       case "options":
         return [
-          { label: "Sonido", value: onOff(!save.mute), run: () => { save.mute = !save.mute; audio.setMuted(save.mute); persist(); } },
+          { label: "Música", value: onOff(save.music), run: () => { save.music = !save.music; audio.setMusic(save.music); persist(); } },
+          { label: "Sonidos", value: onOff(save.sfx), run: () => { save.sfx = !save.sfx; audio.setSfx(save.sfx); persist(); } },
           { label: "Vibración", value: onOff(fx.settings.haptics), run: () => { fx.settings.haptics = !fx.settings.haptics; persist(); fx.haptic(20); } },
           { label: "Temblor", value: onOff(fx.settings.shake), run: () => { fx.settings.shake = !fx.settings.shake; persist(); fx.shake(0.3); } },
           { label: "Volver", run: () => go(optionsBack) },
@@ -896,11 +903,12 @@ export function startGame(screen: HTMLCanvasElement) {
       input.endFrame();
     }
     render();
+    audio.scene({ mode, chapter: stage.def.chapter ?? 1, wind: windNow });
   }
 
   function onVisibility() {
     if (document.hidden && mode === "play") openPause();
-    else audio.resume();
+    audio.sleep(document.hidden);
   }
 
   resize();
