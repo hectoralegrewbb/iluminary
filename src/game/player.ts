@@ -22,8 +22,8 @@ const COYOTE = 0.1;
 const BUFFER = 0.12;
 const DASH_V = 250;
 const DASH_T = 0.14;
-/** Impulso chico hacia arriba al tocar una recarga de luz. Si estás en pleno estallido, llega al terminarlo. */
-export const ORB_LIFT = -140;
+/** Pequeña suspensión en el aire al tocar una recarga de luz. Si estás en pleno estallido, llega al terminarlo. */
+export const ORB_LIFT = -70;
 
 export type Platform = { id: string; x: number; y: number; w: number; h: number; dx: number; dy: number };
 
