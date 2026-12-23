@@ -1,17 +1,31 @@
-import { unlockEngine, onEngine, setBus, duckMusic, getEngine } from "@/audio/engine";
+import { unlockEngine, onEngine, setBus, getEngine } from "@/audio/engine";
 import { sfx } from "@/audio/sfx";
 import { createAmbience, type Zone } from "@/audio/ambience";
 import { createMusic } from "@/audio/music";
+import { setChordSource } from "@/audio/synth";
 import { CHAPTER_THEMES, type ThemeId } from "@/audio/themes";
 
 /** Lo que el juego le cuenta al sonido en cada cuadro. */
-export type SoundScene = { mode: string; chapter: number; wind: number };
+export type SoundScene = {
+  mode: string;
+  chapter: number;
+  wind: number;
+  /** Luz que le queda al robot, 0 a 1. */
+  light: number;
+  /** Parte de la vida del nivel que ya despertó, 0 a 1. */
+  awake: number;
+};
+
+/** Con menos luz que esta, la música se va tapando con el robot. */
+const DIM_LIGHT = 0.5;
+const PAUSE_OPENNESS = 0.3;
 
 const ZONES: Zone[] = ["city", "avenue", "subway", "greenhouse", "ascent"];
 
 export function createAudio() {
   const music = createMusic();
   const amb = createAmbience();
+  setChordSource(() => music.chord());
   let musicOn = true;
   let sfxOn = true;
   let muted = false;
@@ -28,8 +42,7 @@ export function createAudio() {
   const play = <A extends unknown[]>(fn: (...a: A) => void) => (...a: A) => {
     if (!muted && sfxOn && getEngine()) fn(...a);
   };
-  let lastMode = "";
-  // ?tema=avenida_b toca solo ese tema, para escuchar y comparar versiones
+  // ?tema=avenida toca solo ese tema, con todas sus capas
   const solo = new URLSearchParams(location.search).get("tema") as ThemeId | null;
   return {
     unlock() {
@@ -78,11 +91,11 @@ export function createAudio() {
       music.play(theme);
       amb.set(zone);
       amb.wind(s.mode === "play" ? s.wind : 0);
-      if (s.mode !== lastMode) {
-        if (s.mode === "pause") duckMusic(0.35, 9999, musicOn && !muted);
-        else if (lastMode === "pause") duckMusic(1, 0, musicOn && !muted);
-        lastMode = s.mode;
-      }
+      const playing = theme !== "titulo" && theme !== "final" && !solo;
+      music.setLevel(!playing ? 2 : s.awake >= 0.7 ? 2 : s.awake >= 0.3 ? 1 : 0);
+      if (s.mode === "pause") music.setOpenness(PAUSE_OPENNESS);
+      else if (s.mode === "play" && s.light < DIM_LIGHT) music.setOpenness(0.45 + (0.55 * s.light) / DIM_LIGHT);
+      else music.setOpenness(1);
     },
     jump: play(sfx.jump),
     walljump: play(sfx.walljump),
@@ -91,13 +104,13 @@ export function createAudio() {
     slide: play(sfx.slide),
     die: play(() => {
       sfx.die();
-      duckMusic(0.3, 0.9, musicOn && !muted);
+      music.duck(0.3, 0.9);
     }),
     respawn: play(sfx.respawn),
     check: play(sfx.check),
     win: play(() => {
       sfx.win();
-      duckMusic(0.25, 2, musicOn && !muted);
+      music.duck(0.25, 2);
     }),
     portal: play(sfx.portal),
     dash: play(sfx.dash),

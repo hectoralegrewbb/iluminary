@@ -1,5 +1,8 @@
+import type { WaveName } from "@/audio/chipSong";
+
 /**
- * Motor de audio: un AudioContext con cuatro buses (efectos, música, ambiente y un eco compartido).
+ * Motor de audio: un AudioContext con cuatro buses (efectos, música, ambiente y un eco compartido)
+ * y un limitador al final para que nunca sature.
  * Todo el sonido del juego pasa por acá; los demás módulos solo piden nodos y tiempos.
  */
 type AudioCtor = typeof AudioContext;
@@ -13,22 +16,44 @@ export type Engine = {
   space: GainNode;
   noiseWhite: AudioBuffer;
   noiseBrown: AudioBuffer;
+  /** Ruido grueso de consola de 8 bits: repite cada muestra. */
+  noiseCrunch: AudioBuffer;
+  /** Ondas de pulso de 12, 25 y 50 %. */
+  pulses: Partial<Record<WaveName, PeriodicWave>>;
 };
 
 const MASTER = 1;
-export const LEVELS = { sfx: 2.4, music: 0.8, amb: 0.45 };
+export const LEVELS = { sfx: 2.4, music: 0.5, amb: 0.45 };
 
 let engine: Engine | null = null;
 let master: GainNode | null = null;
 const listeners: ((e: Engine) => void)[] = [];
 
-function makeNoise(ctx: AudioContext, seconds: number, brown: boolean): AudioBuffer {
+function makePulse(ctx: AudioContext, duty: number): PeriodicWave {
+  const size = 48;
+  const real = new Float32Array(size);
+  const imag = new Float32Array(size);
+  for (let n = 1; n < size; n++) {
+    real[n] = (2 / (n * Math.PI)) * Math.sin(2 * Math.PI * n * duty);
+    imag[n] = (2 / (n * Math.PI)) * (1 - Math.cos(2 * Math.PI * n * duty));
+  }
+  return ctx.createPeriodicWave(real, imag);
+}
+
+export function setWave(e: Engine, osc: OscillatorNode, wave: WaveName) {
+  const pulse = e.pulses[wave];
+  if (pulse) osc.setPeriodicWave(pulse);
+  else osc.type = wave as OscillatorType;
+}
+
+function makeNoise(ctx: AudioContext, seconds: number, brown: boolean, hold = 1): AudioBuffer {
   const n = Math.floor(ctx.sampleRate * seconds);
   const buf = ctx.createBuffer(1, n, ctx.sampleRate);
   const d = buf.getChannelData(0);
   let last = 0;
+  let w = 0;
   for (let i = 0; i < n; i++) {
-    const w = Math.random() * 2 - 1;
+    if (i % hold === 0) w = Math.random() * 2 - 1;
     if (brown) {
       last = (last + 0.02 * w) / 1.02;
       d[i] = last * 3.5;
@@ -52,8 +77,11 @@ export function unlockEngine(): Engine | null {
     master = ctx.createGain();
     master.gain.value = MASTER;
     const comp = ctx.createDynamicsCompressor();
-    comp.threshold.value = -14;
-    comp.ratio.value = 3;
+    comp.threshold.value = -10;
+    comp.knee.value = 8;
+    comp.ratio.value = 8;
+    comp.attack.value = 0.004;
+    comp.release.value = 0.16;
     master.connect(comp);
     comp.connect(ctx.destination);
     const bus = (v: number) => {
@@ -87,7 +115,7 @@ export function unlockEngine(): Engine | null {
     lp.connect(wet);
     d2.connect(wet);
     wet.connect(master);
-    engine = { ctx, sfx, music, amb, space, noiseWhite: makeNoise(ctx, 2, false), noiseBrown: makeNoise(ctx, 4, true) };
+    engine = { ctx, sfx, music, amb, space, noiseWhite: makeNoise(ctx, 2, false), noiseBrown: makeNoise(ctx, 4, true), noiseCrunch: makeNoise(ctx, 2, false, 4), pulses: { p12: makePulse(ctx, 0.125), p25: makePulse(ctx, 0.25), p50: makePulse(ctx, 0.5) } };
     if (location.search.includes("debugAudio")) (window as unknown as Record<string, unknown>).__iluminaryAudio = { ctx, master, sfx, music, amb };
     for (const l of listeners) l(engine);
   }
@@ -109,15 +137,4 @@ export function setBus(which: "sfx" | "music" | "amb", on: boolean) {
   if (!engine) return;
   const g = engine[which];
   g.gain.setTargetAtTime(on ? LEVELS[which] : 0, engine.ctx.currentTime, 0.08);
-}
-
-/** Baja la música un momento (al morir, al ganar) y la devuelve sola. */
-export function duckMusic(amount: number, seconds: number, musicOn: boolean) {
-  if (!engine || !musicOn) return;
-  const t = engine.ctx.currentTime;
-  const g = engine.music.gain;
-  g.cancelScheduledValues(t);
-  g.setValueAtTime(g.value, t);
-  g.linearRampToValueAtTime(LEVELS.music * amount, t + 0.05);
-  g.setTargetAtTime(LEVELS.music, t + seconds, 0.4);
 }

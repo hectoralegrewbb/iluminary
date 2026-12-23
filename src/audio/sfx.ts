@@ -1,17 +1,18 @@
-import { tone, noise, vary } from "@/audio/synth";
+import { chordTone, tone, noise, vary } from "@/audio/synth";
 
 /**
  * Efectos del juego, todos sintetizados en estilo 8 bits: onda cuadrada y triangular, ruido filtrado
  * y un poco de eco para que la ciudad a oscuras suene grande. Cada efecto varía apenas en cada uso.
+ * Lo que ilumina o despierta usa las notas del acorde que está sonando: encender algo es tocar con la música.
  */
 export const sfx = {
   jump(double: boolean) {
     if (double) {
       tone(vary(523), 0.16, { type: "triangle", gain: 0.1, slide: 300, echo: 0.25 });
-      tone(vary(1046), 0.1, { type: "square", gain: 0.025, slide: 200, at: 0.03, filter: 3000 });
+      tone(vary(1046), 0.1, { type: "p50", gain: 0.025, slide: 200, at: 0.03, filter: 3000 });
       noise(0.08, { gain: 0.03, freq: 3000, type: "highpass" });
     } else {
-      tone(vary(220), 0.09, { type: "square", gain: 0.035, slide: 170, filter: 1800 });
+      tone(vary(220), 0.09, { type: "p50", gain: 0.035, slide: 170, filter: 1800 });
       tone(vary(392), 0.13, { type: "triangle", gain: 0.08, slide: 220 });
     }
   },
@@ -32,68 +33,71 @@ export const sfx = {
   },
   dash() {
     noise(0.22, { gain: 0.14, freq: 600, sweep: 3200, type: "bandpass", q: 0.9, echo: 0.35 });
-    tone(140, 0.2, { type: "square", gain: 0.05, slide: 600, filter: 2500 });
+    tone(140, 0.2, { type: "p50", gain: 0.05, slide: 600, filter: 2500 });
     tone(vary(880), 0.18, { type: "triangle", gain: 0.04, slide: -300, at: 0.04, echo: 0.3 });
   },
   die() {
-    tone(392, 0.12, { type: "square", gain: 0.05, slide: -120, filter: 2200 });
-    tone(294, 0.14, { type: "square", gain: 0.05, slide: -120, at: 0.1, filter: 1800 });
+    tone(392, 0.12, { type: "p50", gain: 0.05, slide: -120, filter: 2200 });
+    tone(294, 0.14, { type: "p50", gain: 0.05, slide: -120, at: 0.1, filter: 1800 });
     tone(196, 0.45, { type: "triangle", gain: 0.09, slide: -110, at: 0.2, echo: 0.4 });
     noise(0.35, { gain: 0.08, freq: 400, sweep: -300, type: "lowpass", at: 0.05, brown: true });
   },
   respawn() {
-    [392, 523, 659].forEach((f, i) => tone(f, 0.16, { type: "triangle", gain: 0.045, at: i * 0.05, echo: 0.3 }));
+    [0, 1, 2].forEach((i) => tone(chordTone(i, 4), 0.2, { type: "triangle", gain: 0.05, at: i * 0.06, echo: 0.35 }));
   },
   check() {
-    [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.22, { type: i % 2 ? "square" : "triangle", gain: 0.045, at: i * 0.07, filter: 3500, echo: 0.4 }));
+    [0, 1, 2, 3].forEach((i) => tone(chordTone(i, 5), 0.24, { type: i % 2 ? "p25" : "triangle", gain: i % 2 ? 0.03 : 0.05, at: i * 0.07, filter: 3500, echo: 0.45 }));
+    noise(0.25, { gain: 0.025, freq: 2500, sweep: 3000, type: "bandpass", attack: 0.05, echo: 0.3 });
   },
   win() {
-    const notes = [523, 659, 784, 1046, 784, 1046, 1318];
-    notes.forEach((f, i) => tone(f, 0.24, { type: "square", gain: 0.045, at: i * 0.09, filter: 3000, echo: 0.35 }));
-    [262, 330, 392].forEach((f) => tone(f, 0.9, { type: "triangle", gain: 0.05, at: 0.27, attack: 0.05 }));
+    [0, 1, 2, 3, 2, 3, 5].forEach((i, k) => tone(chordTone(i, 5), 0.26, { type: "p25", gain: 0.045, at: k * 0.09, filter: 3400, echo: 0.4 }));
+    [0, 1, 2].forEach((i) => tone(chordTone(i, 4), 1.2, { type: "triangle", gain: 0.055, at: 0.27, attack: 0.06, echo: 0.2 }));
+    tone(chordTone(0, 3), 1.2, { type: "triangle", gain: 0.08, at: 0.27, attack: 0.02 });
   },
   portal() {
-    tone(vary(880, 60), 0.09, { type: "sine", gain: 0.022, slide: 40, echo: 0.4 });
+    tone(chordTone(Math.floor(Math.random() * 4), 5), 0.14, { type: "sine", gain: 0.022, echo: 0.45 });
   },
   collect(n: number) {
-    const base = [659, 784, 988][Math.min(2, n)];
-    tone(base, 0.07, { type: "square", gain: 0.04, filter: 4000 });
-    tone(base * 1.5, 0.2, { type: "triangle", gain: 0.06, at: 0.06, echo: 0.45 });
-    tone(base * 2, 0.14, { type: "sine", gain: 0.025, at: 0.12, echo: 0.45 });
+    const i = Math.min(2, Math.max(0, n));
+    tone(chordTone(i, 5), 0.07, { type: "p25", gain: 0.04, filter: 4000 });
+    tone(chordTone(i + 1, 5), 0.24, { type: "triangle", gain: 0.06, at: 0.06, echo: 0.5 });
+    tone(chordTone(i + 3, 5), 0.2, { type: "sine", gain: 0.03, at: 0.13, echo: 0.5, vibrato: 0.01 });
   },
   crystal() {
-    tone(vary(1568, 80), 0.3, { type: "triangle", gain: 0.03, echo: 0.5 });
-    tone(vary(2093, 80), 0.2, { type: "sine", gain: 0.015, at: 0.03, echo: 0.5 });
+    tone(chordTone(1, 6), 0.34, { type: "triangle", gain: 0.03, echo: 0.55 });
+    tone(chordTone(2, 6), 0.26, { type: "sine", gain: 0.018, at: 0.04, echo: 0.55 });
   },
   low() {
-    tone(110, 0.18, { type: "square", gain: 0.035, filter: 600 });
+    tone(110, 0.18, { type: "p50", gain: 0.035, filter: 600 });
     tone(98, 0.22, { type: "sine", gain: 0.08, at: 0.16 });
   },
   ui() {
-    tone(660, 0.04, { type: "square", gain: 0.025, filter: 3000 });
+    tone(660, 0.04, { type: "p50", gain: 0.025, filter: 3000 });
   },
   confirm() {
-    tone(523, 0.06, { type: "square", gain: 0.03, filter: 3000 });
-    tone(784, 0.1, { type: "square", gain: 0.03, at: 0.05, filter: 3000, echo: 0.2 });
+    tone(523, 0.06, { type: "p50", gain: 0.03, filter: 3000 });
+    tone(784, 0.1, { type: "p50", gain: 0.03, at: 0.05, filter: 3000, echo: 0.2 });
   },
   bloom() {
-    const notes = [587.3, 659.3, 784, 880, 1046.5, 1174.7];
-    tone(notes[Math.floor(Math.random() * notes.length)], 0.5, { type: "triangle", gain: 0.03, attack: 0.02, echo: 0.5 });
+    const i = Math.floor(Math.random() * 5);
+    tone(chordTone(i, 5), 0.6, { type: "triangle", gain: 0.032, attack: 0.02, echo: 0.55 });
+    tone(chordTone(i, 6), 0.3, { type: "sine", gain: 0.01, at: 0.05, echo: 0.6 });
   },
   spring() {
-    tone(150, 0.26, { type: "square", gain: 0.05, slide: 760, filter: 2600 });
+    tone(150, 0.26, { type: "p50", gain: 0.05, slide: 760, filter: 2600 });
     tone(vary(300), 0.22, { type: "triangle", gain: 0.06, slide: 900, vibrato: 0.04 });
     noise(0.04, { gain: 0.06, freq: 1500, type: "bandpass", q: 3 });
   },
   orb() {
-    tone(988, 0.08, { type: "triangle", gain: 0.06 });
-    tone(1319, 0.16, { type: "triangle", gain: 0.05, at: 0.05, echo: 0.4 });
-    tone(1976, 0.24, { type: "sine", gain: 0.025, at: 0.1, echo: 0.5 });
+    tone(chordTone(0, 5), 0.08, { type: "triangle", gain: 0.06 });
+    tone(chordTone(2, 5), 0.16, { type: "triangle", gain: 0.05, at: 0.05, echo: 0.4 });
+    tone(chordTone(3, 5), 0.28, { type: "sine", gain: 0.03, at: 0.1, echo: 0.5 });
     noise(0.08, { gain: 0.04, freq: 4000 });
   },
   crumble(fall: boolean) {
     if (fall) {
       noise(0.3, { gain: 0.18, freq: 500, sweep: -350, type: "lowpass", brown: true, echo: 0.2 });
+      noise(0.16, { gain: 0.07, freq: 900, sweep: -500, type: "lowpass", crunch: true });
       tone(65, 0.25, { type: "sine", gain: 0.1, slide: -20 });
       for (let i = 0; i < 3; i++) noise(0.03, { gain: 0.05, freq: vary(1400, 300), type: "bandpass", q: 4, at: 0.08 + i * 0.07 });
     } else {

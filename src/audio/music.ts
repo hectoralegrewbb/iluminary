@@ -1,92 +1,88 @@
-import { getEngine } from "@/audio/engine";
-import { tone, noise } from "@/audio/synth";
-import { THEMES, type Theme, type ThemeId } from "@/audio/themes";
+import { ChipPlayer } from "@/audio/chipPlayer";
+import { compileSong, type CompiledSong } from "@/audio/chipSong";
+import { getEngine, type Engine } from "@/audio/engine";
+import { THEMES, type ThemeId } from "@/audio/themes";
 
 /**
- * Música: si hay un archivo para el tema (en public/music) lo toca en bucle; si no, toca el tema
- * chiptune escrito en themes.ts con un secuenciador que agenda notas un poco por adelantado.
+ * Música: elige el tema, funde uno en otro, abre capas y la tapa cuando baja la luz del robot.
+ * Si hay un archivo para el tema (en public/music) suena ese; si no, la partitura de themes.ts.
  */
 // Para usar música propia: poné el archivo en public/music y agregalo acá, por ejemplo
 // despertar: "music/despertar.mp3". Si falta o no carga, suena el tema chiptune.
 const FILES: Partial<Record<ThemeId, string>> = {};
 
-const midi = (n: number) => 440 * Math.pow(2, (n - 69) / 12);
+const TICK_MS = 90;
+const LOOK_AHEAD = 0.32;
+const OPEN_HZ = 18000;
+const CLOSED_HZ = 420;
 
-function note(t: Theme, chordDeg: number, deg: number, octave: number) {
-  const d = chordDeg + deg;
-  const len = t.scale.length;
-  const o = Math.floor(d / len);
-  const s = t.scale[((d % len) + len) % len];
-  return midi(t.root + s + 12 * (o + octave));
-}
+type Chain = { ducker: GainNode; muffler: BiquadFilterNode };
 
 export function createMusic() {
   let current: ThemeId | null = null;
+  let level = 0;
+  let openness = 1;
   let timer = 0;
-  let step = 0;
-  let nextT = 0;
+  let player: ChipPlayer | null = null;
   let el: HTMLAudioElement | null = null;
+  let chain: Chain | null = null;
+  const compiled = new Map<ThemeId, CompiledSong>();
+  /** Dónde quedó cada tema, para no volver siempre al comienzo. */
+  const positions = new Map<ThemeId, number>();
 
-  function stopAll() {
+  function songFor(id: ThemeId) {
+    const ready = compiled.get(id) ?? compileSong(THEMES[id], id);
+    compiled.set(id, ready);
+    return ready;
+  }
+
+  function input(e: Engine): Chain {
+    if (chain) return chain;
+    const ducker = e.ctx.createGain();
+    const muffler = e.ctx.createBiquadFilter();
+    muffler.type = "lowpass";
+    muffler.frequency.value = OPEN_HZ;
+    ducker.connect(muffler);
+    muffler.connect(e.music);
+    chain = { ducker, muffler };
+    return chain;
+  }
+
+  function fadeFile(old: HTMLAudioElement) {
+    const fade = window.setInterval(() => {
+      old.volume = Math.max(0, old.volume - 0.08);
+      if (old.volume <= 0) {
+        window.clearInterval(fade);
+        old.pause();
+      }
+    }, 60);
+  }
+
+  function stopAll(fade = 1.4) {
     if (timer) window.clearInterval(timer);
     timer = 0;
-    if (el) {
-      const old = el;
-      el = null;
-      const fade = window.setInterval(() => {
-        old.volume = Math.max(0, old.volume - 0.08);
-        if (old.volume <= 0) {
-          window.clearInterval(fade);
-          old.pause();
-        }
-      }, 60);
-    }
+    if (player && current) positions.set(current, player.chunk);
+    player?.stop(fade);
+    player = null;
+    if (el) fadeFile(el);
+    el = null;
+  }
+
+  function tick() {
+    const e = getEngine();
+    if (e && player && e.ctx.state !== "suspended") player.schedule(e.ctx.currentTime + LOOK_AHEAD);
   }
 
   function playSequenced(id: ThemeId) {
     const e = getEngine();
     if (!e) return;
-    const t = THEMES[id];
-    const eighth = 60 / t.bpm / 2;
-    step = 0;
-    nextT = e.ctx.currentTime + 0.6;
-    const bars = t.lead.length;
-    const total = bars * 8 * 3; // A, A con eco arriba, B sin melodía
-    timer = window.setInterval(() => {
-      const now = e.ctx.currentTime;
-      while (nextT < now + 0.25) {
-        const at = nextT - now;
-        const i = step % total;
-        const section = Math.floor(i / (bars * 8));
-        const bar = Math.floor((i % (bars * 8)) / 8);
-        const k = i % 8;
-        const chord = t.chords[bar % t.chords.length];
-        if (k === 0 && t.pad) {
-          for (const deg of [0, 2, 4]) tone(note(t, chord, deg, 0), eighth * 8.4, { type: "triangle", gain: t.pad * 2.5, attack: eighth * 2.5, bus: "music", filter: 1400 });
-        }
-        const b = t.bass[k];
-        if (b >= 0) tone(note(t, chord, b, -1), eighth * 1.6, { type: "triangle", gain: 0.3, at, bus: "music" });
-        const a = t.arp[k];
-        if (a >= 0) tone(note(t, chord, a, 0), eighth * 0.9, { type: t.arpWave, gain: t.arpWave === "triangle" ? 0.12 : 0.045, at, bus: "music", filter: 2400 });
-        if (section < 2) {
-          const l = t.lead[bar][k];
-          if (l >= 0) {
-            let len = 1;
-            while (k + len < 8 && t.lead[bar][k + len] === -1) len++;
-            tone(note(t, 0, l, (t.leadOctave ?? 0) + (section === 1 ? 1 : 0)), eighth * Math.min(len, 4) * 0.95, {
-              type: t.leadWave, gain: t.leadWave === "square" ? 0.08 : 0.18, at, bus: "music", vibrato: 0.006, filter: 3200, echo: 0.35, attack: 0.015,
-            });
-          }
-        }
-        if (t.drums && section > 0) {
-          if (k % 4 === 0) tone(110, 0.09, { type: "sine", gain: 0.28, slide: -60, at, bus: "music" });
-          if (k % 4 === 2) noise(0.06, { gain: 0.1, freq: 1800, at, bus: "music" });
-          if (k % 2 === 1) noise(0.02, { gain: 0.04, freq: 6000, at, bus: "music" });
-        }
-        nextT += eighth * (k % 2 === 1 ? 1 - (t.swing ?? 0) : 1 + (t.swing ?? 0));
-        step++;
-      }
-    }, 60);
+    const song = songFor(id);
+    player = new ChipPlayer(e, THEMES[id], song, input(e).ducker, level);
+    const last = positions.get(id);
+    if (last !== undefined) player.chunk = song.sectionChunks.find((start) => start > last) ?? song.loopChunk;
+    player.start(e.ctx.currentTime + 0.5);
+    tick();
+    timer = window.setInterval(tick, TICK_MS);
   }
 
   function playFile(id: ThemeId, url: string) {
@@ -97,30 +93,25 @@ export function createMusic() {
     a.crossOrigin = "anonymous";
     a.volume = 1;
     try {
-      e.ctx.createMediaElementSource(a).connect(e.music);
+      e.ctx.createMediaElementSource(a).connect(input(e).ducker);
     } catch {
       /* algunos navegadores no dejan reconectar; suena directo */
     }
-    a.play().catch(() => {
-      if (current === id && el === a) {
-        el = null;
-        playSequenced(id);
-      }
-    });
-    a.onerror = () => {
-      if (current === id && el === a) {
-        el = null;
-        playSequenced(id);
-      }
+    const fallback = () => {
+      if (current !== id || el !== a) return;
+      el = null;
+      playSequenced(id);
     };
+    a.play().catch(fallback);
+    a.onerror = fallback;
     el = a;
   }
 
   return {
     play(id: ThemeId | null) {
       if (id === current) return;
-      current = id;
       stopAll();
+      current = id;
       if (!id || !getEngine()) return;
       const url = FILES[id];
       if (url) playFile(id, url);
@@ -132,10 +123,39 @@ export function createMusic() {
       this.play(id);
     },
     pause(paused: boolean) {
-      if (el) {
-        if (paused) el.pause();
-        else void el.play().catch(() => {});
-      }
+      if (!el) return;
+      if (paused) el.pause();
+      else void el.play().catch(() => {});
+    },
+    /** 0 lo básico, 1 segunda voz, 2 todo. */
+    setLevel(next: number) {
+      if (next === level) return;
+      level = next;
+      player?.setLevel(next, 2.5);
+    },
+    /** 1 abierta, 0 como detrás de una puerta. */
+    setOpenness(next: number) {
+      const e = getEngine();
+      if (!e || Math.abs(next - openness) < 0.03) return;
+      openness = next;
+      const hz = next >= 1 ? OPEN_HZ : CLOSED_HZ * Math.pow(OPEN_HZ / CLOSED_HZ, Math.max(0, next));
+      input(e).muffler.frequency.setTargetAtTime(hz, e.ctx.currentTime, 0.15);
+    },
+    /** Baja un momento (al morir, al ganar) y vuelve sola. */
+    duck(amount: number, seconds: number) {
+      const e = getEngine();
+      if (!e) return;
+      const now = e.ctx.currentTime;
+      const g = input(e).ducker.gain;
+      g.cancelScheduledValues(now);
+      g.setTargetAtTime(amount, now, 0.03);
+      g.setTargetAtTime(1, now + seconds, 0.4);
+    },
+    /** Notas del acorde que suena (0 a 11), para que los efectos caigan afinados. */
+    chord(): number[] | null {
+      const e = getEngine();
+      const c = e && player ? player.chordAt(e.ctx.currentTime) : null;
+      return c ? c.shape.map((semis) => (c.root + semis) % 12) : null;
     },
   };
 }

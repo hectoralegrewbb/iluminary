@@ -1,9 +1,10 @@
-import { getEngine } from "@/audio/engine";
+import type { WaveName } from "@/audio/chipSong";
+import { getEngine, setWave } from "@/audio/engine";
 
 /** Piezas chicas de síntesis: un tono con envolvente y un golpe de ruido filtrado. */
 
 export type ToneOpts = {
-  type?: OscillatorType;
+  type?: WaveName;
   gain?: number;
   slide?: number;
   attack?: number;
@@ -21,7 +22,7 @@ export function tone(freq: number, dur: number, o: ToneOpts = {}) {
   const t = ctx.currentTime + (o.at ?? 0);
   const osc = ctx.createOscillator();
   const g = ctx.createGain();
-  osc.type = o.type ?? "square";
+  setWave(e, osc, o.type ?? "p50");
   osc.frequency.setValueAtTime(Math.max(30, freq), t);
   if (o.slide) osc.frequency.exponentialRampToValueAtTime(Math.max(30, freq + o.slide), t + dur);
   if (o.vibrato) {
@@ -69,6 +70,7 @@ export type NoiseOpts = {
   echo?: number;
   bus?: "sfx" | "music" | "amb";
   brown?: boolean;
+  crunch?: boolean;
 };
 
 export function noise(dur: number, o: NoiseOpts = {}) {
@@ -77,7 +79,7 @@ export function noise(dur: number, o: NoiseOpts = {}) {
   const { ctx } = e;
   const t = ctx.currentTime + (o.at ?? 0);
   const src = ctx.createBufferSource();
-  src.buffer = o.brown ? e.noiseBrown : e.noiseWhite;
+  src.buffer = o.brown ? e.noiseBrown : o.crunch ? e.noiseCrunch : e.noiseWhite;
   src.loop = true;
   const f = ctx.createBiquadFilter();
   f.type = o.type ?? "highpass";
@@ -105,4 +107,24 @@ export function noise(dur: number, o: NoiseOpts = {}) {
 /** Variación chica de altura para que los sonidos repetidos no suenen idénticos. */
 export function vary(f: number, cents = 40) {
   return f * Math.pow(2, ((Math.random() * 2 - 1) * cents) / 1200);
+}
+
+let chordSource: () => number[] | null = () => null;
+
+/** La música avisa qué acorde suena; sin música se usa re menor, el tono de la ciudad. */
+export function setChordSource(fn: () => number[] | null) {
+  chordSource = fn;
+}
+
+/** Nota i del acorde que suena, subiendo desde la octava pedida. */
+export function chordTone(i: number, octave: number) {
+  const tones = (chordSource() ?? [2, 5, 9]).slice(0, 3);
+  let midi = tones[0];
+  const rising = tones.map((t) => {
+    while (t < midi) t += 12;
+    midi = t;
+    return t;
+  });
+  const n = rising.length;
+  return 440 * Math.pow(2, (12 * (octave + 1 + Math.floor(i / n)) + rising[i % n] - 69) / 12);
 }
