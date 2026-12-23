@@ -1,4 +1,4 @@
-import type { LevelDef, MoverDef, TRect } from "@/game/levelTypes";
+import type { Idea, LevelDef, MoverDef, TRect } from "@/game/levelTypes";
 
 /**
  * Arma niveles uniendo piezas dibujadas en texto. Cada pieza se apoya en el piso de la anterior:
@@ -22,6 +22,10 @@ export type LevelSpec = {
   mood: LevelDef["mood"];
   chapter: number;
   chunks: string[];
+  fresh?: string;
+  idea?: Idea;
+  /** Un texto por cada `rest`, en orden. */
+  lamps?: string[];
 };
 
 const TOP_PAD = 6;
@@ -157,6 +161,9 @@ export function composeLevel(id: number, spec: LevelSpec, chunks: Record<string,
     id,
     name: spec.name,
     hint: spec.hint,
+    fresh: spec.fresh,
+    idea: spec.idea,
+    lamps: spec.lamps,
     mood: spec.mood,
     chapter: spec.chapter,
     w: map[0].length,
@@ -176,7 +183,7 @@ export function composeLevel(id: number, spec: LevelSpec, chunks: Record<string,
     ],
     springs: points(map, "S"),
     orbs: points(map, "O"),
-    checkpoints: feet("F"),
+    checkpoints: feet("F").sort((a, b) => a.x - b.x),
     movers,
     goal,
     sparks,

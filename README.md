@@ -15,7 +15,7 @@ Build estático: `npm run build` (sale en `dist/`). `npm run build:docs` deja un
 
 - Mover: flechas o WASD. Celular: stick flotante en la mitad izquierda.
 - Saltar: Z, K o espacio. Mantené para saltar más alto. Otro salto en el aire.
-- Estallido (luz): X, J, C o Shift. En el aire te impulsa hacia donde apuntes e ilumina todo. Se recarga al pisar o deslizar.
+- Luz: X, J, C o Shift. Al principio late y alumbra más lejos. Desde el nivel 15 es el estallido: en el aire te impulsa hacia donde apuntes. Se recarga al pisar o deslizar.
 - Muro: pegate para deslizar, saltá para impulsarte.
 - Tablas finas: abajo + salto para caer.
 - Pausa: Esc. Reiniciar nivel: R. Joystick compatible.
@@ -29,11 +29,27 @@ Build estático: `npm run build` (sale en `dist/`). `npm run build:docs` deja un
 - **Cables pelados:** chispean y te reinician en el último farol.
 - **35 niveles en 5 capítulos:** Despertar, Avenida, Subte, Invernadero y Ascenso. Cada capítulo suma un elemento (resortes, recargas de luz, losas, hollín y viento) y cada nivel tiene una idea propia: subir, bajar, techos bajos, ritmo, caída. El último, Superficie, sube hacia la luz del sol.
 
+- **Balizas:** una luz ámbar muy tenue marca el borde donde se cae después de un hueco.
+- **Faroles que enseñan:** cada farol, al encenderse, dice algo sobre el tramo que sigue. Si caés tres veces en el mismo tramo, el consejo vuelve a aparecer.
+
+### Cómo enseña cada nivel
+
+La primera sala presenta la idea, la segunda la practica y, después del farol, vuelve con una vuelta más. El último nivel de cada capítulo es el examen y usa salas propias: ninguna sala se repite en dos niveles.
+
 Para probar: `?nivel=N` abre un nivel, `?final` muestra el final, `?tactil` fuerza los controles táctiles.
+
+## Validar los niveles
+
+`npm run validar` juega los 35 niveles sin dibujarlos, con la misma física que el juego, y avisa si un tramo o una luciérnaga no se alcanza, si no hay tres luciérnagas, si el nivel se termina sin usar la idea que enseña (sin contar trepar paredes) o si una sala se repite.
+
+- `npm run validar -- 12 20`: solo esos niveles.
+- `npm run validar -- sala resorteIsla`: una sala suelta, con la dificultad (1 a 6), el tramo más largo sin suelo firme y los elementos que exige.
+
+El código está en `tools/simulador.ts` y `tools/validar.ts`. No mide si algo se ve o se entiende: eso se prueba jugando.
 
 ## Código
 
-`src/game/`: `game.ts` (estados y bucle), `life.ts` (vida que despierta), `story.ts` (intro y final), `player.ts` (física), `stage.ts` (nivel vivo), `levels.ts` (plan de los 35 niveles), `compose.ts` (une salas dibujadas en texto), `chunks.ts` y `rooms1.ts` a `rooms5.ts` (salas por capítulo), `gadgets.ts` (lógica de los elementos), `lighting.ts` (luz en bandas con tramado), `render.ts`, `terrain.ts`, `sprites.ts`, `font.ts`, `ui.ts`, `input.ts`, `fx.ts`, `audio.ts`, `save.ts`, `palette.ts`.
+`src/game/`: `game.ts` (estados y bucle), `life.ts` (vida que despierta), `story.ts` (intro y final), `player.ts` (física), `stage.ts` (nivel vivo), `levels.ts` (plan de los 35 niveles), `compose.ts` (une salas dibujadas en texto), `chunks.ts` y `rooms1.ts` a `rooms5.ts` (salas por capítulo), `gadgets.ts` (lógica de los elementos), `actionLight.ts` y `strongLight.ts` (cuánta luz suelta cada acción), `hazards.ts`, `beacons.ts`, `lighting.ts` (luz en bandas con tramado), `render.ts`, `terrain.ts`, `sprites.ts`, `font.ts`, `ui.ts`, `input.ts`, `fx.ts`, `audio.ts`, `save.ts`, `palette.ts`.
 
 `src/audio/`: todo el sonido por código. `engine.ts` (buses de efectos, música y ambiente con eco y limitador), `sfx.ts` (efectos 8 bits), `ambience.ts` (ambiente de cada zona), `chipSong.ts` (formato de las partituras, explicado arriba del archivo), `chipPlayer.ts` (toca una partitura con un oscilador fijo por voz), `themes.ts` (los siete temas) y `music.ts` (qué suena; si hay un archivo en `public/music` anotado en `FILES`, suena ese). Para escuchar un tema solo, con todas sus capas: `?tema=subte`.
 

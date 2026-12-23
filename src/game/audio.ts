@@ -114,6 +114,7 @@ export function createAudio() {
     }),
     portal: play(sfx.portal),
     dash: play(sfx.dash),
+    pulse: play(sfx.pulse),
     collect: play(sfx.collect),
     crystal: play(sfx.crystal),
     low: play(sfx.low),
