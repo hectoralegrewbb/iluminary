@@ -22,7 +22,7 @@ const cricket = () => {
 };
 const spark = () => {
   for (let i = 0; i < 4; i++) noise(0.018, { gain: 0.03, freq: vary(5000, 300), type: "bandpass", q: 5, at: i * 0.035 + Math.random() * 0.02, bus: "amb" });
-  tone(vary(120, 50), 0.2, { type: "square", gain: 0.006, filter: 400, bus: "amb" });
+  tone(vary(120, 50), 0.2, { type: "p50", gain: 0.006, filter: 400, bus: "amb" });
 };
 const clank = () => {
   const f = vary(420, 300);

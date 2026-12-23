@@ -903,7 +903,13 @@ export function startGame(screen: HTMLCanvasElement) {
       input.endFrame();
     }
     render();
-    audio.scene({ mode, chapter: stage.def.chapter ?? 1, wind: windNow });
+    audio.scene({
+      mode,
+      chapter: stage.def.chapter ?? 1,
+      wind: windNow,
+      light: brasa,
+      awake: lifeFound / Math.max(1, stage.life.length),
+    });
   }
 
   function onVisibility() {
