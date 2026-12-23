@@ -35,11 +35,12 @@ Para probar: `?nivel=N` abre un nivel, `?final` muestra el final, `?tactil` fuer
 
 `src/game/`: `game.ts` (estados y bucle), `life.ts` (vida que despierta), `story.ts` (intro y final), `player.ts` (física), `stage.ts` (nivel vivo), `levels.ts` (plan de los 35 niveles), `compose.ts` (une salas dibujadas en texto), `chunks.ts` y `rooms1.ts` a `rooms5.ts` (salas por capítulo), `gadgets.ts` (lógica de los elementos), `lighting.ts` (luz en bandas con tramado), `render.ts`, `terrain.ts`, `sprites.ts`, `font.ts`, `ui.ts`, `input.ts`, `fx.ts`, `audio.ts`, `save.ts`, `palette.ts`.
 
-`src/audio/`: todo el sonido por código. `engine.ts` (buses, eco y limitador), `chipSong.ts` (formato de las partituras), `chipPlayer.ts` (canales fijos, como el chip de una consola), `themes.ts` (partituras de título, 5 capítulos y final), `music.ts` (qué tema suena; si hay un archivo en `public/music` anotado en `FILES`, suena ese), `sfx.ts` (efectos) y `ambience.ts` (ambiente de cada zona). Para escuchar un tema solo: `?tema=subte`.
+`src/audio/`: todo el sonido por código. `engine.ts` (buses de efectos, música y ambiente con eco y limitador), `sfx.ts` (efectos 8 bits), `ambience.ts` (ambiente de cada zona), `chipSong.ts` (formato de las partituras, explicado arriba del archivo), `chipPlayer.ts` (toca una partitura con un oscilador fijo por voz), `themes.ts` (los siete temas) y `music.ts` (qué suena; si hay un archivo en `public/music` anotado en `FILES`, suena ese). Para escuchar un tema solo, con todas sus capas: `?tema=subte`.
 
-### La música sigue a la luz
+### Música y luz
 
-- Las melodías son las elegidas para cada capítulo. Cada tema suma una segunda parte y ya no da vueltas sobre cuatro compases.
-- Con la vida que despertás se abren capas: 30% suma una segunda voz y 70% los brillos y el ritmo pleno.
-- Si te quedás quieto y la luz baja de la mitad, la música se va tapando con el robot y vuelve al moverte.
-- Despertar vida, cristales, luciérnagas y faroles usan las notas del acorde que está sonando.
+- La melodía de cada tema es la elegida; cada uno suma una sección nueva para que no canse en capítulos de siete niveles.
+- Al despertar el 30% de la vida del nivel entra una segunda voz; con el 70% entran los brillos y el ritmo completo.
+- Si la luz del robot baja de la mitad, la música se va tapando con él. Al moverte vuelve.
+- Encender vida, faroles, cristales y luciérnagas suena con las notas del acorde que está tocando.
+- Al pasar de nivel el tema retoma en la sección siguiente, no arranca siempre del comienzo.
