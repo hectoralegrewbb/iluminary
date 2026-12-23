@@ -76,7 +76,8 @@ export function stepGadgets(g: Gadgets, grid: Grid, p: Player, dt: number, lit: 
   for (const s of g.springs) {
     s.squash = Math.max(0, s.squash - dt * 4);
     if (!alive) continue;
-    const overX = p.x + HERO_W > s.x + 1 && p.x < s.x + TILE - 1;
+    // Si el pie toca el resorte, aunque sea un píxel, salta: nada de quedarse parado en el borde.
+    const overX = p.x + HERO_W > s.x && p.x < s.x + TILE;
     if (overX && p.vy >= 0 && feet >= s.y + 3 && feet <= s.y + TILE + 1) {
       p.y = s.y + 4 - HERO_H;
       p.vy = SPRING_V;

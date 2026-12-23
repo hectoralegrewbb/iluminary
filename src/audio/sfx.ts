@@ -36,6 +36,12 @@ export const sfx = {
     tone(140, 0.2, { type: "p50", gain: 0.05, slide: 600, filter: 2500 });
     tone(vary(880), 0.18, { type: "triangle", gain: 0.04, slide: -300, at: 0.04, echo: 0.3 });
   },
+  /** Latido de luz: el estallido antes de que el robot recuerde cómo empujar. */
+  pulse() {
+    tone(chordTone(0, 4), 0.26, { type: "triangle", gain: 0.06, attack: 0.02, echo: 0.4 });
+    tone(chordTone(2, 5), 0.2, { type: "sine", gain: 0.03, at: 0.05, echo: 0.5 });
+    noise(0.16, { gain: 0.03, freq: 900, sweep: 900, type: "bandpass", attack: 0.03, echo: 0.3 });
+  },
   die() {
     tone(392, 0.12, { type: "p50", gain: 0.05, slide: -120, filter: 2200 });
     tone(294, 0.14, { type: "p50", gain: 0.05, slide: -120, at: 0.1, filter: 1800 });

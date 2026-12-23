@@ -1,11 +1,12 @@
 import type { LevelDef } from "@/game/levelTypes";
 
-/** Los ocho niveles hechos a mano de la primera versión, en tiles. */
-export const LEGACY: LevelDef[] = [
-  {
+/** Los niveles hechos a mano, en tiles. La clave es la que usa el plan de levels.ts. */
+export const LEGACY: Record<number, LevelDef> = {
+  0: {
     id: 1,
     name: "Primer destello",
     hint: "Caminá y saltá. Tu luz despierta lo que dormía. Si te quedás quieto, se apaga.",
+    lamps: ["{luz} hace latir tu luz: por un momento ves más lejos."],
     mood: "ember",
     w: 88,
     h: 27,
@@ -30,10 +31,12 @@ export const LEGACY: LevelDef[] = [
       { x: 62, y: 14 },
     ],
   },
-  {
+  1: {
     id: 2,
     name: "Segundo aliento",
     hint: "Hay huecos que un salto no cruza. Volvé a saltar en el aire.",
+    fresh: "doble salto",
+    lamps: ["Más alto que un salto: usá el segundo cuando el primero deje de subir.", "Las tablas finas se atraviesan desde abajo."],
     mood: "spark",
     w: 114,
     h: 32,
@@ -58,10 +61,13 @@ export const LEGACY: LevelDef[] = [
       { x: 73, y: 13 },
     ],
   },
-  {
+  2: {
     id: 3,
     name: "Muro vivo",
     hint: "Bajá por el pozo. Pegate al muro para frenar y saltá desde ahí para cruzar.",
+    fresh: "deslizar y saltar de la pared",
+    idea: "muro",
+    lamps: ["Frenar, mirar, cruzar. No hay apuro.", "Lo que esquivás de un lado aparece del otro.", "Ahora al revés: de pared a pared, hacia arriba."],
     mood: "moss",
     w: 15,
     h: 84,
@@ -74,7 +80,9 @@ export const LEGACY: LevelDef[] = [
       { x: 2, y: 31, w: 6, h: 1 },
       { x: 7, y: 44, w: 6, h: 1 },
       { x: 2, y: 57, w: 6, h: 1 },
-      { x: 2, y: 70, w: 11, h: 14 },
+      { x: 7, y: 58, w: 1, h: 13 },
+      { x: 2, y: 62, w: 2, h: 1 },
+      { x: 2, y: 74, w: 11, h: 10 },
     ],
     oneways: [],
     spikes: [],
@@ -83,21 +91,23 @@ export const LEGACY: LevelDef[] = [
       { x: 9, y: 24, w: 4, h: 1 },
       { x: 2, y: 37, w: 4, h: 1 },
       { x: 9, y: 50, w: 4, h: 1 },
-      { x: 2, y: 63, w: 4, h: 1 },
     ],
-    checkpoints: [{ x: 5, y: 31 }, { x: 4, y: 57 }],
+    checkpoints: [{ x: 5, y: 31 }, { x: 4, y: 57 }, { x: 10, y: 74 }],
     movers: [],
-    goal: { x: 9, y: 70 },
+    goal: { x: 2, y: 62 },
     sparks: [
       { x: 11, y: 14 },
       { x: 3, y: 46 },
       { x: 11, y: 66 },
     ],
   },
-  {
+  3: {
     id: 4,
     name: "Deriva",
     hint: "Las chapas flotan en la oscuridad. Subite y seguí caminando.",
+    fresh: "chapas",
+    idea: "chapa",
+    lamps: ["Esta va más lejos. Esperá a que venga."],
     mood: "spark",
     w: 102,
     h: 30,
@@ -124,10 +134,12 @@ export const LEGACY: LevelDef[] = [
       { x: 79, y: 12 },
     ],
   },
-  {
+  4: {
     id: 5,
     name: "Cables pelados",
-    hint: "Los cables chispean: no los toques. Abajo y salto te deja caer de las vigas.",
+    hint: "Los cables chispean: no los toques. Saltalos con aire de sobra.",
+    fresh: "cables",
+    lamps: ["Hay un camino por arriba y otro por abajo.", "El de arriba tiene premio."],
     mood: "rose",
     w: 118,
     h: 32,
@@ -165,42 +177,13 @@ export const LEGACY: LevelDef[] = [
       { x: 96, y: 14 },
     ],
   },
-  {
-    id: 6,
-    name: "Estallido",
-    hint: "En el aire, X o el botón LUZ te impulsa y enciende todo. Se recarga al pisar.",
-    mood: "ember",
-    w: 110,
-    h: 30,
-    spawn: { x: 5, y: 22 },
-    solids: [
-      { x: 0, y: 22, w: 18, h: 8 },
-      { x: 32, y: 22, w: 12, h: 8 },
-      { x: 52, y: 12, w: 10, h: 18 },
-      { x: 70, y: 22, w: 14, h: 8 },
-      { x: 84, y: 22, w: 26, h: 8 },
-      { x: 0, y: 0, w: 1, h: 22 },
-    ],
-    oneways: [],
-    spikes: [
-      { x: 18, y: 29, w: 14, h: 1 },
-      { x: 44, y: 29, w: 8, h: 1 },
-      { x: 89, y: 21, w: 6, h: 1 },
-    ],
-    thorns: [{ x: 86, y: 15, w: 12, h: 1 }],
-    checkpoints: [{ x: 38, y: 22 }, { x: 74, y: 22 }],
-    movers: [],
-    goal: { x: 104, y: 22 },
-    sparks: [
-      { x: 25, y: 14 },
-      { x: 57, y: 6 },
-      { x: 92, y: 18 },
-    ],
-  },
-  {
+  6: {
     id: 7,
     name: "Cristal",
     hint: "Los cristales solo te sostienen si tus pasos los encienden. No te quedes quieto encima.",
+    fresh: "cristales",
+    idea: "cristal",
+    lamps: ["El destello del segundo salto llega más lejos que tus pasos."],
     mood: "spark",
     w: 100,
     h: 30,
@@ -237,10 +220,11 @@ export const LEGACY: LevelDef[] = [
       { x: 77, y: 11 },
     ],
   },
-  {
+  7: {
     id: 8,
     name: "Superficie",
     hint: "Arriba se filtra una luz que no es tuya. Subí.",
+    lamps: ["Tus pasos encienden el camino, como el primer día.", "Ya casi."],
     mood: "ember",
     dawn: true,
     w: 20,
@@ -279,5 +263,4 @@ export const LEGACY: LevelDef[] = [
       { x: 4, y: 14 },
     ],
   },
-];
-
+};

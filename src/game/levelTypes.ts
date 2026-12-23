@@ -17,10 +17,18 @@ export type Feet = { x: number; y: number };
 
 export type MoverDef = TRect & { axis: "x" | "y"; amp: number; period: number; phase?: number };
 
+/** Elemento que un nivel enseña y sin el cual no se puede terminar. */
+export type Idea = "resorte" | "recarga" | "losa" | "hollin" | "cristal" | "chapa" | "viento" | "corriente" | "estallido" | "muro";
+
 export type LevelDef = {
   id: number;
   name: string;
   hint: string;
+  /** Elemento nuevo que se anuncia al entrar. */
+  fresh?: string;
+  idea?: Idea;
+  /** Lo que dice cada farol al encenderse, en orden. */
+  lamps?: string[];
   /** Acento del fondo: cambia el color de las ruinas lejanas. */
   mood: "ember" | "spark" | "moss" | "rose";
   w: number;

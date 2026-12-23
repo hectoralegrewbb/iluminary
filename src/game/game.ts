@@ -4,9 +4,12 @@ import { createFx } from "@/game/fx";
 import { createInput } from "@/game/input";
 import { drawCrumbles, drawCurtains, drawOrbs, drawSprings, drawWind, gadgetLights } from "@/game/gadgetsDraw";
 import { resetGadgets, stepGadgets, windFor } from "@/game/gadgets";
-import { gadgetFeedback, strongLight } from "@/game/gadgetsPlay";
+import { gadgetFeedback } from "@/game/gadgetsPlay";
+import { actionFlash } from "@/game/actionLight";
+import { touchesHazard } from "@/game/hazards";
+import { strongLightOf } from "@/game/strongLight";
 import { canInstall, installApp } from "@/pwa";
-import { CHAPTERS, LEVELS, T_SPIKE, T_THORN, TILE, cellAt } from "@/game/levels";
+import { CHAPTERS, DASH_LEVEL, LEVELS, TILE } from "@/game/levels";
 import { createLighting, type Light } from "@/game/lighting";
 import { PAL } from "@/game/palette";
 import { HERO_H, HERO_SPEED, HERO_W, createPlayer, stepPlayer, type PhysEvent, type Player } from "@/game/player";
@@ -23,6 +26,13 @@ type Mode = "title" | "levels" | "options" | "play" | "pause" | "win" | "story" 
 const STEP = 1 / 60;
 const BRASA_DRAIN = 1 / 3;
 const BRASA_GRACE = 0.35;
+/** Antes de recordar el estallido, el botón de luz solo late: alumbra y vuelve en este tiempo. */
+const PULSE_COOL = 0.9;
+const HINT_TIME = 5;
+/** En vertical entra menos mundo a los costados: la cámara mira más adelante. */
+const NARROW_VIEW = 300;
+/** Cada cuántas caídas seguidas en el mismo tramo se vuelve a mostrar la ayuda. */
+const HINT_EVERY = 3;
 
 export function startGame(screen: HTMLCanvasElement) {
   const sctx = screen.getContext("2d")!;
@@ -73,6 +83,9 @@ export function startGame(screen: HTMLCanvasElement) {
   let attempts = 1;
   let levelTime = 0;
   let hintT = 0;
+  let hintText = "";
+  let falls = 0;
+  let pulseT = 0;
   let deathT = 0;
   let deathMsg = "";
   let lifeFound = 0;
@@ -130,7 +143,9 @@ export function startGame(screen: HTMLCanvasElement) {
     attempts = 1;
     lifeFound = 0;
     levelTime = 0;
-    hintT = 5;
+    say(stage.def.hint);
+    falls = 0;
+    pulseT = 0;
     chapterCard = index === 0 || LEVELS[index - 1].chapter !== stage.def.chapter;
     introT = chapterCard ? 2.6 : 1.6;
     if (chapterCard) audio.chapter();
@@ -139,6 +154,36 @@ export function startGame(screen: HTMLCanvasElement) {
     placeHero();
     snapCamera();
     mode = "play";
+  }
+
+  /** Muestra un consejo con los nombres de los controles que se están usando. */
+  function say(text: string) {
+    const touch = isTouch();
+    hintText = text
+      .replace("{luz}", touch ? "LUZ" : "X")
+      .replace("{salto}", touch ? "SALTO" : "Z")
+      .replace("{abajo}", "abajo")
+      .replace("{arriba}", "arriba");
+    hintT = HINT_TIME;
+  }
+
+  /** El robot recuerda el estallido en el Subte. Después lo tiene también al volver a niveles anteriores. */
+  function canDash() {
+    return stage.index >= DASH_LEVEL || save.unlocked > DASH_LEVEL;
+  }
+
+  function lightReady() {
+    return canDash() ? player.dashReady || player.grounded : pulseT <= 0;
+  }
+
+  function pulse() {
+    pulseT = PULSE_COOL;
+    const x = player.x + HERO_W / 2;
+    const y = player.y + HERO_H / 2;
+    fx.flash(x, y, 84, 0.8, "ember", 0.95);
+    fx.burst(x, y, PAL.emberLight, 8, 50, 10);
+    audio.pulse();
+    fx.haptic(10);
   }
 
   function placeHero() {
@@ -159,7 +204,7 @@ export function startGame(screen: HTMLCanvasElement) {
   }
 
   function cameraTarget() {
-    const lookX = player.facing * 26 + player.vx * 0.12;
+    const lookX = player.facing * (W < NARROW_VIEW ? 42 : 26) + player.vx * 0.12;
     const lookY = player.vy > 120 ? 30 : 0;
     let x = player.x + HERO_W / 2 + lookX - W / 2;
     let y = player.y + HERO_H / 2 + lookY - VH * 0.55;
@@ -213,6 +258,7 @@ export function startGame(screen: HTMLCanvasElement) {
     lights.push({ x: stage.goal.x, y: stage.goal.y, r: 30 + pulse * 10 + (stage.charge / GOAL_TIME) * 30, a: 0.8, tint: "spark" });
     for (const m of stage.movers) lights.push({ x: m.x + m.w / 2, y: m.y + 3, r: 22, a: 0.45, tint: "spark" });
     for (const s of stage.sparks) lights.push({ x: s.x, y: s.y, r: s.taken ? 20 : 14 + Math.sin(t * 5 + s.bob) * 3, a: s.taken ? 0.7 : 0.6, tint: "life" });
+    for (const b of stage.beacons) lights.push({ x: b.x + 1, y: b.y - 1, r: 15 + Math.sin(t * 1.8 + b.x) * 1.5, a: 0.55, tint: "gold" });
     lights.push(...lifeLights(stage.life, t));
     lights.push(...gadgetLights(stage.gadgets, t));
     lights.push(...draw.cableLights(stage, t, cam.x, cam.y, W, VH));
@@ -227,9 +273,10 @@ export function startGame(screen: HTMLCanvasElement) {
   function onEvent(e: PhysEvent) {
     const f = feet();
     const cy = player.y + HERO_H / 2;
+    const light = actionFlash(e, player);
+    if (light) fx.flash(light.x, light.y, light.r, light.life, light.tint, light.a);
     switch (e.type) {
       case "jump":
-        fx.flash(f.x, f.y - 4, 50, 0.55, "ember", 0.95);
         fx.puff(f.x, f.y, PAL.ash, 5, 40);
         audio.jump(false);
         fx.haptic(8);
@@ -238,7 +285,6 @@ export function startGame(screen: HTMLCanvasElement) {
         brasa = Math.min(1, brasa + 0.06);
         break;
       case "djump":
-        fx.flash(f.x, cy, 60, 0.65, "spark", 1);
         fx.burst(f.x, f.y, PAL.sparkLight, 10, 60, 60);
         audio.jump(true);
         fx.haptic(12);
@@ -248,7 +294,6 @@ export function startGame(screen: HTMLCanvasElement) {
         break;
       case "walljump": {
         const wx = player.facing === 1 ? player.x : player.x + HERO_W;
-        fx.flash(wx, cy, 46, 0.5, "gold", 0.9);
         fx.puff(wx, cy, PAL.gold, 5, 30, 20);
         audio.walljump();
         fx.haptic(10);
@@ -258,7 +303,6 @@ export function startGame(screen: HTMLCanvasElement) {
       }
       case "land": {
         const hard = e.impact > 230;
-        fx.flash(f.x, f.y - 2, hard ? 40 : 28, 0.4, "ember", 0.6);
         fx.puff(f.x, f.y, PAL.ash, hard ? 8 : 4, hard ? 70 : 40, 8);
         audio.land(hard);
         if (hard) {
@@ -270,19 +314,16 @@ export function startGame(screen: HTMLCanvasElement) {
         break;
       }
       case "step":
-        fx.flash(f.x, f.y - 2, 24, 0.35, "ember", 0.5);
         fx.puff(f.x - player.facing * 3, f.y, PAL.ashDark, 1, 12, 6);
         audio.step();
         break;
       case "slide": {
         const wx = player.wallL ? player.x : player.x + HERO_W;
-        fx.flash(wx, cy, 20, 0.3, "gold", 0.55);
         fx.puff(wx, cy + 3, PAL.gold, 1, 10, 4);
         audio.slide();
         break;
       }
       case "dash":
-        fx.flash(player.x + HERO_W / 2, cy, 110, 1.0, "spark", 1);
         fx.burst(player.x + HERO_W / 2, cy, PAL.sparkLight, 18, 110, 20);
         audio.dash();
         fx.shake(0.22);
@@ -296,23 +337,6 @@ export function startGame(screen: HTMLCanvasElement) {
         fx.puff(f.x, f.y, PAL.ashDark, 3, 20, 4);
         break;
     }
-  }
-
-  function hazardHit(): boolean {
-    const r = { x: player.x + 1, y: player.y + 2, w: HERO_W - 2, h: HERO_H - 3 };
-    const tx0 = Math.floor(r.x / TILE);
-    const tx1 = Math.floor((r.x + r.w) / TILE);
-    const ty0 = Math.floor(r.y / TILE);
-    const ty1 = Math.floor((r.y + r.h) / TILE);
-    for (let ty = ty0; ty <= ty1; ty++) {
-      for (let tx = tx0; tx <= tx1; tx++) {
-        const c = cellAt(stage.grid, tx, ty);
-        if (c !== T_SPIKE && c !== T_THORN) continue;
-        const hurt = c === T_SPIKE ? { x: tx * TILE + 1, y: ty * TILE + 4, w: 6, h: 4 } : { x: tx * TILE + 1, y: ty * TILE + 1, w: 6, h: 6 };
-        if (r.x < hurt.x + hurt.w && r.x + r.w > hurt.x && r.y < hurt.y + hurt.h && r.y + r.h > hurt.y) return true;
-      }
-    }
-    return false;
   }
 
   function die(msg: string) {
@@ -363,12 +387,18 @@ export function startGame(screen: HTMLCanvasElement) {
       updateCrystals(stage, liveLights(), dt);
       if (deathT <= 0) {
         attempts += 1;
+        falls += 1;
+        if (falls % HINT_EVERY === 0) say(hintText);
         placeHero();
         audio.respawn();
       }
       return;
     }
     levelTime += dt;
+
+    if (pulseT > 0) pulseT -= dt;
+    const light = input.pressed("dash");
+    if (light && !canDash() && pulseT <= 0) pulse();
 
     const wind = windFor(stage.gadgets, stage.grid, player);
     windNow = wind.windUp || wind.windX ? 1 : 0;
@@ -381,7 +411,7 @@ export function startGame(screen: HTMLCanvasElement) {
         down: input.held("down"),
         jump: input.held("jump"),
         jumpPressed: input.pressed("jump"),
-        dashPressed: input.pressed("dash"),
+        dashPressed: light && canDash(),
       },
       stage.grid,
       solidPlatforms(stage),
@@ -389,7 +419,7 @@ export function startGame(screen: HTMLCanvasElement) {
     );
     events.forEach(onEvent);
     const heard = new Set<string>();
-    for (const e of stepGadgets(stage.gadgets, stage.grid, player, dt, strongLight(fx), true)) {
+    for (const e of stepGadgets(stage.gadgets, stage.grid, player, dt, strongLightOf(fx.flashes), true)) {
       if (heard.has(e.type) && e.type !== "spring" && e.type !== "orb") continue;
       heard.add(e.type);
       gadgetFeedback(e, fx, audio);
@@ -464,7 +494,7 @@ export function startGame(screen: HTMLCanvasElement) {
       audio.crystal();
     }
 
-    if (hazardHit()) {
+    if (touchesHazard(stage.grid, player)) {
       die("Cortocircuito");
       return;
     }
@@ -474,7 +504,7 @@ export function startGame(screen: HTMLCanvasElement) {
     }
 
     const f = feet();
-    for (const c of stage.checkpoints) {
+    stage.checkpoints.forEach((c, i) => {
       if (Math.abs(f.x - c.x) < 9 && Math.abs(f.y - c.y) < 12 && !c.on) {
         stage.checkpoints.forEach((o) => (o.on = false));
         c.on = true;
@@ -484,8 +514,11 @@ export function startGame(screen: HTMLCanvasElement) {
         fx.burst(c.x, c.y - 10, PAL.gold, 14, 70, 30);
         audio.check();
         fx.haptic(16);
+        falls = 0;
+        const words = stage.def.lamps?.[i];
+        if (words) say(words);
       }
-    }
+    });
     stage.sparks.forEach((s) => {
       if (s.taken) return;
       if (Math.abs(f.x - s.x) < 8 && Math.abs(player.y + HERO_H / 2 - s.y) < 10) {
@@ -701,6 +734,7 @@ export function startGame(screen: HTMLCanvasElement) {
     drawCrumbles(wg, stage.gadgets, view.camX, view.camY, W, VH, t);
     drawSprings(wg, stage.gadgets, view.camX, view.camY, W, VH);
     drawOrbs(wg, stage.gadgets, view.camX, view.camY, W, VH, t);
+    draw.drawBeacons(view, stage);
     draw.drawCheckpoints(view, stage);
     draw.drawPortal(view, stage);
     drawLife(wg, stage.life, sprites, view.camX, view.camY, t, W, VH);
@@ -788,7 +822,7 @@ export function startGame(screen: HTMLCanvasElement) {
     if (mode === "play" && touch) {
       const lay = touchLayout(W, H, 4);
       input.setZones(lay.zones, lay.stickArea);
-      drawTouch(g, lay, input.stick, input.held("jump"), input.held("dash"), player.dashReady || player.grounded);
+      drawTouch(g, lay, input.stick, input.held("jump"), input.held("dash"), lightReady());
     } else input.setZones([], null);
     present();
   }
@@ -819,7 +853,7 @@ export function startGame(screen: HTMLCanvasElement) {
       life: lifeFound,
       lifeTotal: stage.life.length,
       brasa,
-      dashReady: player.dashReady || player.grounded,
+      dashReady: lightReady(),
       sparks: stage.sparks.map((s) => s.taken || s.had),
       time: levelTime,
     }, t);
@@ -833,8 +867,9 @@ export function startGame(screen: HTMLCanvasElement) {
         }
         drawTextCentered(g, `Nivel ${stage.index + 1}`, W / 2, y, PAL.ember, 1, PAL.void);
         drawTextCentered(g, stage.def.name, W / 2, y + 10, PAL.emberHot, 2, PAL.void);
+        if (stage.def.fresh) drawTextCentered(g, `Aprendés: ${stage.def.fresh}`, W / 2, y + 27, PAL.sparkLight, 1, PAL.void);
       }
-    } else if (hintT > 0) drawHint(g, W, stage.def.hint, Math.min(1, hintT));
+    } else if (hintT > 0) drawHint(g, W, hintText, Math.min(1, hintT));
     if (deathT > 0 && deathMsg) drawTextCentered(g, deathMsg, W / 2, Math.round(VH * 0.42), PAL.emberLight, 1, PAL.void);
     g.restore();
   }

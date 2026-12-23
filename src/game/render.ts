@@ -86,6 +86,17 @@ export function drawCrystalGhosts(v: View, stage: Stage) {
   }
 }
 
+/** Balizas: dos píxeles ámbar en el borde donde se cae después de un hueco. */
+export function drawBeacons(v: View, stage: Stage) {
+  for (const b of stage.beacons) {
+    const x = b.x - v.camX;
+    const y = b.y - v.camY;
+    if (x < -4 || y < -4 || x > v.w + 4 || y > v.h + 4) continue;
+    px(v.g, x, y - 2, Math.sin(v.t * 1.8 + b.x) > -0.4 ? PAL.gold : PAL.emberDark, 2, 1);
+    px(v.g, x, y - 1, PAL.stoneLight, 2, 1);
+  }
+}
+
 export function drawCheckpoints(v: View, stage: Stage) {
   const { g, sprites } = v;
   for (const c of stage.checkpoints) {

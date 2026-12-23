@@ -1,3 +1,4 @@
+import { findBeacons } from "@/game/beacons";
 import { intensityAt, type Light } from "@/game/lighting";
 import { createGadgets, type Gadgets } from "@/game/gadgets";
 import { LEVELS, TILE, buildGrid, staticGrid, type Grid, type LevelDef } from "@/game/levels";
@@ -27,6 +28,8 @@ export type Stage = {
   checkpoints: Checkpoint[];
   sparks: Firefly[];
   life: Life[];
+  /** Bordes marcados con luz tenue, en píxeles. */
+  beacons: { x: number; y: number }[];
   gadgets: Gadgets;
   goal: { x: number; y: number };
   charge: number;
@@ -89,6 +92,7 @@ export function createStage(index: number, takenMask: number): Stage {
     })),
     goal: { x: def.goal.x * TILE + TILE / 2, y: def.goal.y * TILE - 10 },
     life: spawnLife(def, still),
+    beacons: findBeacons(def).map((b) => ({ x: b.x * TILE + 1, y: b.y * TILE })),
     gadgets: createGadgets(def),
     charge: 0,
     tiles: bakeTiles(def, still),
