@@ -5,7 +5,7 @@ import { tone, noise, vary } from "@/audio/synth";
  * Ambiente de cada zona, hecho por código: una o dos capas de ruido que respiran y sucesos sueltos
  * (gotas, chispas, metal, pájaros) que aparecen de a ratos. Cambiar de zona funde una en la otra.
  */
-export type Zone = "city" | "avenue" | "subway" | "greenhouse" | "ascent" | "dawn" | "silence";
+export type Zone = "city" | "avenue" | "subway" | "greenhouse" | "ascent" | "sky" | "lab" | "forest" | "collapse" | "dawn" | "silence";
 
 type Bed = { brown?: boolean; type: BiquadFilterType; freq: number; q?: number; gain: number; lfo?: number; lfoDepth?: number; sweep?: number };
 type Event = { every: [number, number]; play: () => void };
@@ -43,6 +43,24 @@ const bird = () => {
 const whistle = () => tone(vary(700, 400), 2.2, { type: "sine", gain: 0.012, slide: vary(300, 400), attack: 0.8, bus: "amb", vibrato: 0.01 });
 const gust = () => noise(2.5, { gain: 0.06, freq: 500, sweep: 900, type: "bandpass", q: 0.6, attack: 1, bus: "amb" });
 
+const ping = () => {
+  const f = [880, 1175, 1319, 1760][Math.floor(Math.random() * 4)];
+  tone(f, 0.12, { type: "sine", gain: 0.014, bus: "amb", echo: 0.7 });
+  tone(f * 1.5, 0.1, { type: "sine", gain: 0.009, at: 0.14, bus: "amb", echo: 0.7 });
+};
+const bubble = () => {
+  for (let i = 0; i < 3 + Math.floor(Math.random() * 4); i++) {
+    const f = vary(320, 700);
+    tone(f, 0.07, { type: "sine", gain: 0.03, slide: f * 0.9, at: i * 0.09 + Math.random() * 0.05, bus: "amb", echo: 0.4 });
+  }
+};
+const chirp = () => {
+  const f = vary(1500, 500);
+  tone(f, 0.16, { type: "sine", gain: 0.02, slide: vary(400, 200), bus: "amb", echo: 0.6 });
+  tone(f * 1.33, 0.22, { type: "sine", gain: 0.014, slide: -200, at: 0.2, bus: "amb", echo: 0.6 });
+};
+const boom = () => noise(1.6, { gain: 0.14, freq: 160, sweep: -110, type: "lowpass", brown: true, bus: "amb", echo: 0.3 });
+
 const ZONES: Record<Zone, ZoneDef> = {
   city: {
     beds: [{ brown: true, type: "lowpass", freq: 260, gain: 0.25, lfo: 0.07, lfoDepth: 0.4 }],
@@ -72,6 +90,26 @@ const ZONES: Record<Zone, ZoneDef> = {
       { type: "bandpass", freq: 1400, q: 2, gain: 0.02, lfo: 0.21, lfoDepth: 0.8 },
     ],
     events: [{ every: [5, 10], play: whistle }, { every: [4, 9], play: gust }],
+  },
+  sky: {
+    beds: [
+      { brown: true, type: "lowpass", freq: 170, gain: 0.26, lfo: 0.05, lfoDepth: 0.25 },
+      { type: "bandpass", freq: 220, q: 22, gain: 0.03 },
+      { type: "bandpass", freq: 1200, q: 0.6, gain: 0.03, lfo: 0.1, lfoDepth: 0.7 },
+    ],
+    events: [{ every: [5, 12], play: ping }, { every: [9, 18], play: gust }],
+  },
+  lab: {
+    beds: [{ brown: true, type: "lowpass", freq: 140, gain: 0.28, lfo: 0.06, lfoDepth: 0.35 }, { type: "bandpass", freq: 165, q: 20, gain: 0.03 }],
+    events: [{ every: [1.5, 4.5], play: bubble }, { every: [8, 18], play: ping }, { every: [14, 26], play: creak }],
+  },
+  forest: {
+    beds: [{ type: "bandpass", freq: 2200, q: 0.5, gain: 0.05, lfo: 0.07, lfoDepth: 0.7 }, { brown: true, type: "lowpass", freq: 320, gain: 0.14 }],
+    events: [{ every: [2, 6], play: chirp }, { every: [3, 8], play: cricket }, { every: [4, 9], play: leaves }, { every: [5, 11], play: glass }],
+  },
+  collapse: {
+    beds: [{ brown: true, type: "lowpass", freq: 210, gain: 0.5, lfo: 0.6, lfoDepth: 0.5 }],
+    events: [{ every: [0.5, 1.6], play: boom }, { every: [1, 3], play: spark }, { every: [1.5, 4], play: clank }],
   },
   dawn: {
     beds: [{ type: "bandpass", freq: 1800, q: 0.4, gain: 0.06, lfo: 0.05, lfoDepth: 0.5 }, { brown: true, type: "lowpass", freq: 350, gain: 0.12 }],

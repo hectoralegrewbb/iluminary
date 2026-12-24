@@ -1,4 +1,5 @@
-import { T_ONEWAY, T_SOLID, TILE, cellAt, type FoeDef, type FoeKind, type Grid } from "@/game/levelTypes";
+import type { KindOf } from "@/game/elements";
+import { T_ONEWAY, T_SOLID, TILE, cellAt, type Feet, type FoeDef, type Grid } from "@/game/levelTypes";
 import { HERO_H, HERO_W } from "@/game/player";
 
 /**
@@ -6,8 +7,11 @@ import { HERO_H, HERO_W } from "@/game/player";
  * y el validador ven exactamente lo mismo y siempre se les puede aprender el ritmo.
  */
 
+/** Las que recorren siempre lo mismo. El Dormido tiene su propia lógica en sentinels.ts. */
+export type PatrolKind = Exclude<KindOf<"foe">, "sentinel">;
+
 export type Foe = {
-  kind: FoeKind;
+  kind: PatrolKind;
   /** Centro del recorrido, en píxeles. Para el guardia, `oy` es el piso. */
   ox: number;
   oy: number;
@@ -22,13 +26,13 @@ export type Foe = {
 };
 
 /** Zona que lastima, medida desde la posición. Un poco menor que el dibujo, a favor del jugador. */
-const BODY: Record<FoeKind, { x: number; y: number; w: number; h: number }> = {
+const BODY: Record<PatrolKind, { x: number; y: number; w: number; h: number }> = {
   drone: { x: -4, y: -2, w: 8, h: 5 },
   guard: { x: -3, y: -9, w: 7, h: 8 },
 };
 
-/** Hasta dónde puede caminar el guardia sin caerse ni chocar. */
-function walkSpan(def: FoeDef, grid: Grid): { from: number; to: number } {
+/** Hasta dónde se puede caminar desde una casilla sin caerse ni chocar. */
+export function walkSpan(def: Feet, reach: number, grid: Grid): { from: number; to: number } {
   const floor = def.y + 1;
   const fits = (x: number) => {
     const under = cellAt(grid, x, floor);
@@ -36,24 +40,25 @@ function walkSpan(def: FoeDef, grid: Grid): { from: number; to: number } {
   };
   let from = def.x;
   let to = def.x;
-  while (def.x - from < def.amp && fits(from - 1)) from--;
-  while (to - def.x < def.amp && fits(to + 1)) to++;
+  while (def.x - from < reach && fits(from - 1)) from--;
+  while (to - def.x < reach && fits(to + 1)) to++;
   return { from, to };
 }
 
 export function createFoes(defs: FoeDef[] | undefined, grid: Grid): Foe[] {
-  return (defs ?? []).map((d) => {
-    const base = { kind: d.kind, period: d.period, phase: d.phase ?? 0, x: 0, y: 0, dir: 1 as const };
-    if (d.kind === "drone") return { ...base, ox: d.x * TILE + TILE / 2, oy: d.y * TILE + TILE / 2, axis: d.axis, amp: d.amp * TILE };
-    const span = walkSpan(d, grid);
-    return { ...base, ox: ((span.from + span.to + 1) / 2) * TILE, oy: (d.y + 1) * TILE, axis: "x" as const, amp: ((span.to - span.from) / 2) * TILE };
+  return (defs ?? []).flatMap(({ kind, x, y, axis = "x", amp = 4, period = 4, phase = 0 }) => {
+    if (kind === "sentinel") return [];
+    const base = { kind, period, phase, x: 0, y: 0, dir: 1 as const };
+    if (kind === "drone") return [{ ...base, ox: x * TILE + TILE / 2, oy: y * TILE + TILE / 2, axis, amp: amp * TILE }];
+    const span = walkSpan({ x, y }, amp, grid);
+    return [{ ...base, ox: ((span.from + span.to + 1) / 2) * TILE, oy: (y + 1) * TILE, axis: "x" as const, amp: ((span.to - span.from) / 2) * TILE }];
   });
 }
 
 /** Mueve cada máquina al lugar que le toca en el segundo `t`. */
 export function placeFoes(foes: Foe[], t: number) {
   for (const f of foes) {
-    const turn = (t / f.period) * Math.PI * 2 + f.phase;
+    const turn = (t / f.period + f.phase) * Math.PI * 2;
     // El guardia va a velocidad pareja y frena en las puntas; el dron se hamaca.
     const k = f.kind === "guard" ? Math.max(-1, Math.min(1, (Math.asin(Math.sin(turn)) / (Math.PI / 2)) * 1.12)) : Math.sin(turn);
     f.x = f.ox + (f.axis === "x" ? k * f.amp : 0);

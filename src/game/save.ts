@@ -39,6 +39,8 @@ export function loadSave(count: number): SaveData {
       };
     }
     empty.unlocked = Math.max(1, Math.min(count, Number(p.unlocked) || 1));
+    // quien ya había terminado el último nivel de una versión anterior sigue en el primero nuevo
+    if (empty.unlocked < count && empty.levels[empty.unlocked - 1].bestAttempts !== null) empty.unlocked++;
     empty.mute = p.mute === true;
     empty.music = p.music !== false && !empty.mute;
     empty.sfx = p.sfx !== false && !empty.mute;

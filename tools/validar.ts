@@ -3,14 +3,18 @@ import { composeLevel } from "@/game/compose";
 import { DASH_LEVEL, LEVELS, LEVEL_ROOMS } from "@/game/levels";
 import type { LevelDef } from "@/game/levelTypes";
 import { goalTarget, grade, lampTarget, sparkTarget } from "@/sim/dificultad";
+import { showCurve } from "./curva";
+import { checkEditor } from "./editorCheck";
 import { checkJumps } from "./saltos";
 import { LevelSim, without, type SolveOptions, type Target, type Use } from "@/sim/simulador";
 
 /**
  * Valida los niveles jugándolos: cada tramo entre faroles y cada luciérnaga tienen que alcanzarse.
- *   npm run validar              los 35 niveles
+ *   npm run validar              todos los niveles
  *   npm run validar -- 12 20     del 12 al 20
  *   npm run validar -- sala X    una sala suelta de chunks.ts, con su dificultad
+ *   npm run validar -- curva 1 53  cuánto le cuesta cada salto a un jugador torpe, nivel por nivel
+ *   npm run validar -- editor    que todo lo de los registros se pueda poner, guardar, abrir y jugar
  *   npm run validar -- saltos    cuántas veces de 100 le sale cada salto del 34 y 35 a un jugador torpe
  */
 
@@ -106,6 +110,8 @@ function level(i: number): boolean {
 
 const args = process.argv.slice(2);
 if (args[0] === "saltos") process.exitCode = checkJumps() ? 0 : 1;
+else if (args[0] === "curva") showCurve(Number(args[1] ?? 1), Number(args[2] ?? LEVELS.length));
+else if (args[0] === "editor") process.exitCode = checkEditor() ? 0 : 1;
 else if (args[0] === "sala") (args.length > 1 ? args.slice(1) : Object.keys(CHUNKS)).filter((id) => !["start", "end", "rest"].includes(id)).forEach((id) => console.log(room(id)));
 else {
   const from = Number(args[0] ?? 1);

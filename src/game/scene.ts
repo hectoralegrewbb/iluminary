@@ -1,39 +1,50 @@
+import { allSwitched } from "@/game/devices";
+import { chaseLights, deviceLights, drawBeams, drawBelts, drawChase, drawDevices, drawSentinels } from "@/game/devicesDraw";
 import { drawCrumbles, drawCurtains, drawOrbs, drawSprings, drawWind, gadgetLights } from "@/game/gadgetsDraw";
 import { drawLife, lifeLights } from "@/game/life";
 import type { Light } from "@/game/lighting";
 import { drawEffects, drawFoes, drawProps, foeLights, propLights, type Frame } from "@/game/props";
 import * as draw from "@/game/render";
 import { GOAL_TIME, type Stage } from "@/game/stage";
+import { drawTubes, tubeLights } from "@/game/tubesDraw";
 
 /** Dibujo completo de un nivel, sin robot ni menús. Lo comparten el juego y el editor. */
 
-const frameOf = (v: draw.View): Frame => ({ g: v.g, camX: v.camX, camY: v.camY, w: v.w, h: v.h, t: v.t });
+/** El reloj es el del nivel, para que lo que se ve coincida con lo que lastima. */
+const frameOf = (v: draw.View, stage: Stage): Frame => ({ g: v.g, camX: v.camX, camY: v.camY, w: v.w, h: v.h, t: stage.t, powered: allSwitched(stage.devices) });
 
 /** Todo lo que la oscuridad tapa. */
 export function drawScene(v: draw.View, stage: Stage) {
-  const f = frameOf(v);
+  const f = frameOf(v, stage);
   drawProps(f, stage.props);
+  drawTubes(f, stage.tubes);
   draw.drawTerrain(v, stage);
+  drawBelts(f, stage.gadgets);
+  drawDevices(f, stage.devices, stage.theme);
   draw.drawMovers(v, stage);
   draw.drawCrystals(v, stage);
-  drawCrumbles(v.g, stage.gadgets, v.camX, v.camY, v.w, v.h, v.t);
-  drawSprings(v.g, stage.gadgets, v.camX, v.camY, v.w, v.h);
+  drawCrumbles(v.g, stage.gadgets, v.camX, v.camY, v.w, v.h, v.t, stage.theme);
+  drawSprings(v.g, stage.gadgets, v.camX, v.camY, v.w, v.h, stage.theme);
   drawOrbs(v.g, stage.gadgets, v.camX, v.camY, v.w, v.h, v.t);
   draw.drawBeacons(v, stage);
   draw.drawCheckpoints(v, stage);
   draw.drawPortal(v, stage);
   drawLife(v.g, stage.life, v.sprites, v.camX, v.camY, v.t, v.w, v.h);
   draw.drawFireflies(v, stage);
-  drawFoes(f, stage.foes);
+  drawFoes(f, stage.foes, stage.theme.id === "city");
+  drawSentinels(f, stage.sentinels);
 }
 
 /** Lo que se ve por encima de la oscuridad. */
 export function drawSceneGlow(v: draw.View, stage: Stage) {
-  drawCurtains(v.g, stage.gadgets, v.camX, v.camY, v.w, v.h, v.t);
+  const f = frameOf(v, stage);
+  drawCurtains(v.g, stage.gadgets, v.camX, v.camY, v.w, v.h, v.t, stage.theme);
   drawWind(v.g, stage.gadgets, v.camX, v.camY, v.w, v.h, v.t);
   draw.drawCrystalGhosts(v, stage);
   draw.drawCableSparks(v, stage);
-  drawEffects(frameOf(v), stage.props);
+  drawEffects(f, stage.props);
+  drawBeams(f, stage.devices);
+  drawChase(f, stage.chase);
 }
 
 /** Luz propia del nivel, sin la del robot. */
@@ -51,7 +62,8 @@ export function sceneLights(stage: Stage, t: number, camX: number, camY: number,
   for (const m of stage.movers) lights.push({ x: m.x + m.w / 2, y: m.y + 3, r: 22, a: 0.45, tint: "spark" });
   for (const s of stage.sparks) lights.push({ x: s.x, y: s.y, r: s.taken ? 20 : 14 + Math.sin(t * 5 + s.bob) * 3, a: s.taken ? 0.7 : 0.6, tint: "life" });
   for (const b of stage.beacons) lights.push({ x: b.x + 1, y: b.y - 1, r: 15 + Math.sin(t * 1.8 + b.x) * 1.5, a: 0.55, tint: "gold" });
-  lights.push(...lifeLights(stage.life, t), ...gadgetLights(stage.gadgets, t), ...propLights(stage.props, t), ...foeLights(stage.foes, t));
+  lights.push(...lifeLights(stage.life, t), ...gadgetLights(stage.gadgets, t), ...propLights(stage.props, stage.t, allSwitched(stage.devices)), ...foeLights(stage.foes, t));
+  lights.push(...tubeLights(stage.tubes, stage.t), ...deviceLights(stage.devices, stage.sentinels, stage.t), ...chaseLights(stage.chase, camY, h));
   lights.push(...draw.cableLights(stage, t, camX, camY, w, h));
   for (const c of stage.crystals) if (c.energy > 0) lights.push({ x: c.x + c.w / 2, y: c.y + 2, r: 24, a: Math.min(1, c.energy * 2) * 0.6, tint: "spark" });
   return lights;

@@ -1,10 +1,13 @@
 import { actionFlash } from "@/game/actionLight";
+import { caught, startChase, stepChase, type Chase } from "@/game/chase";
+import { applyGates, createDevices, stepDevices, touchesLaser, type Devices } from "@/game/devices";
 import { createFoes, touchesFoe, type Foe } from "@/game/foes";
 import { createGadgets, stepGadgets, windFor, type Gadgets } from "@/game/gadgets";
 import { touchesHazard } from "@/game/hazards";
 import { T_EMPTY, T_ONEWAY, T_SOLID, T_THORN, TILE, buildGrid, staticGrid, cellAt, type Grid, type LevelDef } from "@/game/levelTypes";
 import type { Light } from "@/game/lighting";
 import { HERO_H, HERO_W, createPlayer, stepPlayer, type Player, type PlayerInput } from "@/game/player";
+import { createSentinels, stepSentinels, touchesSentinel, type Sentinel } from "@/game/sentinels";
 import { solidPlatforms, updateCrystals, updateMovers, type Crystal, type Mover, type Stage } from "@/game/stage";
 import { strongLightOf } from "@/game/strongLight";
 
@@ -26,6 +29,9 @@ export type World = {
   curtains: number[];
   orbs: number[];
   freeze: number;
+  switches: boolean[];
+  sentinels: Sentinel[];
+  chase: Chase | null;
 };
 
 export type Use = "resorte" | "recarga" | "losa" | "hollin" | "cristal" | "chapa" | "viento" | "corriente" | "estallido" | "muro" | "doble";
@@ -60,6 +66,8 @@ export class LevelSim {
   private readonly movers: Mover[];
   private readonly crystals: Crystal[];
   private readonly foes: Foe[];
+  private readonly devices: Devices;
+  private readonly sleepers: Sentinel[];
   private readonly stage: Stage;
 
   constructor(readonly def: LevelDef) {
@@ -70,7 +78,10 @@ export class LevelSim {
       ox: m.x * TILE, oy: m.y * TILE, axis: m.axis, amp: m.amp * TILE, period: m.period, phase: m.phase ?? 0,
     }));
     this.crystals = (def.lightPlats ?? []).map((c, i) => ({ id: `c${i}`, x: c.x * TILE, y: c.y * TILE, w: c.w * TILE, h: 4, energy: 0, flicker: 0 }));
-    this.foes = createFoes(def.foes, staticGrid(def));
+    const still = staticGrid(def);
+    this.foes = createFoes(def.foes, still);
+    this.devices = createDevices(def.devices, still);
+    this.sleepers = createSentinels(def.foes, still);
     this.stage = { movers: this.movers, crystals: this.crystals, foes: this.foes, t: 0 } as unknown as Stage;
   }
 
@@ -84,6 +95,9 @@ export class LevelSim {
       curtains: this.gadgets.curtains.map(() => 0),
       orbs: this.gadgets.orbs.map(() => 0),
       freeze: 0,
+      switches: this.devices.switches.map(() => false),
+      sentinels: this.sleepers,
+      chase: startChase(this.def.chase, feetX * TILE),
     };
   }
 
@@ -102,6 +116,8 @@ export class LevelSim {
       this.grid.cells[c.ty * this.grid.w + c.tx] = c.open > 0 ? T_EMPTY : T_SOLID;
     });
     g.orbs.forEach((o, i) => (o.cool = w.orbs[i]));
+    this.devices.switches.forEach((s, i) => (s.on = w.switches[i]));
+    if (this.devices.gates.length) applyGates(this.devices, this.grid);
   }
 
   /** Juega `frames` cuadros con los mismos botones. Devuelve null si el robot se pierde. */
@@ -110,6 +126,8 @@ export class LevelSim {
     const p: Player = { ...from.p };
     let flashes = from.flashes.map((f) => ({ ...f }));
     let freeze = from.freeze;
+    const sentinels = from.sentinels.map((s) => ({ ...s }));
+    const chase = from.chase && { ...from.chase };
     let uses = 0;
     let hit = false;
     let n = 0;
@@ -136,7 +154,11 @@ export class LevelSim {
         if (e.type === "djump") uses |= bit("doble");
       }
       if (p.rideId) uses |= bit(p.rideId[0] === "c" ? "cristal" : "chapa");
-      for (const e of stepGadgets(this.gadgets, this.grid, p, DT, strongLightOf(flashes), true)) {
+      const strong = strongLightOf(flashes);
+      stepDevices(this.devices, this.grid, p, DT);
+      stepSentinels(sentinels, p.x + HERO_W / 2, DT, strong);
+      if (chase) stepChase(chase, p.x, DT);
+      for (const e of stepGadgets(this.gadgets, this.grid, p, DT, strong, true)) {
         if (e.type === "spring") uses |= bit("resorte");
         if (e.type === "orb") {
           uses |= bit("recarga");
@@ -152,7 +174,7 @@ export class LevelSim {
       });
       if (this.crystals.length) updateCrystals(this.stage, live, DT);
       if (uses & ban) return null;
-      if (touchesHazard(this.grid, p, grow) || touchesFoe(this.foes, p, grow) || p.y > this.grid.h * TILE + 16) return null;
+      if (touchesHazard(this.grid, p, grow) || touchesFoe(this.foes, p, grow) || touchesLaser(this.devices.lasers, this.stage.t, p, grow) || touchesSentinel(sentinels, p, grow) || caught(chase, p.x) || p.y > this.grid.h * TILE + 16) return null;
       if (Math.hypot(p.x + HERO_W / 2 - target.x, p.y + HERO_H / 2 - target.y) < target.r) {
         hit = true;
         n++;
@@ -172,14 +194,17 @@ export class LevelSim {
         crumbles: this.gadgets.crumbles.map((c) => ({ state: c.state, t: c.t })),
         curtains: this.gadgets.curtains.map((c) => c.open),
         orbs: this.gadgets.orbs.map((o) => o.cool),
+        switches: this.devices.switches.map((s) => s.on),
+        sentinels,
+        chase,
       },
     };
   }
 
   /** Distancia en casillas hasta el objetivo esquivando paredes fijas y marañas. */
-  private field(target: Target): Float32Array {
+  private field(target: Target, shut?: number): Float32Array {
     const { w, h } = this.grid;
-    const still = buildGrid({ ...this.def, crumbles: [], curtains: [] });
+    const still = buildGrid({ ...this.def, crumbles: [], curtains: [], devices: (this.def.devices ?? []).filter((d) => d.kind === "gate" && (d.channel ?? 1) === shut) });
     const dist = new Float32Array(w * h).fill(Infinity);
     const s = Math.floor(target.y / TILE) * w + Math.floor(target.x / TILE);
     dist[s] = 0;
@@ -201,6 +226,32 @@ export class LevelSim {
       }
     }
     return dist;
+  }
+
+  /**
+   * Cuánto falta, en cuadros. Si una compuerta cierra el paso, primero manda a sus interruptores,
+   * del más cercano al más lejano, y después al objetivo.
+   */
+  private guide(root: World, target: Target): (w: World) => number {
+    const { w: gw, h: gh } = this.grid;
+    const at = (f: Float32Array, x: number, y: number) => {
+      const d = f[Math.max(0, Math.min(gh - 1, Math.floor(y / TILE))) * gw + Math.max(0, Math.min(gw - 1, Math.floor(x / TILE)))];
+      return d === Infinity ? 400 : d;
+    };
+    const here = (f: Float32Array, p: Player) => at(f, p.x + HERO_W / 2, p.y + HERO_H / 2);
+    const end = this.field(target);
+    const shut = new Set(this.devices.gates.map((g) => g.channel).filter((c) => here(this.field(target, c), root.p) === 400));
+    const stops = this.devices.switches
+      .map((s, i) => ({ i, x: s.x, y: s.y - 6, channel: s.channel, field: this.field({ x: s.x, y: s.y - 6, r: 4 }) }))
+      .filter((s) => shut.has(s.channel) && !root.switches[s.i])
+      .sort((a, b) => here(a.field, root.p) - here(b.field, root.p));
+    return (w) => {
+      const left = stops.filter((s) => !w.switches[s.i]);
+      if (!left.length) return here(end, w.p) * 8;
+      let d = here(left[0].field, w.p);
+      left.forEach((s, k) => (d += at(left[k + 1]?.field ?? end, s.x, s.y)));
+      return d * 8;
+    };
   }
 
   private moves(w: World, canDash: boolean): Move[] {
@@ -234,6 +285,9 @@ export class LevelSim {
   private key(w: World): string {
     const p = w.p;
     let extra = "";
+    for (const l of this.devices.lasers) if (l.off > 0) extra += `|${Math.floor((((w.t / (l.on + l.off)) % 1) * 10))}`;
+    w.switches.forEach((on) => (extra += on ? "s" : "-"));
+    for (const s of w.sentinels) if (s.state) extra += `|${s.state}${(s.x / 12) | 0},${(s.t * 3) | 0}`;
     for (const m of [...this.movers, ...this.foes]) extra += `|${Math.floor((((w.t % m.period) + m.period) % m.period) / (m.period / 10))}`;
     let near = 0;
     w.crumbles.forEach((c, i) => (near = (near * 31 + (c.state === 0 ? 0 : (i + 1) * c.state)) | 0));
@@ -247,17 +301,11 @@ export class LevelSim {
   solve(from: { x: number; y: number } | World, target: Target, opt: SolveOptions = {}): Solution | null {
     const { hold = 5, grow = 0, dash = true, ban = [], maxNodes = 160000, t0 = 0 } = opt;
     const banned = ban.reduce((n, u) => n | bit(u), 0);
-    const dist = this.field(target);
-    const { w: gw, h: gh } = this.grid;
-    const h = (p: Player) => {
-      const x = Math.max(0, Math.min(gw - 1, Math.floor((p.x + HERO_W / 2) / TILE)));
-      const y = Math.max(0, Math.min(gh - 1, Math.floor((p.y + HERO_H / 2) / TILE)));
-      const d = dist[y * gw + x];
-      return (d === Infinity ? 400 : d) * 5 * 1.6;
-    };
-    const root: Node = { w: "p" in from ? from : this.start(from.x, from.y, t0), g: 0, parent: null, uses: 0, presses: 0 };
+    const root0 = "p" in from ? from : this.start(from.x, from.y, t0);
+    const h = this.guide(root0, target);
+    const root: Node = { w: root0, g: 0, parent: null, uses: 0, presses: 0 };
     const heap = new Heap<Node>();
-    heap.push(h(root.w.p), root);
+    heap.push(h(root.w), root);
     const seen = new Set<string>([this.key(root.w)]);
     let nodes = 0;
     while (heap.size && nodes < maxNodes) {
@@ -284,7 +332,7 @@ export class LevelSim {
         const k = this.key(r.w);
         if (seen.has(k)) continue;
         seen.add(k);
-        heap.push(next.g + h(r.w.p), next);
+        heap.push(next.g + h(r.w), next);
       }
     }
     return null;

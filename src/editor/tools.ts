@@ -1,7 +1,8 @@
-import { GROUPS, thingItem, type Item } from "@/editor/catalog";
+import { FIRST_ITEM, thingItem, tileItem, type Item } from "@/editor/catalog";
 import { clearArea, clipRect, copyArea, fill, inside, line, paste, place, rectOf, thingAt, type Clip } from "@/editor/ops";
 import { CANCEL, type Store } from "@/editor/store";
 import type { Viewport } from "@/editor/viewport";
+import { defaultsOf } from "@/game/elements";
 import { EMPTY } from "@/game/levelDoc";
 import type { Feet, TRect } from "@/game/levelTypes";
 import { PAL } from "@/game/palette";
@@ -25,7 +26,7 @@ type Host = {
 
 export function createTools(canvas: HTMLCanvasElement, store: Store, view: Viewport, host: Host) {
   let mode: Mode = "brush";
-  let item: Item = GROUPS[0].items[0];
+  let item: Item = FIRST_ITEM;
   let drag: Drag | null = null;
   let clipboard: Clip | null = null;
   let space = false;
@@ -36,7 +37,7 @@ export function createTools(canvas: HTMLCanvasElement, store: Store, view: Viewp
   const o = view.overlay;
 
   function refresh() {
-    o.ghost = mode === "select" || picking ? null : mode === "erase" ? "%" : item.type === "tile" ? item.ch : { kind: item.kind, x: 0, y: 0, ...item.defaults };
+    o.ghost = mode === "select" || picking ? null : mode === "erase" ? "%" : item.type === "tile" ? item.ch : { kind: item.kind, x: 0, y: 0, ...defaultsOf(item.kind) };
     canvas.style.cursor = space ? "grab" : mode === "select" && !o.stamp ? "default" : "crosshair";
     host.changed();
   }
@@ -65,9 +66,9 @@ export function createTools(canvas: HTMLCanvasElement, store: Store, view: Viewp
 
   function putThing(at: Feet) {
     if (item.type !== "thing" || !view.has(at)) return;
-    const thing = item;
+    const thing = { kind: item.kind, ...at, ...defaultsOf(item.kind) };
     let result: number | string = -1;
-    store.change((d) => (typeof (result = place(d, thing, at)) === "string" ? CANCEL : null));
+    store.change((d) => (typeof (result = place(d, thing)) === "string" ? CANCEL : null));
     if (typeof result === "string") host.say(result, true);
     else store.select({ type: "thing", index: result });
   }
@@ -84,7 +85,7 @@ export function createTools(canvas: HTMLCanvasElement, store: Store, view: Viewp
     const at = cellOf(p);
     const i = thingAt(store.doc(), p);
     const ch = store.doc().map[at.y]?.[at.x];
-    const found = i >= 0 ? thingItem(store.doc().things[i].kind) : GROUPS.flatMap((g) => g.items).find((k) => k.type === "tile" && k.ch === ch);
+    const found = i >= 0 ? thingItem(store.doc().things[i].kind) : tileItem(ch ?? EMPTY);
     if (found) api.pick(found);
   }
 
@@ -279,7 +280,7 @@ export function createTools(canvas: HTMLCanvasElement, store: Store, view: Viewp
       const at = { x: Math.min(store.doc().map[0].length - 1, t.x + 2), y: t.y };
       let made: number | string = -1;
       store.change((d) => {
-        made = place(d, { ...thingItem(t.kind), defaults: { ...t, ...at } }, at);
+        made = place(d, { ...t, ...at });
         return typeof made === "string" ? CANCEL : null;
       });
       if (typeof made === "string") host.say(made, true);

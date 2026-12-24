@@ -1,24 +1,30 @@
 import { CHUNKS } from "@/game/chunks";
-import { GROUPS, thingItem } from "@/editor/catalog";
+import { PALETTE } from "@/editor/catalog";
 import { button, byId, checkbox, el, field, selectInput, slider, textInput } from "@/editor/dom";
 import { clipFromRoom, resize, type Side } from "@/editor/ops";
 import { CANCEL, type Store } from "@/editor/store";
 import { miniMap, thumb } from "@/editor/thumbs";
 import type { ToolApi } from "@/editor/tools";
-import { DECOR_KINDS, LIMITS, PLANT_KINDS, lampsInOrder, type LevelDoc, type Thing } from "@/game/levelDoc";
-import type { PropTint } from "@/game/levelTypes";
-import { CHAPTERS, LAST_LEVEL, LEVELS } from "@/game/levels";
+import { defaultsOf, isRole, specOf, type Unit } from "@/game/elements";
+import { LIMITS, lampsInOrder, type LevelDoc, type Thing } from "@/game/levelDoc";
+import type { ThemeId } from "@/game/levelTypes";
+import { SOUNDS } from "@/game/campaign";
+import { LAST_LEVEL, LEVELS } from "@/game/levels";
 import type { Life } from "@/game/life";
 
 /** Panel izquierdo (qué poner) y derecho (cómo es lo que está puesto). */
 
-const secs = (v: number) => `${v.toFixed(1)} s`;
-const cells = (v: number) => `${v} ${v === 1 ? "casilla" : "casillas"}`;
+const UNITS: Record<Unit, (v: number) => string> = {
+  casillas: (v) => `${v} ${v === 1 ? "casilla" : "casillas"}`,
+  segundos: (v) => `${v.toFixed(1)} s`,
+  vuelta: (v) => `${Math.round(v * 100)}% de la vuelta`,
+  "": String,
+};
 
 export function buildPalette(tools: ToolApi) {
   const root = byId("palette");
   const buttons = new Map<string, HTMLElement>();
-  for (const [i, g] of GROUPS.entries()) {
+  for (const [i, g] of PALETTE.entries()) {
     const items = el("div", { class: "items" });
     for (const item of g.items) {
       const b = el("button", { class: "item", title: item.tip, pressed: false, on: () => tools.pick(item) }, thumb(item), item.label);
@@ -58,77 +64,28 @@ type Actions = { tryFrom: (t: Thing) => void; remove: () => void; duplicate: () 
 export function buildProps(store: Store, act: Actions) {
   const root = byId("props");
 
+  /** Los controles salen de los campos que declara el elemento en el registro. */
   function thingFields(t: Thing, index: number): HTMLElement[] {
-    const set = <K extends keyof Thing>(key: K, value: Thing[K]) => store.change((d) => (d.things[index][key] = value), `${key}:${index}`);
-    const out: HTMLElement[] = [];
-    const range = (key: "w" | "h" | "amp" | "period" | "len" | "r", label: string, lim: [number, number, number], show: (v: number) => string, base: number) => out.push(slider(label, t[key] ?? base, lim, show, (v) => set(key, v)));
-    const flip = () => out.push(checkbox("Dar vuelta", !!t.flip, (v) => set("flip", v)));
-    const tint = (base: PropTint) => out.push(field("Color", selectInput([["gold", "Ámbar"], ["ember", "Naranja"], ["spark", "Celeste"], ["rose", "Rojo"], ["life", "Verde"]], t.tint ?? base, (v) => set("tint", v as PropTint))));
-    const phase = () => out.push(slider("Arranca en", Math.round((((t.phase ?? 0) / (Math.PI * 2)) % 1) * 100 + 100) % 100, [0, 95, 5], (v) => `${v}% de la vuelta`, (v) => set("phase", (v / 100) * Math.PI * 2)));
-    const axis = () => out.push(field("Se mueve", selectInput([["x", "De lado a lado"], ["y", "De arriba abajo"]], t.axis ?? "x", (v) => set("axis", v as "x" | "y"))));
-
-    switch (t.kind) {
-      case "lamp":
-        out.push(field("Lo que dice al encenderse", textInput(t.text ?? "", 160, (v) => set("text", v), true)), el("p", { text: "{salto}, {luz}, {abajo} y {arriba} se cambian por el control que use el jugador." }));
-        break;
-      case "mover":
-        range("w", "Ancho", [1, 12, 1], cells, 4);
-        axis();
-        range("amp", "Alcance hacia cada lado", [0, 16, 0.5], cells, 3);
-        range("period", "Ida y vuelta", [1, 10, 0.1], secs, 3);
-        phase();
-        break;
-      case "drone":
-        axis();
-        range("amp", "Alcance hacia cada lado", [0, 16, 0.5], cells, 4);
-        range("period", "Ida y vuelta", [1.5, 12, 0.1], secs, 4);
-        phase();
-        break;
-      case "guard":
-        range("amp", "Alcance hacia cada lado", [0, 30, 1], cells, 6);
-        range("period", "Ida y vuelta", [2, 16, 0.1], secs, 6);
-        phase();
-        break;
-      case "flower":
-        out.push(field("Color", selectInput([["0", "Rojo"], ["1", "Ámbar"], ["2", "Celeste"]], String(t.variant ?? 0), (v) => set("variant", Number(v)))));
-        break;
-      case "vine":
-        range("len", "Largo", [1, 4, 1], cells, 1);
-        break;
-      case "chain":
-      case "hanging":
-        range("len", "Largo", [1, 16, 1], cells, 3);
-        break;
-      case "neon":
-        out.push(field("Texto", textInput(t.text ?? "", 14, (v) => set("text", v))));
-        tint("rose");
-        out.push(checkbox("Titila", t.blink !== false, (v) => set("blink", v)));
-        break;
-      case "glow":
-        tint("gold");
-        range("r", "Radio", [1, 12, 0.5], cells, 4);
-        out.push(checkbox("Late", !!t.blink, (v) => set("blink", v)));
-        break;
-      case "embers":
-      case "ash":
-        range("w", "Ancho", [2, 60, 1], cells, 10);
-        range("h", "Alto", [2, 40, 1], cells, 8);
-        break;
-      default:
-        if ((DECOR_KINDS as string[]).includes(t.kind)) flip();
-    }
-    if (t.kind === "hanging") out.push(checkbox("Titila", t.blink !== false, (v) => set("blink", v)));
-    return out;
+    const set = (key: string, value: unknown) => store.change((d) => (d.things[index] = { ...d.things[index], [key]: value }), `${key}:${index}`);
+    const now = { ...defaultsOf(t.kind), ...t };
+    return specOf(t.kind).fields.map((f) => {
+      const v = now[f.key];
+      if (f.type === "range") return slider(f.label, Number(v), [f.min, f.max, f.step], UNITS[f.unit], (n) => set(f.key, n));
+      if (f.type === "check") return checkbox(f.label, v === true, (b) => set(f.key, b));
+      if (f.type === "text") return field(f.label, textInput(String(v ?? ""), f.max, (s) => set(f.key, s), f.long));
+      return field(f.label, selectInput(f.options, String(v), (s) => set(f.key, typeof v === "number" ? Number(s) : s)));
+    });
   }
 
   function showThing(t: Thing, index: number) {
-    const item = thingItem(t.kind);
-    const only = t.kind === "start" || t.kind === "goal";
+    const item = specOf(t.kind);
+    const only = item.limit === 1;
     const n = t.kind === "lamp" ? ` ${lampsInOrder(store.doc()).indexOf(t) + 1}` : "";
     root.replaceChildren(
       el("h2", { text: item.label + n }),
       el("p", { text: item.tip }),
       ...thingFields(t, index),
+      ...(t.kind === "lamp" ? [el("p", { text: "{salto}, {luz}, {abajo} y {arriba} se cambian por el control que use el jugador." })] : []),
       el(
         "div",
         { class: "row" },
@@ -171,9 +128,11 @@ export function buildProps(store: Store, act: Actions) {
       field("Texto al empezar", textInput(d.hint, 160, (v) => set("hint", v), true)),
       field("Aprendés (opcional)", textInput(d.fresh ?? "", 40, (v) => set("fresh", v || undefined))),
       slotField(d),
-      field("Música y ambiente", selectInput(CHAPTERS.slice(0, 5).map((c, i) => [String(i + 1), c]), String(d.chapter), (v) => set("chapter", Number(v)))),
+      field("Aspecto del lugar", selectInput([["ruins", "Escombros"], ["city", "Ciudad aérea"], ["forest", "Bosque"]], d.theme, (v) => set("theme", v as ThemeId))),
+      field("Música y ambiente", selectInput(SOUNDS.map((c, i) => [String(i + 1), c]), String(d.chapter), (v) => set("chapter", Number(v)))),
       checkbox("El robot tiene el estallido", d.dash, (v) => set("dash", v)),
       checkbox("Entra el sol desde arriba", d.dawn, (v) => set("dawn", v)),
+      slider("Derrumbe que persigue", d.chase, [0, LIMITS.chase, 5], (v) => (v ? `${v} px/s` : "No hay"), (v) => set("chase", v)),
       checkbox("La vida crece sola", d.autoLife, (v) => set("autoLife", v)),
       ...(d.autoLife ? [el("div", { class: "row" }, button("Pasarla a mano", () => bakeLife(), { title: "Convierte las plantas y bichitos que crecieron solos en elementos que podés mover o borrar." }))] : []),
       el("hr"),
@@ -192,7 +151,7 @@ export function buildProps(store: Store, act: Actions) {
         if (d.things.length >= LIMITS.things) break;
         const x = Math.floor(l.x / 8);
         const y = l.kind === "vine" || l.kind === "moth" ? Math.floor(l.y / 8) : Math.floor(l.y / 8) - 1;
-        if (y < 0 || d.things.some((t) => t.x === x && t.y === y && (PLANT_KINDS as string[]).includes(t.kind))) continue;
+        if (y < 0 || d.things.some((t) => t.x === x && t.y === y && isRole(t.kind, "plant"))) continue;
         d.things.push({ kind: l.kind, x, y, variant: l.variant, ...(l.kind === "vine" ? { len: 1 } : {}) });
       }
     });

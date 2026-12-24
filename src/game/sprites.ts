@@ -1,5 +1,7 @@
-import { PAL } from "@/game/palette";
+import type { KindOf } from "@/game/elements";
+import { NEON, PAL } from "@/game/palette";
 import { bake, type ColorMap, type Sprite } from "@/game/pixelArt";
+import type { Theme } from "@/game/themes";
 
 /** Sprites dibujados a mano como matrices de caracteres. Cada letra es un color de PAL. */
 
@@ -42,12 +44,13 @@ const LEGS = {
 
 export type HeroPose = "idle" | "blink" | "runA" | "runB" | "runC" | "jump" | "fall";
 
-export type LifeKind = "grass" | "sprout" | "flower" | "mushroom" | "fern" | "mouse" | "snail" | "moth";
+/** Todo lo vivo que tiene dibujo propio. La enredadera se dibuja aparte porque cambia de largo. */
+export type LifeKind = Exclude<KindOf<"plant">, "vine">;
 
 export type SpriteBank = {
   hero: Record<HeroPose, Sprite>;
-  lampOff: Sprite;
-  lampOn: Sprite;
+  /** Punto de control apagado y prendido, según el tema. */
+  lamps: Record<Theme["lamp"], [Sprite, Sprite]>;
   firefly: [Sprite, Sprite];
   life: Record<LifeKind, { asleep: Sprite | null; awake: Sprite[] }>;
 };
@@ -73,6 +76,30 @@ const LAMP = [
   "kmmmmmk",
 ];
 
+/** Batería de la ciudad: tres celdas que se llenan. */
+const BATTERY = [
+  "...kkkkk...",
+  "...keeek...",
+  ".kkkkkkkkk.",
+  "keeeeeeeelk",
+  "kl11111112k",
+  "kl11111112k",
+  "kldddddddlk",
+  "kl11111112k",
+  "kl11111112k",
+  "kldddddddlk",
+  "kl11111112k",
+  "kl11111112k",
+  "kllllllllkk",
+  ".kkkk3kkkk.",
+  "kelllllllek",
+  "kkkkkkkkkkk",
+];
+
+/** Flor del bosque: pimpollo cerrado y flor abierta. */
+const BUD = ["....V....", "...VvV...", "...VvV...", "...VvV...", "....g....", "....g....", "....g....", "..l.g....", "...lg.l..", "....gl...", "....g....", "....g....", "...ggg...", ".ggglggg."];
+const BLOOM = ["....v....", "v...v...v", "vv.vwv.vv", ".vvwywvv.", "..vwyyv..", ".Vvvwvv.V", ".V..g..V.", "....g....", "....g....", "..l.g....", "...lg.l..", "....gl...", "....g....", "....g....", "...ggg...", ".ggglggg."];
+
 const FIREFLY_A = [".f.", "fFf", ".f."];
 const FIREFLY_B = ["...", ".F.", "..."];
 
@@ -94,6 +121,34 @@ const LIFE_ROWS: Record<LifeKind, { asleep: string[] | null; awake: string[][] }
   mouse: { asleep: null, awake: [["..aa.", "aaaaw", "k.a.a"], ["..aa.", "aaaaw", ".ka.a"]] },
   snail: { asleep: [".ss..", "sSs..", "bbbb."], awake: [[".ss..", "sSs.e", "bbbbb"], [".ss.e", "sSs..", "bbbbb"]] },
   moth: { asleep: null, awake: [["w.w", ".a."], [".w.", "waw"]] },
+  bell: {
+    asleep: ["..aa..", ".a..a.", ".a....", ".a....", ".a....", ".a....", "aaa..."],
+    awake: [
+      ["..ggg...", ".g...g..", ".g..vvv.", ".g..vVv.", ".g...t..", "lg......", ".g.l....", "ggg....."],
+      ["..ggg...", ".g...g..", ".g..vVv.", ".g..vvv.", ".g......", "lg...t..", ".g.l....", "ggg....."],
+    ],
+  },
+  coral: {
+    asleep: ["a..a..a", "a.a.a.a", ".aa.aa.", "..aaa..", "...a..."],
+    awake: [
+      ["t..v..t", "g.g.g.g", ".gg.gg.", "t.ggg.t", "..gg...", "...g..."],
+      ["v..t..v", "g.g.g.g", ".gg.gg.", "v.ggg.v", "..gg...", "...g..."],
+    ],
+  },
+  lure: {
+    asleep: [".aa..", "a..a.", "a....", "a....", ".a...", ".a...", ".a...", "aaa.."],
+    awake: [
+      [".ggg..", "g...g.", "g...C.", "g..CwC", "g...C.", ".g....", ".g....", ".gl...", "lg....", ".g....", "ggg..."],
+      [".ggg..", "g...g.", "g...c.", "g..cCc", "g...c.", ".g....", ".g....", ".gl...", "lg....", ".g....", "ggg..."],
+    ],
+  },
+  jelly: {
+    asleep: null,
+    awake: [
+      ["..vvv..", ".vVwVv.", "vVVVVVv", "v.v.v.v", ".t.t.t.", ".t...t.", "...t..."],
+      [".......", ".vvvvv.", "vVVwVVv", "vvVVVvv", ".t.v.t.", "..t.t..", ".t...t."],
+    ],
+  },
 };
 
 const FLOWER_TINTS = [PAL.rose, PAL.gold, PAL.sparkLight];
@@ -113,6 +168,9 @@ function lifeColors(tint: number): ColorMap {
     S: PAL.goldDark,
     b: PAL.ash,
     e: PAL.ash,
+    v: PAL.violet,
+    V: PAL.violetDark,
+    t: PAL.mossGlow,
   };
 }
 
@@ -141,10 +199,15 @@ export function buildSprites(): SpriteBank {
     };
   });
   const lampBase = { k: PAL.void, m: PAL.metalDark };
+  const batteryBase = { k: PAL.hullVoid, e: PAL.hullEdge, l: PAL.hullLight, d: PAL.hullDark };
+  const bloomColors = { g: PAL.mossGlowDark, l: PAL.barkLight, v: PAL.violet, V: PAL.violetDark, w: PAL.bone, y: PAL.gold };
   return {
     hero,
-    lampOff: bake(LAMP, { ...lampBase, g: PAL.stoneDark, "3": PAL.deep }),
-    lampOn: bake(LAMP, { ...lampBase, g: PAL.gold, "3": PAL.emberHot }),
+    lamps: {
+      lamp: [bake(LAMP, { ...lampBase, g: PAL.stoneDark, "3": PAL.deep }), bake(LAMP, { ...lampBase, g: PAL.gold, "3": PAL.emberHot })],
+      battery: [bake(BATTERY, { ...batteryBase, "1": PAL.hullDeep, "2": PAL.hullDeep, "3": NEON.ember[1] }), bake(BATTERY, { ...batteryBase, "1": NEON.life[2], "2": NEON.life[1], "3": NEON.life[3] })],
+      bloom: [bake(BUD, bloomColors), bake(BLOOM, bloomColors)],
+    },
     firefly: [bake(FIREFLY_A, { f: PAL.fireflyDark, F: PAL.firefly }), bake(FIREFLY_B, { f: PAL.fireflyDark, F: PAL.firefly })],
     life,
   };

@@ -1,0 +1,225 @@
+/**
+ * Registro de todo lo que puede tener un nivel. Es la única lista: de acá salen la paleta y el panel
+ * del editor, las miniaturas, la lectura de archivos y el formato que recibe el juego.
+ *
+ * Para sumar un elemento alcanza con agregarlo acá. Si le falta el dibujo o la lógica, `npm run build`
+ * no compila (las tablas por tipo están obligadas a tenerlos a todos) y `npm run validar -- editor`
+ * comprueba que se pueda poner, guardar, abrir y jugar.
+ */
+
+export type Role = "core" | "device" | "foe" | "plant" | "decor" | "effect";
+export type Tint = "ember" | "spark" | "gold" | "rose" | "life";
+export type Dir = "up" | "down" | "left" | "right";
+export type TubeMode = "lit" | "wake" | "dark" | "breaks" | "broken";
+export type TubeInside = "none" | "shadow" | "curled" | "hand" | "standing";
+
+/** Datos que puede llevar una cosa, además de su posición. */
+export type ThingProps = {
+  text?: string;
+  w?: number;
+  h?: number;
+  axis?: "x" | "y";
+  amp?: number;
+  period?: number;
+  phase?: number;
+  variant?: number;
+  len?: number;
+  tint?: Tint;
+  r?: number;
+  blink?: boolean;
+  flip?: boolean;
+  dir?: Dir;
+  /** Segundos encendido y apagado. */
+  on?: number;
+  off?: number;
+  channel?: number;
+  mode?: TubeMode;
+  inside?: TubeInside;
+};
+
+type KeysOf<T> = { [K in keyof ThingProps]-?: NonNullable<ThingProps[K]> extends T ? K : never }[keyof ThingProps];
+export type Unit = "casillas" | "segundos" | "vuelta" | "";
+
+export type Field =
+  | { type: "range"; key: KeysOf<number>; label: string; min: number; max: number; step: number; base: number; unit: Unit }
+  | { type: "select"; key: Exclude<KeysOf<string>, "text"> | "variant" | "channel"; label: string; options: [string, string][]; base: string }
+  | { type: "text"; key: "text"; label: string; max: number; long?: boolean; base: string }
+  | { type: "check"; key: KeysOf<boolean>; label: string; base: boolean };
+
+/** Dónde se apoya: en el piso de su casilla, del techo, en el aire o como esquina de una zona. */
+export type Anchor = "floor" | "hang" | "float" | "area";
+
+export type ElementSpec = {
+  role: Role;
+  group: GroupId;
+  label: string;
+  tip: string;
+  anchor: Anchor;
+  /** Tamaño del dibujo en casillas, para elegirlo con el mouse. */
+  size: [number, number];
+  /** Cuántos puede haber en un nivel. */
+  limit?: number;
+  fields: Field[];
+};
+
+export const GROUPS = {
+  bloques: "Bloques",
+  recorrido: "Recorrido",
+  mecanicas: "Mecánicas",
+  enemigos: "Enemigos",
+  capsulas: "Cápsulas",
+  vida: "Vida",
+  escombros: "Decoración: escombros",
+  ciudad: "Decoración: ciudad aérea",
+  bosque: "Decoración: bosque",
+  efectos: "Efectos",
+} as const;
+export type GroupId = keyof typeof GROUPS;
+
+// ---------- Campos que se repiten ----------
+
+const range = (key: KeysOf<number>, label: string, [min, max, step]: [number, number, number], base: number, unit: Unit = "casillas"): Field => ({ type: "range", key, label, min, max, step, base, unit });
+const flip: Field = { type: "check", key: "flip", label: "Dar vuelta", base: false };
+const blink = (label: string, base: boolean): Field => ({ type: "check", key: "blink", label, base });
+const phase = range("phase", "Arranca en", [0, 1, 0.05], 0, "vuelta");
+const reach = (base: number, max = 16) => range("amp", "Alcance hacia cada lado", [0, max, 0.5], base);
+const cycle = (base: number) => range("period", "Ida y vuelta", [1, 16, 0.1], base, "segundos");
+const axis: Field = { type: "select", key: "axis", label: "Se mueve", options: [["x", "De lado a lado"], ["y", "De arriba abajo"]], base: "x" };
+const tint = (base: Tint): Field => ({ type: "select", key: "tint", label: "Color", options: [["life", "Verde"], ["spark", "Azul"], ["gold", "Amarillo"], ["rose", "Rosa"], ["ember", "Naranja"]], base });
+const channel: Field = { type: "select", key: "channel", label: "Circuito", options: [["1", "1"], ["2", "2"], ["3", "3"], ["4", "4"]], base: "1" };
+
+type Options = { size?: [number, number]; limit?: number; fields?: Field[]; anchor?: Anchor };
+const el = <R extends Role>(role: R, group: GroupId, label: string, tip: string, o: Options = {}) => ({ role, group, label, tip, anchor: "floor" as Anchor, size: [1, 1] as [number, number], fields: [] as Field[], ...o });
+
+const plant = (label: string, tip: string, o: Options = {}) => el("plant", "vida", label, tip, o);
+const looks = "Solo se ve: no frena ni lastima.";
+
+export const ELEMENTS = {
+  // Recorrido
+  start: el("core", "recorrido", "Inicio", "Donde aparece el robot. Hay uno solo.", { size: [1, 1.75], limit: 1 }),
+  goal: el("core", "recorrido", "Salida", "El portal del final. Hay una sola.", { size: [2, 2.5], limit: 1 }),
+  lamp: el("core", "recorrido", "Farol", "Punto de control. En la ciudad es una batería; en el bosque, una flor. Puede decir algo al encenderse.", {
+    size: [1, 2.25],
+    fields: [{ type: "text", key: "text", label: "Lo que dice al encenderse", max: 160, long: true, base: "" }],
+  }),
+  firefly: el("core", "recorrido", "Luciérnaga", "Tres por nivel, mejor un poco fuera del camino.", { anchor: "float", limit: 3 }),
+
+  // Mecánicas
+  spring: el("core", "mecanicas", "Resorte", "Rebota unas 10 casillas. Apoyalo sobre un bloque."),
+  orb: el("core", "mecanicas", "Esfera", "Devuelve el estallido y el salto en el aire.", { anchor: "float" }),
+  mover: el("core", "mecanicas", "Chapa móvil", "Plataforma que va y viene.", { anchor: "area", fields: [range("w", "Ancho", [1, 12, 1], 4), axis, reach(3), cycle(3), phase] }),
+  laser: el("device", "mecanicas", "Láser", "Un rayo que se prende y se apaga. Llega hasta el primer bloque. Titila antes de encenderse.", {
+    anchor: "float",
+    fields: [
+      { type: "select", key: "dir", label: "Apunta", options: [["down", "Hacia abajo"], ["up", "Hacia arriba"], ["right", "A la derecha"], ["left", "A la izquierda"]], base: "down" },
+      range("on", "Encendido", [0.3, 5, 0.1], 1, "segundos"),
+      range("off", "Apagado (0 = nunca)", [0, 6, 0.1], 1.6, "segundos"),
+      phase,
+    ],
+  }),
+  switch: el("device", "mecanicas", "Interruptor", "Al tocarlo abre las compuertas de su circuito. Si hay varios, hacen falta todos.", { size: [1, 1.5], fields: [channel] }),
+  gate: el("device", "mecanicas", "Compuerta", "Cierra el paso hasta que se tocan los interruptores de su circuito. La casilla es la de abajo.", {
+    fields: [range("w", "Ancho", [1, 8, 1], 1), range("h", "Alto", [1, 14, 1], 4), channel],
+  }),
+
+  // Enemigos
+  drone: el("foe", "enemigos", "Dron", "Vuela de un lado al otro, o de arriba abajo. Tocarlo te apaga.", { anchor: "float", size: [1.6, 1], fields: [axis, reach(4), cycle(4), phase] }),
+  guard: el("foe", "enemigos", "Guardia", "Recorre su piso y da la vuelta en los bordes.", { size: [1.4, 1.5], fields: [reach(6, 30), cycle(6), phase] }),
+  sentinel: el("foe", "enemigos", "Dormido", "Duerme en la oscuridad y no lastima. La luz de un salto o un estallido lo despierta y te corre unos segundos.", { size: [1.6, 1.6], fields: [reach(8, 30)] }),
+
+  // Cápsulas
+  tube: el("decor", "capsulas", "Cápsula", "Tubo con líquido. Puede encenderse o romperse cuando te acercás. Con algo adentro, cuenta como vida.", {
+    size: [3, 6],
+    fields: [
+      tint("spark"),
+      range("w", "Ancho", [2, 6, 1], 3),
+      range("h", "Alto", [3, 16, 1], 6),
+      { type: "select", key: "mode", label: "Estado", options: [["lit", "Encendida"], ["wake", "Se enciende al acercarte"], ["breaks", "Se rompe al acercarte"], ["dark", "Apagada"], ["broken", "Ya estaba rota"]], base: "wake" },
+      { type: "select", key: "inside", label: "Adentro", options: [["none", "Nada"], ["shadow", "Una sombra"], ["curled", "Una silueta encogida"], ["hand", "Una mano en el vidrio"], ["standing", "Una silueta de pie"]], base: "shadow" },
+    ],
+  }),
+
+  // Vida
+  grass: plant("Pasto", "Despierta con la luz. Cuenta como vida descubierta."),
+  sprout: plant("Brote", "Despierta con la luz. Cuenta como vida descubierta."),
+  flower: plant("Flor", "Tiene tres colores.", { fields: [{ type: "select", key: "variant", label: "Color", options: [["0", "Rojo"], ["1", "Ámbar"], ["2", "Celeste"]], base: "0" }] }),
+  mushroom: plant("Hongo", "Al despertar da una luz celeste."),
+  fern: plant("Helecho", "Despierta con la luz. Cuenta como vida descubierta."),
+  vine: plant("Enredadera", "Cuelga de un techo.", { anchor: "hang", fields: [range("len", "Largo", [1, 4, 1], 1)] }),
+  mouse: plant("Ratón", "Se escapa si te acercás."),
+  snail: plant("Caracol", "Pasea despacio."),
+  moth: plant("Polilla", "Revolotea en su lugar.", { anchor: "float" }),
+  bell: plant("Campana", "Flor del bosque: cuelga su luz violeta.", { size: [1, 1.5] }),
+  coral: plant("Coral", "Planta del bosque que brilla en las puntas.", { size: [1.2, 1.2] }),
+  lure: plant("Señuelo", "Tallo del bosque con una gota de luz.", { size: [1, 2] }),
+  jelly: plant("Medusa", "Flota en el aire del bosque.", { anchor: "float", size: [1.2, 1.5] }),
+
+  // Decoración: escombros
+  car: el("decor", "escombros", "Auto", looks, { size: [3.75, 1.75], fields: [flip] }),
+  traffic: el("decor", "escombros", "Semáforo", "Todavía cambia de color y alumbra un poco.", { size: [1.2, 3.5], fields: [flip] }),
+  sign: el("decor", "escombros", "Cartel", "Cartel de calle.", { size: [1.7, 2.25], fields: [flip] }),
+  neon: el("decor", "escombros", "Neón", "Dice lo que quieras y alumbra.", { size: [4, 1.6], fields: [{ type: "text", key: "text", label: "Texto", max: 14, base: "KIOSCO" }, tint("rose"), blink("Titila", true)] }),
+  hanging: el("decor", "escombros", "Lámpara", "Cuelga, se hamaca y alumbra.", { anchor: "hang", fields: [range("len", "Largo", [1, 16, 1], 3), blink("Titila", true)] }),
+  tv: el("decor", "escombros", "Televisor", "Quedó prendido sin señal.", { size: [1.75, 1.9], fields: [flip] }),
+  mailbox: el("decor", "escombros", "Buzón", looks, { size: [1.25, 1.6], fields: [flip] }),
+  bench: el("decor", "escombros", "Banco", looks, { size: [2.6, 1.4], fields: [flip] }),
+  barrel: el("decor", "escombros", "Tacho", looks, { size: [1.25, 1.5], fields: [flip] }),
+  teddy: el("decor", "escombros", "Osito", "Alguien lo dejó acá.", { size: [1.1, 1.4], fields: [flip] }),
+  rubble: el("decor", "escombros", "Escombros", looks, { size: [2.75, 1], fields: [flip] }),
+  antenna: el("decor", "escombros", "Antena", "Titila una luz roja.", { size: [1.9, 2.6], fields: [flip] }),
+  chain: el("decor", "escombros", "Cadena", "Cuelga de un techo.", { anchor: "hang", fields: [range("len", "Largo", [1, 16, 1], 4)] }),
+
+  // Decoración: ciudad aérea
+  console: el("decor", "ciudad", "Consola", "Una terminal encendida.", { size: [2, 1.6], fields: [tint("spark"), flip] }),
+  arm: el("decor", "ciudad", "Brazo", "Brazo de montaje que sigue trabajando.", { size: [2.5, 3.5], fields: [flip] }),
+  reactor: el("decor", "ciudad", "Reactor", "Un núcleo que gira. Ocupa mucho lugar.", { size: [6, 6], fields: [tint("gold")] }),
+  holo: el("decor", "ciudad", "Holograma", "Un ojo que mira. Solo mira.", { size: [3, 3], fields: [tint("rose")] }),
+  rack: el("decor", "ciudad", "Servidor", "Lleno de lucecitas.", { size: [1.5, 3] }),
+
+  // Decoración: bosque
+  glowtree: el("decor", "bosque", "Árbol de luz", "Enorme, con frutos que brillan.", { size: [6, 9], fields: [tint("spark"), range("h", "Alto", [5, 18, 1], 10), flip] }),
+  tent: el("decor", "bosque", "Carpa", "Alguien durmió acá.", { size: [3.5, 2], fields: [flip] }),
+  campfire: el("decor", "bosque", "Fogón", "Encendido o apagado hace mucho.", { size: [1.5, 1], fields: [blink("Encendido", false)] }),
+  radio: el("decor", "bosque", "Radio", "Todavía busca una señal.", { size: [1.2, 1.4], fields: [flip] }),
+  backpack: el("decor", "bosque", "Mochila", looks, { size: [1.2, 1.3], fields: [flip] }),
+  mural: el("decor", "bosque", "Mural", "Dibujos sobre la piedra.", { size: [5, 3], fields: [{ type: "select", key: "variant", label: "Dibujo", options: [["0", "La fuga"], ["1", "El cielo tapado"], ["2", "La máquina"], ["3", "El sol"]], base: "0" }] }),
+  machine: el("decor", "bosque", "Máquina del cielo", "La que nunca se terminó. Se enciende al tocar todos los interruptores.", { size: [12, 12] }),
+
+  // Efectos
+  glow: el("effect", "efectos", "Luz", "Una luz suelta. No abre hollín ni enciende cristales.", { anchor: "float", fields: [tint("gold"), range("r", "Radio", [1, 12, 0.5], 4), blink("Late", false)] }),
+  sparks: el("effect", "efectos", "Chispazos", "Un cortocircuito cada tanto. No lastima."),
+  drip: el("effect", "efectos", "Gotera", "Cae desde el techo hasta el primer piso.", { anchor: "hang" }),
+  steam: el("effect", "efectos", "Vapor", "Sube desde el piso."),
+  embers: el("effect", "efectos", "Brasas", "Zona donde suben chispas de fuego.", { fields: [range("w", "Ancho", [2, 60, 1], 10), range("h", "Alto", [2, 40, 1], 8)] }),
+  ash: el("effect", "efectos", "Ceniza", "Zona donde cae polvo.", { fields: [range("w", "Ancho", [2, 60, 1], 16), range("h", "Alto", [2, 40, 1], 10)] }),
+  spores: el("effect", "efectos", "Esporas", "Zona con puntos de luz que flotan.", { fields: [tint("life"), range("w", "Ancho", [2, 60, 1], 16), range("h", "Alto", [2, 40, 1], 10)] }),
+  blast: el("effect", "efectos", "Explosiones", "Estallan cada tanto a lo lejos. No lastiman.", { fields: [range("w", "Ancho", [2, 60, 1], 14), range("h", "Alto", [2, 40, 1], 10)] }),
+} satisfies Record<string, ElementSpec>;
+
+export type ThingKind = keyof typeof ELEMENTS;
+export type KindOf<R extends Role> = { [K in ThingKind]: (typeof ELEMENTS)[K]["role"] extends R ? K : never }[ThingKind];
+
+export const KINDS = Object.keys(ELEMENTS) as ThingKind[];
+export const isKind = (k: unknown): k is ThingKind => typeof k === "string" && Object.hasOwn(ELEMENTS, k);
+export const specOf = (k: ThingKind): ElementSpec => ELEMENTS[k];
+export const isRole = <R extends Role>(k: ThingKind, role: R): k is KindOf<R> => ELEMENTS[k].role === role;
+
+/** Los valores de fábrica de un elemento, según sus campos. */
+export function defaultsOf(kind: ThingKind): ThingProps {
+  const out: Record<string, unknown> = {};
+  for (const f of specOf(kind).fields) out[f.key] = f.type === "select" && (f.key === "variant" || f.key === "channel") ? Number(f.base) : f.base;
+  return out as ThingProps;
+}
+
+/** Lee los datos de un archivo: se queda con los campos que el elemento tiene y los acomoda a sus límites. */
+export function readProps(kind: ThingKind, raw: Record<string, unknown>): ThingProps {
+  const out: Record<string, unknown> = {};
+  for (const f of specOf(kind).fields) {
+    const v = raw[f.key];
+    if (f.type === "range" && typeof v === "number" && Number.isFinite(v)) out[f.key] = Math.max(f.min, Math.min(f.max, v));
+    else if (f.type === "check" && typeof v === "boolean") out[f.key] = v;
+    else if (f.type === "text" && typeof v === "string") out[f.key] = v.slice(0, f.max);
+    else if (f.type === "select" && f.options.some(([o]) => o === String(v))) out[f.key] = v;
+  }
+  return out as ThingProps;
+}

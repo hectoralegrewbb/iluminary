@@ -36,7 +36,11 @@ export function drawBackground(v: View, stage: Stage) {
   ] as const) {
     const x = -Math.round(v.camX * f);
     const y = Math.round(v.h - img.height + (stage.pxH - v.h - v.camY) * f);
-    g.drawImage(img, x, y);
+    // en el juego una copia alcanza; el editor puede mostrar más que la pantalla
+    for (let i = x > 0 ? x - img.width : x; i < v.w; i += img.width) {
+      if (y > 0) g.drawImage(img, 0, 0, img.width, 1, i, 0, img.width, y);
+      g.drawImage(img, i, y);
+    }
   }
 }
 
@@ -49,9 +53,10 @@ export function drawMovers(v: View, stage: Stage) {
   for (const m of stage.movers) {
     const x = Math.round(m.x - v.camX);
     const y = Math.round(m.y - v.camY);
-    px(g, x, y, PAL.sparkLight, m.w, 1);
-    px(g, x, y + 1, PAL.spark, m.w, 2);
-    px(g, x, y + 3, PAL.sparkDark, m.w, 3);
+    const [top, mid, low] = stage.theme.skin.mover;
+    px(g, x, y, top, m.w, 1);
+    px(g, x, y + 1, mid, m.w, 2);
+    px(g, x, y + 3, low, m.w, 3);
     px(g, x, y + 6, PAL.void, m.w, 1);
     px(g, x, y + 1, PAL.void, 1, 6);
     px(g, x + m.w - 1, y + 1, PAL.void, 1, 6);
@@ -92,19 +97,25 @@ export function drawBeacons(v: View, stage: Stage) {
     const x = b.x - v.camX;
     const y = b.y - v.camY;
     if (x < -4 || y < -4 || x > v.w + 4 || y > v.h + 4) continue;
-    px(v.g, x, y - 2, Math.sin(v.t * 1.8 + b.x) > -0.4 ? PAL.gold : PAL.emberDark, 2, 1);
-    px(v.g, x, y - 1, PAL.stoneLight, 2, 1);
+    const [on, off, base] = stage.theme.skin.beacon;
+    px(v.g, x, y - 2, Math.sin(v.t * 1.8 + b.x) > -0.4 ? on : off, 2, 1);
+    px(v.g, x, y - 1, base, 2, 1);
   }
 }
 
 export function drawCheckpoints(v: View, stage: Stage) {
   const { g, sprites } = v;
   for (const c of stage.checkpoints) {
-    const s = c.on ? sprites.lampOn : sprites.lampOff;
+    const s = sprites.lamps[stage.theme.lamp][c.on ? 1 : 0];
     const x = Math.round(c.x - s.w / 2 - v.camX);
     const y = Math.round(c.y - s.h - v.camY);
     g.drawImage(s.right, x, y);
-    if (c.on && Math.sin(v.t * 9 + c.x) > 0.7) px(g, x + 3 + (Math.floor(v.t * 5) % 2), y - 1 - Math.floor((v.t * 8) % 3), PAL.emberHot);
+    if (stage.theme.lamp === "battery") {
+      // un brillo que sube por las celdas
+      if (c.on) px(g, x + 2, y + s.h - 5 - Math.floor((v.t * 9) % 9), PAL.bone, 7, 1);
+      continue;
+    }
+    if (stage.theme.lamp === "lamp" && c.on && Math.sin(v.t * 9 + c.x) > 0.7) px(g, x + 3 + (Math.floor(v.t * 5) % 2), y - 1 - Math.floor((v.t * 8) % 3), PAL.emberHot);
   }
 }
 
@@ -136,7 +147,7 @@ export function drawCableSparks(v: View, stage: Stage) {
       if (beat < 0.75) continue;
       const x = tx * TILE + 1 + ((tx * 5 + Math.floor(v.t * 20)) % 6) - v.camX;
       const y = ty * TILE + (c === T_SPIKE ? 2 : 1 + ((ty + Math.floor(v.t * 17)) % 6)) - v.camY;
-      px(g, x, y, PAL.sparkLight);
+      px(g, x, y, stage.theme.spark);
       px(g, x + 1, y - 1, PAL.bone);
     }
   }
@@ -144,7 +155,7 @@ export function drawCableSparks(v: View, stage: Stage) {
 
 /** Luz de los cables: un parpadeo celeste cuando chispean. */
 export function cableLights(stage: Stage, t: number, camX: number, camY: number, w: number, h: number) {
-  const out: { x: number; y: number; r: number; a: number; tint: "spark" }[] = [];
+  const out: { x: number; y: number; r: number; a: number; tint: "spark" | "rose" }[] = [];
   const tx0 = Math.max(0, Math.floor(camX / TILE) - 2);
   const tx1 = Math.min(stage.grid.w - 1, Math.ceil((camX + w) / TILE) + 2);
   const ty0 = Math.max(0, Math.floor(camY / TILE) - 2);
@@ -154,7 +165,7 @@ export function cableLights(stage: Stage, t: number, camX: number, camY: number,
       const c = stage.grid.cells[ty * stage.grid.w + tx];
       if (c !== T_SPIKE && c !== T_THORN) continue;
       if (Math.sin(t * 13 + tx * 1.7 + ty * 3.1) < 0.75) continue;
-      out.push({ x: tx * TILE + 4, y: ty * TILE + 4, r: 14, a: 0.5, tint: "spark" });
+      out.push({ x: tx * TILE + 4, y: ty * TILE + 4, r: 14, a: 0.5, tint: stage.theme.id === "ruins" ? "spark" : "rose" });
     }
   }
   return out;
@@ -230,7 +241,7 @@ export function drawParticles(v: View, fx: Fx) {
 }
 
 /** Polvo y luciérnagas que viven por encima de la oscuridad, para que el vacío no se sienta muerto. */
-export function drawMotes(v: View, seed: number) {
+export function drawMotes(v: View, seed: number, colors: [string, string, string]) {
   const { g } = v;
   for (let i = 0; i < 26; i++) {
     const sx = ((i * 97 + seed * 13) % 509) / 509;
@@ -238,6 +249,6 @@ export function drawMotes(v: View, seed: number) {
     const x = Math.round(((sx * (v.w + 40) + v.t * (3 + (i % 4)) - v.camX * 0.2) % (v.w + 40) + v.w + 40) % (v.w + 40)) - 20;
     const y = Math.round(((sy * v.h + Math.sin(v.t * 0.7 + i) * 6 - v.camY * 0.2) % v.h + v.h) % v.h);
     const on = Math.sin(v.t * (1.2 + (i % 5) * 0.3) + i) > 0.2;
-    if (on) px(g, x, y, i % 6 === 0 ? PAL.fireflyDark : i % 4 === 0 ? PAL.emberDeep : PAL.stoneDark);
+    if (on) px(g, x, y, colors[i % 6 === 0 ? 0 : i % 4 === 0 ? 1 : 2]);
   }
 }

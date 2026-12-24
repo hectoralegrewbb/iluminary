@@ -2,6 +2,8 @@ import type { Gadgets } from "@/game/gadgets";
 import { TILE } from "@/game/levelTypes";
 import type { Light } from "@/game/lighting";
 import { PAL } from "@/game/palette";
+import type { Theme } from "@/game/themes";
+import { hash } from "@/game/themes/kit";
 
 /** Dibujo y luz de los elementos del mapa: resortes, recargas, losas, hollín y viento. */
 
@@ -10,18 +12,13 @@ function px(g: CanvasRenderingContext2D, x: number, y: number, c: string, w = 1,
   g.fillRect(Math.round(x), Math.round(y), w, h);
 }
 
-function hash(x: number, y: number) {
-  let h = (x * 374761393 + y * 668265263) | 0;
-  h = Math.imul(h ^ (h >>> 13), 1274126177);
-  return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
-}
-
 function visible(x: number, y: number, camX: number, camY: number, w: number, h: number) {
   return x > camX - 16 && x < camX + w + 16 && y > camY - 16 && y < camY + h + 16;
 }
 
 /** Resorte: base de hierro, espiral y plato. Se aplasta cuando lo pisás. */
-export function drawSprings(g: CanvasRenderingContext2D, gd: Gadgets, camX: number, camY: number, w: number, h: number) {
+export function drawSprings(g: CanvasRenderingContext2D, gd: Gadgets, camX: number, camY: number, w: number, h: number, theme: Theme) {
+  const [plate, under] = theme.skin.spring;
   for (const s of gd.springs) {
     if (!visible(s.x, s.y, camX, camY, w, h)) continue;
     const x = s.x - camX;
@@ -31,8 +28,19 @@ export function drawSprings(g: CanvasRenderingContext2D, gd: Gadgets, camX: numb
     px(g, x, by - 1, PAL.metalDark, TILE, 1);
     for (let i = 0; i < coil; i++) px(g, x + 2 + (i % 2), by - 2 - i, i % 2 ? PAL.metal : PAL.metalLight, 4, 1);
     const top = by - 2 - coil;
-    px(g, x, top, PAL.rustLight, TILE, 1);
-    px(g, x + 1, top + 1, PAL.rust, TILE - 2, 1);
+    if (theme.id === "forest") {
+      // hongo trampolín
+      px(g, x, by - 1 - coil, PAL.void, TILE, 1 + coil);
+      px(g, x + 3, by - 1 - coil, PAL.bone, 2, 1 + coil);
+      px(g, x - 2, top, under, TILE + 4, 2);
+      px(g, x - 1, top - 1, plate, TILE + 2, 1);
+      px(g, x + 1, top - 2, plate, TILE - 2, 1);
+      px(g, x + 1, top, PAL.bone, 1, 1);
+      px(g, x + 5, top - 1, PAL.bone, 2, 1);
+      continue;
+    }
+    px(g, x, top, plate, TILE, 1);
+    px(g, x + 1, top + 1, under, TILE - 2, 1);
   }
 }
 
@@ -61,7 +69,8 @@ export function drawOrbs(g: CanvasRenderingContext2D, gd: Gadgets, camX: number,
 }
 
 /** Losa: hormigón agrietado que tiembla antes de caer. */
-export function drawCrumbles(g: CanvasRenderingContext2D, gd: Gadgets, camX: number, camY: number, w: number, h: number, t: number) {
+export function drawCrumbles(g: CanvasRenderingContext2D, gd: Gadgets, camX: number, camY: number, w: number, h: number, t: number, theme: Theme) {
+  const [top, mid, low] = theme.skin.crumble;
   for (const c of gd.crumbles) {
     if (c.state === 2) continue;
     const wx = c.tx * TILE;
@@ -70,9 +79,9 @@ export function drawCrumbles(g: CanvasRenderingContext2D, gd: Gadgets, camX: num
     const shake = c.state === 1 ? Math.round(Math.sin(t * 70 + c.tx) * 1) : 0;
     const x = wx - camX + shake;
     const y = wy - camY;
-    px(g, x, y, PAL.stoneLight, TILE, 1);
-    px(g, x, y + 1, PAL.stone, TILE, TILE - 2);
-    px(g, x, y + TILE - 1, PAL.stoneDark, TILE, 1);
+    px(g, x, y, top, TILE, 1);
+    px(g, x, y + 1, mid, TILE, TILE - 2);
+    px(g, x, y + TILE - 1, low, TILE, 1);
     px(g, x + 2 + Math.floor(hash(c.tx, c.ty) * 3), y + 1, PAL.deep, 1, 3);
     px(g, x + 3 + Math.floor(hash(c.tx, c.ty) * 3), y + 4, PAL.deep, 1, 3);
     px(g, x, y, PAL.void, 1, TILE);
@@ -80,7 +89,8 @@ export function drawCrumbles(g: CanvasRenderingContext2D, gd: Gadgets, camX: num
 }
 
 /** Cortina de hollín: humo espeso que se mueve. Abierta, solo deja unas motas. */
-export function drawCurtains(g: CanvasRenderingContext2D, gd: Gadgets, camX: number, camY: number, w: number, h: number, t: number) {
+export function drawCurtains(g: CanvasRenderingContext2D, gd: Gadgets, camX: number, camY: number, w: number, h: number, t: number, theme: Theme) {
+  const [haze, dim, black, glint] = theme.skin.curtain;
   for (const c of gd.curtains) {
     const wx = c.tx * TILE;
     const wy = c.ty * TILE;
@@ -88,16 +98,16 @@ export function drawCurtains(g: CanvasRenderingContext2D, gd: Gadgets, camX: num
     const x = wx - camX;
     const y = wy - camY;
     if (c.open > 0) {
-      if (Math.floor(t * 8 + c.tx) % 3 === 0) px(g, x + Math.floor(hash(c.tx, Math.floor(t * 4)) * 8), y + Math.floor(hash(c.ty, Math.floor(t * 5)) * 8), PAL.stoneDark);
+      if (Math.floor(t * 8 + c.tx) % 3 === 0) px(g, x + Math.floor(hash(c.tx, Math.floor(t * 4)) * 8), y + Math.floor(hash(c.ty, Math.floor(t * 5)) * 8), haze);
       continue;
     }
     for (let j = 0; j < TILE; j++) {
       for (let i = 0; i < TILE; i++) {
         const n = hash(wx + i + Math.floor(t * 3), wy + j - Math.floor(t * 5));
-        px(g, x + i, y + j, n > 0.7 ? PAL.stoneDark : n > 0.35 ? PAL.night : PAL.void);
+        px(g, x + i, y + j, n > 0.7 ? haze : n > 0.35 ? dim : black);
       }
     }
-    if (Math.floor(t * 3 + c.tx + c.ty) % 5 === 0) px(g, x + 3, y + 3, PAL.emberDeep);
+    if (Math.floor(t * 3 + c.tx + c.ty) % 5 === 0) px(g, x + 3, y + 3, glint);
   }
 }
 

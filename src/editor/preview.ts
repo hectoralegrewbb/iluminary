@@ -2,12 +2,13 @@ import { docToDef, type LevelDoc } from "@/game/levelDoc";
 import { TILE, staticGrid, type LevelDef } from "@/game/levelTypes";
 import { bakeStage, createStage, type Stage, type StageArt } from "@/game/stage";
 import { drawTiles } from "@/game/terrain";
+import { themeOf } from "@/game/themes";
 
 /** Convierte el nivel abierto en un escenario del juego y rehace solo las casillas que cambiaron. */
 
 type Baked = { key: string; map: string[]; art: StageArt };
 
-const artKey = (d: LevelDoc) => `${d.map[0].length}x${d.map.length}/${d.seed}`;
+const artKey = (d: LevelDoc) => `${d.map[0].length}x${d.map.length}/${d.seed}/${d.theme}`;
 
 function changedCells(a: string[], b: string[]) {
   let x0 = Infinity, y0 = Infinity, x1 = -1, y1 = -1;
@@ -34,7 +35,7 @@ function repaint(art: StageArt, def: LevelDef, c: { x0: number; y0: number; x1: 
   g.rect(...box);
   g.clip();
   g.clearRect(...box);
-  drawTiles(g, staticGrid(def), Math.max(0, zone.x0 - 1), Math.max(0, zone.y0 - 1), Math.min(def.w, zone.x1 + 1), Math.min(def.h, zone.y1 + 1));
+  drawTiles(g, themeOf(def), staticGrid(def), Math.max(0, zone.x0 - 1), Math.max(0, zone.y0 - 1), Math.min(def.w, zone.x1 + 1), Math.min(def.h, zone.y1 + 1));
   g.restore();
 }
 

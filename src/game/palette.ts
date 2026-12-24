@@ -40,11 +40,29 @@ export const PAL = {
   skyLow: "#9fc8e6",
   skyWarm: "#ffd9a0",
   sun: "#fff4c2",
+  // Ciudad aérea
+  hullVoid: "#070a18",
+  hullDeep: "#0f1530",
+  hullDark: "#1a2347",
+  hull: "#2b3868",
+  hullLight: "#4a5e96",
+  hullEdge: "#9db7e8",
+  // Bosque
+  barkVoid: "#050d10",
+  barkDeep: "#0a1a1f",
+  barkDark: "#122a2e",
+  bark: "#1d4040",
+  barkLight: "#356a5e",
+  mossGlow: "#4dffc3",
+  mossGlowDark: "#1f8f78",
+  violet: "#a77bff",
+  violetDark: "#4b2f8a",
 } as const;
 
 export type PalKey = keyof typeof PAL;
 
-export type Tint = "ember" | "spark" | "gold" | "rose" | "life";
+export type { Tint } from "@/game/elements";
+import type { Tint } from "@/game/elements";
 
 /** Color de la penumbra por tinte (las bandas intermedias de luz se tiñen). */
 export const TINT_SHADOW: Record<Tint, [number, number, number]> = {
@@ -61,6 +79,15 @@ export const TINT_COLOR: Record<Tint, string> = {
   gold: PAL.gold,
   rose: PAL.rose,
   life: PAL.firefly,
+};
+
+/** Neones de la ciudad y del bosque: apagado, base, claro y casi blanco. */
+export const NEON: Record<Tint, [string, string, string, string]> = {
+  life: ["#0f3a2a", "#1fc777", "#5dffa8", "#dcffe9"],
+  spark: ["#10264f", "#2b7fe8", "#5fc0ff", "#def3ff"],
+  gold: ["#40330f", "#e0b020", "#ffe45c", "#fffbd6"],
+  rose: ["#451238", "#e03bb0", "#ff74d8", "#ffe3f7"],
+  ember: ["#46210c", "#e8742a", "#ffa455", "#ffecd6"],
 };
 
 export function hexToRgb(hex: string): [number, number, number] {

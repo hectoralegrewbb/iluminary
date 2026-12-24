@@ -1,12 +1,17 @@
 import { findBeacons } from "@/game/beacons";
 import { intensityAt, type Light } from "@/game/lighting";
 import { createGadgets, type Gadgets } from "@/game/gadgets";
+import { startChase, type Chase } from "@/game/chase";
+import { applyGates, createDevices, type Devices } from "@/game/devices";
 import { createFoes, placeFoes, type Foe } from "@/game/foes";
 import { TILE, buildGrid, staticGrid, type Grid, type LevelDef } from "@/game/levelTypes";
 import { spawnLife, type Life } from "@/game/life";
 import type { Platform } from "@/game/player";
 import { createProps, type Prop } from "@/game/props";
+import { createSentinels, type Sentinel } from "@/game/sentinels";
 import { bakeBackground, bakeTiles } from "@/game/terrain";
+import { themeOf, type Theme } from "@/game/themes";
+import { createTubes, isInhabited, type Tube } from "@/game/tubes";
 
 /** Estado vivo de un nivel: plataformas móviles, cristales, checkpoints, chispas y meta. */
 
@@ -34,6 +39,13 @@ export type Stage = {
   beacons: { x: number; y: number }[];
   gadgets: Gadgets;
   foes: Foe[];
+  sentinels: Sentinel[];
+  devices: Devices;
+  tubes: Tube[];
+  chase: Chase | null;
+  theme: Theme;
+  /** Cuánta vida hay para descubrir. */
+  lifeTotal: number;
   props: Prop[];
   goal: { x: number; y: number };
   charge: number;
@@ -57,6 +69,10 @@ export function createStage(def: LevelDef, index: number, takenMask: number, art
   const still = staticGrid(def);
   const pxW = def.w * TILE;
   const pxH = def.h * TILE;
+  const devices = createDevices(def.devices, still);
+  applyGates(devices, grid);
+  const tubes = createTubes(def.props, still);
+  const life = spawnLife(def, still);
   const movers: Mover[] = def.movers.map((m, i) => ({
     id: `m${i}`,
     x: m.x * TILE,
@@ -100,10 +116,16 @@ export function createStage(def: LevelDef, index: number, takenMask: number, art
       bob: i * 1.7,
     })),
     goal: { x: def.goal.x * TILE + TILE / 2, y: def.goal.y * TILE - 10 },
-    life: spawnLife(def, still),
+    life,
+    lifeTotal: life.length + tubes.filter(isInhabited).length,
     beacons: findBeacons(def).map((b) => ({ x: b.x * TILE + 1, y: b.y * TILE })),
     gadgets: createGadgets(def),
     foes: createFoes(def.foes, still),
+    sentinels: createSentinels(def.foes, still),
+    devices,
+    tubes,
+    chase: startChase(def.chase, def.spawn.x * TILE),
+    theme: themeOf(def),
     props: createProps(def.props, still),
     charge: 0,
     ...art,

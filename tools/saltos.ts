@@ -1,10 +1,10 @@
 import { composeLevel } from "@/game/compose";
 import { CHUNKS } from "@/game/chunks";
-import { LAST_LEVEL, LEVELS } from "@/game/levels";
+import { LEVELS } from "@/game/levels";
 import { legRate, type Leg, type Stand, type Via } from "./torpe";
 
 /**
- * Los saltos de los dos últimos niveles, uno por uno, para medir cuánto cuestan con el jugador torpe.
+ * Los saltos de los niveles 34 y 35, uno por uno, para medir cuánto cuestan con el jugador torpe.
  * Columnas y filas son las del dibujo de cada sala; la fila -1 es el piso de la sala de arriba.
  * La trepada del pozo no se mide: el jugador torpe no sabe saltar entre paredes.
  */
@@ -69,7 +69,7 @@ export function checkJumps(): boolean {
   }
   let top = 0;
   for (const [id, legs] of Object.entries(TORRE)) {
-    show(id, legs.map((l) => legRate(LEVELS[LAST_LEVEL], l, 0, top)));
+    show(id, legs.map((l) => legRate(LEVELS[34], l, 0, top)));
     top += CHUNKS[id].rows.length;
   }
   return ok;

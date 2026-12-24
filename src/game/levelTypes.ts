@@ -1,3 +1,5 @@
+import type { KindOf, Role, ThingProps } from "@/game/elements";
+
 /**
  * Niveles en unidades de tile (8 px). Cada rect es { x, y, w, h } en tiles.
  * Pinchos: fila de púas que miran hacia arriba. Zarzas: bloque que mata por todos lados.
@@ -20,33 +22,15 @@ export type MoverDef = TRect & { axis: "x" | "y"; amp: number; period: number; p
 /** Elemento que un nivel enseña y sin el cual no se puede terminar. */
 export type Idea = "resorte" | "recarga" | "losa" | "hollin" | "cristal" | "chapa" | "viento" | "corriente" | "estallido" | "muro";
 
-/** Máquinas que siguen de guardia: el dron vuela de un lado al otro y el guardia recorre su piso. */
-export type FoeKind = "drone" | "guard";
-export type FoeDef = Feet & { kind: FoeKind; axis: "x" | "y"; amp: number; period: number; phase?: number };
+/** Una cosa con posición propia. Qué datos lleva cada una lo dice el registro de `elements.ts`. */
+type Placed<R extends Role> = Feet & { kind: KindOf<R> } & ThingProps;
+export type FoeDef = Placed<"foe">;
+export type PlantDef = Placed<"plant">;
+export type PropDef = Placed<"decor" | "effect">;
+export type DeviceDef = Placed<"device">;
 
-export type PlantKind = "grass" | "sprout" | "flower" | "mushroom" | "fern" | "mouse" | "snail" | "moth" | "vine";
-export type PlantDef = Feet & { kind: PlantKind; variant?: number; len?: number };
-
-/** Lo que solo se ve: restos de la ciudad y efectos. */
-export type DecorKind = "sign" | "traffic" | "car" | "mailbox" | "barrel" | "tv" | "bench" | "teddy" | "rubble" | "antenna" | "neon" | "chain" | "hanging";
-export type EffectKind = "drip" | "steam" | "sparks" | "embers" | "ash" | "glow";
-export type PropTint = "ember" | "spark" | "gold" | "rose" | "life";
-export type PropDef = Feet & {
-  kind: DecorKind | EffectKind;
-  /** Color de la luz (neón, luz suelta). */
-  tint?: PropTint;
-  /** Lo que dice el neón. */
-  text?: string;
-  /** Largo en casillas de lo que cuelga. */
-  len?: number;
-  /** Tamaño en casillas de la zona de brasas o ceniza. */
-  w?: number;
-  h?: number;
-  /** Radio de la luz suelta, en casillas. */
-  r?: number;
-  blink?: boolean;
-  flip?: boolean;
-};
+/** Aspecto del lugar: escombros, ciudad aérea o bosque. */
+export type ThemeId = "ruins" | "city" | "forest";
 
 export type LevelDef = {
   id: number;
@@ -87,7 +71,10 @@ export type LevelDef = {
   curtains?: TRect[];
   /** Corrientes de aire. */
   winds?: (TRect & { dir: "up" | "left" | "right" })[];
+  /** Cintas: piso sólido que lleva hacia un lado. */
+  belts?: (TRect & { dir: "left" | "right" })[];
   foes?: FoeDef[];
+  devices?: DeviceDef[];
   /** Plantas y bichitos puestos a mano. */
   plants?: PlantDef[];
   /** Sin la vida que crece sola: solo la de `plants`. */
@@ -95,6 +82,9 @@ export type LevelDef = {
   props?: PropDef[];
   /** Capítulo del que toma la música, si no es el suyo. */
   sound?: number;
+  theme?: ThemeId;
+  /** Derrumbe que avanza desde la izquierda, en píxeles por segundo. */
+  chase?: number;
 };
 
 export type Grid = { w: number; h: number; cells: Uint8Array };
@@ -116,14 +106,21 @@ export function buildGrid(def: LevelDef): Grid {
   paint(def.thorns, T_THORN);
   paint(def.crumbles ?? [], T_SOLID);
   paint(def.curtains ?? [], T_SOLID);
+  paint(def.belts ?? [], T_SOLID);
+  paint(gateRects(def), T_SOLID);
   return { w: def.w, h: def.h, cells };
 }
 
-/** Grilla sin losas ni cortinas: lo que se hornea como terreno fijo. */
+/** Casillas que cierra cada compuerta. La posición es la de abajo. */
+export function gateRects(def: LevelDef): TRect[] {
+  return (def.devices ?? []).filter((d) => d.kind === "gate").map((d) => ({ x: d.x, y: d.y + 1 - (d.h ?? 1), w: d.w ?? 1, h: d.h ?? 1 }));
+}
+
+/** Grilla sin losas, cortinas ni compuertas: lo que se hornea como terreno fijo. */
 export function staticGrid(def: LevelDef): Grid {
   const grid = buildGrid(def);
-  for (const r of [...(def.crumbles ?? []), ...(def.curtains ?? [])]) {
-    for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) grid.cells[y * grid.w + x] = T_EMPTY;
+  for (const r of [...(def.crumbles ?? []), ...(def.curtains ?? []), ...gateRects(def)]) {
+    for (let y = Math.max(0, r.y); y < Math.min(def.h, r.y + r.h); y++) for (let x = r.x; x < Math.min(def.w, r.x + r.w); x++) grid.cells[y * grid.w + x] = T_EMPTY;
   }
   return grid;
 }

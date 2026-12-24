@@ -118,6 +118,37 @@ export const sfx = {
     noise(0.4, { gain: 0.08, freq: 2500, sweep: -1800, type: "bandpass", q: 0.8, echo: 0.3 });
     tone(196, 0.3, { type: "sine", gain: 0.04, slide: 200 });
   },
+  /** La cápsula se enciende: un acorde que sube desde el fondo del tubo. */
+  tube() {
+    [0, 1, 2, 3].forEach((i) => tone(chordTone(i, 3 + (i >> 1)), 0.9, { type: "sine", gain: 0.04, at: i * 0.13, attack: 0.08, echo: 0.55 }));
+    noise(0.9, { gain: 0.02, freq: 300, sweep: 1500, type: "bandpass", q: 2, attack: 0.3 });
+  },
+  crack() {
+    for (let i = 0; i < 5; i++) noise(0.02, { gain: 0.07, freq: vary(5200, 400), type: "highpass", at: i * 0.07 + Math.random() * 0.03 });
+  },
+  glass() {
+    noise(0.35, { gain: 0.12, freq: 4200, sweep: -1800, type: "highpass", echo: 0.3 });
+    for (let i = 0; i < 7; i++) tone(vary(2600, 900), 0.16, { type: "triangle", gain: 0.025, at: 0.03 + i * 0.035, echo: 0.4 });
+    noise(1.1, { gain: 0.07, freq: 700, sweep: -350, type: "bandpass", q: 0.8, at: 0.08, attack: 0.05 });
+  },
+  switch() {
+    tone(vary(330), 0.07, { type: "p50", gain: 0.04, filter: 2000 });
+    [0, 2, 4].forEach((i, k) => tone(chordTone(i, 4), 0.3, { type: "triangle", gain: 0.06, at: 0.06 + k * 0.07, echo: 0.35 }));
+  },
+  gate() {
+    noise(0.6, { gain: 0.09, freq: 220, sweep: 260, type: "lowpass", brown: true, attack: 0.05 });
+    tone(98, 0.5, { type: "p25", gain: 0.035, slide: 60, filter: 700, echo: 0.3 });
+    noise(0.06, { gain: 0.12, freq: 500, type: "bandpass", at: 0.45 });
+  },
+  wake() {
+    tone(110, 0.35, { type: "p50", gain: 0.05, slide: 130, filter: 1100 });
+    tone(880, 0.08, { type: "p25", gain: 0.03, at: 0.22 });
+    tone(880, 0.08, { type: "p25", gain: 0.03, at: 0.34 });
+  },
+  blast(near: boolean) {
+    noise(0.8, { gain: near ? 0.2 : 0.1, freq: 240, sweep: -190, type: "lowpass", brown: true, echo: 0.25 });
+    noise(0.12, { gain: near ? 0.09 : 0.04, freq: 1400, type: "bandpass", q: 0.7 });
+  },
   chapter() {
     [196, 294, 392, 587].forEach((f, i) => tone(f, 1.1 - i * 0.15, { type: "triangle", gain: 0.05, at: i * 0.18, attack: 0.04, echo: 0.55 }));
   },

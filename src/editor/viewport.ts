@@ -1,9 +1,11 @@
 import type { LegResult } from "@/editor/check";
-import { MINI } from "@/editor/catalog";
 import { inside, thingBox, type Clip } from "@/editor/ops";
 import type { Preview } from "@/editor/preview";
 import type { Store } from "@/editor/store";
-import { EFFECT_KINDS, lampsInOrder, type Thing } from "@/game/levelDoc";
+import { isRole } from "@/game/elements";
+import { lampsInOrder, type Thing } from "@/game/levelDoc";
+import { TILES } from "@/game/tiles";
+import { walkSpan } from "@/game/foes";
 import { TILE, type Feet, type TRect } from "@/game/levelTypes";
 import { createLighting } from "@/game/lighting";
 import { PAL, TINT_COLOR } from "@/game/palette";
@@ -148,34 +150,38 @@ export function createViewport(canvas: HTMLCanvasElement, store: Store, preview:
     lines(5, 0.2);
   }
 
-  /** Recorrido de chapas y máquinas, y zonas de los efectos. */
+  /** Hasta dónde llega lo elegido: recorridos, zonas y luces. Se deduce de los datos que tiene. */
   function drawReach(thing: Thing) {
     const s = preview.stage();
-    if (thing.kind === "mover" || thing.kind === "drone") {
-      const b = thingBox(thing);
-      const amp = thing.amp ?? 3;
-      const far = thing.axis === "y" ? { x: b.x, y: b.y - amp, w: b.w, h: b.h + amp * 2 } : { x: b.x - amp, y: b.y, w: b.w + amp * 2, h: b.h };
-      box(far, thing.kind === "mover" ? PAL.sparkLight : PAL.rose, 0.1, true);
-    } else if (thing.kind === "guard") {
-      const foe = s.foes.find((f) => f.kind === "guard" && f.oy === (thing.y + 1) * TILE && Math.abs(f.ox / TILE - thing.x) <= (thing.amp ?? 4) + 1);
-      if (foe) box({ x: (foe.ox - foe.amp) / TILE - 0.7, y: thing.y - 0.5, w: (foe.amp * 2) / TILE + 1.4, h: 1.5 }, PAL.rose, 0.1, true);
-    } else if (thing.kind === "embers" || thing.kind === "ash") {
-      const h = thing.h ?? 8;
-      box({ x: thing.x, y: thing.y + 1 - h, w: thing.w ?? 10, h }, PAL.ember, 0.06, true);
-    } else if (thing.kind === "glow") {
+    const b = thingBox(thing);
+    const foe = isRole(thing.kind, "foe");
+    if (thing.axis && thing.amp) {
+      const far = thing.axis === "y" ? { x: b.x, y: b.y - thing.amp, w: b.w, h: b.h + thing.amp * 2 } : { x: b.x - thing.amp, y: b.y, w: b.w + thing.amp * 2, h: b.h };
+      box(far, foe ? PAL.rose : PAL.sparkLight, 0.1, true);
+    } else if (foe) {
+      const { from, to } = walkSpan(thing, thing.amp ?? 4, s.grid);
+      box({ x: from - 0.3, y: b.y, w: to - from + 1.6, h: b.h }, PAL.rose, 0.1, true);
+    }
+    if (isRole(thing.kind, "effect") && thing.w && thing.h) box({ x: thing.x, y: thing.y + 1 - thing.h, w: thing.w, h: thing.h }, PAL.ember, 0.06, true);
+    if (thing.r) {
       ctx.strokeStyle = TINT_COLOR[thing.tint ?? "gold"];
       ctx.setLineDash([5 * dpr, 4 * dpr]);
       ctx.beginPath();
-      ctx.arc(sx(thing.x + 0.5), sy(thing.y + 0.5), (thing.r ?? 4) * TILE * zoom, 0, Math.PI * 2);
+      ctx.arc(sx(thing.x + 0.5), sy(thing.y + 0.5), thing.r * TILE * zoom, 0, Math.PI * 2);
       ctx.stroke();
       ctx.setLineDash([]);
     }
   }
 
+  /** Número de circuito, para ver qué interruptor abre qué compuerta. */
+  function drawCircuits() {
+    for (const thing of store.doc().things) if (thing.channel) label(`⚡${thing.channel}`, sx(thing.x + 0.5), sy(thingBox(thing).y - 0.1), PAL.sparkLight);
+  }
+
   /** Lo que en el juego no tiene cuerpo necesita una marca para poder agarrarlo. */
   function drawMarkers() {
     for (const thing of store.doc().things) {
-      if ((EFFECT_KINDS as string[]).includes(thing.kind)) {
+      if (isRole(thing.kind, "effect")) {
         const color = thing.kind === "glow" ? TINT_COLOR[thing.tint ?? "gold"] : PAL.sparkLight;
         ctx.fillStyle = color;
         ctx.globalAlpha = 0.85;
@@ -190,6 +196,7 @@ export function createViewport(canvas: HTMLCanvasElement, store: Store, preview:
       }
     }
     if (zoom < 2) return;
+    drawCircuits();
     lampsInOrder(store.doc()).forEach((l, i) => label(`${i + 1}`, sx(l.x + 0.5), sy(l.y - 1.4), PAL.gold));
     const start = store.doc().things.find((k) => k.kind === "start");
     if (start) label("INICIO", sx(start.x + 0.5), sy(start.y - 0.9), PAL.emberLight);
@@ -198,8 +205,8 @@ export function createViewport(canvas: HTMLCanvasElement, store: Store, preview:
   function drawStamp(clip: Clip, at: Feet) {
     ctx.globalAlpha = 0.75;
     clip.map.forEach((row, y) => [...row].forEach((ch, x) => {
-      if (!MINI[ch]) return;
-      ctx.fillStyle = MINI[ch];
+      if (!TILES[ch]) return;
+      ctx.fillStyle = TILES[ch].mini;
       ctx.fillRect(sx(at.x + x), sy(at.y + y), TILE * zoom, TILE * zoom);
     }));
     ctx.globalAlpha = 1;
@@ -237,7 +244,7 @@ export function createViewport(canvas: HTMLCanvasElement, store: Store, preview:
     if (!at) return;
     if (overlay.stamp) drawStamp(overlay.stamp, at);
     else if (overlay.ghost && !overlay.rect) {
-      if (typeof overlay.ghost === "string") box({ ...at, w: 1, h: 1 }, MINI[overlay.ghost] ?? PAL.rose, 0.45);
+      if (typeof overlay.ghost === "string") box({ ...at, w: 1, h: 1 }, TILES[overlay.ghost]?.mini ?? PAL.rose, 0.45);
       else {
         const ghost = { ...overlay.ghost, ...at };
         box(thingBox(ghost), PAL.gold, 0.2);

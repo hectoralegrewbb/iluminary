@@ -1,4 +1,6 @@
+import { EXTRA_CHAPTER } from "@/game/campaign";
 import { CHUNKS } from "@/game/chunks";
+import { CITY_PLAN, FOREST_PLAN } from "@/game/plans";
 import { composeLevel, type LevelSpec } from "@/game/compose";
 import custom from "@/game/customLevels.json";
 import { LEGACY } from "@/game/legacyLevels";
@@ -8,7 +10,8 @@ import type { LevelDef } from "@/game/levelTypes";
 export * from "@/game/levelTypes";
 
 /**
- * Los 35 niveles en 5 capítulos. Cada nivel enseña una idea (`idea`): la primera sala la presenta,
+ * Los niveles de la campaña. Acá está la primera etapa (35 niveles en 5 capítulos); la ciudad y el
+ * bosque están en plans.ts. Cada nivel enseña una idea (`idea`): la primera sala la presenta,
  * la segunda la practica y, después del farol, vuelve con una vuelta más. El último de cada capítulo
  * es el examen y usa salas propias. `npm run validar` comprueba que todo se alcance, que haya tres
  * luciérnagas, que la idea haga falta de verdad y que ninguna sala se repita.
@@ -16,9 +19,7 @@ export * from "@/game/levelTypes";
 
 /** Niveles hechos en el editor (`customLevels.json`): reemplazan a uno del juego o se suman al final. */
 export const EDITED = (custom.levels as unknown[]).map(parseDoc);
-const EXTRA = EDITED.filter((d) => !d.slot);
 
-export const CHAPTERS = ["Despertar", "Avenida", "Subte", "Invernadero", "Ascenso", ...(EXTRA.length ? ["Nuevos"] : [])];
 
 /** Índice del nivel donde el robot recuerda el estallido. Antes, el botón de luz solo late. */
 export const DASH_LEVEL = 14;
@@ -153,7 +154,7 @@ const PLAN: PlanEntry[] = [
     idea: "chapa",
     lamps: ["Parado en la chapa el viento también te corre. Caminá en contra para quedarte."],
   }),
-  S("Último tramo", 5, "ember", "Todo lo que sabés, una última vez. El sol está cerca.", ["start", "ultimoA", "rest", "ultimoB", "ultimoC", "rest", "ultimoD", "rest", "finalClimb", "end"], {
+  S("Último tramo", 5, "ember", "Todo lo que sabés, una última vez. Arriba hay luz.", ["start", "ultimoA", "rest", "ultimoB", "ultimoC", "rest", "ultimoD", "rest", "finalClimb", "end"], {
     lamps: ["Resorte, cristal, viento y losa, en ese orden.", "Corriente, chapa, hollín, esfera, cristal. Confiá en tu luz.", "Un aire tibio baja desde arriba."],
   }),
   S("Superficie", 5, "ember", "Arriba se filtra una luz que no es tuya. Subí.", ["solCristales", "solHollin", "solViento", "solChapas", "solPozo", "solEsferas", "solSalida"], {
@@ -168,6 +169,8 @@ const PLAN: PlanEntry[] = [
       "Ya casi.",
     ],
   }),
+  ...CITY_PLAN,
+  ...FOREST_PLAN,
 ];
 
 const LEGACY_CHAPTER: Record<number, number> = { 0: 1, 1: 1, 2: 1, 3: 2, 4: 2, 6: 4 };
@@ -180,7 +183,7 @@ const CAMPAIGN: LevelDef[] = PLAN.map((entry, i) => {
   return composeLevel(i + 1, entry, CHUNKS);
 });
 
-/** El último nivel de la historia: al terminarlo se ve el sol. Los nuevos vienen después. */
+/** El último nivel de la historia. Los nuevos del editor vienen después. */
 export const LAST_LEVEL = CAMPAIGN.length - 1;
 
 export const LEVELS: LevelDef[] = [
@@ -190,5 +193,5 @@ export const LEVELS: LevelDef[] = [
     LEVEL_ROOMS[i] = [];
     return { ...docToDef(doc), chapter: def.chapter, sound: doc.chapter };
   }),
-  ...EXTRA.map((doc) => ({ ...docToDef(doc), chapter: 6, sound: doc.chapter })),
+  ...EDITED.filter((d) => !d.slot).map((doc) => ({ ...docToDef(doc), chapter: EXTRA_CHAPTER, sound: doc.chapter })),
 ];

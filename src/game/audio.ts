@@ -20,7 +20,9 @@ export type SoundScene = {
 const DIM_LIGHT = 0.5;
 const PAUSE_OPENNESS = 0.3;
 
-const ZONES: Zone[] = ["city", "avenue", "subway", "greenhouse", "ascent"];
+const ZONES: Zone[] = ["city", "avenue", "subway", "greenhouse", "ascent", "sky", "lab", "forest", "forest", "collapse"];
+/** Lo que suena en cada escena de paso. */
+const CUT_SOUND: Record<string, [ThemeId, Zone]> = { "cut:city": ["titulo", "sky"], "cut:forest": ["titulo", "forest"], "cut:sky": ["final", "collapse"] };
 
 export function createAudio() {
   const music = createMusic();
@@ -74,7 +76,7 @@ export function createAudio() {
     },
     /** Elige música y ambiente según el modo y el capítulo. Barato: solo actúa cuando algo cambia. */
     scene(s: SoundScene) {
-      const ch = Math.max(1, Math.min(5, s.chapter || 1)) - 1;
+      const ch = Math.max(1, Math.min(ZONES.length, s.chapter || 1)) - 1;
       let theme: ThemeId = CHAPTER_THEMES[ch];
       let zone: Zone = ZONES[ch];
       if (s.mode === "title" || s.mode === "levels" || s.mode === "options" || s.mode === "story") {
@@ -83,7 +85,7 @@ export function createAudio() {
       } else if (s.mode === "ending") {
         theme = "final";
         zone = "dawn";
-      }
+      } else if (CUT_SOUND[s.mode]) [theme, zone] = CUT_SOUND[s.mode];
       if (solo) {
         theme = solo;
         zone = "silence";
@@ -127,6 +129,13 @@ export function createAudio() {
     crumbleBack: play(sfx.crumbleBack),
     curtain: play(sfx.curtain),
     chapter: play(sfx.chapter),
+    tube: play(sfx.tube),
+    crack: play(sfx.crack),
+    glass: play(sfx.glass),
+    switch: play(sfx.switch),
+    gate: play(sfx.gate),
+    wake: play(sfx.wake),
+    blast: play(sfx.blast),
   };
 }
 

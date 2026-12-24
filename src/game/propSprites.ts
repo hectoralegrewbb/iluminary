@@ -208,6 +208,11 @@ const ART = {
     "kMmkMmkMkMk",
     ".kkkkkkkkk.",
   ],
+  // máquinas de la ciudad: una esfera con un ojo y una columna sobre una rueda
+  eyeA: ["....WWWWW....", "..WWwwwwwWW..", ".WwwwwwwwwwM.", "WwwwkkkkkwwMM", "WwwkkPpPkkwMM", ".WwwkkkkkwMM.", "..MWWWWWMMM..", ".c..MMMMM..c.", "C...........C"],
+  eyeB: ["....WWWWW....", "..WWwwwwwWW..", ".WwwwwwwwwwM.", "WwwwkkkkkwwMM", "WwwkkPpPkkwMM", ".WwwkkkkkwMM.", "..MWWWWWMMM..", "C...MMMMM...C", ".c.........c."],
+  monoA: ["...WWWWW...", "..WwwwwwM..", "..WwkkkkM..", "..WwkkpkM..", "..WwkkkkM..", "..WwwwwwM..", "...WMMMM...", "...cCCCc...", "...WMMMM...", "....kkk....", "...kMkMk...", "...kkMkk...", "....kkk...."],
+  monoB: ["...WWWWW...", "..WwwwwwM..", "..WwkkkkM..", "..WwkkpkM..", "..WwkkkkM..", "..WwwwwwM..", "...WMMMM...", "...CcccC...", "...WMMMM...", "....kkk....", "...kkMkk...", "...kMkMk...", "....kkk...."],
 } satisfies Record<string, string[]>;
 
 export type PropSprite = keyof typeof ART;

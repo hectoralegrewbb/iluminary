@@ -18,6 +18,8 @@ export type Gadgets = {
   curtains: Curtain[];
   /** Viento por celda: 0 nada, 1 arriba, 2 izquierda, 3 derecha. */
   wind: Uint8Array;
+  /** Cinta por celda: 0 nada, 1 izquierda, 2 derecha. */
+  belt: Uint8Array;
   w: number;
 };
 
@@ -31,6 +33,7 @@ const CRUMBLE_SHAKE = 0.42;
 const CRUMBLE_GONE = 2.6;
 const CURTAIN_HOLD = 0.7;
 export const WIND_SIDE = 70;
+export const BELT_SPEED = 55;
 
 export function createGadgets(def: LevelDef): Gadgets {
   const wind = new Uint8Array(def.w * def.h);
@@ -38,6 +41,8 @@ export function createGadgets(def: LevelDef): Gadgets {
     const v = r.dir === "up" ? 1 : r.dir === "left" ? 2 : 3;
     for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) wind[y * def.w + x] = v;
   }
+  const belt = new Uint8Array(def.w * def.h);
+  for (const r of def.belts ?? []) for (let x = r.x; x < r.x + r.w; x++) belt[r.y * def.w + x] = r.dir === "left" ? 1 : 2;
   const tiles = (list: { x: number; y: number; w: number; h: number }[]) => {
     const out: { tx: number; ty: number }[] = [];
     for (const r of list) for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) out.push({ tx: x, ty: y });
@@ -49,17 +54,20 @@ export function createGadgets(def: LevelDef): Gadgets {
     crumbles: tiles(def.crumbles ?? []).map((c) => ({ ...c, state: 0, t: 0 })),
     curtains: tiles(def.curtains ?? []).map((c) => ({ ...c, open: 0 })),
     wind,
+    belt,
     w: def.w,
   };
 }
 
-/** Viento que siente el robot este cuadro, según la celda de su centro. */
+/** Lo que empuja al robot este cuadro: el viento de la celda de su centro y la cinta que pisa. */
 export function windFor(g: Gadgets, grid: Grid, p: Player): { windX: number; windUp: boolean } {
   const tx = Math.floor((p.x + HERO_W / 2) / TILE);
   const ty = Math.floor((p.y + HERO_H / 2) / TILE);
   if (tx < 0 || ty < 0 || tx >= grid.w || ty >= grid.h) return { windX: 0, windUp: false };
   const v = g.wind[ty * g.w + tx];
-  return { windX: v === 2 ? -WIND_SIDE : v === 3 ? WIND_SIDE : 0, windUp: v === 1 };
+  const under = p.grounded && !p.rideId ? g.belt[Math.floor((p.y + HERO_H + 1) / TILE) * g.w + tx] : 0;
+  const carry = under === 1 ? -BELT_SPEED : under === 2 ? BELT_SPEED : 0;
+  return { windX: (v === 2 ? -WIND_SIDE : v === 3 ? WIND_SIDE : 0) + carry, windUp: v === 1 };
 }
 
 function overlapsTile(p: Player, tx: number, ty: number) {

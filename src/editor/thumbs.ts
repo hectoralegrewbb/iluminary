@@ -1,8 +1,10 @@
-import { MINI, type Item } from "@/editor/catalog";
+import type { Item } from "@/editor/catalog";
 import type { Clip } from "@/editor/ops";
-import { EMPTY, blankDoc, docToDef, type LevelDoc, type Thing } from "@/game/levelDoc";
+import { defaultsOf, specOf, type ThingProps } from "@/game/elements";
+import { EMPTY, blankDoc, docToDef, type LevelDoc } from "@/game/levelDoc";
 import { TILE } from "@/game/levelTypes";
 import { PAL } from "@/game/palette";
+import { TILES } from "@/game/tiles";
 import type { View } from "@/game/render";
 import { drawScene, drawSceneGlow } from "@/game/scene";
 import { buildSprites } from "@/game/sprites";
@@ -12,34 +14,34 @@ import { createStage, updateMovers } from "@/game/stage";
 
 const W = 44;
 const H = 28;
+const FLOOR = 10;
 const sprites = buildSprites();
-const HANGING = ["vine", "chain", "hanging", "drip"];
-const FLOATING = ["orb", "firefly", "drone", "moth", "mover", "glow"];
 
+/** Un nivelcito con el elemento en el medio, apoyado, colgado o suelto según su ficha. */
 function sample(item: Item): LevelDoc {
-  const doc = blankDoc(14, 12);
-  const floor = item.type === "tile" && ["#", "=", "L", "C"].includes(item.ch) ? 99 : 8;
-  doc.map = doc.map.map((_, y) => (y >= floor ? "#" : EMPTY).repeat(14));
+  const doc = blankDoc(14, 14);
+  const solo = item.type === "tile" && !!TILES[item.ch].solid;
+  const anchor = item.type === "thing" ? specOf(item.kind).anchor : solo ? "float" : "floor";
+  doc.map = doc.map.map((_, y) => (anchor === "floor" && y >= FLOOR ? "#" : anchor === "hang" && y < 6 ? "#" : EMPTY).repeat(14));
   doc.autoLife = false;
+  doc.theme = item.group === "ciudad" || item.group === "capsulas" ? "city" : item.group === "bosque" ? "forest" : "ruins";
   doc.things = [];
   if (item.type === "tile") {
-    const solo = floor === 99;
-    const rows = item.ch === "^" ? [7] : solo && item.ch !== "#" ? [6] : [5, 6, 7];
+    const rows = item.ch === "^" ? [FLOOR - 1] : solo && item.ch !== "#" ? [FLOOR - 2] : [FLOOR - 3, FLOOR - 2, FLOOR - 1];
     for (const y of rows) doc.map[y] = EMPTY.repeat(4) + item.ch.repeat(6) + EMPTY.repeat(4);
     return doc;
   }
-  const thing: Thing = { kind: item.kind, x: 7, y: 7, ...item.defaults };
-  if (HANGING.includes(item.kind)) {
-    doc.map = doc.map.map((_, y) => (y <= 5 ? "#" : EMPTY).repeat(14));
-    Object.assign(thing, { y: 6, len: item.kind === "vine" ? 1 : 2 });
-  } else if (FLOATING.includes(item.kind)) {
-    doc.map = doc.map.map(() => EMPTY.repeat(14));
-    thing.y = 6;
-    if (item.kind === "mover") Object.assign(thing, { x: 5, amp: 0 });
-    if (item.kind === "drone") thing.amp = 0;
-  } else if (item.kind === "embers" || item.kind === "ash") Object.assign(thing, { x: 4, w: 6, h: 4 });
-  if (item.kind === "guard") thing.amp = 0;
-  doc.things = [thing];
+  // quieto y chico, para que entre en la miniatura
+  const props: ThingProps = { ...defaultsOf(item.kind) };
+  if (props.amp !== undefined) props.amp = 0;
+  if (props.len !== undefined) props.len = Math.min(2, props.len);
+  if (item.kind === "tube") Object.assign(props, { h: 4, w: 2, mode: "lit", inside: "curled" });
+  if (item.kind === "gate") props.h = 3;
+  if (item.kind === "laser") props.off = 0;
+  if (item.kind === "campfire") props.blink = true;
+  if (specOf(item.kind).role === "effect" && props.w) Object.assign(props, { w: 6, h: 3 });
+  const x = anchor === "area" || (props.w && specOf(item.kind).role === "effect") ? 5 : 7;
+  doc.things = [{ kind: item.kind, x, y: anchor === "floor" ? FLOOR - 1 : anchor === "hang" ? 6 : FLOOR - 2, ...props }];
   return doc;
 }
 
@@ -55,9 +57,16 @@ export function thumb(item: Item): HTMLCanvasElement {
   for (const k of stage.crystals) k.energy = 1;
   for (const k of stage.checkpoints) k.on = true;
   updateMovers(stage, 0);
-  const hang = item.type === "thing" && HANGING.includes(item.kind);
-  // las cosas altas (semáforo, antena) se ven enteras: la vista termina apenas bajo el piso
-  const view: View = { g, w: W, h: H, camX: Math.round(7.5 * TILE - W / 2 - (item.type === "tile" ? 4 : 0)), camY: hang ? 5 * TILE + 4 : 8 * TILE + 2 - H, t: 0.35, sprites };
+  const spec = item.type === "thing" ? specOf(item.kind) : null;
+  // lo más alto que la miniatura se dibuja en grande y se achica
+  const tall = spec ? Math.max(1, Math.ceil((spec.size[1] * TILE + 4) / H), Math.ceil((spec.size[0] * TILE) / W)) : 1;
+  const zoom = item.type === "thing" && item.kind === "tube" ? 1 : tall;
+  const vw = W * zoom;
+  const vh = H * zoom;
+  const big = document.createElement("canvas");
+  big.width = vw;
+  big.height = vh;
+  const view: View = { g: big.getContext("2d")!, w: vw, h: vh, camX: Math.round(7.5 * TILE - vw / 2 - (item.type === "tile" ? 4 : 0)), camY: spec?.anchor === "hang" ? 5 * TILE + 4 : FLOOR * TILE + 2 * zoom - vh, t: 0.35, sprites };
   g.fillStyle = PAL.night;
   g.fillRect(0, 0, W, H);
   if (item.type === "thing" && item.kind === "start") {
@@ -78,6 +87,8 @@ export function thumb(item: Item): HTMLCanvasElement {
   }
   // varias pasadas para que los efectos se noten en una imagen quieta
   for (const t of [0.35, 0.9, 1.4, 2.1, 2.8]) drawSceneGlow({ ...view, t }, stage);
+  g.imageSmoothingEnabled = zoom > 1;
+  g.drawImage(big, 0, 0, W, H);
   return c;
 }
 
@@ -88,12 +99,12 @@ export function miniMap(part: Pick<Clip, "map" | "things">, scale = 2): HTMLCanv
   c.height = part.map.length * scale;
   const g = c.getContext("2d")!;
   part.map.forEach((row, y) => [...row].forEach((ch, x) => {
-    if (!MINI[ch]) return;
-    g.fillStyle = MINI[ch];
+    if (!TILES[ch]) return;
+    g.fillStyle = TILES[ch].mini;
     g.fillRect(x * scale, y * scale, scale, scale);
   }));
   for (const t of part.things) {
-    g.fillStyle = t.kind === "start" ? PAL.ember : t.kind === "goal" ? PAL.sparkLight : t.kind === "lamp" ? PAL.gold : t.kind === "drone" || t.kind === "guard" ? PAL.rose : PAL.leaf;
+    g.fillStyle = t.kind === "start" ? PAL.ember : t.kind === "goal" ? PAL.sparkLight : t.kind === "lamp" ? PAL.gold : specOf(t.kind).role === "foe" ? PAL.rose : PAL.leaf;
     g.fillRect(t.x * scale, t.y * scale, (t.kind === "mover" ? (t.w ?? 4) : 1) * scale, scale);
   }
   return c;

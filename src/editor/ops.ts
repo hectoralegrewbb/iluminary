@@ -1,15 +1,12 @@
-import { thingItem, type Item } from "@/editor/catalog";
 import { EMPTY, LIMITS, mapRuns, type LevelDoc, type Thing, type ThingKind } from "@/game/levelDoc";
 import type { Chunk } from "@/game/compose";
 import type { Feet, TRect } from "@/game/levelTypes";
-import { propSprites } from "@/game/propSprites";
+import { specOf } from "@/game/elements";
 
 /** Cambios sobre un nivel, sin pantalla: pintar, borrar, copiar, pegar y cambiar el tamaño. */
 
 /** Trozo de nivel copiado. Las posiciones son relativas a su esquina. */
 export type Clip = { w: number; h: number; map: string[]; things: Thing[] };
-
-const SINGLE: ThingKind[] = ["start", "goal"];
 
 export const inside = (r: TRect, p: Feet) => p.x >= r.x && p.y >= r.y && p.x < r.x + r.w && p.y < r.y + r.h;
 
@@ -36,57 +33,31 @@ export function line(a: Feet, b: Feet): Feet[] {
 }
 
 /** Pone una cosa y devuelve su lugar en la lista, o el motivo por el que no se pudo. */
-export function place(doc: LevelDoc, item: Item & { type: "thing" }, at: Feet): number | string {
-  const { kind } = item;
-  const same = doc.things.findIndex((t) => t.kind === kind && (SINGLE.includes(kind) || (t.x === at.x && t.y === at.y)));
+export function place(doc: LevelDoc, thing: Thing): number | string {
+  const { limit, label } = specOf(thing.kind);
+  const same = doc.things.findIndex((t) => t.kind === thing.kind && (limit === 1 || (t.x === thing.x && t.y === thing.y)));
   if (same >= 0) {
-    Object.assign(doc.things[same], at);
+    doc.things[same] = { ...doc.things[same], x: thing.x, y: thing.y };
     return same;
   }
-  if (kind === "firefly" && doc.things.filter((t) => t.kind === kind).length >= LIMITS.fireflies) return "Ya hay tres luciérnagas, el máximo por nivel. Mové una con Seleccionar.";
+  if (limit && doc.things.filter((t) => t.kind === thing.kind).length >= limit) return `${label}: ya hay ${limit}, el máximo por nivel. Mové una con Seleccionar.`;
   if (doc.things.length >= LIMITS.things) return "El nivel ya tiene demasiadas cosas.";
-  doc.things.push({ kind, ...at, ...item.defaults });
+  doc.things.push(thing);
   return doc.things.length - 1;
 }
 
 /** Zona que ocupa una cosa, en casillas (puede tener decimales). Sirve para elegirla con el mouse. */
 export function thingBox(t: Thing): TRect {
-  const stand = (w: number, h: number) => ({ x: t.x + 0.5 - w / 2, y: t.y + 1 - h, w, h });
-  const sprites = propSprites();
-  switch (t.kind) {
-    case "mover":
-      return { x: t.x, y: t.y, w: t.w ?? 4, h: 1 };
-    case "start":
-      return stand(1, 1.75);
-    case "goal":
-      return stand(2, 2.5);
-    case "lamp":
-      return stand(1, 2.25);
-    case "vine":
-    case "chain":
-      return { x: t.x, y: t.y, w: 1, h: t.len ?? 1 };
-    case "hanging":
-      return { x: t.x, y: t.y, w: 1, h: (t.len ?? 3) + 1 };
-    case "neon":
-      return stand(((t.text?.length || 6) * 4 + 8) / 8, 1.6);
-    case "drone":
-      return { x: t.x - 0.3, y: t.y, w: 1.6, h: 1 };
-    case "guard":
-      return stand(1.4, 1.5);
-    case "sign":
-    case "traffic":
-    case "car":
-    case "mailbox":
-    case "barrel":
-    case "tv":
-    case "bench":
-    case "teddy":
-    case "rubble":
-    case "antenna":
-      return stand(sprites[t.kind].w / 8, sprites[t.kind].h / 8);
-    default:
-      return { x: t.x, y: t.y, w: 1, h: 1 };
-  }
+  const spec = specOf(t.kind);
+  const own = (key: "w" | "h") => spec.role !== "effect" && spec.fields.some((f) => f.key === key);
+  const w = own("w") ? (t.w ?? spec.size[0]) : spec.size[0];
+  const h = own("h") ? (t.h ?? spec.size[1]) : spec.size[1];
+  if (spec.anchor === "hang") return { x: t.x, y: t.y, w, h: t.len ?? h };
+  // las zonas y las compuertas crecen desde su casilla; lo demás, desde su centro
+  if (spec.anchor === "area") return { x: t.x, y: t.y, w, h };
+  if (t.kind === "gate") return { x: t.x, y: t.y + 1 - h, w, h };
+  if (spec.anchor === "float") return { x: t.x + 0.5 - w / 2, y: t.y + 0.5 - h / 2, w, h };
+  return { x: t.x + 0.5 - w / 2, y: t.y + 1 - h, w, h };
 }
 
 /** La cosa más chica bajo un punto (en casillas con decimales), o -1. */
@@ -134,8 +105,7 @@ export function paste(doc: LevelDoc, clip: Clip, at: Feet) {
     const x = t.x + at.x;
     const y = t.y + at.y;
     if (x < 0 || y < 0 || x >= w || y >= doc.map.length) continue;
-    const i = place(doc, { ...thingItem(t.kind), defaults: undefined }, { x, y });
-    if (typeof i === "number") doc.things[i] = { ...t, x, y };
+    place(doc, { ...t, x, y });
   }
 }
 
@@ -146,7 +116,11 @@ export function clipFromRoom(room: Chunk): Clip {
   const kinds: Record<string, ThingKind> = { P: "start", F: "lamp", G: "goal", "*": "firefly", S: "spring", O: "orb" };
   const things: Thing[] = [];
   rows.forEach((row, y) => [...row].forEach((ch, x) => kinds[ch] && things.push({ kind: kinds[ch], x, y })));
-  mapRuns(rows, "M").forEach((m, i) => things.push({ kind: "mover", x: m.x, y: m.y, w: m.w, axis: "x", amp: 3, period: 3, phase: 0, ...room.moves?.[i] }));
+  mapRuns(rows, "M").forEach((m, i) => {
+    const move = { axis: "x" as const, amp: 3, period: 3, phase: 0, ...room.moves?.[i] };
+    things.push({ kind: "mover", x: m.x, y: m.y, w: m.w, ...move, phase: (move.phase / (Math.PI * 2)) % 1 });
+  });
+  things.push(...(room.things ?? []).map((t) => ({ ...t })));
   return { w, h: rows.length, map: rows.map((r) => r.replace(/@/g, "#").replace(/[PFG*SOM ]/g, EMPTY)), things };
 }
 
