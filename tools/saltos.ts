@@ -15,7 +15,7 @@ const TRAMO: Record<string, Leg[]> = {
   ultimoA: [
     { from: S(0, 2, 11), to: S(10, 13, 10) },
     { from: S(10, 13, 10), via: [V(21, 6, 2.2)], to: S(29, 33, 4) },
-    { from: S(29, 33, 4), via: [V(39, 5)], to: S(48, 53, 3) },
+    { from: S(29, 33, 4), via: [V(41, 5)], to: S(52, 57, 3) },
   ],
   ultimoB: [{ from: S(3, 6, 13), via: [V(9, 8, 2.5), V(20, 6)], to: S(29, 33, 3) }, { from: S(29, 33, 3), to: S(36, 39, 3) }],
   ultimoC: [{ from: S(0, 2, 13), via: [V(6, 12, 0)], to: S(15, 18, 5) }, { from: S(15, 18, 5), to: S(38, 40, 6) }, { from: S(38, 40, 6), to: S(52, 57, 4) }],
