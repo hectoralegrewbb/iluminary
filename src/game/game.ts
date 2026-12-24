@@ -29,6 +29,8 @@ const BRASA_GRACE = 0.35;
 /** Antes de recordar el estallido, el botón de luz solo late: alumbra y vuelve en este tiempo. */
 const PULSE_COOL = 0.9;
 const HINT_TIME = 5;
+/** Hasta qué profundidad, en píxeles, se filtra el amanecer del último nivel. */
+const DAWN_REACH = 54 * TILE;
 /** En vertical entra menos mundo a los costados: la cámara mira más adelante. */
 const NARROW_VIEW = 300;
 /** Cada cuántas caídas seguidas en el mismo tramo se vuelve a mostrar la ayuda. */
@@ -240,14 +242,14 @@ export function startGame(screen: HTMLCanvasElement) {
 
   function dawnAmbient(camY: number) {
     if (!stage.def.dawn) return 0;
-    const k = 1 - (camY + VH / 2) / (stage.pxH * 0.85);
+    const k = 1 - (camY + VH / 2) / DAWN_REACH;
     return Math.max(0, Math.min(0.75, k * 0.85));
   }
 
   function worldLights(): Light[] {
     const lights: Light[] = [];
     if (stage.def.dawn) {
-      for (let i = 0; i < 3; i++) lights.push({ x: 10 * TILE + Math.sin(t * 0.4 + i) * 6, y: 12 + i * 26, r: 70 - i * 10, a: 0.9, tint: "gold" });
+      for (let i = 0; i < 3; i++) lights.push({ x: stage.pxW / 2 + Math.sin(t * 0.4 + i) * 6, y: 12 + i * 26, r: 70 - i * 10, a: 0.9, tint: "gold" });
     }
     if (mode !== "title" && deathT <= 0) lights.push(heroLight());
     for (const c of stage.checkpoints) {

@@ -19,7 +19,7 @@ export const DASH_LEVEL = 14;
 
 type PlanEntry = number | LevelSpec;
 
-type Extra = Pick<LevelSpec, "fresh" | "idea" | "lamps">;
+type Extra = Pick<LevelSpec, "fresh" | "idea" | "lamps" | "tower" | "dawn">;
 
 const S = (name: string, chapter: number, mood: LevelDef["mood"], hint: string, chunks: string[], extra: Extra = {}): LevelSpec => ({ name, chapter, mood, hint, chunks, ...extra });
 
@@ -150,10 +150,21 @@ const PLAN: PlanEntry[] = [
   S("Último tramo", 5, "ember", "Todo lo que sabés, una última vez. El sol está cerca.", ["start", "ultimoA", "rest", "ultimoB", "ultimoC", "rest", "ultimoD", "rest", "finalClimb", "end"], {
     lamps: ["Resorte, cristal, viento y losa, en ese orden.", "Corriente, chapa, hollín, esfera, cristal. Confiá en tu luz.", "Un aire tibio baja desde arriba."],
   }),
-  7,
+  S("Superficie", 5, "ember", "Arriba se filtra una luz que no es tuya. Subí.", ["solCristales", "solHollin", "solViento", "solChapas", "solPozo", "solEsferas", "solSalida"], {
+    tower: true,
+    dawn: true,
+    lamps: [
+      "El rebote te lleva hasta el hollín. La luz la ponés vos.",
+      "Cada losa aguanta un suspiro. No te quedes a mirar.",
+      "La corriente te suelta alto. Buscá la chapa.",
+      "Bajo la maraña, derecho. Después, de pared en pared.",
+      "Sin piso. De esfera en esfera.",
+      "Ya casi.",
+    ],
+  }),
 ];
 
-const LEGACY_CHAPTER: Record<number, number> = { 0: 1, 1: 1, 2: 1, 3: 2, 4: 2, 6: 4, 7: 5 };
+const LEGACY_CHAPTER: Record<number, number> = { 0: 1, 1: 1, 2: 1, 3: 2, 4: 2, 6: 4 };
 
 /** Salas de cada nivel armado con piezas, para que el validador revise que no se repitan. */
 export const LEVEL_ROOMS: string[][] = PLAN.map((entry) => (typeof entry === "number" ? [] : entry.chunks.filter((c) => !["start", "rest", "end"].includes(c))));

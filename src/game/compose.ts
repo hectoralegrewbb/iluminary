@@ -1,4 +1,4 @@
-import type { Idea, LevelDef, MoverDef, TRect } from "@/game/levelTypes";
+import type { Feet, Idea, LevelDef, MoverDef, TRect } from "@/game/levelTypes";
 
 /**
  * Arma niveles uniendo piezas dibujadas en texto. Cada pieza se apoya en el piso de la anterior:
@@ -26,6 +26,10 @@ export type LevelSpec = {
   idea?: Idea;
   /** Un texto por cada `rest`, en orden. */
   lamps?: string[];
+  /** Torre: las piezas se apilan de abajo hacia arriba en vez de unirse de costado. */
+  tower?: boolean;
+  /** El sol se filtra desde arriba. */
+  dawn?: boolean;
 };
 
 const TOP_PAD = 6;
@@ -118,6 +122,20 @@ export function composeMap(ids: string[], chunks: Record<string, Chunk>): { map:
   return { map: grid.map((r) => r.join("")), movers, tops };
 }
 
+/** Apila piezas del mismo ancho, la primera abajo. Las chapas se numeran dentro de cada pieza. */
+export function stackMap(ids: string[], chunks: Record<string, Chunk>): { map: string[]; movers: MoverDef[] } {
+  const map: string[] = [];
+  const movers: MoverDef[] = [];
+  for (const id of [...ids].reverse()) {
+    const chunk = chunks[id];
+    if (!chunk) throw new Error(`Pieza desconocida: ${id}`);
+    if (map.length && width(chunk.rows) !== map[0].length) throw new Error(`La pieza ${id} no tiene el ancho de la torre`);
+    runs(chunk.rows, "M").forEach((m, i) => movers.push({ axis: "x", amp: 3, period: 3, ...chunk.moves?.[i], ...m, y: m.y + map.length }));
+    map.push(...chunk.rows.map((r) => r.replace(/M/g, ".")));
+  }
+  return { map, movers };
+}
+
 function runs(map: string[], ch: string): TRect[] {
   const out: TRect[] = [];
   map.forEach((row, y) => {
@@ -151,12 +169,14 @@ function pickThree<T>(list: T[]): T[] {
 }
 
 export function composeLevel(id: number, spec: LevelSpec, chunks: Record<string, Chunk>): LevelDef {
-  const { map, movers } = composeMap(spec.chunks, chunks);
+  const { map, movers } = spec.tower ? stackMap(spec.chunks, chunks) : composeMap(spec.chunks, chunks);
+  /** Orden del recorrido: hacia la derecha o, en una torre, hacia arriba. */
+  const along = (a: Feet, b: Feet) => (spec.tower ? b.y - a.y : a.x - b.x);
   const feet = (ch: string) => points(map, ch).map((p) => ({ x: p.x, y: p.y + 1 }));
   const spawn = feet("P")[0];
   const goal = feet("G")[0];
   if (!spawn || !goal) throw new Error(`Nivel ${spec.name} sin inicio o salida`);
-  const sparks = pickThree(points(map, "*").sort((a, b) => a.x - b.x));
+  const sparks = pickThree(points(map, "*").sort(along));
   return {
     id,
     name: spec.name,
@@ -164,6 +184,7 @@ export function composeLevel(id: number, spec: LevelSpec, chunks: Record<string,
     fresh: spec.fresh,
     idea: spec.idea,
     lamps: spec.lamps,
+    dawn: spec.dawn,
     mood: spec.mood,
     chapter: spec.chapter,
     w: map[0].length,
@@ -183,7 +204,7 @@ export function composeLevel(id: number, spec: LevelSpec, chunks: Record<string,
     ],
     springs: points(map, "S"),
     orbs: points(map, "O"),
-    checkpoints: feet("F").sort((a, b) => a.x - b.x),
+    checkpoints: feet("F").sort(along),
     movers,
     goal,
     sparks,
