@@ -33,6 +33,10 @@ const ROBOT_BODY = [
 
 const ROBOT_BODY_BLINK = ROBOT_BODY.map((row, i) => (i === 6 ? "klkkkkksk." : row));
 
+/** Mirando arriba el ojo sube; mirando abajo la cabeza se hunde entre los hombros. */
+const ROBOT_BODY_UP = ROBOT_BODY.map((row, i) => (i === 5 ? "klkkebksk." : i === 6 ? "klkkkkksk." : row));
+const ROBOT_BODY_DOWN = ["..........", ...ROBOT_BODY.slice(0, 8), ROBOT_BODY[9]];
+
 const LEGS = {
   stand: [".ksssssk..", "..kd.dk...", "..kd.dk...", ".kkk.kkk.."],
   runA: [".ksssssk..", "..kd.kd...", ".kd...kd..", ".kk....kk."],
@@ -42,7 +46,7 @@ const LEGS = {
   fall: [".ksssssk..", "kd.....dk.", "kd.....dk.", "k.......k."],
 };
 
-export type HeroPose = "idle" | "blink" | "runA" | "runB" | "runC" | "jump" | "fall";
+export type HeroPose = "idle" | "blink" | "up" | "down" | "runA" | "runB" | "runC" | "jump" | "fall";
 
 /** Todo lo vivo que tiene dibujo propio. La enredadera se dibuja aparte porque cambia de largo. */
 export type LifeKind = Exclude<KindOf<"plant">, "vine">;
@@ -184,6 +188,8 @@ export function buildSprites(): SpriteBank {
   const hero = {} as Record<HeroPose, Sprite>;
   hero.idle = bake([...ROBOT_BODY, ...LEGS.stand], ROBOT_COLORS);
   hero.blink = bake([...ROBOT_BODY_BLINK, ...LEGS.stand], ROBOT_COLORS);
+  hero.up = bake([...ROBOT_BODY_UP, ...LEGS.stand], ROBOT_COLORS);
+  hero.down = bake([...ROBOT_BODY_DOWN, ...LEGS.stand], ROBOT_COLORS);
   hero.runA = bake([...ROBOT_BODY, ...LEGS.runA], ROBOT_COLORS);
   hero.runB = bake([...ROBOT_BODY, ...LEGS.runB], ROBOT_COLORS);
   hero.runC = bake([...ROBOT_BODY, ...LEGS.runC], ROBOT_COLORS);

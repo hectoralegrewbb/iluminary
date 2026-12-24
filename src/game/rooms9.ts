@@ -222,7 +222,7 @@ export const ROOMS9: Record<string, Chunk> = {
     p.pit(46, 69, 18);
     p.row(53, 55, 11, "=");
     p.fill(49, 2, 50, 8, "%");
-    p.at("debris", 59, 0, { amp: 18, period: 1.9 });
+    p.at("debris", 59, 0, { period: 1.9 });
     p.row(62, 64, 9, "C");
     p.ground(70, 77, 10);
     p.on("glowtree", 4, 15, { h: 11, tint: "ember" });
@@ -260,7 +260,7 @@ export const ROOMS9: Record<string, Chunk> = {
     p.row(42, 46, 19, "^");
     p.at("press", 48, 6, { w: 4, amp: 14, period: 2 });
     p.row(53, 58, 19, "^");
-    p.at("debris", 45, 0, { amp: 19, period: 1.8 });
+    p.at("debris", 45, 10, { period: 1.8 });
     p.fill(55, 5, 56, 11, "%");
     p.fill(59, 18, 60, 19);
     p.on("sentinel", 66, 20, { amp: 5 });

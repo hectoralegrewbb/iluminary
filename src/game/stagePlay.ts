@@ -24,6 +24,9 @@ export function playStage(stage: Stage, p: Player, dt: number, lit: (x: number, 
   stepAutomata(stage.automata, stage.hero, dt);
   if (stage.circuits) stepCircuits(stage.circuits, p, stage.t, dt, (cx, cy) => wakeAt(stage.automata, cx, cy));
 
+  // el golpe de lo que cae, si es cerca
+  for (const f of stage.foes) if (f.kind === "debris" && f.k * f.period < dt && Math.hypot(f.ox - x, f.oy + f.amp - y) < 130) audio.land(true);
+
   for (const e of stepDevices(stage.devices, stage.grid, p, dt)) {
     if (e.type === "switch") {
       fx.flash(e.x, e.y, 90, 0.9, "gold", 0.8);

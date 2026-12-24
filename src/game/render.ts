@@ -21,7 +21,7 @@ export type View = {
 
 export type Ghost = { x: number; y: number; life: number; facing: 1 | -1 };
 
-export type HeroLook = { sx: number; sy: number; blink: boolean; dashing: boolean; flicker: boolean };
+export type HeroLook = { sx: number; sy: number; blink: boolean; dashing: boolean; flicker: boolean; /** Mira arriba (-1), adelante o abajo (1). */ gaze: number };
 
 function px(g: CanvasRenderingContext2D, x: number, y: number, c: string, w = 1, h = 1) {
   g.fillStyle = c;
@@ -210,6 +210,7 @@ function poseFor(p: Player, look: HeroLook): HeroPose {
     const f = Math.floor(p.anim) % 4;
     return f === 0 ? "runA" : f === 2 ? "runC" : "runB";
   }
+  if (look.gaze) return look.gaze < 0 ? "up" : "down";
   return look.blink ? "blink" : "idle";
 }
 

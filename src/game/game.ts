@@ -1,3 +1,5 @@
+import { cameraTarget, createCamera, isPeeking, stepPeek } from "@/game/camera";
+import { fitScreen } from "@/game/screenFit";
 import { createAudio } from "@/game/audio";
 import { drawTextCentered, textWidth, drawText } from "@/game/font";
 import { createFx } from "@/game/fx";
@@ -40,8 +42,6 @@ const PULSE_COOL = 0.9;
 const HINT_TIME = 5;
 /** Hasta qué profundidad, en píxeles, se filtra el amanecer del último nivel. */
 const DAWN_REACH = 54 * TILE;
-/** En vertical entra menos mundo a los costados: la cámara mira más adelante. */
-const NARROW_VIEW = 300;
 /** Cada cuántas caídas seguidas en el mismo tramo se vuelve a mostrar la ayuda. */
 const HINT_EVERY = 3;
 
@@ -66,15 +66,10 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
 
   let W = 320;
   let H = 180;
-  /** Alto de la vista del mundo y su posición: en vertical el mundo va arriba y los controles abajo. */
-  let VH = 180;
-  let VY = 0;
-  let scale = 1;
-  let offX = 0;
-  let offY = 0;
+  let fit = fitScreen(320, 180, false);
   let dpr = 1;
 
-  const input = createInput(screen, (cx, cy) => ({ x: (cx * dpr - offX) / scale, y: (cy * dpr - offY) / scale }));
+  const input = createInput(screen, (cx, cy) => ({ x: (cx * dpr - fit.offX) / fit.scale, y: (cy * dpr - fit.offY) / fit.scale }));
   input.onFirstGesture(() => audio.unlock());
 
   let mode: Mode = "title";
@@ -113,8 +108,8 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
   let trailT = 0;
   let blinkT = 2;
   const ghosts: draw.Ghost[] = [];
-  const look: draw.HeroLook = { sx: 1, sy: 1, blink: false, dashing: false, flicker: false };
-  const cam = { x: 0, y: 0 };
+  const look: draw.HeroLook = { sx: 1, sy: 1, blink: false, dashing: false, flicker: false, gaze: 0 };
+  const cam = createCamera();
   let titleCamT = 0;
   const forceTouch = new URLSearchParams(location.search).has("tactil");
   const coarse = window.matchMedia?.("(pointer: coarse)").matches ?? false;
@@ -134,19 +129,14 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
     const ch = Math.floor(window.innerHeight * dpr);
     screen.width = cw;
     screen.height = ch;
-    const portrait = ch > cw;
-    scale = Math.max(1, Math.floor(Math.min(cw / (portrait ? 260 : 300), ch / 170)));
-    W = Math.min(480, Math.floor(cw / scale));
-    H = Math.min(640, Math.floor(ch / scale));
-    offX = Math.floor((cw - W * scale) / 2);
-    offY = Math.floor((ch - H * scale) / 2);
+    fit = fitScreen(cw, ch, save.near ?? isTouch());
+    W = fit.w;
+    H = fit.h;
     scene.width = W;
     scene.height = H;
-    VH = portrait ? Math.min(H, Math.round(W * 1.05)) : H;
-    VY = portrait ? Math.max(0, Math.floor((H - VH) * 0.3)) : 0;
-    worldC.width = W;
-    worldC.height = VH;
-    lighting.resize(W, VH);
+    worldC.width = fit.viewW;
+    worldC.height = fit.viewH;
+    lighting.resize(fit.viewW, fit.viewH);
     sctx.imageSmoothingEnabled = false;
   }
 
@@ -217,20 +207,13 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
   }
 
   function snapCamera() {
-    const tgt = cameraTarget();
+    cam.peek = cam.hold = 0;
+    const tgt = aim();
     cam.x = tgt.x;
     cam.y = tgt.y;
   }
 
-  function cameraTarget() {
-    const lookX = player.facing * (W < NARROW_VIEW ? 42 : 26) + player.vx * 0.12;
-    const lookY = player.vy > 120 ? 30 : 0;
-    let x = player.x + HERO_W / 2 + lookX - W / 2;
-    let y = player.y + HERO_H / 2 + lookY - VH * 0.55;
-    x = stage.pxW <= W ? (stage.pxW - W) / 2 : Math.max(0, Math.min(stage.pxW - W, x));
-    y = stage.pxH <= VH ? (stage.pxH - VH) / 2 : Math.max(0, Math.min(stage.pxH - VH, y));
-    return { x, y };
-  }
+  const aim = () => cameraTarget(cam, player, { w: fit.viewW, h: fit.viewH }, { w: stage.pxW, h: stage.pxH });
 
   // ---------- Juego ----------
 
@@ -260,12 +243,12 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
   /** Claridad del lugar: la del tema o, si entra el sol, la que se filtra desde arriba. */
   function ambient(camY: number) {
     if (!stage.def.dawn) return stage.theme.light;
-    const k = 1 - (camY + VH / 2) / DAWN_REACH;
+    const k = 1 - (camY + fit.viewH / 2) / DAWN_REACH;
     return Math.max(stage.theme.light, Math.min(0.75, k * 0.85));
   }
 
   function worldLights(): Light[] {
-    const lights = sceneLights(stage, t, cam.x, cam.y, W, VH);
+    const lights = sceneLights(stage, t, cam.x, cam.y, fit.viewW, fit.viewH);
     if (mode !== "title" && deathT <= 0) lights.push(heroLight());
     return lights.concat(fx.lights());
   }
@@ -343,11 +326,12 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
 
     const wind = windFor(stage.gadgets, stage.grid, player);
     windNow = wind.windUp || wind.windX ? 1 : 0;
+    const moveX = input.moveX();
     const events = stepPlayer(
       player,
       {
         ...wind,
-        moveX: input.moveX(),
+        moveX,
         up: input.held("up"),
         down: input.held("down"),
         jump: input.held("jump"),
@@ -359,6 +343,8 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
       dt,
     );
     events.forEach(onEvent);
+    stepPeek(cam, player, (input.held("down") ? 1 : 0) - (input.held("up") ? 1 : 0), moveX !== 0, dt);
+    look.gaze = isPeeking(cam) ? Math.sign(cam.peek) : 0;
     const strong = strongLightOf(fx.flashes);
     lifeFound += playStage(stage, player, dt, strong, fx, audio);
     const heard = new Set<string>();
@@ -415,7 +401,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
       brasa = Math.min(1, brasa + dt * 0.6);
     } else {
       stillT += dt;
-      if (stillT > BRASA_GRACE) brasa -= dt * BRASA_DRAIN * Math.max(0.4, 1 - followers() * 0.2);
+      if (stillT > BRASA_GRACE) brasa -= dt * BRASA_DRAIN * (isPeeking(cam) ? 0.5 : 1) * Math.max(0.4, 1 - followers() * 0.2);
     }
     if (armed && brasa < 0.3 && !moving) {
       lowT -= dt;
@@ -595,6 +581,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
           { label: "Sonidos", value: onOff(save.sfx), run: () => { save.sfx = !save.sfx; audio.setSfx(save.sfx); persist(); } },
           { label: "Vibración", value: onOff(fx.settings.haptics), run: () => { fx.settings.haptics = !fx.settings.haptics; persist(); fx.haptic(20); } },
           { label: "Temblor", value: onOff(fx.settings.shake), run: () => { fx.settings.shake = !fx.settings.shake; persist(); fx.shake(0.3); } },
+          { label: "Cámara", value: save.near ?? isTouch() ? "Cerca" : "Lejos", run: () => { save.near = !(save.near ?? isTouch()); persist(); resize(); if (optionsBack === "pause") snapCamera(); } },
           { label: "Volver", run: () => go(optionsBack) },
         ];
       case "pause":
@@ -715,7 +702,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
 
   function renderWorld(withHero: boolean) {
     const sh = fx.offset();
-    const view: draw.View = { g: wg, w: W, h: VH, camX: Math.round(cam.x) + sh.x, camY: Math.round(cam.y) + sh.y, t, sprites };
+    const view: draw.View = { g: wg, w: fit.viewW, h: fit.viewH, camX: Math.round(cam.x) + sh.x, camY: Math.round(cam.y) + sh.y, t, sprites };
     draw.drawBackground(view, stage);
     drawScene(view, stage);
     if (withHero) {
@@ -731,12 +718,12 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
   }
 
   function titleLights(view: draw.View): Light[] {
-    const x = view.camX + W / 2 + Math.sin(titleCamT * 0.7) * W * 0.35;
-    const y = view.camY + VH * 0.62 + Math.sin(titleCamT * 1.9) * 14;
+    const x = view.camX + view.w / 2 + Math.sin(titleCamT * 0.7) * view.w * 0.35;
+    const y = view.camY + view.h * 0.62 + Math.sin(titleCamT * 1.9) * 14;
     if (Math.random() < 0.08) fx.puff(x, y, PAL.emberLight, 1, 8, 10);
     return [
       { x, y, r: 60, a: 0.95, tint: "ember" },
-      { x: view.camX + W / 2, y: view.camY + 34, r: 90, a: 0.55, tint: "ember" },
+      { x: view.camX + view.w / 2, y: view.camY + 34, r: 90, a: 0.55, tint: "ember" },
     ];
   }
 
@@ -744,17 +731,17 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
     if (iris >= 1) return;
     const cx = Math.round(player.x + HERO_W / 2 - cam.x);
     const cy = Math.round(player.y + HERO_H / 2 - cam.y);
-    const r = Math.max(0, Math.floor((iris * Math.max(W, VH) * 1.2) / 4) * 4);
+    const r = Math.max(0, Math.floor((iris * Math.max(fit.viewW, fit.viewH) * 1.2) / 4) * 4);
     wg.fillStyle = PAL.void;
-    for (let y = 0; y < VH; y += 2) {
+    for (let y = 0; y < fit.viewH; y += 2) {
       const dy = y - cy;
       if (Math.abs(dy) >= r) {
-        wg.fillRect(0, y, W, 2);
+        wg.fillRect(0, y, fit.viewW, 2);
         continue;
       }
       const half = Math.floor(Math.sqrt(r * r - dy * dy) / 2) * 2;
       wg.fillRect(0, y, Math.max(0, cx - half), 2);
-      wg.fillRect(cx + half, y, W, 2);
+      wg.fillRect(cx + half, y, fit.viewW, 2);
     }
   }
 
@@ -763,11 +750,12 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
     wg.imageSmoothingEnabled = false;
     pauseRect = null;
     hits = [];
-    g.fillStyle = PAL.void;
-    g.fillRect(0, 0, W, H);
+    g.clearRect(0, 0, W, H);
     const playing = mode === "play" || mode === "pause" || mode === "win";
     if (mode === "story" || mode === "cut" || mode === "ending") {
       input.setZones([], null);
+      g.fillStyle = PAL.void;
+      g.fillRect(0, 0, W, H);
       if (mode === "story") drawIntro(g, W, H, storyT, sprites);
       else if (mode === "cut") CUTSCENES[cut].draw(g, W, H, storyT, sprites);
       else {
@@ -780,19 +768,19 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
     }
     if (playing) {
       if (mode === "play") {
-        const tgt = cameraTarget();
+        const tgt = aim();
         cam.x += (tgt.x - cam.x) * 0.12;
         cam.y += (tgt.y - cam.y) * 0.1;
       }
       renderWorld(true);
       drawIris();
-      placeWorld();
+      drawBand();
       if (mode === "play") renderPlayUi();
     } else {
-      cam.x = Math.max(0, Math.min(stage.pxW - W, (Math.sin(titleCamT * 0.05) * 0.5 + 0.5) * (stage.pxW - W)));
-      cam.y = Math.max(0, stage.pxH - VH);
+      cam.x = Math.max(0, Math.min(stage.pxW - fit.viewW, (Math.sin(titleCamT * 0.05) * 0.5 + 0.5) * (stage.pxW - fit.viewW)));
+      cam.y = Math.max(0, stage.pxH - fit.viewH);
       renderWorld(false);
-      placeWorld();
+      drawBand();
     }
     renderMenus();
     const touch = isTouch();
@@ -801,28 +789,37 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
       input.setZones(lay.zones, lay.stickArea);
       drawTouch(g, lay, input.stick, input.held("jump"), input.held("dash"), lightReady());
     } else input.setZones([], null);
-    present();
+    present(true);
   }
 
-  function present() {
+  /** Primero el mundo, a su escala; encima, los menús a la suya. */
+  function present(world = false) {
     sctx.fillStyle = PAL.void;
     sctx.fillRect(0, 0, screen.width, screen.height);
     sctx.imageSmoothingEnabled = false;
+    const { offX, offY, scale, zoom, bandY, bandH } = fit;
+    if (world) {
+      sctx.save();
+      sctx.beginPath();
+      sctx.rect(offX, offY + bandY * scale, W * scale, bandH * scale);
+      sctx.clip();
+      sctx.drawImage(worldC, offX, offY + bandY * scale, fit.viewW * zoom, fit.viewH * zoom);
+      sctx.restore();
+    }
     sctx.drawImage(scene, offX, offY, W * scale, H * scale);
   }
 
-  function placeWorld() {
-    g.drawImage(worldC, 0, VY);
-    if (VY > 0) {
-      g.fillStyle = PAL.stoneDark;
-      g.fillRect(0, VY - 1, W, 1);
-      g.fillRect(0, VY + VH, W, 1);
-    }
+  /** Bordes de la franja del mundo cuando la pantalla está vertical. */
+  function drawBand() {
+    if (fit.bandY <= 0) return;
+    g.fillStyle = PAL.stoneDark;
+    g.fillRect(0, fit.bandY - 1, W, 1);
+    g.fillRect(0, fit.bandY + fit.bandH, W, 1);
   }
 
   function renderPlayUi() {
     g.save();
-    g.translate(0, VY);
+    g.translate(0, fit.bandY);
     const pr = drawHud(g, W, {
       level: trial ? 0 : stage.index + 1,
       total: LEVELS.length,
@@ -834,9 +831,9 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
       sparks: stage.sparks.map((s) => s.taken || s.had),
       time: levelTime,
     }, t);
-    pauseRect = { ...pr, y: pr.y + VY };
+    pauseRect = { ...pr, y: pr.y + fit.bandY };
     if (introT > 0) {
-      const y = Math.round(VH * 0.36);
+      const y = Math.round(fit.bandH * 0.36);
       if (introT > 0.15 || Math.floor(introT * 40) % 2) {
         if (chapterCard && stage.def.chapter) {
           drawTextCentered(g, `Capítulo ${stage.def.chapter}`, W / 2, y - 26, PAL.ash, 1, PAL.void);
@@ -847,7 +844,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
         if (stage.def.fresh) drawTextCentered(g, `Aprendés: ${stage.def.fresh}`, W / 2, y + 27, PAL.sparkLight, 1, PAL.void);
       }
     } else if (hintT > 0) drawHint(g, W, hintText, Math.min(1, hintT));
-    if (deathT > 0 && deathMsg) drawTextCentered(g, deathMsg, W / 2, Math.round(VH * 0.42), PAL.emberLight, 1, PAL.void);
+    if (deathT > 0 && deathMsg) drawTextCentered(g, deathMsg, W / 2, Math.round(fit.bandH * 0.42), PAL.emberLight, 1, PAL.void);
     g.restore();
   }
 

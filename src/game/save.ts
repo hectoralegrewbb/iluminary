@@ -12,6 +12,8 @@ export type SaveData = {
   sfx: boolean;
   shake: boolean;
   haptics: boolean;
+  /** Cámara cerca o lejos. Sin elegir: cerca en pantallas táctiles. */
+  near?: boolean;
 };
 
 export function loadSave(count: number): SaveData {
@@ -47,6 +49,7 @@ export function loadSave(count: number): SaveData {
     empty.mute = false;
     empty.shake = p.shake !== false && empty.shake;
     empty.haptics = p.haptics !== false;
+    if (typeof p.near === "boolean") empty.near = p.near;
     return empty;
   } catch {
     return empty;

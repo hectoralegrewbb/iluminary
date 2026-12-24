@@ -132,7 +132,7 @@ export const ELEMENTS = {
     size: [3, 1.5],
     fields: [range("w", "Ancho", [2, 8, 1], 3), range("amp", "Hasta dónde baja", [2, 20, 1], 8), range("period", "Un ciclo", [1.2, 8, 0.1], 2.6, "segundos"), phase],
   }),
-  debris: el("foe", "enemigos", "Desprendimiento", "Cada tanto se suelta un pedazo. Antes cae polvo.", { anchor: "float", size: [1.2, 1.2], fields: [range("amp", "Cuánto cae", [4, 30, 1], 16), range("period", "Un ciclo", [1, 8, 0.1], 2.4, "segundos"), phase] }),
+  debris: el("foe", "enemigos", "Carga que cae", "En la ciudad la suelta un cargador; en el bosque, una vaina que cuelga; en los escombros, un bloque flojo. Cae hasta el primer piso.", { anchor: "float", size: [1.8, 1.8], fields: [range("period", "Un ciclo", [1.4, 8, 0.1], 2.4, "segundos"), phase] }),
   sentinel: el("foe", "enemigos", "Dormido", "Duerme en la oscuridad y no lastima. La luz de un salto o un estallido lo despierta y te corre unos segundos.", { size: [1.6, 1.6], fields: [reach(8, 30)] }),
 
   // Cápsulas

@@ -300,10 +300,10 @@ export const ROOMS8: Record<string, Chunk> = {
   // la planta se apaga: prensas que ya no paran y techo que se cae
   escapeUno: sketch(108, 18, (p) => {
     p.slab(0, 30, 14);
-    p.at("debris", 15, 0, { amp: 14, period: 1.9 });
+    p.at("debris", 15, 5, { period: 1.9 });
     p.at("press", 23, 2, { w: 4, amp: 12, period: 1.8 });
     p.row(31, 46, 14, ")");
-    p.at("debris", 38, 0, { amp: 14, period: 1.7, phase: 0.4 });
+    p.at("debris", 38, 5, { period: 1.7, phase: 0.4 });
     p.fill(43, 12, 44, 13, "%");
     p.row(55, 58, 13, "C");
     p.slab(66, 78, 11);
@@ -320,16 +320,16 @@ export const ROOMS8: Record<string, Chunk> = {
     p.slab(0, 7, 18);
     p.row(15, 17, 17, "C");
     p.row(25, 27, 15, "C");
-    p.at("debris", 31, 0, { amp: 22, period: 1.8 });
+    p.at("debris", 31, 6, { period: 1.8 });
     p.on("spring", 36, 17);
     p.slab(35, 37, 17);
     p.slab(45, 55, 9);
     p.on("tube", 50, 9, { mode: "lit", tint: "ember", inside: "standing", h: 6 });
     p.at("orb", 64, 7);
-    p.at("debris", 68, 0, { amp: 22, period: 1.7, phase: 0.5 });
+    p.at("debris", 68, 0, { period: 1.7, phase: 0.5 });
     p.row(73, 76, 10, "C");
     p.row(83, 86, 13, "C");
-    p.at("debris", 90, 0, { amp: 22, period: 1.6 });
+    p.at("debris", 90, 4, { period: 1.6 });
     p.row(93, 96, 14, "C");
     p.slab(105, 115, 13);
     p.on("tube", 111, 13, { mode: "lit", tint: "life", inside: "hand", h: 7 });
@@ -341,18 +341,18 @@ export const ROOMS8: Record<string, Chunk> = {
   escapeTres: sketch(104, 40, (p) => {
     p.slab(0, 10, 36);
     p.slab(17, 20, 32);
-    p.at("debris", 24, 10, { amp: 26, period: 1.8 });
+    p.at("debris", 24, 22, { period: 1.8 });
     p.on("spring", 29, 33);
     p.slab(28, 30, 33);
     p.slab(38, 42, 24);
     p.row(50, 52, 20, "C");
-    p.at("debris", 47, 2, { amp: 26, period: 1.7, phase: 0.4 });
+    p.at("debris", 47, 11, { period: 1.7, phase: 0.4 });
     p.on("spring", 60, 21);
     p.slab(59, 61, 21);
     p.slab(69, 74, 12);
     p.fill(65, 0, 66, 4, "%");
     p.at("orb", 83, 9);
-    p.at("debris", 87, 0, { amp: 22, period: 1.7 });
+    p.at("debris", 87, 0, { period: 1.7 });
     p.slab(94, 103, 10);
     p.on("tube", 40, 24, { mode: "lit", tint: "gold", inside: "standing", h: 6 });
     p.on("tube", 72, 12, { mode: "lit", tint: "spark", inside: "curled", h: 6 });
@@ -366,13 +366,13 @@ export const ROOMS8: Record<string, Chunk> = {
     p.row(6, 34, 14, ")");
     p.at("press", 14, 2, { w: 4, amp: 12, period: 1.7 });
     p.fill(22, 12, 23, 13, "%");
-    p.at("debris", 28, 0, { amp: 14, period: 1.5 });
+    p.at("debris", 28, 5, { period: 1.5 });
     p.row(44, 58, 13, ")");
     p.fill(50, 11, 51, 12, "%");
-    p.at("debris", 55, 0, { amp: 13, period: 1.5, phase: 0.5 });
+    p.at("debris", 55, 4, { period: 1.5, phase: 0.5 });
     p.at("orb", 68, 9);
     p.row(76, 79, 12, "C");
-    p.at("debris", 82, 0, { amp: 18, period: 1.5 });
+    p.at("debris", 82, 1, { period: 1.5 });
     p.row(86, 89, 10, "C");
     p.on("spring", 97, 14);
     p.slab(96, 98, 14);

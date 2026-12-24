@@ -32,6 +32,10 @@ export type Foe = {
   turn: number;
   /** Momento del ciclo, de 0 a 1. */
   k: number;
+  /** Segundos que lleva cayendo lo que soltó, o -1 si todavía lo tiene. */
+  air: number;
+  /** Segundos que tarda en llegar al piso. */
+  fall: number;
 };
 
 type Box = { x: number; y: number; w: number; h: number };
@@ -40,7 +44,7 @@ type Kind = {
   /** Mueve la máquina. `k` es el momento de su ciclo, de 0 a 1. */
   place: (f: Foe, k: number) => void;
   /** Lo que lastima, o null si ahora no lastima. Un poco menor que el dibujo, a favor del jugador. */
-  box: (f: Foe) => Box | null;
+  box: (f: Foe) => Box[];
 };
 
 /** Hasta dónde se puede caminar desde una casilla sin caerse ni chocar. */
@@ -94,7 +98,12 @@ function pressAt(k: number) {
 }
 export const isWarning = (f: Foe) => f.k > REST && f.k < SHAKE;
 
-const FALL = 0.55;
+/** Lo que cae acelera parejo, y siempre hay un rato para ver cómo se suelta. */
+const GRAVITY = 420;
+const LOAD_TIME = 0.8;
+/** Debajo de quien lo suelta. */
+export const HATCH = 9;
+export const CARGO_WARN = 0.35;
 
 const KINDS: Record<PatrolKind, Kind> = {
   drone: {
@@ -105,7 +114,7 @@ const KINDS: Record<PatrolKind, Kind> = {
       f.y = f.oy + (f.axis === "y" ? v * f.amp : 0);
       f.dir = Math.cos(k * Math.PI * 2) >= 0 ? 1 : -1;
     },
-    box: (f) => ({ x: f.x - 4, y: f.y - 2, w: 8, h: 5 }),
+    box: (f) => [{ x: f.x - 4, y: f.y - 2, w: 8, h: 5 }],
   },
   guard: {
     create: (d, grid) => {
@@ -118,7 +127,7 @@ const KINDS: Record<PatrolKind, Kind> = {
       f.y = f.oy;
       f.dir = Math.cos(k * Math.PI * 2) >= 0 ? 1 : -1;
     },
-    box: (f) => ({ x: f.x - 3, y: f.y - 9, w: 7, h: 8 }),
+    box: (f) => [{ x: f.x - 3, y: f.y - 9, w: 7, h: 8 }],
   },
   crawler: {
     create: (d, grid) => ({ ...outline(d, grid, d.flip === true), dir: d.flip ? -1 : 1 }),
@@ -134,7 +143,7 @@ const KINDS: Record<PatrolKind, Kind> = {
     },
     box: (f) => {
       const [nx, ny] = [[0, -1], [1, 0], [0, 1], [-1, 0]][f.turn];
-      return { x: f.x + nx * 4 - 3, y: f.y + ny * 4 - 3, w: 6, h: 6 };
+      return [{ x: f.x + nx * 4 - 3, y: f.y + ny * 4 - 3, w: 6, h: 6 }];
     },
   },
   press: {
@@ -148,22 +157,32 @@ const KINDS: Record<PatrolKind, Kind> = {
       f.x = f.ox;
       f.y = f.oy + pressAt(k) * f.amp;
     },
-    box: (f) => ({ x: f.x + 1, y: f.oy, w: f.w - 2, h: f.y - f.oy + TILE - 1 }),
+    box: (f) => [{ x: f.x + 1, y: f.oy, w: f.w - 2, h: f.y - f.oy + TILE - 1 }],
   },
+  // alguien o algo lo suelta: queda arriba, a la vista, y vuelve a cargar
   debris: {
-    create: (d) => ({ ox: d.x * TILE + TILE / 2, oy: d.y * TILE, amp: (d.amp ?? 14) * TILE }),
-    place: (f, k) => {
-      f.x = f.ox;
-      f.y = f.oy + (k < 1 - FALL ? 0 : ((k - 1 + FALL) / FALL) ** 1.6 * f.amp);
+    create: (d, grid) => {
+      let n = 1;
+      while (d.y + n < grid.h && ![T_SOLID, T_ONEWAY].includes(cellAt(grid, d.x, d.y + n))) n++;
+      // sin piso, sigue hasta salir del nivel
+      const amp = d.y + n < grid.h ? n * TILE - HATCH - 4 : (n + 3) * TILE;
+      const fall = Math.sqrt((2 * amp) / GRAVITY);
+      return { ox: d.x * TILE + TILE / 2, oy: d.y * TILE, amp, fall, period: Math.max(d.period ?? 2.4, fall + LOAD_TIME) };
     },
-    box: (f) => (f.k < 1 - FALL ? null : { x: f.x - 4, y: f.y - 4, w: 8, h: 8 }),
+    place: (f, k) => {
+      const since = k * f.period - (f.period - f.fall);
+      f.air = since >= 0 ? since : -1;
+      f.x = f.ox;
+      f.y = f.oy + HATCH + (f.air < 0 ? 0 : 0.5 * GRAVITY * f.air ** 2);
+    },
+    box: (f) => [{ x: f.ox - 5, y: f.oy - 3, w: 10, h: 9 }, ...(f.air < 0 ? [] : [{ x: f.x - 4, y: f.y - 3, w: 8, h: 7 }])],
   },
 };
 
 export function createFoes(defs: FoeDef[] | undefined, grid: Grid): Foe[] {
   return (defs ?? []).flatMap((d) => {
     if (d.kind === "sentinel") return [];
-    const f: Foe = { kind: d.kind, ox: 0, oy: 0, axis: "x", amp: 0, w: 0, period: d.period ?? 4, phase: d.phase ?? 0, loop: [], closed: true, x: 0, y: 0, dir: 1, turn: 0, k: 0, ...KINDS[d.kind].create(d, grid) };
+    const f: Foe = { kind: d.kind, ox: 0, oy: 0, axis: "x", amp: 0, w: 0, period: d.period ?? 4, phase: d.phase ?? 0, loop: [], closed: true, x: 0, y: 0, dir: 1, turn: 0, k: 0, air: -1, fall: 0, ...KINDS[d.kind].create(d, grid) };
     return [f];
   });
 }
@@ -178,11 +197,11 @@ export function placeFoes(foes: Foe[], t: number) {
 
 export function touchesFoe(foes: Foe[], p: { x: number; y: number }, grow = 0): boolean {
   for (const f of foes) {
-    const b = KINDS[f.kind].box(f);
-    if (!b) continue;
-    const x = b.x - grow;
-    const y = b.y - grow;
-    if (p.x + 1 < x + b.w + grow * 2 && p.x + HERO_W - 1 > x && p.y + 2 < y + b.h + grow * 2 && p.y + HERO_H - 1 > y) return true;
+    for (const b of KINDS[f.kind].box(f)) {
+      const x = b.x - grow;
+      const y = b.y - grow;
+      if (p.x + 1 < x + b.w + grow * 2 && p.x + HERO_W - 1 > x && p.y + 2 < y + b.h + grow * 2 && p.y + HERO_H - 1 > y) return true;
+    }
   }
   return false;
 }
