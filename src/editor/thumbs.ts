@@ -24,7 +24,7 @@ function sample(item: Item): LevelDoc {
   const anchor = item.type === "thing" ? specOf(item.kind).anchor : solo ? "float" : "floor";
   doc.map = doc.map.map((_, y) => (anchor === "floor" && y >= FLOOR ? "#" : anchor === "hang" && y < 6 ? "#" : EMPTY).repeat(14));
   doc.autoLife = false;
-  doc.theme = item.group === "ciudad" || item.group === "capsulas" ? "city" : item.group === "bosque" ? "forest" : "ruins";
+  doc.theme = item.group === "ciudad" || item.group === "artificial" || item.group === "capsulas" ? "city" : item.group === "bosque" ? "forest" : "ruins";
   doc.things = [];
   if (item.type === "tile") {
     const rows = item.ch === "^" ? [FLOOR - 1] : solo && item.ch !== "#" ? [FLOOR - 2] : [FLOOR - 3, FLOOR - 2, FLOOR - 1];

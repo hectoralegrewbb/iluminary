@@ -30,8 +30,11 @@ Build estático: `npm run build` (sale en `dist/`). `npm run build:docs` deja un
 - **53 niveles en 3 etapas.** Las etapas 4 y 5 todavía no existen; se suman en `campaign.ts`.
 - **Etapa 1, Los escombros (1 a 35):** Despertar, Avenida, Subte, Invernadero y Ascenso. Cada capítulo suma un elemento (resortes, recargas de luz, losas, hollín y viento) y cada nivel tiene una idea propia: subir, bajar, techos bajos, ritmo, caída. El último, Superficie, es una torre de siete pisos que junta todo lo aprendido y sube hacia la luz del sol.
 
-- **Etapa 2, La ciudad aérea (36 a 45):** Ciudad aérea y Las cápsulas. La luz no se gasta y las baterías guardan el lugar. Suma cintas, láseres, vigías, guardias, interruptores con compuertas y, al final, un escape con el derrumbe detrás. De lo que hay en las cápsulas no se dice nada.
-- **Etapa 3, El bosque (46 a 53):** Bosque adentro y Destapar el cielo. La luz vuelve a gastarse. Suma hongos que rebotan y máquinas dormidas que se despiertan con la luz fuerte. Termina en la máquina que destapa el cielo.
+- **Etapa 2, La ciudad aérea (36 a 45):** Ciudad aérea y Las cápsulas. La luz no se gasta y las baterías guardan el lugar. Arranca con la dificultad del final de la etapa 1. Suma trepadores, cintas, prensas, láseres, vigías, guardias, interruptores con compuertas y, al final, un escape en cuatro corridas con el derrumbe detrás. De lo que hay en las cápsulas no se dice nada.
+- **Etapa 3, El bosque (46 a 53):** Bosque adentro y Destapar el cielo. La luz vuelve a gastarse. Suma hongos que rebotan y máquinas dormidas que se despiertan con la luz fuerte. Termina en la máquina que destapa el cielo: tres bulbos la encienden y hay que subirla andando.
+- **Vida artificial:** la ciudad no crece, trabaja. Barredores, reparadores, cámaras, fibra óptica y hologramas de lo que ya no está aparecen solos según el tema y reaccionan al robot. No cuentan como vida, porque no lo son.
+- **Circuitos y raíces:** el piso guarda el calor de cada paso y cada salto manda un pulso que despierta a las máquinas que toca.
+- **El rosa lastima:** todo lo que daña tiene rosa o rojo; nada inofensivo los usa.
 - **Balizas:** una luz ámbar muy tenue marca el borde donde se cae después de un hueco.
 - **Faroles que enseñan:** cada farol, al encenderse, dice algo sobre el tramo que sigue. Si caés tres veces en el mismo tramo, el consejo vuelve a aparecer.
 
@@ -48,7 +51,7 @@ Está en `editor.html` (con `npm run dev`: http://localhost:8080/editor.html). S
 - **Qué se puede poner:** todo lo que tiene el juego: bloques, mecánicas, enemigos, cápsulas, vida, decoración de las tres etapas, efectos y las salas ya dibujadas del juego para pegarlas enteras.
 - **Probar** abre el juego de verdad con ese nivel, desde el inicio, desde un farol o desde una casilla (tecla `O`). **Comprobar** lo juega solo y marca los tramos y luciérnagas que no se alcanzan.
 - **Borradores:** se guardan solos en el navegador. En Niveles se abre una copia de cualquiera del juego.
-- **Aspecto:** en el panel Nivel se elige escombros, ciudad o bosque, la música y, si se quiere, la velocidad de un derrumbe que persigue.
+- **Aspecto:** en el panel Nivel se elige escombros, ciudad o bosque, uno de los doce fondos, la música y, si se quiere, la velocidad de un derrumbe que persigue.
 - **Llevarlo al juego:** en el panel Nivel se elige el lugar (reemplazar a uno o ir al final como nuevo) y en Exportar sale `customLevels.json`, que va en `src/game/`. Con `npm run dev` hay un botón que lo guarda ahí directo. Después: `npm run validar` y `npm run build:docs`.
 
 Los niveles nuevos aparecen en un capítulo aparte, "Nuevos", después del final. Los enemigos dependen solo del reloj del nivel, como las chapas: siempre se les puede aprender el ritmo.
@@ -68,7 +71,7 @@ Un archivo de nivel viejo o con algo que ya no existe se abre igual, sin eso.
 `npm run validar` juega todos los niveles sin dibujarlos, con la misma física que el juego, y avisa si un tramo o una luciérnaga no se alcanza, si no hay tres luciérnagas, si el nivel se termina sin usar la idea que enseña (sin contar trepar paredes) o si una sala se repite. `npm run validar -- saltos` mide otra cosa: cuántas veces de 100 le sale cada salto de los niveles 34 y 35 a un jugador torpe, con tiempos al azar.
 
 - `npm run validar -- 12 20`: solo esos niveles.
-- `npm run validar -- curva 36 53`: parte cada nivel en saltos y mide cuántas veces le sale cada uno al jugador torpe. Marca los raros; no cuenta los que van por paredes, chapas o cristales.
+- `npm run validar -- curva 29 53`: repite el recorrido de cada nivel con errores de persona (aprieta tarde, suelta antes) y cuenta cuántos intentos lleva cada tramo. Sirve para comparar un nivel con otro: la salida de la etapa 1 (29 a 35) promedia 2,8. No mide lo que cuesta leer un patrón, así que con láseres y prensas se queda corto.
 - `npm run validar -- sala resorteIsla`: una sala suelta, con la dificultad (1 a 6), el tramo más largo sin suelo firme y los elementos que exige.
 
 El código está en `src/sim/simulador.ts`, `src/sim/dificultad.ts` (los usa también el editor) y `tools/validar.ts`. No mide si algo se ve o se entiende: eso se prueba jugando.
@@ -77,7 +80,7 @@ El código está en `src/sim/simulador.ts`, `src/sim/dificultad.ts` (los usa tam
 
 `src/game/`: `game.ts` (estados y bucle), `life.ts` (vida que despierta), `story.ts` (intro y final), `player.ts` (física), `stage.ts` (nivel vivo), `levels.ts` y `plans.ts` (plan de los niveles), `campaign.ts` (etapas, capítulos, músicas y escenas), `compose.ts` (une salas dibujadas en texto), `chunks.ts` y `rooms1.ts` a `rooms5.ts` (salas por capítulo) y `rooms6.ts` (la torre), `sketch.ts` y `rooms7.ts` a `rooms10.ts` (salas de la ciudad y el bosque, dibujadas con trazos), `gadgets.ts` (lógica de los elementos), `actionLight.ts` y `strongLight.ts` (cuánta luz suelta cada acción), `hazards.ts`, `beacons.ts`, `lighting.ts` (luz en bandas con tramado), `render.ts`, `terrain.ts`, `sprites.ts`, `font.ts`, `ui.ts`, `input.ts`, `fx.ts`, `audio.ts`, `save.ts`, `palette.ts`.
 
-`src/game/levelDoc.ts` es el formato de los niveles del editor; `scene.ts`, el dibujo del nivel que comparten juego y editor; `foes.ts`, los enemigos; `props.ts`, decoración y efectos; `trial.ts`, la prueba desde el editor; `themes/` y `decor/`, el aspecto y la decoración de cada etapa; `tubes.ts`, las cápsulas; `devices.ts`, láseres, interruptores y compuertas; `sentinels.ts`, los Dormidos; `chase.ts`, el derrumbe; `cutscenes.ts`, las escenas de paso.
+`src/game/levelDoc.ts` es el formato de los niveles del editor; `scene.ts`, el dibujo del nivel que comparten juego y editor; `foes.ts`, los enemigos; `props.ts`, decoración y efectos; `trial.ts`, la prueba desde el editor; `themes/` y `decor/`, el aspecto y la decoración de cada etapa; `tubes.ts`, las cápsulas; `devices.ts`, láseres, interruptores y compuertas; `sentinels.ts`, los Dormidos; `chase.ts`, el derrumbe; `foeArt.ts` y `foeDraw.ts`, los robots; `automata.ts` y `circuits.ts`, la vida artificial y los circuitos; `structure.ts`, lo que sostiene las plataformas; `themes/backdrops/`, los fondos; `cutscenes.ts`, las escenas de paso.
 
 `src/editor/`: `store.ts` (nivel abierto y deshacer), `ops.ts` (pintar, pegar, cambiar tamaño), `tools.ts` (mouse), `viewport.ts` (vista), `panels.ts`, `dialogs.ts`, `report.ts`, `drafts.ts`.
 

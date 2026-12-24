@@ -87,58 +87,17 @@ function drawThorn(g: G, tx: number, ty: number) {
   }
 }
 
-function drawBack(g: G, w: number, h: number, seed: number, layer: "far" | "near") {
-  if (layer === "far") {
-    px(g, 0, 0, PAL.barkVoid, w, h);
-    for (let x = -20; x < w; x += 30 + Math.floor(hash(x, seed) * 34)) {
-      const tw = 10 + Math.floor(hash(x + 3, seed) * 22);
-      const tone = hash(x, 5) > 0.5 ? PAL.barkDeep : "#0c2126";
-      for (let y = 0; y < h; y++) {
-        const flare = Math.max(0, y - h + 34) * 0.45 + Math.max(0, 46 - y) * 0.3;
-        px(g, Math.round(x + Math.sin(y * 0.03 + x) * 2 - flare), y, tone, Math.round(tw + flare * 2), 1);
-      }
-      // hongos en repisa y vetas de luz en la corteza
-      for (let y = 40; y < h - 20; y += 26 + Math.floor(hash(x, y) * 30)) {
-        const n = NEON[hash(y, x) > 0.5 ? "life" : "spark"];
-        const side = hash(x + y, 2) > 0.5;
-        px(g, side ? x + tw - 1 : x - 5, y, n[1], 7, 1);
-        px(g, side ? x + tw : x - 4, y - 1, n[0], 5, 1);
-        px(g, side ? x + tw + 1 : x - 3, y + 1, n[0], 3, 2);
-        if (hash(y, 8) > 0.6) for (let i = 0; i < 7; i++) px(g, x + 3 + Math.round(Math.sin(i) * 1.5), y + 8 + i, PAL.mossGlowDark);
-      }
-    }
-    for (let i = 0; i < w / 5; i++) px(g, Math.floor(hash(i, seed + 7) * w), Math.floor(hash(seed + 7, i) * h), [PAL.mossGlowDark, VIOLET[0], NEON.spark[0]][i % 3]);
-    return;
-  }
-  // copas y lianas
-  for (let x = 0; x < w; x += 2) {
-    const d = 12 + Math.floor(hash(Math.floor(x / 10), seed) * 22) + Math.round(Math.sin(x * 0.08) * 6);
-    px(g, x, 0, "#08161a", 2, d);
-    if (hash(x, seed) > 0.8) px(g, x, d, PAL.barkDark, 2, 2);
-  }
-  for (let x = 6; x < w; x += 22 + Math.floor(hash(x, seed + 1) * 40)) {
-    const len = 30 + Math.floor(hash(seed, x) * 90);
-    for (let y = 0; y < len; y++) px(g, Math.round(x + Math.sin(y * 0.06 + x) * 3), 14 + y, PAL.barkDark);
-    if (hash(x, 3) > 0.4) px(g, Math.round(x + Math.sin(len * 0.06 + x) * 3) - 1, 14 + len, hash(x, 4) > 0.5 ? VIOLET[0] : PAL.mossGlowDark, 3, 3);
-  }
-  for (let x = 0; x < w; x += 3) {
-    const fh = Math.floor(hash(x, seed + 4) * 16) + Math.round(Math.sin(x * 0.1) * 5) + 8;
-    px(g, x, h - fh, "#08161a", 3, fh);
-    if (hash(x, 9) > 0.93) px(g, x + 1, h - fh - 2, PAL.mossGlowDark, 1, 2);
-  }
-}
-
 export const forest: Theme = {
   id: "forest",
-  light: 0.3,
+  light: 0.46,
   safe: false,
   drawSolid,
   drawGirder,
   drawSpike,
   drawThorn,
-  drawBack,
   wild: ["bell", "coral", "lure", "bell", "coral", "mushroom", "fern"],
   critters: ["snail", "mouse"],
+  trace: "root",
   hangs: "vine",
   floats: "jelly",
   lamp: "bloom",

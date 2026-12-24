@@ -1,9 +1,13 @@
+import { drawJets, jetLights } from "@/game/structure";
+import { automataLights, drawAutomata } from "@/game/automataDraw";
+import { circuitLights, drawCircuits } from "@/game/circuits";
 import { allSwitched } from "@/game/devices";
 import { chaseLights, deviceLights, drawBeams, drawBelts, drawChase, drawDevices, drawSentinels } from "@/game/devicesDraw";
 import { drawCrumbles, drawCurtains, drawOrbs, drawSprings, drawWind, gadgetLights } from "@/game/gadgetsDraw";
 import { drawLife, lifeLights } from "@/game/life";
 import type { Light } from "@/game/lighting";
-import { drawEffects, drawFoes, drawProps, foeLights, propLights, type Frame } from "@/game/props";
+import { drawEffects, drawProps, propLights, type Frame } from "@/game/props";
+import { drawFoes, foeLights } from "@/game/foeDraw";
 import * as draw from "@/game/render";
 import { GOAL_TIME, type Stage } from "@/game/stage";
 import { drawTubes, tubeLights } from "@/game/tubesDraw";
@@ -16,9 +20,13 @@ const frameOf = (v: draw.View, stage: Stage): Frame => ({ g: v.g, camX: v.camX, 
 /** Todo lo que la oscuridad tapa. */
 export function drawScene(v: draw.View, stage: Stage) {
   const f = frameOf(v, stage);
+  if (stage.mid) v.g.drawImage(stage.mid, -v.camX, -v.camY);
+  drawJets(f, stage.jets);
   drawProps(f, stage.props);
   drawTubes(f, stage.tubes);
   draw.drawTerrain(v, stage);
+  drawCircuits(f, stage.circuits);
+  drawAutomata(f, stage.automata);
   drawBelts(f, stage.gadgets);
   drawDevices(f, stage.devices, stage.theme);
   draw.drawMovers(v, stage);
@@ -31,7 +39,7 @@ export function drawScene(v: draw.View, stage: Stage) {
   draw.drawPortal(v, stage);
   drawLife(v.g, stage.life, v.sprites, v.camX, v.camY, v.t, v.w, v.h);
   draw.drawFireflies(v, stage);
-  drawFoes(f, stage.foes, stage.theme.id === "city");
+  drawFoes(f, stage.foes, stage.theme.id);
   drawSentinels(f, stage.sentinels);
 }
 
@@ -63,7 +71,7 @@ export function sceneLights(stage: Stage, t: number, camX: number, camY: number,
   for (const s of stage.sparks) lights.push({ x: s.x, y: s.y, r: s.taken ? 20 : 14 + Math.sin(t * 5 + s.bob) * 3, a: s.taken ? 0.7 : 0.6, tint: "life" });
   for (const b of stage.beacons) lights.push({ x: b.x + 1, y: b.y - 1, r: 15 + Math.sin(t * 1.8 + b.x) * 1.5, a: 0.55, tint: "gold" });
   lights.push(...lifeLights(stage.life, t), ...gadgetLights(stage.gadgets, t), ...propLights(stage.props, stage.t, allSwitched(stage.devices)), ...foeLights(stage.foes, t));
-  lights.push(...tubeLights(stage.tubes, stage.t), ...deviceLights(stage.devices, stage.sentinels, stage.t), ...chaseLights(stage.chase, camY, h));
+  lights.push(...tubeLights(stage.tubes, stage.t), ...deviceLights(stage.devices, stage.sentinels, stage.t), ...chaseLights(stage.chase, camY, h), ...jetLights(stage.jets), ...automataLights(stage.automata), ...circuitLights(stage.circuits));
   lights.push(...draw.cableLights(stage, t, camX, camY, w, h));
   for (const c of stage.crystals) if (c.energy > 0) lights.push({ x: c.x + c.w / 2, y: c.y + 2, r: 24, a: Math.min(1, c.energy * 2) * 0.6, tint: "spark" });
   return lights;

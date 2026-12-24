@@ -276,7 +276,7 @@ export class LevelSim {
   }
 
   /** Suelo que no se mueve, no se cae y no se apaga. */
-  private firm(w: World): boolean {
+  isFirm(w: World): boolean {
     if (!w.p.grounded || w.p.rideId) return false;
     const ty = Math.floor((w.p.y + HERO_H + 1) / TILE);
     return !this.gadgets.crumbles.some((c) => c.ty === ty && Math.abs(c.tx * TILE + 4 - w.p.x - HERO_W / 2) < TILE);
@@ -285,10 +285,12 @@ export class LevelSim {
   private key(w: World): string {
     const p = w.p;
     let extra = "";
-    for (const l of this.devices.lasers) if (l.off > 0) extra += `|${Math.floor((((w.t / (l.on + l.off)) % 1) * 10))}`;
+    const close = (x: number, y: number, far: number) => Math.abs(x - p.x) < 170 + far && Math.abs(y - p.y) < 150 + far;
+    for (const l of this.devices.lasers) if (l.off > 0 && close(l.x, l.y, l.len)) extra += `|${Math.floor((((w.t / (l.on + l.off)) % 1) * 10))}`;
     w.switches.forEach((on) => (extra += on ? "s" : "-"));
     for (const s of w.sentinels) if (s.state) extra += `|${s.state}${(s.x / 12) | 0},${(s.t * 3) | 0}`;
-    for (const m of [...this.movers, ...this.foes]) extra += `|${Math.floor((((w.t % m.period) + m.period) % m.period) / (m.period / 10))}`;
+    for (const m of this.movers) if (close(m.ox, m.oy, m.amp + m.w)) extra += `|${Math.floor((((w.t % m.period) + m.period) % m.period) / (m.period / 10))}`;
+    for (const m of this.foes) if (close(m.x, m.y, m.amp)) extra += `|${Math.floor((((w.t % m.period) + m.period) % m.period) / (m.period / 10))}`;
     let near = 0;
     w.crumbles.forEach((c, i) => (near = (near * 31 + (c.state === 0 ? 0 : (i + 1) * c.state)) | 0));
     w.curtains.forEach((c, i) => (near = (near * 31 + (c > 0 ? i + 1 : 0)) | 0));
@@ -323,7 +325,7 @@ export class LevelSim {
           for (let n: Node | null = next; n; n = n.parent) {
             path.push({ x: n.w.p.x + 4, y: n.w.p.y + 7 });
             if (n.move) moves.push({ move: n.move, frames: n.frames ?? 0 });
-            if (n.parent && !this.firm(n.w)) continue;
+            if (n.parent && !this.isFirm(n.w)) continue;
             reach = Math.max(reach, last - n.g);
             last = n.g;
           }

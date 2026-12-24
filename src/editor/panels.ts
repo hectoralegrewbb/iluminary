@@ -1,3 +1,4 @@
+import { BACKDROPS, backdropId, type BackdropId } from "@/game/themes/backdrops";
 import { CHUNKS } from "@/game/chunks";
 import { PALETTE } from "@/editor/catalog";
 import { button, byId, checkbox, el, field, selectInput, slider, textInput } from "@/editor/dom";
@@ -129,6 +130,7 @@ export function buildProps(store: Store, act: Actions) {
       field("Aprendés (opcional)", textInput(d.fresh ?? "", 40, (v) => set("fresh", v || undefined))),
       slotField(d),
       field("Aspecto del lugar", selectInput([["ruins", "Escombros"], ["city", "Ciudad aérea"], ["forest", "Bosque"]], d.theme, (v) => set("theme", v as ThemeId))),
+      field("Fondo", selectInput(Object.entries(BACKDROPS).map(([id, b]) => [id, b.label]), backdropId(d), (v) => set("backdrop", v as BackdropId))),
       field("Música y ambiente", selectInput(SOUNDS.map((c, i) => [String(i + 1), c]), String(d.chapter), (v) => set("chapter", Number(v)))),
       checkbox("El robot tiene el estallido", d.dash, (v) => set("dash", v)),
       checkbox("Entra el sol desde arriba", d.dawn, (v) => set("dawn", v)),

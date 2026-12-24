@@ -1,3 +1,4 @@
+import { isBackdrop, type BackdropId } from "@/game/themes/backdrops";
 import { ELEMENTS, defaultsOf, isKind, isRole, readProps, specOf, type ThingKind, type ThingProps } from "@/game/elements";
 import type { Feet, Idea, LevelDef, TRect, ThemeId } from "@/game/levelTypes";
 import { EMPTY, TILES, isTile } from "@/game/tiles";
@@ -24,6 +25,7 @@ export type LevelDoc = {
   idea?: Idea;
   mood: LevelDef["mood"];
   theme: ThemeId;
+  backdrop?: BackdropId;
   /** Capítulo del que toma la música. */
   chapter: number;
   dawn: boolean;
@@ -41,7 +43,7 @@ export type LevelDoc = {
   things: Thing[];
 };
 
-export const LIMITS = { minW: 20, maxW: 400, minH: 14, maxH: 260, things: 2000, chase: 90, sounds: 10 };
+export const LIMITS = { minW: 20, maxW: 600, minH: 14, maxH: 260, things: 2000, chase: 90, sounds: 10 };
 
 const TURN = Math.PI * 2;
 
@@ -85,6 +87,7 @@ export function placeThings(def: LevelDef, things: Thing[]) {
   def.plants ??= [];
   def.props ??= [];
   def.devices ??= [];
+  def.autos ??= [];
   def.springs ??= [];
   def.orbs ??= [];
   for (const raw of things) {
@@ -93,6 +96,7 @@ export function placeThings(def: LevelDef, things: Thing[]) {
     if (isRole(kind, "foe")) def.foes.push({ ...t, kind });
     else if (isRole(kind, "plant")) def.plants.push({ ...t, kind });
     else if (isRole(kind, "decor") || isRole(kind, "effect")) def.props.push({ ...t, kind });
+    else if (isRole(kind, "bot")) def.autos.push({ ...t, kind });
     else if (isRole(kind, "device")) def.devices.push({ ...t, kind });
     else if (kind === "spring") def.springs.push({ x: t.x, y: t.y });
     else if (kind === "orb") def.orbs.push({ x: t.x, y: t.y });
@@ -117,6 +121,7 @@ export function docToDef(doc: LevelDoc): LevelDef {
     dawn: doc.dawn,
     mood: doc.mood,
     theme: doc.theme,
+    backdrop: doc.backdrop,
     chapter: doc.chapter,
     chase: doc.chase || undefined,
     w: map[0].length,
@@ -154,7 +159,7 @@ export function defToDoc(def: LevelDef, dash: boolean): LevelDoc {
     ...at("spring", def.springs),
     ...at("orb", def.orbs),
     ...def.movers.map((m) => ({ kind: "mover" as const, x: m.x, y: m.y, w: m.w, axis: m.axis, amp: m.amp, period: m.period, phase: ((((m.phase ?? 0) / TURN) % 1) + 1) % 1 })),
-    ...[...(def.devices ?? []), ...(def.foes ?? []), ...(def.plants ?? []), ...(def.props ?? [])].map((t) => ({ ...t })),
+    ...[...(def.devices ?? []), ...(def.foes ?? []), ...(def.plants ?? []), ...(def.autos ?? []), ...(def.props ?? [])].map((t) => ({ ...t })),
   ];
   return {
     version: 2,
@@ -165,6 +170,7 @@ export function defToDoc(def: LevelDef, dash: boolean): LevelDoc {
     idea: def.idea,
     mood: def.mood,
     theme: def.theme ?? "ruins",
+    backdrop: def.backdrop,
     chapter: Math.min(LIMITS.sounds, def.sound ?? def.chapter ?? 1),
     dawn: !!def.dawn,
     chase: def.chase ?? 0,
@@ -238,6 +244,7 @@ export function parseDoc(raw: unknown): LevelDoc {
     idea: typeof r.idea === "string" && isOneOf(IDEAS, r.idea) ? r.idea : undefined,
     mood: typeof r.mood === "string" && isOneOf(MOODS, r.mood) ? r.mood : "ember",
     theme: typeof r.theme === "string" && isOneOf(THEMES, r.theme) ? r.theme : "ruins",
+    backdrop: isBackdrop(r.backdrop) ? r.backdrop : undefined,
     chapter: int(r.chapter, 1, LIMITS.sounds) ?? 1,
     dawn: r.dawn === true,
     chase: int(r.chase, 0, LIMITS.chase) ?? 0,

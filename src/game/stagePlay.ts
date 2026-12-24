@@ -1,3 +1,5 @@
+import { stepAutomata, wakeAt } from "@/game/automata";
+import { stepCircuits } from "@/game/circuits";
 import type { Sfx } from "@/game/audio";
 import { stepChase } from "@/game/chase";
 import { stepDevices } from "@/game/devices";
@@ -16,6 +18,11 @@ export function playStage(stage: Stage, p: Player, dt: number, lit: (x: number, 
   const x = p.x + HERO_W / 2;
   const y = p.y + HERO_H / 2;
   let found = 0;
+  stage.hero.x = x;
+  stage.hero.y = y;
+
+  stepAutomata(stage.automata, stage.hero, dt);
+  if (stage.circuits) stepCircuits(stage.circuits, p, stage.t, dt, (cx, cy) => wakeAt(stage.automata, cx, cy));
 
   for (const e of stepDevices(stage.devices, stage.grid, p, dt)) {
     if (e.type === "switch") {

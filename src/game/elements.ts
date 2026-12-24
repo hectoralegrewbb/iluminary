@@ -7,7 +7,7 @@
  * comprueba que se pueda poner, guardar, abrir y jugar.
  */
 
-export type Role = "core" | "device" | "foe" | "plant" | "decor" | "effect";
+export type Role = "core" | "device" | "foe" | "plant" | "bot" | "decor" | "effect";
 export type Tint = "ember" | "spark" | "gold" | "rose" | "life";
 export type Dir = "up" | "down" | "left" | "right";
 export type TubeMode = "lit" | "wake" | "dark" | "breaks" | "broken";
@@ -69,6 +69,7 @@ export const GROUPS = {
   enemigos: "Enemigos",
   capsulas: "Cápsulas",
   vida: "Vida",
+  artificial: "Vida artificial",
   escombros: "Decoración: escombros",
   ciudad: "Decoración: ciudad aérea",
   bosque: "Decoración: bosque",
@@ -125,6 +126,13 @@ export const ELEMENTS = {
   // Enemigos
   drone: el("foe", "enemigos", "Dron", "Vuela de un lado al otro, o de arriba abajo. Tocarlo te apaga.", { anchor: "float", size: [1.6, 1], fields: [axis, reach(4), cycle(4), phase] }),
   guard: el("foe", "enemigos", "Guardia", "Recorre su piso y da la vuelta en los bordes.", { size: [1.4, 1.5], fields: [reach(6, 30), cycle(6), phase] }),
+  crawler: el("foe", "enemigos", "Trepador", "Da la vuelta entera al bloque que toca: piso, paredes y techo.", { size: [1.2, 1.1], fields: [range("period", "Una vuelta", [2, 30, 0.1], 8, "segundos"), phase, flip] }),
+  press: el("foe", "enemigos", "Prensa", "Tiembla, cae de golpe y sube despacio. La casilla es donde descansa, arriba.", {
+    anchor: "area",
+    size: [3, 1.5],
+    fields: [range("w", "Ancho", [2, 8, 1], 3), range("amp", "Hasta dónde baja", [2, 20, 1], 8), range("period", "Un ciclo", [1.2, 8, 0.1], 2.6, "segundos"), phase],
+  }),
+  debris: el("foe", "enemigos", "Desprendimiento", "Cada tanto se suelta un pedazo. Antes cae polvo.", { anchor: "float", size: [1.2, 1.2], fields: [range("amp", "Cuánto cae", [4, 30, 1], 16), range("period", "Un ciclo", [1, 8, 0.1], 2.4, "segundos"), phase] }),
   sentinel: el("foe", "enemigos", "Dormido", "Duerme en la oscuridad y no lastima. La luz de un salto o un estallido lo despierta y te corre unos segundos.", { size: [1.6, 1.6], fields: [reach(8, 30)] }),
 
   // Cápsulas
@@ -153,6 +161,16 @@ export const ELEMENTS = {
   coral: plant("Coral", "Planta del bosque que brilla en las puntas.", { size: [1.2, 1.2] }),
   lure: plant("Señuelo", "Tallo del bosque con una gota de luz.", { size: [1, 2] }),
   jelly: plant("Medusa", "Flota en el aire del bosque.", { anchor: "float", size: [1.2, 1.5] }),
+
+  // Vida artificial
+  fiber: el("bot", "artificial", "Fibra óptica", "Pasto de la ciudad: se abre y se enciende al paso del robot."),
+  port: el("bot", "artificial", "Conector", "Suelta chispas cuando le llega un pulso del piso."),
+  gauge: el("bot", "artificial", "Reloj", "La aguja corre cuando hay alguien cerca.", { size: [1.2, 1.7] }),
+  sweeper: el("bot", "artificial", "Barredor", "Limpia su piso. Si te acercás, frena y te mira; si lo apurás, se corre.", { size: [1.2, 1.2] }),
+  mender: el("bot", "artificial", "Reparador", "Baja del techo a soldar y se esconde si te ve.", { anchor: "hang", size: [1, 2], fields: [range("len", "Cable", [1, 10, 1], 4)] }),
+  lens: el("bot", "artificial", "Cámara", "Cuelga del techo y te sigue con la mirada.", { anchor: "hang", size: [1.2, 1.4] }),
+  courier: el("bot", "artificial", "Mensajero", "Lleva una cápsula chiquita de un lado a otro.", { anchor: "float", size: [1.2, 2] }),
+  phantom: el("bot", "artificial", "Recuerdo", "Holograma de algo que ya no está.", { size: [3, 3.5], fields: [{ type: "select", key: "variant", label: "Qué muestra", options: [["0", "Un árbol"], ["1", "Peces"], ["2", "Un pájaro"], ["3", "Una flor"], ["4", "Mariposas"]], base: "0" }] }),
 
   // Decoración: escombros
   car: el("decor", "escombros", "Auto", looks, { size: [3.75, 1.75], fields: [flip] }),

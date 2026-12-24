@@ -1,4 +1,5 @@
 import type { KindOf, Role, ThingProps } from "@/game/elements";
+import type { BackdropId } from "@/game/themes/backdrops";
 
 /**
  * Niveles en unidades de tile (8 px). Cada rect es { x, y, w, h } en tiles.
@@ -28,6 +29,7 @@ export type FoeDef = Placed<"foe">;
 export type PlantDef = Placed<"plant">;
 export type PropDef = Placed<"decor" | "effect">;
 export type DeviceDef = Placed<"device">;
+export type AutoDef = Placed<"bot">;
 
 /** Aspecto del lugar: escombros, ciudad aérea o bosque. */
 export type ThemeId = "ruins" | "city" | "forest";
@@ -80,9 +82,13 @@ export type LevelDef = {
   /** Sin la vida que crece sola: solo la de `plants`. */
   bare?: boolean;
   props?: PropDef[];
+  /** Vida artificial puesta a mano. */
+  autos?: AutoDef[];
   /** Capítulo del que toma la música, si no es el suyo. */
   sound?: number;
   theme?: ThemeId;
+  /** Fondo. Si falta, el de siempre para ese aspecto. */
+  backdrop?: BackdropId;
   /** Derrumbe que avanza desde la izquierda, en píxeles por segundo. */
   chase?: number;
 };

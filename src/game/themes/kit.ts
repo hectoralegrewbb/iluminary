@@ -15,10 +15,13 @@ export type Theme = {
   drawGirder: (g: G, tx: number, ty: number, grid: Grid) => void;
   drawSpike: (g: G, tx: number, ty: number) => void;
   drawThorn: (g: G, tx: number, ty: number) => void;
-  drawBack: (g: G, w: number, h: number, seed: number, layer: "far" | "near") => void;
   /** Lo que crece solo. Vacío: no crece nada. */
   wild: KindOf<"plant">[];
   critters: KindOf<"plant">[];
+  /** Vida artificial que aparece sola. */
+  machines?: { floor: KindOf<"bot">[]; walker: KindOf<"bot">; hang: KindOf<"bot">[]; air: KindOf<"bot"> };
+  /** Lo que corre por adentro del piso. */
+  trace: "circuit" | "root" | null;
   hangs: KindOf<"plant"> | null;
   floats: KindOf<"plant"> | null;
   /** Forma del punto de control. */

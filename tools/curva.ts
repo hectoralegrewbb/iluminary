@@ -1,76 +1,110 @@
 import { LEVELS } from "@/game/levels";
-import { T_ONEWAY, T_SOLID, TILE, cellAt, type LevelDef } from "@/game/levelTypes";
-import { goalTarget, grade, lampTarget } from "@/sim/dificultad";
-import { HERO_H } from "@/game/player";
-import { LevelSim, type Solution } from "@/sim/simulador";
-import { legRate, type Leg, type Stand, type Via } from "./torpe";
+import { goalTarget, lampTarget } from "@/sim/dificultad";
+import { LevelSim, type Solution, type World } from "@/sim/simulador";
 
 /**
- * Curva de dificultad: toma el recorrido del validador, lo parte en saltos de piso a piso y mide
- * cuántas veces le sale cada uno al jugador torpe. Los saltos sobre chapas o cristales no se miden.
+ * Curva de dificultad. Toma el recorrido más cómodo que encuentra el validador, lo parte cada vez que
+ * el robot pisa suelo firme y repite cada parte con errores de persona: aprieta un poco antes o
+ * después y mantiene de más o de menos. Lo que sale pocas veces es lo que cuesta. A diferencia del
+ * validador, que solo dice si se puede, esto sirve para comparar un nivel con otro.
  */
 
-function standAt(sim: LevelSim, x: number, feet: number): Stand | null {
-  const row = Math.round(feet / TILE);
-  const floor = (c: number) => {
-    const v = cellAt(sim.grid, c, row);
-    return (v === T_SOLID || v === T_ONEWAY) && cellAt(sim.grid, c, row - 1) !== T_SOLID;
-  };
-  let x0 = [0, 1, -1].map((d) => Math.floor(x / TILE) + d).find(floor);
-  if (x0 === undefined) return null;
-  let x1 = x0;
-  while (floor(x0 - 1)) x0--;
-  while (floor(x1 + 1)) x1++;
-  return { x0, x1, row };
-}
-
+const TRIES = 60;
+/** Error de tiempo de cada botón, en cuadros. */
+const SLIP = 3.2;
 const NOWHERE = { x: -999, y: -999, r: 1 };
 
-/** Repite la solución cuadro por cuadro y corta cada vez que el robot apoya en otro piso. */
-function legs(def: LevelDef, sim: LevelSim, route: Solution, from: { x: number; y: number }): Leg[] {
-  const out: Leg[] = [];
-  let stand = standAt(sim, from.x * TILE + 4, from.y * TILE);
-  let via: Via[] = [];
-  let ride = false;
-  const marks = [...(def.orbs ?? []), ...(def.springs ?? [])];
-  let w = sim.start(from.x, from.y, 0);
-  for (const { move, frames } of route.moves) {
-    for (let f = 0; f < frames; f++) {
-      const r = sim.play(w, f ? { ...move, press: false, dash: false } : move, 1, 0, NOWHERE);
-      if (!r) return out;
-      w = r.w;
-      const { p } = w;
-      for (const m of marks) if (Math.hypot(p.x + 4 - m.x * TILE - 4, p.y + 6 - m.y * TILE - 4) < 13 && !via.some((v) => v.x === m.x && v.row === m.y)) via.push({ x: m.x, row: m.y });
-      if (p.rideId) ride = true;
-      if (!p.grounded || p.rideId) continue;
-      const s = standAt(sim, p.x + 4, p.y + HERO_H);
-      if (!s) continue;
-      if (stand && !ride && (s.row !== stand.row || s.x0 !== stand.x0)) out.push({ from: stand, via, to: s });
-      stand = s;
-      via = [];
-      ride = false;
+let seed = 1;
+const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const slip = () => Math.round((rnd() + rnd() + rnd() - 1.5) * SLIP * 1.4);
+
+type Part = { from: World; moves: Solution["moves"]; to: World };
+
+function parts(sim: LevelSim, start: World, route: Solution): Part[] {
+  const out: Part[] = [];
+  let w = start;
+  let from = start;
+  let list: Solution["moves"] = [];
+  let air = 0;
+  for (const m of route.moves) {
+    const r = sim.play(w, m.move, m.frames, 0, NOWHERE);
+    if (!r) break;
+    w = r.w;
+    list.push(m);
+    if (!sim.isFirm(w)) air++;
+    else if (air > 0) {
+      out.push({ from, moves: list, to: w });
+      from = w;
+      list = [];
+      air = 0;
     }
   }
+  if (air > 0 && list.length) out.push({ from, moves: list, to: w });
   return out;
+}
+
+/** ¿Llegó vivo cerca de donde tenía que llegar? */
+function attempt(sim: LevelSim, part: Part): boolean {
+  let w = part.from;
+  for (const m of part.moves) {
+    const n = Math.max(1, m.frames + slip());
+    const r = sim.play(w, m.move, n, 0, NOWHERE);
+    if (!r) return false;
+    w = r.w;
+  }
+  // el que cayó un poco lejos todavía puede corregir: se le da un momento para apoyar
+  for (let i = 0; i < 24 && !w.p.grounded; i++) {
+    const dx = part.to.p.x - w.p.x;
+    const r = sim.play(w, { moveX: dx > 6 ? 1 : dx < -6 ? -1 : 0, up: false, down: false, jump: false, press: false, dash: false }, 2, 0, NOWHERE);
+    if (!r) return false;
+    w = r.w;
+  }
+  return Math.hypot(w.p.x - part.to.p.x, w.p.y - part.to.p.y) < 40;
+}
+
+const EASY = [{ hold: 15, grow: 4, maxNodes: 30000 }, { hold: 12, grow: 3, maxNodes: 40000 }, { hold: 9, grow: 2, maxNodes: 50000 }, { hold: 6, grow: 1, maxNodes: 90000 }];
+
+/** Intentos que hacen falta en promedio para pasar cada tramo entre faroles. */
+export function levelCost(i: number): { tries: number[]; hard: number; moves: number } {
+  const def = LEVELS[i];
+  const sim = new LevelSim(def);
+  const stops = [def.spawn, ...def.checkpoints];
+  const tries: number[] = [];
+  let hard = 0;
+  let moves = 0;
+  stops.forEach((s, k) => {
+    const to = k + 1 < stops.length ? lampTarget(stops[k + 1]) : goalTarget(def);
+    // el recorrido menos arriesgado entre varios: una persona elige el que mejor le sale
+    let best = Infinity;
+    let worst = 0;
+    let presses = 0;
+    for (const opt of EASY) for (const t0 of [0, 1.3]) {
+      const route = sim.solve(s, to, { ...opt, t0 });
+      if (!route) continue;
+      const rates = parts(sim, sim.start(s.x, s.y, t0), route).map((p) => {
+        let win = 0;
+        for (let n = 0; n < TRIES; n++) if (attempt(sim, p)) win++;
+        return Math.max(0.5, win) / TRIES;
+      });
+      const all = rates.reduce((a, r) => a * r, 1);
+      if (1 / all < best) {
+        best = 1 / all;
+        worst = Math.min(...rates, 1);
+        presses = route.presses;
+      }
+    }
+    tries.push(best);
+    hard = Math.max(hard, 1 - worst);
+    moves += presses;
+  });
+  return { tries, hard, moves };
 }
 
 export function showCurve(from: number, to: number) {
   for (let i = from - 1; i < to; i++) {
-    const def = LEVELS[i];
-    const sim = new LevelSim(def);
-    const stops = [def.spawn, ...def.checkpoints];
-    const rates: number[] = [];
-    const hard: string[] = [];
-    stops.forEach((s, k) => {
-      const r = grade(sim, s, k + 1 < stops.length ? lampTarget(stops[k + 1]) : goalTarget(def), true);
-      if (r) for (const l of legs(def, sim, r.s, s)) {
-        const rate = legRate(def, l, 0, 0, 120);
-        rates.push(rate);
-        if (rate < 0.05) hard.push(`     col ${l.from.x0}-${l.from.x1} fila ${l.from.row} → ${(l.via ?? []).map((v) => `(${v.x},${v.row}) → `).join("")}col ${l.to.x0}-${l.to.x1} fila ${l.to.row}`);
-      }
-    });
-    const all = rates.reduce((n, r) => n + Math.log2(1 / Math.max(r, 0.01)), 0);
-    console.log(`${String(i + 1).padStart(2)} ${def.name.padEnd(17)} cuesta ${all.toFixed(0).padStart(3)}  ${rates.map((r) => Math.round(r * 100)).join(" ")}`);
-    hard.forEach((h) => console.log(h));
+    seed = 7;
+    const c = levelCost(i);
+    const mean = c.tries.reduce((n, t) => n + Math.log2(t), 0) / c.tries.length;
+    console.log(`${String(i + 1).padStart(2)} ${LEVELS[i].name.padEnd(17)} por tramo ${mean.toFixed(1).padStart(4)}  peor salto falla ${String(Math.round(c.hard * 100)).padStart(3)}%  botones ${String(c.moves).padStart(3)}  intentos ${c.tries.map((t) => (t === Infinity ? "?" : t > 999 ? "999+" : t.toFixed(1))).join(" · ")}`);
   }
 }

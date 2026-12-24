@@ -1,3 +1,4 @@
+import { bakeMid } from "@/game/structure";
 import { docToDef, type LevelDoc } from "@/game/levelDoc";
 import { TILE, staticGrid, type LevelDef } from "@/game/levelTypes";
 import { bakeStage, createStage, type Stage, type StageArt } from "@/game/stage";
@@ -8,7 +9,7 @@ import { themeOf } from "@/game/themes";
 
 type Baked = { key: string; map: string[]; art: StageArt };
 
-const artKey = (d: LevelDoc) => `${d.map[0].length}x${d.map.length}/${d.seed}/${d.theme}`;
+const artKey = (d: LevelDoc) => `${d.map[0].length}x${d.map.length}/${d.seed}/${d.theme}/${d.backdrop}`;
 
 function changedCells(a: string[], b: string[]) {
   let x0 = Infinity, y0 = Infinity, x1 = -1, y1 = -1;
@@ -51,7 +52,10 @@ export function createPreview() {
       if (!baked || baked.key !== key) baked = { key, map: doc.map, art: bakeStage(def) };
       else {
         const diff = changedCells(baked.map, doc.map);
-        if (diff) repaint(baked.art, def, diff);
+        if (diff) {
+          repaint(baked.art, def, diff);
+          Object.assign(baked.art, bakeMid(def, staticGrid(def)));
+        }
         baked.map = doc.map;
       }
       const t = stage?.t ?? 0;

@@ -3,11 +3,9 @@ import { FOREST } from "@/game/decor/forest";
 import { dot, flickers, rand, sway, type Draw, type Frame, type Prop } from "@/game/decor/kit";
 import { RUINS, trafficLight } from "@/game/decor/ruins";
 import { isRole, specOf, type KindOf } from "@/game/elements";
-import type { Foe } from "@/game/foes";
 import { T_ONEWAY, T_SOLID, TILE, cellAt, type Grid, type PropDef } from "@/game/levelTypes";
 import type { Light } from "@/game/lighting";
 import { NEON, PAL } from "@/game/palette";
-import { propSprites } from "@/game/propSprites";
 
 export type { Frame, Prop } from "@/game/decor/kit";
 
@@ -219,20 +217,3 @@ export function propLights(props: Prop[], t: number, powered: boolean): Light[] 
 }
 
 /** En la ciudad las máquinas son lisas y blancas; en otro lado, las viejas y oxidadas. */
-export function drawFoes(f: Frame, foes: Foe[], sleek: boolean) {
-  const art = propSprites();
-  for (const e of foes) {
-    const x = Math.round(e.x - f.camX);
-    const y = Math.round(e.y - f.camY);
-    if (x < -20 || y < -20 || x > f.w + 20 || y > f.h + 20) continue;
-    const flap = Math.floor(f.t * (e.kind === "drone" ? 20 : 8)) % 2;
-    const s = e.kind === "drone" ? (sleek ? (flap ? art.eyeA : art.eyeB) : flap ? art.droneA : art.droneB) : sleek ? (flap ? art.monoA : art.monoB) : flap ? art.guardA : art.guardB;
-    f.g.drawImage(e.dir === 1 ? s.right : s.left, x - Math.floor(s.w / 2), e.kind === "drone" ? y - 4 : y - s.h);
-  }
-}
-
-/** Ojo rojo: se ve venir aunque el robot no lo alumbre. */
-export function foeLights(foes: Foe[], t: number): Light[] {
-  return foes.map((e) => ({ x: e.x + (e.kind === "guard" ? e.dir * 3 : 0), y: e.kind === "guard" ? e.y - 6 : e.y, r: 19 + Math.sin(t * 6 + e.ox) * 1.5, a: 0.6, tint: "rose" as const }));
-}
-

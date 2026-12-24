@@ -3,8 +3,7 @@ import { FOREST } from "@/game/decor/forest";
 import { dot, rand, type Frame, type Prop } from "@/game/decor/kit";
 import { NEON, PAL } from "@/game/palette";
 import type { SpriteBank } from "@/game/sprites";
-import { city } from "@/game/themes/city";
-import { forest } from "@/game/themes/forest";
+import { BACKDROPS } from "@/game/themes/backdrops";
 import { bands } from "@/game/themes/kit";
 
 /** Escenas de paso entre etapas. Sin una palabra: lo que se ve alcanza. */
@@ -51,7 +50,7 @@ function drawCity(g: G, w: number, h: number, t: number, sprites: SpriteBank) {
     bands(c, w + 60, tall, [PAL.hullVoid, "#0b1030", "#1b1746", "#3a2160", "#20122e", PAL.void]);
     c.save();
     // las torres del tema, solo en la mitad de arriba
-    c.drawImage(baked("cityFar", w + 60, h, (k) => city.drawBack(k, w + 60, h, 4242, "far")), 0, 0);
+    c.drawImage(baked("cityFar", w + 60, h, (k) => BACKDROPS.skyline.paint(k, w + 60, h, 4242, "far")), 0, 0);
     c.restore();
     // un banco de nubes separa la ciudad de lo que quedó abajo
     for (let x = 0; x < w + 60; x++) {
@@ -116,7 +115,7 @@ function drawForest(g: G, w: number, h: number, t: number, sprites: SpriteBank) 
     return;
   }
   const k = t - 4.2;
-  g.drawImage(baked("forest", w, h, (c) => forest.drawBack(c, w, h, 777, "far")), 0, 0);
+  g.drawImage(baked("forest", w, h, (c) => BACKDROPS.woods.paint(c, w, h, 777, "far")), 0, 0);
   const ground = h - 30;
   dot(g, 0, ground, PAL.barkDark, w, 30);
   for (let x = 0; x < w; x++) {

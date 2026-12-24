@@ -1,3 +1,6 @@
+import { bakeMid, type Jet } from "@/game/structure";
+import { createAutomata, type Auto } from "@/game/automata";
+import { createCircuits, type Circuits } from "@/game/circuits";
 import { findBeacons } from "@/game/beacons";
 import { intensityAt, type Light } from "@/game/lighting";
 import { createGadgets, type Gadgets } from "@/game/gadgets";
@@ -42,6 +45,8 @@ export type Stage = {
   sentinels: Sentinel[];
   devices: Devices;
   tubes: Tube[];
+  automata: Auto[];
+  circuits: Circuits | null;
   chase: Chase | null;
   theme: Theme;
   /** Cuánta vida hay para descubrir. */
@@ -50,15 +55,17 @@ export type Stage = {
   goal: { x: number; y: number };
   charge: number;
   t: number;
+  /** Dónde está el robot: las máquinas y las pantallas lo miran. */
+  hero: { x: number; y: number };
 } & StageArt;
 
 /** Lo que se hornea una vez por nivel. */
-export type StageArt = { tiles: HTMLCanvasElement; bgFar: HTMLCanvasElement; bgNear: HTMLCanvasElement };
+export type StageArt = { tiles: HTMLCanvasElement; bgFar: HTMLCanvasElement; bgNear: HTMLCanvasElement; mid: HTMLCanvasElement | null; jets: Jet[] };
 
 export function bakeStage(def: LevelDef): StageArt {
   const pxW = def.w * TILE;
   const pxH = def.h * TILE;
-  return { tiles: bakeTiles(def, staticGrid(def)), bgFar: bakeBackground(def, pxW, pxH, 0.35, "far"), bgNear: bakeBackground(def, pxW, pxH, 0.65, "near") };
+  return { tiles: bakeTiles(def, staticGrid(def)), bgFar: bakeBackground(def, pxW, pxH, 0.35, "far"), bgNear: bakeBackground(def, pxW, pxH, 0.65, "near"), ...bakeMid(def, staticGrid(def)) };
 }
 
 export const GOAL_TIME = 0.5;
@@ -124,12 +131,15 @@ export function createStage(def: LevelDef, index: number, takenMask: number, art
     sentinels: createSentinels(def.foes, still),
     devices,
     tubes,
+    automata: createAutomata(def, still),
+    circuits: createCircuits(still, themeOf(def).trace),
     chase: startChase(def.chase, def.spawn.x * TILE),
     theme: themeOf(def),
     props: createProps(def.props, still),
     charge: 0,
     ...art,
     t: 0,
+    hero: { x: def.spawn.x * TILE + TILE / 2, y: def.spawn.y * TILE - 7 },
   };
 }
 

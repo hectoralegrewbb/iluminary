@@ -1,3 +1,5 @@
+import { allSwitched } from "@/game/devices";
+import { backdropOf } from "@/game/themes/backdrops";
 import type { Fx } from "@/game/fx";
 import { HERO_H, HERO_W, type Player } from "@/game/player";
 import { PAL } from "@/game/palette";
@@ -42,6 +44,12 @@ export function drawBackground(v: View, stage: Stage) {
       g.drawImage(img, i, y);
     }
   }
+  const live = backdropOf(stage.def).live;
+  if (!live) return;
+  const f = 0.35;
+  const tall = stage.bgFar.height;
+  const top = Math.round(v.h - tall + (stage.pxH - v.h - v.camY) * f);
+  live({ g, far: Math.round(v.camX * f), near: Math.round(v.camX * 0.65), top, tall, w: v.w, h: v.h, t: stage.t, hero: { x: stage.hero.x - v.camX, y: stage.hero.y - v.camY }, powered: allSwitched(stage.devices) });
 }
 
 export function drawTerrain(v: View, stage: Stage) {

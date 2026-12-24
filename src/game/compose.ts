@@ -35,6 +35,7 @@ export type LevelSpec = {
   /** El sol se filtra desde arriba. */
   dawn?: boolean;
   theme?: ThemeId;
+  backdrop?: LevelDef["backdrop"];
   /** Música, si no es la del capítulo. */
   sound?: number;
   /** Velocidad del derrumbe que persigue. */
@@ -226,6 +227,7 @@ export function composeLevel(id: number, spec: LevelSpec, chunks: Record<string,
       ...runs(map, "(").map((r) => ({ ...r, dir: "left" as const })),
     ],
     theme: spec.theme,
+    backdrop: spec.backdrop,
     sound: spec.sound,
     chase: spec.chase,
   };

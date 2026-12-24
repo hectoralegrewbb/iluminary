@@ -121,7 +121,7 @@ function drawTangle(g: CanvasRenderingContext2D, tx: number, ty: number) {
 }
 
 /** Edificios caídos al fondo y, en la capa cercana, cables colgando y el techo de escombros. */
-function drawBack(g: CanvasRenderingContext2D, w: number, h: number, seed: number, layer: "far" | "near") {
+export function drawRuinsBack(g: CanvasRenderingContext2D, w: number, h: number, seed: number, layer: "far" | "near") {
   if (layer === "far") {
     for (let x = -10; x < w; x += 34 + Math.floor(hash(x, seed) * 40)) {
       const bw = 22 + Math.floor(hash(x + 3, seed) * 26);
@@ -168,9 +168,9 @@ export const ruins: Theme = {
   drawGirder,
   drawSpike: drawCable,
   drawThorn: drawTangle,
-  drawBack,
   wild: ["grass", "grass", "sprout", "flower", "flower", "mushroom", "fern"],
   critters: ["mouse", "snail"],
+  trace: null,
   hangs: "vine",
   floats: "moth",
   lamp: "lamp",
