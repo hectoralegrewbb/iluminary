@@ -1,4 +1,4 @@
-import { T_ONEWAY, T_SOLID, T_SPIKE, T_THORN, TILE, cellAt, type Grid, type LevelDef } from "@/game/levels";
+import { T_ONEWAY, T_SOLID, T_SPIKE, T_THORN, TILE, cellAt, type Grid, type LevelDef } from "@/game/levelTypes";
 import { PAL } from "@/game/palette";
 
 /** Hornea la ciudad destruida (terreno y fondos) en canvases, una sola vez por nivel. */
@@ -136,17 +136,21 @@ export function bakeTiles(def: LevelDef, grid: Grid): HTMLCanvasElement {
   const c = document.createElement("canvas");
   c.width = def.w * TILE;
   c.height = def.h * TILE;
-  const g = c.getContext("2d")!;
-  for (let ty = 0; ty < grid.h; ty++) for (let tx = 0; tx < grid.w; tx++) if (isSolid(grid, tx, ty)) drawSolid(g, grid, tx, ty);
-  for (let ty = 0; ty < grid.h; ty++) {
-    for (let tx = 0; tx < grid.w; tx++) {
+  drawTiles(c.getContext("2d")!, grid, 0, 0, grid.w, grid.h);
+  return c;
+}
+
+/** Dibuja las casillas de una zona. El editor la usa para rehacer solo lo que cambió. */
+export function drawTiles(g: CanvasRenderingContext2D, grid: Grid, x0: number, y0: number, x1: number, y1: number) {
+  for (let ty = y0; ty < y1; ty++) for (let tx = x0; tx < x1; tx++) if (isSolid(grid, tx, ty)) drawSolid(g, grid, tx, ty);
+  for (let ty = y0; ty < y1; ty++) {
+    for (let tx = x0; tx < x1; tx++) {
       const cell = cellAt(grid, tx, ty);
       if (cell === T_ONEWAY) drawGirder(g, tx, ty, grid);
       else if (cell === T_SPIKE) drawCable(g, tx, ty);
       else if (cell === T_THORN) drawTangle(g, tx, ty);
     }
   }
-  return c;
 }
 
 /** Edificios caídos al fondo y, en la capa cercana, cables colgando y el techo de escombros. */

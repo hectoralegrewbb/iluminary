@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0d0b17" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <title>Iluminary: editor de niveles</title>
+    <link rel="stylesheet" href="./src/editor/editor.css" />
+  </head>
+  <body>
+    <header id="bar" class="bar"></header>
+    <main class="work">
+      <aside id="palette" class="side palette" aria-label="Elementos"></aside>
+      <section class="stage">
+        <canvas id="map" tabindex="0" aria-label="Nivel"></canvas>
+        <div id="report" class="report" hidden></div>
+      </section>
+      <aside id="props" class="side props" aria-label="Propiedades"></aside>
+    </main>
+    <footer class="status"><span id="message" role="status"></span><span id="where"></span></footer>
+    <dialog id="dialog" class="dialog"></dialog>
+    <div id="trial" class="trial" hidden></div>
+    <script type="module" src="./src/editor/main.ts"></script>
+  </body>
+</html>

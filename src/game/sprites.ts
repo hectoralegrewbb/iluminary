@@ -1,10 +1,9 @@
 import { PAL } from "@/game/palette";
+import { bake, type ColorMap, type Sprite } from "@/game/pixelArt";
 
 /** Sprites dibujados a mano como matrices de caracteres. Cada letra es un color de PAL. */
 
-type ColorMap = Record<string, string>;
-
-export type Sprite = { right: HTMLCanvasElement; left: HTMLCanvasElement; w: number; h: number };
+export type { Sprite } from "@/game/pixelArt";
 
 const ROBOT_COLORS: ColorMap = {
   k: PAL.void,
@@ -40,31 +39,6 @@ const LEGS = {
   jump: [".ksssssk..", ".kdk.kdk..", "..kk.kk...", ".........."],
   fall: [".ksssssk..", "kd.....dk.", "kd.....dk.", "k.......k."],
 };
-
-function bake(rows: string[], colors: ColorMap): Sprite {
-  const h = rows.length;
-  const w = Math.max(...rows.map((r) => r.length));
-  const right = document.createElement("canvas");
-  right.width = w;
-  right.height = h;
-  const g = right.getContext("2d")!;
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < rows[y].length; x++) {
-      const c = colors[rows[y][x]];
-      if (!c) continue;
-      g.fillStyle = c;
-      g.fillRect(x, y, 1, 1);
-    }
-  }
-  const left = document.createElement("canvas");
-  left.width = w;
-  left.height = h;
-  const lg = left.getContext("2d")!;
-  lg.translate(w, 0);
-  lg.scale(-1, 1);
-  lg.drawImage(right, 0, 0);
-  return { right, left, w, h };
-}
 
 export type HeroPose = "idle" | "blink" | "runA" | "runB" | "runC" | "jump" | "fall";
 

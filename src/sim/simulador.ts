@@ -1,7 +1,8 @@
 import { actionFlash } from "@/game/actionLight";
+import { createFoes, touchesFoe, type Foe } from "@/game/foes";
 import { createGadgets, stepGadgets, windFor, type Gadgets } from "@/game/gadgets";
 import { touchesHazard } from "@/game/hazards";
-import { T_EMPTY, T_ONEWAY, T_SOLID, T_THORN, TILE, buildGrid, cellAt, type Grid, type LevelDef } from "@/game/levelTypes";
+import { T_EMPTY, T_ONEWAY, T_SOLID, T_THORN, TILE, buildGrid, staticGrid, cellAt, type Grid, type LevelDef } from "@/game/levelTypes";
 import type { Light } from "@/game/lighting";
 import { HERO_H, HERO_W, createPlayer, stepPlayer, type Player, type PlayerInput } from "@/game/player";
 import { solidPlatforms, updateCrystals, updateMovers, type Crystal, type Mover, type Stage } from "@/game/stage";
@@ -58,6 +59,7 @@ export class LevelSim {
   private readonly gadgets: Gadgets;
   private readonly movers: Mover[];
   private readonly crystals: Crystal[];
+  private readonly foes: Foe[];
   private readonly stage: Stage;
 
   constructor(readonly def: LevelDef) {
@@ -68,7 +70,8 @@ export class LevelSim {
       ox: m.x * TILE, oy: m.y * TILE, axis: m.axis, amp: m.amp * TILE, period: m.period, phase: m.phase ?? 0,
     }));
     this.crystals = (def.lightPlats ?? []).map((c, i) => ({ id: `c${i}`, x: c.x * TILE, y: c.y * TILE, w: c.w * TILE, h: 4, energy: 0, flicker: 0 }));
-    this.stage = { movers: this.movers, crystals: this.crystals, t: 0 } as unknown as Stage;
+    this.foes = createFoes(def.foes, staticGrid(def));
+    this.stage = { movers: this.movers, crystals: this.crystals, foes: this.foes, t: 0 } as unknown as Stage;
   }
 
   start(feetX: number, feetY: number, t0: number): World {
@@ -149,7 +152,7 @@ export class LevelSim {
       });
       if (this.crystals.length) updateCrystals(this.stage, live, DT);
       if (uses & ban) return null;
-      if (touchesHazard(this.grid, p, grow) || p.y > this.grid.h * TILE + 16) return null;
+      if (touchesHazard(this.grid, p, grow) || touchesFoe(this.foes, p, grow) || p.y > this.grid.h * TILE + 16) return null;
       if (Math.hypot(p.x + HERO_W / 2 - target.x, p.y + HERO_H / 2 - target.y) < target.r) {
         hit = true;
         n++;
@@ -231,7 +234,7 @@ export class LevelSim {
   private key(w: World): string {
     const p = w.p;
     let extra = "";
-    for (const m of this.movers) extra += `|${Math.floor((((w.t % m.period) + m.period) % m.period) / (m.period / 10))}`;
+    for (const m of [...this.movers, ...this.foes]) extra += `|${Math.floor((((w.t % m.period) + m.period) % m.period) / (m.period / 10))}`;
     let near = 0;
     w.crumbles.forEach((c, i) => (near = (near * 31 + (c.state === 0 ? 0 : (i + 1) * c.state)) | 0));
     w.curtains.forEach((c, i) => (near = (near * 31 + (c > 0 ? i + 1 : 0)) | 0));

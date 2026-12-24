@@ -95,7 +95,7 @@ export function formatTime(sec: number) {
 }
 
 export function drawHud(g: CanvasRenderingContext2D, w: number, hud: HudState, t: number): Rect {
-  drawText(g, `${hud.level}/${hud.total} ${hud.name}`, 6, 6, PAL.ash, 1, PAL.void);
+  drawText(g, hud.level ? `${hud.level}/${hud.total} ${hud.name}` : `Prueba: ${hud.name}`, 6, 6, PAL.ash, 1, PAL.void);
   const segs = 12;
   const lit = Math.ceil(hud.brasa * segs);
   const low = hud.brasa < 0.3;

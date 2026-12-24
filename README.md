@@ -38,6 +38,19 @@ La primera sala presenta la idea, la segunda la practica y, después del farol, 
 
 Para probar: `?nivel=N` abre un nivel, `?final` muestra el final, `?tactil` fuerza los controles táctiles.
 
+## Editor de niveles
+
+Está en `editor.html` (con `npm run dev`: http://localhost:8080/editor.html). Se maneja con mouse y teclado; el botón `?` muestra los atajos.
+
+- **Qué se puede poner:** bloques, todas las mecánicas, enemigos (dron y guardia), vida, decoración, efectos y las salas ya dibujadas del juego para pegarlas enteras.
+- **Probar** abre el juego de verdad con ese nivel, desde el inicio, desde un farol o desde una casilla (tecla `O`). **Comprobar** lo juega solo y marca los tramos y luciérnagas que no se alcanzan.
+- **Borradores:** se guardan solos en el navegador. En Niveles se abre una copia de cualquiera de los 35.
+- **Llevarlo al juego:** en el panel Nivel se elige el lugar (reemplazar a uno o ir al final como nuevo) y en Exportar sale `customLevels.json`, que va en `src/game/`. Con `npm run dev` hay un botón que lo guarda ahí directo. Después: `npm run validar` y `npm run build:docs`.
+
+Los niveles nuevos aparecen en un capítulo aparte, "Nuevos", después del final. Los enemigos dependen solo del reloj del nivel, como las chapas: siempre se les puede aprender el ritmo.
+
+Para sumar un elemento: su tipo en `levelTypes.ts` y `levelDoc.ts`, su dibujo en `props.ts` y `propSprites.ts`, y su ficha en `src/editor/catalog.ts`.
+
 ## Validar los niveles
 
 `npm run validar` juega los 35 niveles sin dibujarlos, con la misma física que el juego, y avisa si un tramo o una luciérnaga no se alcanza, si no hay tres luciérnagas, si el nivel se termina sin usar la idea que enseña (sin contar trepar paredes) o si una sala se repite. `npm run validar -- saltos` mide otra cosa: cuántas veces de 100 le sale cada salto de los niveles 34 y 35 a un jugador torpe, con tiempos al azar.
@@ -45,11 +58,15 @@ Para probar: `?nivel=N` abre un nivel, `?final` muestra el final, `?tactil` fuer
 - `npm run validar -- 12 20`: solo esos niveles.
 - `npm run validar -- sala resorteIsla`: una sala suelta, con la dificultad (1 a 6), el tramo más largo sin suelo firme y los elementos que exige.
 
-El código está en `tools/simulador.ts` y `tools/validar.ts`. No mide si algo se ve o se entiende: eso se prueba jugando.
+El código está en `src/sim/simulador.ts`, `src/sim/dificultad.ts` (los usa también el editor) y `tools/validar.ts`. No mide si algo se ve o se entiende: eso se prueba jugando.
 
 ## Código
 
 `src/game/`: `game.ts` (estados y bucle), `life.ts` (vida que despierta), `story.ts` (intro y final), `player.ts` (física), `stage.ts` (nivel vivo), `levels.ts` (plan de los 35 niveles), `compose.ts` (une salas dibujadas en texto), `chunks.ts` y `rooms1.ts` a `rooms5.ts` (salas por capítulo) y `rooms6.ts` (la torre final), `gadgets.ts` (lógica de los elementos), `actionLight.ts` y `strongLight.ts` (cuánta luz suelta cada acción), `hazards.ts`, `beacons.ts`, `lighting.ts` (luz en bandas con tramado), `render.ts`, `terrain.ts`, `sprites.ts`, `font.ts`, `ui.ts`, `input.ts`, `fx.ts`, `audio.ts`, `save.ts`, `palette.ts`.
+
+`src/game/levelDoc.ts` es el formato de los niveles del editor; `scene.ts`, el dibujo del nivel que comparten juego y editor; `foes.ts`, los enemigos; `props.ts`, decoración y efectos; `trial.ts`, la prueba desde el editor.
+
+`src/editor/`: `store.ts` (nivel abierto y deshacer), `ops.ts` (pintar, pegar, cambiar tamaño), `tools.ts` (mouse), `viewport.ts` (vista), `panels.ts`, `dialogs.ts`, `report.ts`, `drafts.ts`.
 
 `src/audio/`: todo el sonido por código. `engine.ts` (buses de efectos, música y ambiente con eco y limitador), `sfx.ts` (efectos 8 bits), `ambience.ts` (ambiente de cada zona), `chipSong.ts` (formato de las partituras, explicado arriba del archivo), `chipPlayer.ts` (toca una partitura con un oscilador fijo por voz), `themes.ts` (los siete temas) y `music.ts` (qué suena; si hay un archivo en `public/music` anotado en `FILES`, suena ese). Para escuchar un tema solo, con todas sus capas: `?tema=subte`.
 

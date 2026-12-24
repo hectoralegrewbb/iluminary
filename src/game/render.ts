@@ -2,7 +2,7 @@ import type { Fx } from "@/game/fx";
 import { HERO_H, HERO_W, type Player } from "@/game/player";
 import { PAL } from "@/game/palette";
 import type { HeroPose, Sprite, SpriteBank } from "@/game/sprites";
-import { T_SPIKE, T_THORN, TILE } from "@/game/levels";
+import { T_SPIKE, T_THORN, TILE } from "@/game/levelTypes";
 import { GOAL_TIME, type Stage } from "@/game/stage";
 
 /** Dibujo del mundo en la resolución lógica. Todo en coordenadas enteras. */

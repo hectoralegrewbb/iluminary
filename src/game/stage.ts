@@ -1,9 +1,11 @@
 import { findBeacons } from "@/game/beacons";
 import { intensityAt, type Light } from "@/game/lighting";
 import { createGadgets, type Gadgets } from "@/game/gadgets";
-import { LEVELS, TILE, buildGrid, staticGrid, type Grid, type LevelDef } from "@/game/levels";
+import { createFoes, placeFoes, type Foe } from "@/game/foes";
+import { TILE, buildGrid, staticGrid, type Grid, type LevelDef } from "@/game/levelTypes";
 import { spawnLife, type Life } from "@/game/life";
 import type { Platform } from "@/game/player";
+import { createProps, type Prop } from "@/game/props";
 import { bakeBackground, bakeTiles } from "@/game/terrain";
 
 /** Estado vivo de un nivel: plataformas móviles, cristales, checkpoints, chispas y meta. */
@@ -31,19 +33,26 @@ export type Stage = {
   /** Bordes marcados con luz tenue, en píxeles. */
   beacons: { x: number; y: number }[];
   gadgets: Gadgets;
+  foes: Foe[];
+  props: Prop[];
   goal: { x: number; y: number };
   charge: number;
-  tiles: HTMLCanvasElement;
-  bgFar: HTMLCanvasElement;
-  bgNear: HTMLCanvasElement;
   t: number;
-};
+} & StageArt;
+
+/** Lo que se hornea una vez por nivel. */
+export type StageArt = { tiles: HTMLCanvasElement; bgFar: HTMLCanvasElement; bgNear: HTMLCanvasElement };
+
+export function bakeStage(def: LevelDef): StageArt {
+  const pxW = def.w * TILE;
+  const pxH = def.h * TILE;
+  return { tiles: bakeTiles(def, staticGrid(def)), bgFar: bakeBackground(def, pxW, pxH, 0.35, "far"), bgNear: bakeBackground(def, pxW, pxH, 0.65, "near") };
+}
 
 export const GOAL_TIME = 0.5;
 const CRYSTAL_HOLD = 0.55;
 
-export function createStage(index: number, takenMask: number): Stage {
-  const def = LEVELS[index];
+export function createStage(def: LevelDef, index: number, takenMask: number, art: StageArt = bakeStage(def)): Stage {
   const grid = buildGrid(def);
   const still = staticGrid(def);
   const pxW = def.w * TILE;
@@ -94,16 +103,18 @@ export function createStage(index: number, takenMask: number): Stage {
     life: spawnLife(def, still),
     beacons: findBeacons(def).map((b) => ({ x: b.x * TILE + 1, y: b.y * TILE })),
     gadgets: createGadgets(def),
+    foes: createFoes(def.foes, still),
+    props: createProps(def.props, still),
     charge: 0,
-    tiles: bakeTiles(def, still),
-    bgFar: bakeBackground(def, pxW, pxH, 0.35, "far"),
-    bgNear: bakeBackground(def, pxW, pxH, 0.65, "near"),
+    ...art,
     t: 0,
   };
 }
 
+/** Avanza el reloj del nivel: chapas y máquinas de guardia. */
 export function updateMovers(stage: Stage, dt: number) {
   stage.t += dt;
+  placeFoes(stage.foes, stage.t);
   for (const m of stage.movers) {
     const off = Math.sin((stage.t / m.period) * Math.PI * 2 + m.phase) * m.amp;
     const nx = m.axis === "x" ? m.ox + off : m.ox;

@@ -1,9 +1,10 @@
 import { CHUNKS } from "@/game/chunks";
 import { composeLevel } from "@/game/compose";
 import { DASH_LEVEL, LEVELS, LEVEL_ROOMS } from "@/game/levels";
-import { TILE, type LevelDef } from "@/game/levelTypes";
+import type { LevelDef } from "@/game/levelTypes";
+import { goalTarget, grade, lampTarget, sparkTarget } from "@/sim/dificultad";
 import { checkJumps } from "./saltos";
-import { LevelSim, without, type Solution, type SolveOptions, type Target, type Use } from "./simulador";
+import { LevelSim, without, type SolveOptions, type Target, type Use } from "@/sim/simulador";
 
 /**
  * Valida los niveles jugándolos: cada tramo entre faroles y cada luciérnaga tienen que alcanzarse.
@@ -12,10 +13,6 @@ import { LevelSim, without, type Solution, type SolveOptions, type Target, type 
  *   npm run validar -- sala X    una sala suelta de chunks.ts, con su dificultad
  *   npm run validar -- saltos    cuántas veces de 100 le sale cada salto del 34 y 35 a un jugador torpe
  */
-
-const goalTarget = (d: LevelDef): Target => ({ x: d.goal.x * TILE + TILE / 2, y: d.goal.y * TILE - 10, r: 12 });
-const lampTarget = (c: { x: number; y: number }): Target => ({ x: c.x * TILE + TILE / 2, y: c.y * TILE - 6, r: 9 });
-const sparkTarget = (s: { x: number; y: number }): Target => ({ x: s.x * TILE + TILE / 2, y: s.y * TILE + TILE / 2, r: 8 });
 
 /** Estos se quitan del mapa; los otros alcanzan con prohibir tocarlos. */
 const REMOVABLE: Use[] = ["resorte", "recarga", "losa", "cristal", "chapa", "viento", "corriente"];
@@ -51,26 +48,6 @@ function present(def: LevelDef, dash: boolean): Use[] {
   if (def.winds?.some((w) => w.dir !== "up")) out.push("viento");
   if (def.winds?.some((w) => w.dir === "up")) out.push("corriente");
   return out;
-}
-
-/** Del más torpe al más preciso: el primero que alcanza dice cuánto exige el tramo. */
-const SKILLS: { mark: string; opt: SolveOptions }[] = [
-  { mark: "1", opt: { hold: 18, grow: 5, maxNodes: 20000 } },
-  { mark: "2", opt: { hold: 15, grow: 4, maxNodes: 25000 } },
-  { mark: "3", opt: { hold: 12, grow: 3, maxNodes: 30000 } },
-  { mark: "4", opt: { hold: 9, grow: 2, maxNodes: 40000 } },
-  { mark: "5", opt: { hold: 6, grow: 1, maxNodes: 80000 } },
-  { mark: "6", opt: { hold: 5, grow: 0, maxNodes: 160000 } },
-];
-
-function grade(sim: LevelSim, from: { x: number; y: number }, to: Target, dash: boolean): { mark: string; s: Solution } | null {
-  for (const k of SKILLS) {
-    for (const t0 of sim.def.movers.length ? [0, 1.1] : [0]) {
-      const s = sim.solve(from, to, { ...k.opt, dash, t0 });
-      if (s) return { mark: k.mark, s };
-    }
-  }
-  return null;
 }
 
 function room(id: string): string {
@@ -118,7 +95,7 @@ function level(i: number): boolean {
     const asks = stops.some((from, k) => needs(def, from, k + 1 < stops.length ? lampTarget(stops[k + 1]) : goalTarget(def), dash, [idea]).length > 0);
     if (!asks) notes.push(`se termina sin ${idea}`);
   }
-  for (const id of LEVEL_ROOMS[i]) {
+  for (const id of LEVEL_ROOMS[i] ?? []) {
     const other = LEVEL_ROOMS.findIndex((list, k) => k !== i && list.includes(id));
     if (other >= 0) notes.push(`${id} se repite en el ${other + 1}`);
   }

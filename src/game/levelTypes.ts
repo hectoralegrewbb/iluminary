@@ -20,6 +20,34 @@ export type MoverDef = TRect & { axis: "x" | "y"; amp: number; period: number; p
 /** Elemento que un nivel enseña y sin el cual no se puede terminar. */
 export type Idea = "resorte" | "recarga" | "losa" | "hollin" | "cristal" | "chapa" | "viento" | "corriente" | "estallido" | "muro";
 
+/** Máquinas que siguen de guardia: el dron vuela de un lado al otro y el guardia recorre su piso. */
+export type FoeKind = "drone" | "guard";
+export type FoeDef = Feet & { kind: FoeKind; axis: "x" | "y"; amp: number; period: number; phase?: number };
+
+export type PlantKind = "grass" | "sprout" | "flower" | "mushroom" | "fern" | "mouse" | "snail" | "moth" | "vine";
+export type PlantDef = Feet & { kind: PlantKind; variant?: number; len?: number };
+
+/** Lo que solo se ve: restos de la ciudad y efectos. */
+export type DecorKind = "sign" | "traffic" | "car" | "mailbox" | "barrel" | "tv" | "bench" | "teddy" | "rubble" | "antenna" | "neon" | "chain" | "hanging";
+export type EffectKind = "drip" | "steam" | "sparks" | "embers" | "ash" | "glow";
+export type PropTint = "ember" | "spark" | "gold" | "rose" | "life";
+export type PropDef = Feet & {
+  kind: DecorKind | EffectKind;
+  /** Color de la luz (neón, luz suelta). */
+  tint?: PropTint;
+  /** Lo que dice el neón. */
+  text?: string;
+  /** Largo en casillas de lo que cuelga. */
+  len?: number;
+  /** Tamaño en casillas de la zona de brasas o ceniza. */
+  w?: number;
+  h?: number;
+  /** Radio de la luz suelta, en casillas. */
+  r?: number;
+  blink?: boolean;
+  flip?: boolean;
+};
+
 export type LevelDef = {
   id: number;
   name: string;
@@ -59,6 +87,14 @@ export type LevelDef = {
   curtains?: TRect[];
   /** Corrientes de aire. */
   winds?: (TRect & { dir: "up" | "left" | "right" })[];
+  foes?: FoeDef[];
+  /** Plantas y bichitos puestos a mano. */
+  plants?: PlantDef[];
+  /** Sin la vida que crece sola: solo la de `plants`. */
+  bare?: boolean;
+  props?: PropDef[];
+  /** Capítulo del que toma la música, si no es el suyo. */
+  sound?: number;
 };
 
 export type Grid = { w: number; h: number; cells: Uint8Array };

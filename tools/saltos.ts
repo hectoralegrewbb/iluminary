@@ -1,6 +1,6 @@
 import { composeLevel } from "@/game/compose";
 import { CHUNKS } from "@/game/chunks";
-import { LEVELS } from "@/game/levels";
+import { LAST_LEVEL, LEVELS } from "@/game/levels";
 import { legRate, type Leg, type Stand, type Via } from "./torpe";
 
 /**
@@ -69,7 +69,7 @@ export function checkJumps(): boolean {
   }
   let top = 0;
   for (const [id, legs] of Object.entries(TORRE)) {
-    show(id, legs.map((l) => legRate(LEVELS[LEVELS.length - 1], l, 0, top)));
+    show(id, legs.map((l) => legRate(LEVELS[LAST_LEVEL], l, 0, top)));
     top += CHUNKS[id].rows.length;
   }
   return ok;

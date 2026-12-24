@@ -1,4 +1,4 @@
-import { T_EMPTY, T_SOLID, TILE, cellAt, type Grid, type LevelDef } from "@/game/levels";
+import { T_EMPTY, T_SOLID, TILE, cellAt, type Grid, type LevelDef, type PlantDef } from "@/game/levelTypes";
 import { intensityAt, type Light } from "@/game/lighting";
 import { PAL } from "@/game/palette";
 import type { LifeKind, SpriteBank } from "@/game/sprites";
@@ -34,7 +34,31 @@ function isOpen(grid: Grid, tx: number, ty: number) {
   return cellAt(grid, tx, ty) === T_EMPTY;
 }
 
+/** Planta o bichito puesto a mano en el editor. */
+function plant(p: PlantDef): Life {
+  const kind = p.kind;
+  const hangs = kind === "vine";
+  return {
+    kind,
+    x: p.x * TILE + (hangs || kind === "moth" ? 4 : 2),
+    y: hangs ? p.y * TILE : kind === "moth" ? p.y * TILE + 3 : (p.y + 1) * TILE,
+    variant: p.variant ?? 0,
+    awake: false,
+    grow: 0,
+    phase: hash(p.x, p.y) * 20,
+    ox: 0,
+    dir: hash(p.x, p.y + 9) > 0.5 ? 1 : -1,
+    len: hangs ? (p.len ?? 1) * TILE : 0,
+  };
+}
+
 export function spawnLife(def: LevelDef, grid: Grid): Life[] {
+  const planted = (def.plants ?? []).map(plant);
+  return def.bare ? planted : [...growWild(def, grid), ...planted];
+}
+
+/** La vida que crece sola sobre los pisos y bajo los techos. */
+function growWild(def: LevelDef, grid: Grid): Life[] {
   const list: Life[] = [];
   const seed = def.id * 977;
   let lastX = -10;

@@ -1,6 +1,8 @@
 import { CHUNKS } from "@/game/chunks";
 import { composeLevel, type LevelSpec } from "@/game/compose";
+import custom from "@/game/customLevels.json";
 import { LEGACY } from "@/game/legacyLevels";
+import { docToDef, parseDoc } from "@/game/levelDoc";
 import type { LevelDef } from "@/game/levelTypes";
 
 export * from "@/game/levelTypes";
@@ -12,7 +14,11 @@ export * from "@/game/levelTypes";
  * luciérnagas, que la idea haga falta de verdad y que ninguna sala se repita.
  */
 
-export const CHAPTERS = ["Despertar", "Avenida", "Subte", "Invernadero", "Ascenso"];
+/** Niveles hechos en el editor (`customLevels.json`): reemplazan a uno del juego o se suman al final. */
+export const EDITED = (custom.levels as unknown[]).map(parseDoc);
+const EXTRA = EDITED.filter((d) => !d.slot);
+
+export const CHAPTERS = ["Despertar", "Avenida", "Subte", "Invernadero", "Ascenso", ...(EXTRA.length ? ["Nuevos"] : [])];
 
 /** Índice del nivel donde el robot recuerda el estallido. Antes, el botón de luz solo late. */
 export const DASH_LEVEL = 14;
@@ -166,10 +172,23 @@ const PLAN: PlanEntry[] = [
 
 const LEGACY_CHAPTER: Record<number, number> = { 0: 1, 1: 1, 2: 1, 3: 2, 4: 2, 6: 4 };
 
-/** Salas de cada nivel armado con piezas, para que el validador revise que no se repitan. */
+/** Salas de cada nivel armado con piezas (vacío si se hizo en el editor), para que el validador revise que no se repitan. */
 export const LEVEL_ROOMS: string[][] = PLAN.map((entry) => (typeof entry === "number" ? [] : entry.chunks.filter((c) => !["start", "rest", "end"].includes(c))));
 
-export const LEVELS: LevelDef[] = PLAN.map((entry, i) => {
+const CAMPAIGN: LevelDef[] = PLAN.map((entry, i) => {
   if (typeof entry === "number") return { ...LEGACY[entry], id: i + 1, chapter: LEGACY_CHAPTER[entry] };
   return composeLevel(i + 1, entry, CHUNKS);
 });
+
+/** El último nivel de la historia: al terminarlo se ve el sol. Los nuevos vienen después. */
+export const LAST_LEVEL = CAMPAIGN.length - 1;
+
+export const LEVELS: LevelDef[] = [
+  ...CAMPAIGN.map((def, i) => {
+    const doc = EDITED.find((d) => d.slot === i + 1);
+    if (!doc) return def;
+    LEVEL_ROOMS[i] = [];
+    return { ...docToDef(doc), chapter: def.chapter, sound: doc.chapter };
+  }),
+  ...EXTRA.map((doc) => ({ ...docToDef(doc), chapter: 6, sound: doc.chapter })),
+];

@@ -17,14 +17,16 @@ self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET" || new URL(req.url).origin !== self.location.origin) return;
   if (req.mode === "navigate") {
+    // el editor es otra página: cada una guarda su copia
+    const page = new URL(req.url).pathname.endsWith("/editor.html") ? "./editor.html" : "./index.html";
     event.respondWith(
       fetch(req)
         .then((res) => {
           const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put("./index.html", copy));
+          if (res.ok) caches.open(CACHE).then((c) => c.put(page, copy));
           return res;
         })
-        .catch(() => caches.match("./index.html")),
+        .catch(() => caches.match(page)),
     );
     return;
   }

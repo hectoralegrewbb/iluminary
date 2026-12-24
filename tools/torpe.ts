@@ -1,5 +1,5 @@
 import { TILE, type LevelDef } from "@/game/levelTypes";
-import { LevelSim, type Move, type World } from "./simulador";
+import { LevelSim, type Move, type World } from "@/sim/simulador";
 
 /**
  * Jugador torpe: apunta al próximo apoyo pero salta, dobla y estalla con tiempos al azar.
