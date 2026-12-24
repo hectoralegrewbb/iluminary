@@ -15,7 +15,7 @@ Build estático: `npm run build` (sale en `dist/`). `npm run build:docs` deja un
 
 - Mover: flechas o WASD. Celular: stick flotante en la mitad izquierda.
 - Saltar: Z, K o espacio. Mantené para saltar más alto. Otro salto en el aire.
-- Luz: X, J, C o Shift. Al principio late y alumbra más lejos. Desde el nivel 15 es el estallido: en el aire te impulsa hacia donde apuntes. Se recarga al pisar o deslizar.
+- Luz: X, J, C o Shift. Al principio late y alumbra más lejos. Desde el nivel 15 es el estallido: en el aire te impulsa a la izquierda o a la derecha, derecho y sin caer. Colgado de una pared, te despega de ella. Se recarga al pisar o deslizar.
 - Muro: pegate para deslizar, saltá para impulsarte.
 - Tablas finas: abajo + salto para caer.
 - Mirar: parado, sostené arriba o abajo y la cámara se corre. En celular, con el stick.

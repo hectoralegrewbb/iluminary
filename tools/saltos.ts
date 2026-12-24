@@ -14,10 +14,10 @@ const V = (x: number, row: number, r?: number): Via => ({ x, row, r });
 const TRAMO: Record<string, Leg[]> = {
   ultimoA: [
     { from: S(0, 2, 11), to: S(10, 13, 10) },
-    { from: S(10, 13, 10), via: [V(21, 6, 2.2)], to: S(29, 33, 4) },
-    { from: S(29, 33, 4), via: [V(41, 5)], to: S(52, 57, 3) },
+    { from: S(10, 13, 10), via: [V(21, 4, 2.2)], to: S(29, 33, 4) },
+    { from: S(29, 33, 4), via: [V(42, 3)], to: S(52, 57, 3) },
   ],
-  ultimoB: [{ from: S(3, 6, 13), via: [V(9, 8, 2.5), V(20, 6)], to: S(29, 33, 3) }, { from: S(29, 33, 3), to: S(36, 39, 3) }],
+  ultimoB: [{ from: S(3, 6, 13), via: [V(9, 6, 2.5), V(20, 4)], to: S(29, 33, 3) }, { from: S(29, 33, 3), to: S(36, 39, 3) }],
   ultimoC: [{ from: S(0, 2, 13), via: [V(6, 12, 0)], to: S(15, 18, 5) }, { from: S(15, 18, 5), to: S(38, 40, 6) }, { from: S(38, 40, 6), to: S(52, 57, 4) }],
   ultimoD: [
     { from: S(0, 2, 19), via: [V(6, 10, 2)], to: S(14, 17, 8) },
@@ -25,14 +25,14 @@ const TRAMO: Record<string, Leg[]> = {
     { from: S(28, 31, 9), via: [V(36, 6)], to: S(40, 42, 5) },
     { from: S(40, 42, 5), to: S(47, 51, 2) },
   ],
-  finalClimb: [{ from: S(0, 1, 21), via: [V(6, 8, 2), V(11, 8)], to: S(17, 22, 2) }],
+  finalClimb: [{ from: S(0, 1, 21), via: [V(6, 6, 2), V(11, 5)], to: S(17, 22, 2) }],
 };
 
 /** De arriba hacia abajo, como se apila la torre. */
 const TORRE: Record<string, Leg[]> = {
   solSalida: [{ from: S(9, 12, 23), to: S(9, 13, 17) }, { from: S(9, 13, 17), to: S(18, 22, 13) }, { from: S(18, 22, 13), to: S(10, 19, 9) }],
-  solEsferas: [{ from: S(10, 13, 31), via: [V(18, 25), V(11, 19), V(18, 13)], to: S(9, 13, 7) }, { from: S(9, 13, 7), to: S(9, 12, -1) }],
-  solPozo: [{ from: S(20, 21, 4), via: [V(12, 2)], to: S(4, 8, -1) }],
+  solEsferas: [{ from: S(10, 13, 21), via: [V(15, 15), V(11, 11), V(15, 7)], to: S(9, 13, 6) }, { from: S(9, 13, 6), to: S(9, 12, -1) }],
+  solPozo: [{ from: S(20, 21, 4), via: [V(13, 2)], to: S(5, 8, 4) }, { from: S(5, 8, 4), to: S(4, 8, -1) }],
   solChapas: [{ from: S(10, 13, 29), via: [V(15, 17, 2.2)], to: S(22, 24, 14) }, { from: S(22, 24, 14), via: [V(14, 9)], to: S(5, 7, 6) }, { from: S(5, 7, 6), to: S(4, 8, -1) }],
   solViento: [
     { from: S(10, 13, 27), to: S(18, 20, 22) },

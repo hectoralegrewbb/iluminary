@@ -74,7 +74,7 @@ const PLAN: PlanEntry[] = [
     lamps: ["Las chapas van desfasadas: esperá a que se acerquen.", "Último tramo. No pares de rebotar."],
   }),
   // Capítulo 3: Subte. Estallido, recargas y losas, casi todo bajo techo.
-  S("Estallido", 3, "ember", "Tu luz recordó cómo empujar. En el aire, {luz} te lanza hacia donde apuntes.", ["start", "estallidoPozo", "estallidoArriba", "rest", "estallidoTecho", "estallidoHuecos", "end"], {
+  S("Estallido", 3, "ember", "Tu luz recordó cómo empujar. En el aire, {luz} te lanza de costado, derecho y sin caer.", ["start", "estallidoPozo", "estallidoVentana", "rest", "estallidoTecho", "estallidoHuecos", "end"], {
     fresh: "el estallido",
     idea: "estallido",
     lamps: ["Bajo los cables va derecho: no cae mientras dura. Se recarga al pisar o deslizar."],
@@ -99,7 +99,7 @@ const PLAN: PlanEntry[] = [
   }),
   S("Derrumbe", 3, "rose", "Todo se cae y el camino es hacia arriba. Subí rápido.", ["start", "derrumbeTorre", "crumbleWall", "rest", "orbClimb", "derrumbeOrbes", "derrumbeFinal", "end"], {
     idea: "losa",
-    lamps: ["El estallido también va para arriba: apuntá con {arriba}."],
+    lamps: ["Colgado de una pared, el estallido te despega hacia el otro lado."],
   }),
   S("Subte", 3, "spark", "La última estación antes del invernadero.", ["start", "subteA", "subteC", "rest", "subteB", "subteD", "rest", "subteE", "end"], {
     idea: "recarga",

@@ -57,7 +57,7 @@ export function heroFeedback(e: PhysEvent, p: Player, fx: Fx, audio: Sfx, look: 
       fx.shake(0.22);
       fx.hitstop(0.035);
       fx.haptic(22);
-      squash(e.dx !== 0 ? 1.35 : 0.75, e.dx !== 0 ? 0.75 : 1.35);
+      squash(1.35, 0.75);
       return 0.15;
     case "drop":
       fx.puff(x, y, PAL.ashDark, 3, 20, 4);

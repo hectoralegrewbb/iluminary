@@ -72,11 +72,9 @@ function attempt(sim: LevelSim, leg: Leg, ox: number, oy: number): boolean {
         m.jump = m.press = true;
         hold = rnd(0.25, 0.5);
         tJump = Infinity;
-      } else if (!settled && p.dashReady && since > tDash && (Math.abs(tx - cx) > 22 || feet > ty + 6)) {
+      } else if (!settled && p.dashReady && since > tDash && Math.abs(tx - cx) > 22) {
         m.dash = true;
-        m.up = feet > ty - 4;
-        if (Math.abs(tx - cx) < 14) m.moveX = 0;
-        else m.moveX = Math.sign(tx - cx) as Move["moveX"];
+        m.moveX = Math.sign(tx - cx) as Move["moveX"];
         tDash = Infinity;
       }
       if (p.grounded && (air > 0.1)) {

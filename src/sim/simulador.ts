@@ -268,9 +268,7 @@ export class LevelSim {
       if (cellAt(this.grid, Math.floor((p.x + 4) / TILE), ty) === T_ONEWAY) list.push({ ...base, moveX: 0, jump: true, press: true, down: true });
     }
     if (canDash && !p.grounded && p.dashReady && p.dashT <= 0) {
-      for (const [dx, up, down] of [[1, 0, 0], [1, 1, 0], [0, 1, 0], [-1, 1, 0], [-1, 0, 0], [1, 0, 1], [-1, 0, 1]] as [1, 0, 0][]) {
-        list.push({ ...base, moveX: dx as -1 | 0 | 1, up: !!up, down: !!down, jump: p.jumpCut && p.vy < 0, dash: true });
-      }
+      for (const moveX of [1, -1] as const) list.push({ ...base, moveX, jump: p.jumpCut && p.vy < 0, dash: true });
     }
     return list;
   }

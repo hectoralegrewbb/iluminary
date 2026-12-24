@@ -43,7 +43,7 @@ export type PlayerInput = {
 export type PhysEvent =
   | { type: "jump" | "djump" | "walljump" | "step" | "slide" | "drop" }
   | { type: "land"; impact: number }
-  | { type: "dash"; dx: number; dy: number };
+  | { type: "dash"; dx: 1 | -1 };
 
 export type Player = {
   x: number;
@@ -65,8 +65,7 @@ export type Player = {
   dashT: number;
   /** Impulso de una recarga que espera a que termine el estallido. */
   orbLift: boolean;
-  dashDx: number;
-  dashDy: number;
+  dashDx: 1 | -1;
   rideId: string | null;
   stepT: number;
   slideT: number;
@@ -94,8 +93,7 @@ export function createPlayer(feetX: number, feetY: number): Player {
     dashReady: true,
     dashT: 0,
     orbLift: false,
-    dashDx: 0,
-    dashDy: 0,
+    dashDx: 1,
     rideId: null,
     stepT: 0,
     slideT: 0,
@@ -216,10 +214,9 @@ export function stepPlayer(p: Player, inp: PlayerInput, grid: Grid, plats: Platf
   if (p.dashT > 0) {
     p.dashT -= dt;
     p.vx = p.dashDx * DASH_V;
-    p.vy = p.dashDy * DASH_V;
+    p.vy = 0;
     if (p.dashT <= 0) {
       p.vx = p.dashDx * SPEED;
-      p.vy = p.dashDy < 0 ? p.vy * 0.45 : p.vy * 0.6;
       if (p.orbLift) p.vy = Math.min(p.vy, ORB_LIFT);
       p.orbLift = false;
     }
@@ -281,19 +278,17 @@ export function stepPlayer(p: Player, inp: PlayerInput, grid: Grid, plats: Platf
     p.buffer = used ? 0 : Math.max(0, p.buffer - dt);
 
     if (inp.dashPressed && !p.grounded && p.dashReady) {
-      let dx = left ? -1 : right ? 1 : 0;
-      const dy = inp.up ? -1 : inp.down ? 1 : 0;
-      if (dx === 0 && dy === 0) dx = p.facing;
-      const len = Math.hypot(dx, dy);
-      p.dashDx = dx / len;
-      p.dashDy = dy / len;
+      // siempre derecho hacia un costado; agarrado a una pared, se despega de ella
+      const away = p.sliding ? (p.wallL ? 1 : -1) : 0;
+      const dx = away || (left && !right ? -1 : right && !left ? 1 : p.facing);
+      p.dashDx = dx;
       p.dashT = DASH_T;
       p.dashReady = false;
       p.jumpCut = false;
       p.sliding = false;
       p.rideId = null;
-      if (dx !== 0) p.facing = dx > 0 ? 1 : -1;
-      events.push({ type: "dash", dx: p.dashDx, dy: p.dashDy });
+      p.facing = dx;
+      events.push({ type: "dash", dx });
     }
   }
 
