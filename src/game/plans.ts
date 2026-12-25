@@ -17,8 +17,8 @@ export const CITY_PLAN: LevelSpec[] = [
   // Capítulo 6: Ciudad aérea. Una amenaza nueva por nivel, siempre sobre apoyos cortos.
   C("Arriba", 6, "spark", "Los trepadores dan toda la vuelta. Mirá por dónde andan antes de caer.", ["start", "ciudadMuelle", "ciudadFila", "rest", "ciudadAscensor", "rest", "ciudadMirador", "end"], {
     open: true,
-    fresh: "trepadores",
-    lamps: ["Acá la luz no se gasta. Usala.", "Con el estallido llegás. Guardalo para el final del salto."],
+    fresh: "trepadores y paredes lisas",
+    lamps: ["Acá la luz no se gasta. Y las paredes que brillan son lisas: no te vas a poder agarrar.", "Con el estallido llegás. Guardalo para el final del salto."],
   }),
   C("Cintas", 6, "ember", "Las prensas tiemblan antes de caer. Las flechas dicen para dónde te lleva el piso.", ["start", "cintaIda", "rest", "cintaContra", "rest", "cintaZigzag", "rest", "cintaMarana", "end"], {
     open: true,
@@ -109,6 +109,6 @@ export const FOREST_PLAN: LevelSpec[] = [
   }),
   F("El cielo", 9, "spark", "Falta poco.", ["start", "cieloSendero", "rest", "cieloMaquina", "rest", "cieloAscenso", "end"], {
     backdrop: "lid",
-    lamps: ["Tres bulbos: abajo, en el andamio y entre las copas. En el orden que quieras.", "Está andando. Subí."],
+    lamps: ["Tres bulbos: abajo, en el andamio y entre las copas. En el orden que quieras.", "Está andando. Subí.", "La mitad. El aire de arriba ya no es de acá."],
   }),
 ];

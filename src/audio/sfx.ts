@@ -145,6 +145,35 @@ export const sfx = {
     tone(880, 0.08, { type: "p25", gain: 0.03, at: 0.22 });
     tone(880, 0.08, { type: "p25", gain: 0.03, at: 0.34 });
   },
+  /** Pasto y hojas al pasar. */
+  rustle(power: number) {
+    noise(0.09, { gain: 0.012 + power * 0.02, freq: vary(3600, 700), sweep: -900, type: "bandpass", q: 0.8, attack: 0.02 });
+  },
+  /** Una viga o una rama que cede. */
+  creak(metal: boolean, power: number) {
+    if (metal) {
+      tone(vary(196, 30), 0.2, { type: "triangle", gain: 0.02 + power * 0.03, slide: -40, echo: 0.3 });
+      noise(0.05, { gain: 0.03 * power, freq: 1500, type: "bandpass", q: 4 });
+    } else {
+      tone(vary(150, 25), 0.16, { type: "p25", gain: 0.012 + power * 0.014, slide: -45, filter: 700 });
+      noise(0.12, { gain: 0.02 + power * 0.02, freq: 2800, type: "bandpass", q: 0.8, at: 0.03 });
+    }
+  },
+  /** Campanas y señuelos del bosque: una nota del acorde que suena. */
+  chime(power: number) {
+    tone(chordTone(Math.floor(Math.random() * 4), 6), 0.7, { type: "sine", gain: 0.012 + power * 0.016, attack: 0.005, echo: 0.6 });
+  },
+  flutter() {
+    for (let i = 0; i < 5; i++) noise(0.025, { gain: 0.03 - i * 0.005, freq: vary(1700, 300), type: "bandpass", q: 1.4, at: i * 0.05 });
+  },
+  clink(power: number) {
+    tone(vary(1500, 250), 0.09, { type: "triangle", gain: 0.012 + power * 0.016, echo: 0.35 });
+    tone(vary(2300, 300), 0.06, { type: "triangle", gain: 0.01, at: 0.04, echo: 0.35 });
+  },
+  /** Resbalar por una pared lisa. */
+  slip() {
+    noise(0.07, { gain: 0.018, freq: vary(5200, 400), sweep: -1500, type: "bandpass", q: 3 });
+  },
   blast(near: boolean) {
     noise(0.8, { gain: near ? 0.2 : 0.1, freq: 240, sweep: -190, type: "lowpass", brown: true, echo: 0.25 });
     noise(0.12, { gain: near ? 0.09 : 0.04, freq: 1400, type: "bandpass", q: 0.7 });

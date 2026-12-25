@@ -1,3 +1,4 @@
+import { slickWalls } from "@/game/grip";
 import { placeThings, type Thing } from "@/game/levelDoc";
 import type { Feet, Idea, LevelDef, MoverDef, TRect, ThemeId } from "@/game/levelTypes";
 
@@ -9,6 +10,7 @@ import type { Feet, Idea, LevelDef, MoverDef, TRect, ThemeId } from "@/game/leve
  * * luciérnaga · L cristal de luz · S resorte · O recarga de luz · C losa · H cortina de hollín
  * ~ corriente que sube · > viento a la derecha · < viento a la izquierda · M chapa móvil
  * ) ( cinta a la derecha y a la izquierda
+ * | bloque liso: no se puede trepar
  * @ techo: sólido que sigue hacia arriba hasta el borde del mapa (no cuenta como piso de entrada o salida)
  */
 
@@ -109,6 +111,7 @@ export function composeMap(ids: string[], chunks: Record<string, Chunk>, open = 
     }
     // Techo: deja HEADROOM filas libres sobre la pieza y cierra el resto; las paredes que tocan
     // el borde de arriba de la pieza siguen hasta el techo. Así no se saltea el nivel por arriba.
+    // A cielo abierto no hay techo, pero lo que cuelga del borde sigue igual: si no, se camina por encima.
     const ledge = (c: number) => {
       // tira de '#' arriba de todo pegada al borde: es el piso de entrada o de salida, no una pared
       let a = c, b = c;
@@ -116,9 +119,9 @@ export function composeMap(ids: string[], chunks: Record<string, Chunk>, open = 
       while (b < w - 1 && rows[0][b + 1] === "#") b++;
       return a === 0 || b === w - 1;
     };
-    for (let c = 0; c < w && !open; c++) {
+    for (let c = 0; c < w; c++) {
       const wall = rows[0][c] === "#" && !ledge(c);
-      for (let y = 0; y < top; y++) if (wall || y < top - HEADROOM) grid[y][p.ox + c] = "#";
+      for (let y = 0; y < top; y++) if (wall || (!open && y < top - HEADROOM)) grid[y][p.ox + c] = "#";
     }
     const last = rows[rows.length - 1];
     for (let c = 0; c < w; c++) {
@@ -205,6 +208,7 @@ export function composeLevel(id: number, spec: LevelSpec, chunks: Record<string,
     h: map.length,
     spawn,
     solids: runs(map, "#"),
+    slicks: runs(map, "|"),
     oneways: runs(map, "="),
     spikes: runs(map, "^"),
     thorns: runs(map, "%"),
@@ -232,5 +236,13 @@ export function composeLevel(id: number, spec: LevelSpec, chunks: Record<string,
     chase: spec.chase,
   };
   placeThings(def, things);
+  // en los escombros se enseña a trepar una pared sola; de ahí en más, solo entre dos
+  if (spec.theme && spec.theme !== "ruins") {
+    const rows = map.map((r) => [...r]);
+    for (const r of slickWalls(def)) for (let y = r.y; y < r.y + r.h; y++) if (rows[y][r.x] === "#") rows[y][r.x] = "|";
+    const smooth = rows.map((r) => r.join(""));
+    def.solids = runs(smooth, "#");
+    def.slicks = runs(smooth, "|");
+  }
   return def;
 }

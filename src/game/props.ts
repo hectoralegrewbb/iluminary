@@ -1,6 +1,7 @@
 import { CITY } from "@/game/decor/city";
 import { FOREST } from "@/game/decor/forest";
 import { dot, flickers, rand, sway, type Draw, type Frame, type Prop } from "@/game/decor/kit";
+import { WILD } from "@/game/decor/wild";
 import { RUINS, trafficLight } from "@/game/decor/ruins";
 import { isRole, specOf, type KindOf } from "@/game/elements";
 import { T_ONEWAY, T_SOLID, TILE, cellAt, type Grid, type PropDef } from "@/game/levelTypes";
@@ -15,12 +16,19 @@ export type { Frame, Prop } from "@/game/decor/kit";
  * falta uno, no compila.
  */
 
+const elsewhere: Draw = () => undefined;
+
 const DECOR: Record<KindOf<"decor">, Draw> = {
   ...RUINS,
   ...CITY,
   ...FOREST,
   // las cápsulas tienen estado propio: las dibuja tubesDraw.ts
-  tube: () => undefined,
+  tube: elsewhere,
+  // y estos, su archivo en nature/
+  tallgrass: elsewhere,
+  birds: elsewhere,
+  litter: elsewhere,
+  ...WILD,
 };
 
 const MAX_FALL = 40;
@@ -33,7 +41,7 @@ export function createProps(defs: PropDef[] | undefined, grid: Grid): Prop[] {
       while (drop < MAX_FALL && d.y + drop + 1 < grid.h && ![T_SOLID, T_ONEWAY].includes(cellAt(grid, d.x, d.y + drop + 1)) && cellAt(grid, d.x, d.y + drop) !== T_SOLID) drop++;
     }
     const hangs = specOf(d.kind).anchor === "hang";
-    return { ...d, px: d.x * TILE + TILE / 2, py: hangs ? d.y * TILE : (d.y + 1) * TILE, fall: (drop + 1) * TILE - 1, seed: rand(d.x * 3.7 + d.y * 9.1) * 10 };
+    return { ...d, px: d.x * TILE + TILE / 2, py: hangs ? d.y * TILE : (d.y + 1) * TILE, fall: (drop + 1) * TILE - 1, seed: rand(d.x * 3.7 + d.y * 9.1) * 10, bend: 0, vel: 0, cool: 0 };
   });
 }
 
@@ -59,8 +67,20 @@ function drawArea(f: Frame, p: Prop, up: boolean) {
     const y = up ? y1 - k * h : y1 - h + k * h;
     if (up) {
       if (k < 0.9 || Math.floor(f.t * 12 + i) % 2) dot(f.g, x, y, k > 0.6 ? PAL.emberDark : i % 3 ? PAL.ember : PAL.emberLight);
-    } else dot(f.g, x, y, i % 3 ? PAL.ashDark : PAL.ash);
+    } else {
+      const at = apart(f, x, y);
+      dot(f.g, at.x, at.y, i % 3 ? PAL.ashDark : PAL.ash);
+    }
   }
+}
+
+/** Lo que flota le abre paso al robot. */
+function apart(f: Frame, x: number, y: number) {
+  const dx = x - (f.hero.x - f.camX);
+  const dy = y - (f.hero.y - f.camY);
+  const d = Math.hypot(dx, dy) || 1;
+  const push = Math.max(0, 30 - d) * 0.7;
+  return { x: x + (dx / d) * push, y: y + (dy / d) * push };
 }
 
 const EFFECTS: Record<KindOf<"effect">, Draw> = {
@@ -103,7 +123,8 @@ const EFFECTS: Record<KindOf<"effect">, Draw> = {
       const k = (f.t * (0.03 + rand(i) * 0.04) + rand(i + 40)) % 1;
       const glow = Math.sin(f.t * (0.8 + rand(i + 9)) + i * 2);
       if (glow < -0.5) continue;
-      dot(f.g, x - TILE / 2 + ((rand(i + 80) * w + Math.sin(f.t * 0.5 + i) * 12 + w) % w), y - k * h + Math.sin(f.t * 0.7 + i) * 4, glow > 0.6 ? n[2] : n[1]);
+      const at = apart(f, x - TILE / 2 + ((rand(i + 80) * w + Math.sin(f.t * 0.5 + i) * 12 + w) % w), y - k * h + Math.sin(f.t * 0.7 + i) * 4);
+      dot(f.g, at.x, at.y, glow > 0.6 ? n[2] : n[1]);
     }
   },
   blast: (f, p, x, y) => {

@@ -1,4 +1,4 @@
-import { T_ONEWAY, T_SOLID, TILE, cellAt, type Grid } from "@/game/levelTypes";
+import { T_ONEWAY, T_SOLID, TILE, canGrip, cellAt, type Grid } from "@/game/levelTypes";
 
 /** Física del héroe. No dibuja ni suena: devuelve eventos para que el juego los decore. */
 
@@ -182,8 +182,8 @@ function probeWalls(p: Player, grid: Grid) {
   p.wallL = false;
   p.wallR = false;
   for (let ty = ty0; ty <= ty1; ty++) {
-    if (solidTile(grid, lx, ty)) p.wallL = true;
-    if (solidTile(grid, rx, ty)) p.wallR = true;
+    if (canGrip(grid, lx, ty)) p.wallL = true;
+    if (canGrip(grid, rx, ty)) p.wallR = true;
   }
 }
 

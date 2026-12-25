@@ -1,6 +1,7 @@
 import { bakeMid } from "@/game/structure";
 import { docToDef, type LevelDoc } from "@/game/levelDoc";
 import { TILE, staticGrid, type LevelDef } from "@/game/levelTypes";
+import { showNature } from "@/game/nature";
 import { bakeStage, createStage, type Stage, type StageArt } from "@/game/stage";
 import { drawTiles } from "@/game/terrain";
 import { themeOf } from "@/game/themes";
@@ -66,6 +67,7 @@ export function createPreview() {
         l.awake = true;
         l.grow = 1;
       }
+      showNature(stage.nature);
       for (const c of stage.crystals) c.energy = 1;
       for (const c of stage.checkpoints) c.on = true;
     },

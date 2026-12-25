@@ -6,6 +6,7 @@ import { chaseLights, deviceLights, drawBeams, drawBelts, drawChase, drawDevices
 import { drawCrumbles, drawCurtains, drawOrbs, drawSprings, drawWind, gadgetLights } from "@/game/gadgetsDraw";
 import { drawLife, lifeLights } from "@/game/life";
 import type { Light } from "@/game/lighting";
+import { drawNature, drawNatureFront } from "@/game/nature";
 import { drawEffects, drawProps, propLights, type Frame } from "@/game/props";
 import { drawFoes, foeLights } from "@/game/foeDraw";
 import * as draw from "@/game/render";
@@ -15,7 +16,7 @@ import { drawTubes, tubeLights } from "@/game/tubesDraw";
 /** Dibujo completo de un nivel, sin robot ni menús. Lo comparten el juego y el editor. */
 
 /** El reloj es el del nivel, para que lo que se ve coincida con lo que lastima. */
-const frameOf = (v: draw.View, stage: Stage): Frame => ({ g: v.g, camX: v.camX, camY: v.camY, w: v.w, h: v.h, t: stage.t, powered: allSwitched(stage.devices) });
+const frameOf = (v: draw.View, stage: Stage): Frame => ({ g: v.g, camX: v.camX, camY: v.camY, w: v.w, h: v.h, t: stage.t, powered: allSwitched(stage.devices), hero: stage.hero });
 
 /** Todo lo que la oscuridad tapa. */
 export function drawScene(v: draw.View, stage: Stage) {
@@ -26,6 +27,7 @@ export function drawScene(v: draw.View, stage: Stage) {
   drawTubes(f, stage.tubes);
   draw.drawTerrain(v, stage);
   drawCircuits(f, stage.circuits);
+  drawNature(f, stage.nature);
   drawAutomata(f, stage.automata);
   drawBelts(f, stage.gadgets);
   drawDevices(f, stage.devices, stage.theme);
@@ -42,6 +44,9 @@ export function drawScene(v: draw.View, stage: Stage) {
   drawFoes(f, stage.foes, stage.theme.id);
   drawSentinels(f, stage.sentinels);
 }
+
+/** Lo que tapa al robot. Va después de dibujarlo y antes de la oscuridad. */
+export const drawSceneFront = (v: draw.View, stage: Stage) => drawNatureFront(frameOf(v, stage), stage.nature);
 
 /** Lo que se ve por encima de la oscuridad. */
 export function drawSceneGlow(v: draw.View, stage: Stage) {

@@ -160,6 +160,11 @@ export const ELEMENTS = {
   bell: plant("Campana", "Flor del bosque: cuelga su luz violeta.", { size: [1, 1.5] }),
   coral: plant("Coral", "Planta del bosque que brilla en las puntas.", { size: [1.2, 1.2] }),
   lure: plant("Señuelo", "Tallo del bosque con una gota de luz.", { size: [1, 2] }),
+  tallgrass: el("decor", "vida", "Pasto alto", "Un matorral para caminar adentro. Se abre al pasar.", { size: [2, 2], fields: [range("w", "Ancho", [1, 24, 1], 5), range("h", "Alto", [1, 3, 0.5], 2)] }),
+  branch: el("decor", "vida", "Rama", "Sale de una pared. Se mueve y suelta hojas si la rozás. No se pisa.", { anchor: "float", size: [2.5, 1.2], fields: [range("len", "Largo", [2, 5, 1], 3), { type: "select", key: "variant", label: "De dónde es", options: [["0", "Escombros"], ["1", "Bosque"]], base: "1" }, flip] }),
+  sapling: el("decor", "vida", "Arbolito", "Se dobla al rozarlo y suelta hojas.", { size: [1.5, 3], fields: [range("len", "Alto", [2, 5, 1], 3), { type: "select", key: "variant", label: "De dónde es", options: [["0", "Escombros"], ["1", "Bosque"]], base: "1" }] }),
+  birds: el("decor", "vida", "Pajaritos", "Se espantan cuando te acercás y vuelven cuando te vas.", { size: [2, 0.8], fields: [{ type: "select", key: "variant", label: "Cuántos", options: [["1", "Uno"], ["2", "Dos"], ["3", "Tres"], ["5", "Cinco"]], base: "3" }] }),
+  litter: el("decor", "vida", "Hojas sueltas", "Vuelan cuando pasás corriendo. En la ciudad son virutas.", { size: [1.5, 0.6], fields: [range("w", "Ancho", [1, 16, 1], 4)] }),
   jelly: plant("Medusa", "Flota en el aire del bosque.", { anchor: "float", size: [1.2, 1.5] }),
 
   // Vida artificial
@@ -192,6 +197,7 @@ export const ELEMENTS = {
   arm: el("decor", "ciudad", "Brazo", "Brazo de montaje que sigue trabajando.", { size: [2.5, 3.5], fields: [flip] }),
   reactor: el("decor", "ciudad", "Reactor", "Un núcleo que gira. Ocupa mucho lugar.", { size: [6, 6], fields: [tint("gold")] }),
   holo: el("decor", "ciudad", "Holograma", "Un ojo que mira. Solo mira.", { size: [3, 3], fields: [tint("rose")] }),
+  cable: el("decor", "ciudad", "Cable suelto", "Cuelga de un techo y se hamaca si lo tocás.", { anchor: "hang", fields: [range("len", "Largo", [1, 10, 1], 3)] }),
   rack: el("decor", "ciudad", "Servidor", "Lleno de lucecitas.", { size: [1.5, 3] }),
 
   // Decoración: bosque

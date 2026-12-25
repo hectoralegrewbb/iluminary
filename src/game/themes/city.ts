@@ -90,6 +90,8 @@ export const city: Theme = {
   critters: [],
   machines: { floor: ["fiber", "port", "fiber", "fiber", "port", "fiber", "gauge", "fiber", "fiber", "phantom"], walker: "sweeper", hang: ["mender", "lens", "mender"], air: "courier" },
   trace: "circuit",
+  grass: null,
+  litter: [PAL.hullEdge, PAL.hullLight, NEON.gold[1], NEON.spark[1]],
   hangs: null,
   floats: null,
   lamp: "battery",
@@ -102,5 +104,6 @@ export const city: Theme = {
     curtain: [NEON.spark[0], PAL.hullDeep, PAL.hullVoid, NEON.spark[1]],
     beacon: [NEON.gold[2], NEON.gold[1], PAL.hullEdge],
     gate: [NEON.ember[2], PAL.hullLight, PAL.hullDark],
+    slick: [NEON.spark[0], NEON.spark[2], PAL.bone],
   },
 };

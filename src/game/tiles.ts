@@ -36,6 +36,7 @@ export const TILES: Record<string, TileSpec> = {
   "<": { group: "mecanicas", label: "Viento izquierda", tip: "Empuja hacia la izquierda.", mini: AIR, ...wind("left") },
   L: { group: "mecanicas", label: "Cristal de luz", tip: "Solo es sólido mientras lo toca la luz de un salto o un estallido.", mini: "#9fe6ff", solid: true, get: (d) => d.lightPlats, set: (d, r) => void (d.lightPlats = r) },
   "#": { group: "bloques", label: "Bloque", tip: "Sólido. Se puede trepar. Cambia de aspecto según el lugar.", mini: "#6a5c8c", solid: true, get: (d) => d.solids, set: (d, r) => void (d.solids = r) },
+  "|": { group: "bloques", label: "Bloque liso", tip: "Sólido, pero no se puede trepar: el robot resbala. Para que nadie se saltee una sala por la pared.", mini: "#8fd3ea", solid: true, get: (d) => d.slicks, set: (d, r) => void (d.slicks = r) },
   "=": { group: "bloques", label: "Viga", tip: "Se atraviesa desde abajo. Abajo + salto para caer.", mini: "#c0683a", solid: true, get: (d) => d.oneways, set: (d, r) => void (d.oneways = r) },
   "^": { group: "bloques", label: "Pinches de piso", tip: "Apoyalos sobre un bloque.", mini: "#ff4d6d", get: (d) => d.spikes, set: (d, r) => void (d.spikes = r) },
   "%": { group: "bloques", label: "Maraña", tip: "Lastima por todos lados. Sirve para techos y paredes.", mini: "#ff4d6d", get: (d) => d.thorns, set: (d, r) => void (d.thorns = r) },

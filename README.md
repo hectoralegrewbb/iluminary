@@ -37,6 +37,8 @@ Build estático: `npm run build` (sale en `dist/`). `npm run build:docs` deja un
 - **Etapa 3, El bosque (46 a 53):** Bosque adentro y Destapar el cielo. La luz vuelve a gastarse. Suma hongos que rebotan y máquinas dormidas que se despiertan con la luz fuerte. Termina en la máquina que destapa el cielo: tres bulbos la encienden y hay que subirla andando.
 - **Vida artificial:** la ciudad no crece, trabaja. Barredores, reparadores, cámaras, fibra óptica y hologramas de lo que ya no está aparecen solos según el tema y reaccionan al robot. No cuentan como vida, porque no lo son.
 - **Circuitos y raíces:** el piso guarda el calor de cada paso y cada salto manda un pulso que despierta a las máquinas que toca.
+- **Paredes lisas:** en la ciudad y el bosque, las paredes que brillan no se trepan. Quedan con agarre los pozos (dos paredes enfrentadas) y el borde de arriba de cada paredón. Las pone solo `grip.ts` en las salas del juego; en el editor está el bloque liso.
+- **Entorno vivo:** el pasto brota al paso del robot, se contagia y se abre al caminar adentro; flores, hongos y campanas se doblan, sueltan pétalos o suenan; ramas, arbolitos, lianas, cadenas y cables se mueven al rozarlos; las vigas ceden; las hojas vuelan y los pajaritos se espantan. Las máquinas también mueven el aire. Es solo dibujo y sonido: no cambia ningún salto.
 - **El rosa lastima:** todo lo que daña tiene rosa o rojo; nada inofensivo los usa.
 - **Balizas:** una luz ámbar muy tenue marca el borde donde se cae después de un hueco.
 - **Faroles que enseñan:** cada farol, al encenderse, dice algo sobre el tramo que sigue. Si caés tres veces en el mismo tramo, el consejo vuelve a aparecer.
@@ -75,6 +77,7 @@ Un archivo de nivel viejo o con algo que ya no existe se abre igual, sin eso.
 
 - `npm run validar -- 12 20`: solo esos niveles.
 - `npm run validar -- curva 29 53`: repite el recorrido de cada nivel con errores de persona (aprieta tarde, suelta antes) y cuenta cuántos intentos lleva cada tramo. Sirve para comparar un nivel con otro: la salida de la etapa 1 (29 a 35) promedia 2,8. No mide lo que cuesta leer un patrón, así que con láseres y prensas se queda corto.
+- `npm run validar -- trepar 36 53`: un robot que solo sabe trepar prueba cada pared suelta. Avisa si alguna deja subir más que un salto doble.
 - `npm run validar -- sala resorteIsla`: una sala suelta, con la dificultad (1 a 6), el tramo más largo sin suelo firme y los elementos que exige.
 
 El código está en `src/sim/simulador.ts`, `src/sim/dificultad.ts` (los usa también el editor) y `tools/validar.ts`. No mide si algo se ve o se entiende: eso se prueba jugando.
@@ -84,6 +87,8 @@ El código está en `src/sim/simulador.ts`, `src/sim/dificultad.ts` (los usa tam
 `src/game/`: `game.ts` (estados y bucle), `life.ts` (vida que despierta), `story.ts` (intro y final), `player.ts` (física), `stage.ts` (nivel vivo), `levels.ts` y `plans.ts` (plan de los niveles), `campaign.ts` (etapas, capítulos, músicas y escenas), `compose.ts` (une salas dibujadas en texto), `chunks.ts` y `rooms1.ts` a `rooms5.ts` (salas por capítulo) y `rooms6.ts` (la torre), `sketch.ts` y `rooms7.ts` a `rooms10.ts` (salas de la ciudad y el bosque, dibujadas con trazos), `gadgets.ts` (lógica de los elementos), `actionLight.ts` y `strongLight.ts` (cuánta luz suelta cada acción), `hazards.ts`, `beacons.ts`, `lighting.ts` (luz en bandas con tramado), `render.ts`, `terrain.ts`, `sprites.ts`, `font.ts`, `ui.ts`, `input.ts`, `fx.ts`, `audio.ts`, `save.ts`, `palette.ts`.
 
 `src/game/levelDoc.ts` es el formato de los niveles del editor; `scene.ts`, el dibujo del nivel que comparten juego y editor; `foes.ts`, los enemigos; `props.ts`, decoración y efectos; `trial.ts`, la prueba desde el editor; `themes/` y `decor/`, el aspecto y la decoración de cada etapa; `tubes.ts`, las cápsulas; `devices.ts`, láseres, interruptores y compuertas; `sentinels.ts`, los Dormidos; `chase.ts`, el derrumbe; `camera.ts` y `screenFit.ts`, la cámara y las dos escalas (mundo y menús); `foeArt.ts` y `foeDraw.ts`, los robots; `automata.ts` y `circuits.ts`, la vida artificial y los circuitos; `structure.ts`, lo que sostiene las plataformas; `themes/backdrops/`, los fondos; `cutscenes.ts`, las escenas de paso.
+
+`src/game/nature/`: el entorno que responde. `bend.ts` (resortes y ráfagas), `gusts.ts` (el aire que mueven el robot y las máquinas), `meadow.ts` (pasto), `plants.ts` (plantas y bichitos), `hanging.ts` (lo que cuelga, ramas y arbolitos), `beams.ts` (vigas que ceden), `litter.ts` (hojas sueltas), `birds.ts`, `wild.ts` (lo que crece solo) y `feedback.ts` (partículas y sonido). Para sumar algo que se mueva alcanza con darle un `bend` y pasarle las ráfagas.
 
 `src/editor/`: `store.ts` (nivel abierto y deshacer), `ops.ts` (pintar, pegar, cambiar tamaño), `tools.ts` (mouse), `viewport.ts` (vista), `panels.ts`, `dialogs.ts`, `report.ts`, `drafts.ts`.
 

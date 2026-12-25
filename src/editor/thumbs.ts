@@ -6,7 +6,8 @@ import { TILE } from "@/game/levelTypes";
 import { PAL } from "@/game/palette";
 import { TILES } from "@/game/tiles";
 import type { View } from "@/game/render";
-import { drawScene, drawSceneGlow } from "@/game/scene";
+import { showNature } from "@/game/nature";
+import { drawScene, drawSceneFront, drawSceneGlow } from "@/game/scene";
 import { buildSprites } from "@/game/sprites";
 import { createStage, updateMovers } from "@/game/stage";
 
@@ -54,6 +55,7 @@ export function thumb(item: Item): HTMLCanvasElement {
   const def = docToDef(doc);
   const stage = createStage(def, 0, 0);
   for (const l of stage.life) Object.assign(l, { awake: true, grow: 1 });
+  showNature(stage.nature);
   for (const k of stage.crystals) k.energy = 1;
   for (const k of stage.checkpoints) k.on = true;
   updateMovers(stage, 0);
@@ -77,6 +79,7 @@ export function thumb(item: Item): HTMLCanvasElement {
     return c;
   }
   drawScene(view, stage);
+  drawSceneFront(view, stage);
   if (item.type === "thing" && item.kind === "glow") {
     const r = g.createRadialGradient(W / 2, H / 2, 1, W / 2, H / 2, 13);
     r.addColorStop(0, PAL.emberHot);

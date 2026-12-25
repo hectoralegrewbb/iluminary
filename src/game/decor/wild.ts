@@ -1,0 +1,69 @@
+import { dot, rand, sway, type Draw } from "@/game/decor/kit";
+import { TILE } from "@/game/levelTypes";
+import { NEON, PAL } from "@/game/palette";
+
+/** Ramas y cables sueltos. Se doblan con lo que calcula nature/hanging.ts. */
+
+const BARK = [
+  { wood: PAL.rust, shade: PAL.stoneDark, leaf: PAL.moss, bright: PAL.mossLight },
+  { wood: PAL.barkLight, shade: PAL.bark, leaf: PAL.mossGlowDark, bright: PAL.mossGlow },
+];
+
+export const WILD = {
+  branch: ((f, p, x, y) => {
+    const { g, t } = f;
+    const c = BARK[(p.variant ?? 1) % 2];
+    const s = p.flip ? -1 : 1;
+    const len = (p.len ?? 3) * TILE;
+    const base = x - s * (TILE / 2);
+    const idle = Math.sin(t * 1.2 + p.seed) * 0.05;
+    // sale hacia arriba y la punta cae con el peso y con los golpes
+    const at = (i: number) => {
+      const k = i / len;
+      return y - 2 - Math.sin(k * 2.2) * 5 + (p.bend + idle) * 15 * k * k + k * k * 3;
+    };
+    for (let i = 0; i < len; i++) {
+      const thick = i < len * 0.35 ? 2 : 1;
+      dot(g, base + s * i, at(i), c.wood, 1, thick);
+      if (thick > 1) dot(g, base + s * i, at(i) + 2, c.shade);
+    }
+    for (let i = 5; i <= len; i += 4) {
+      const v = rand(i + p.seed);
+      // las hojas siguen a la rama con un poco de atraso
+      const lag = Math.sin(t * 2.3 + i) * 0.6 - p.vel * 0.18 * (i / len);
+      const up = v > 0.45 ? -2 : 1;
+      dot(g, base + s * i - 1 + lag, at(i) + up, c.leaf, 3, 1);
+      dot(g, base + s * i + lag, at(i) + up + (up < 0 ? -1 : 1), v > 0.84 ? c.bright : c.leaf, 2, 1);
+    }
+  }) as Draw,
+  sapling: ((f, p, x, y) => {
+    const { g, t } = f;
+    const c = BARK[(p.variant ?? 1) % 2];
+    const h = (p.len ?? 3) * TILE - 2;
+    const lean = p.bend + Math.sin(t * 1.1 + p.seed) * 0.04;
+    const at = (j: number) => x + lean * h * 0.75 * (j / h) ** 2 + Math.sin(j * 0.28 + p.seed) * 0.9;
+    const up = (j: number) => y - 1 - j * (1 - Math.abs(lean) * 0.3 * (j / h));
+    for (let j = 0; j < h; j++) dot(g, at(j), up(j), j % 5 ? c.wood : c.shade, j < h * 0.3 ? 2 : 1, 1);
+    // copa: hojas de a pares, más chicas hacia la punta, que tiemblan con el golpe
+    for (let j = Math.round(h * 0.35); j <= h; j += 3) {
+      const side = j % 2 ? 1 : -1;
+      const wide = Math.round(2 + (1 - j / h) * 5);
+      const shake = Math.sin(t * 26 + j) * Math.min(1.4, Math.abs(p.vel) * 0.25);
+      for (const s of [side, -side]) {
+        const w = s === side ? wide : wide - 1;
+        dot(g, at(j) + (s > 0 ? 1 : -w) + shake, up(j) + (s === side ? 0 : 1), c.leaf, w, 1);
+        if (rand(j + p.seed) > 0.62) dot(g, at(j) + s * w + shake, up(j) - 1, c.bright);
+      }
+    }
+    dot(g, at(h), up(h) - 1, c.leaf, 1, 2);
+  }) as Draw,
+  cable: ((f, p, x, y) => {
+    const len = (p.len ?? 3) * TILE;
+    const k = sway(p, f.t);
+    for (let i = 0; i < len; i++) dot(f.g, x + k * i * (i / len) + Math.sin(i * 0.35 + p.seed) * 0.8, y + i - Math.abs(k) * i * 0.2, i % 7 ? PAL.hullLight : PAL.hull);
+    const tip = { x: x + k * len, y: y + len - Math.abs(k) * len * 0.2 };
+    dot(f.g, tip.x - 1, tip.y, PAL.hullVoid, 3, 2);
+    // la ficha de la punta chispea cuando se mueve
+    dot(f.g, tip.x, tip.y + 1, Math.abs(p.vel) > 1 && Math.floor(f.t * 20) % 2 ? NEON.gold[3] : NEON.spark[2], 1, 2);
+  }) as Draw,
+};

@@ -171,6 +171,8 @@ export const ruins: Theme = {
   wild: ["grass", "grass", "sprout", "flower", "flower", "mushroom", "fern"],
   critters: ["mouse", "snail"],
   trace: null,
+  grass: { cover: 0.42, height: [2, 5], tones: [PAL.moss, PAL.moss, PAL.mossLight], tip: PAL.leaf },
+  litter: [PAL.ashDark, PAL.rust, PAL.rustLight, PAL.ash],
   hangs: "vine",
   floats: "moth",
   lamp: "lamp",
@@ -183,5 +185,6 @@ export const ruins: Theme = {
     curtain: [PAL.stoneDark, PAL.night, PAL.void, PAL.emberDeep],
     beacon: [PAL.gold, PAL.emberDark, PAL.stoneLight],
     gate: [PAL.metalLight, PAL.metal, PAL.metalDark],
+    slick: [PAL.metalDark, PAL.metal, PAL.metalLight],
   },
 };

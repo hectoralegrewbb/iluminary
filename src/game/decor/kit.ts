@@ -1,9 +1,12 @@
 import type { PropDef } from "@/game/levelTypes";
+import type { Bend } from "@/game/nature/bend";
 import type { Tint } from "@/game/palette";
 
 /** Lo que comparten los dibujos de decoración. */
 
-export type Prop = PropDef & {
+export type Prop = PropDef & Bend & {
+  /** Espera antes de volver a sonar o soltar hojas. */
+  cool: number;
   /** Punto de apoyo en píxeles: centro abajo, o centro arriba si cuelga. */
   px: number;
   py: number;
@@ -21,6 +24,8 @@ export type Frame = {
   t: number;
   /** Todos los interruptores del nivel están tocados. */
   powered: boolean;
+  /** Centro del robot en el nivel. */
+  hero: { x: number; y: number };
 };
 
 /** Dibuja una cosa con su punto de apoyo en (x, y) de la pantalla. */
@@ -46,4 +51,4 @@ export function flickers(p: Prop, t: number) {
 }
 
 /** Ángulo suave de lo que cuelga, en píxeles por píxel de largo. */
-export const sway = (p: Prop, t: number) => Math.sin(t * 1.1 + p.seed) * 0.12;
+export const sway = (p: Prop, t: number) => Math.sin(t * 1.1 + p.seed) * 0.12 + p.bend * 0.75;

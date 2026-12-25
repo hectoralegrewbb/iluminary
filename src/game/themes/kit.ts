@@ -5,6 +5,9 @@ import { T_SOLID, cellAt, type Grid, type ThemeId } from "@/game/levelTypes";
 
 type G = CanvasRenderingContext2D;
 
+/** Pasto: qué parte del piso cubre, alto en píxeles y colores. */
+export type Grass = { cover: number; height: [number, number]; tones: string[]; tip: string };
+
 export type Theme = {
   id: ThemeId;
   /** Claridad del lugar sin la luz del robot, 0 a 1. */
@@ -22,6 +25,9 @@ export type Theme = {
   machines?: { floor: KindOf<"bot">[]; walker: KindOf<"bot">; hang: KindOf<"bot">[]; air: KindOf<"bot"> };
   /** Lo que corre por adentro del piso. */
   trace: "circuit" | "root" | null;
+  grass: Grass | null;
+  /** Colores de lo que hay suelto por el piso. */
+  litter: string[];
   hangs: KindOf<"plant"> | null;
   floats: KindOf<"plant"> | null;
   /** Forma del punto de control. */
@@ -37,6 +43,8 @@ export type Theme = {
     curtain: [string, string, string, string];
     beacon: [string, string, string];
     gate: [string, string, string];
+    /** Pared lisa: fondo, brillo y destello. */
+    slick: [string, string, string];
   };
 };
 

@@ -1,0 +1,81 @@
+import type { Frame } from "@/game/decor/kit";
+import type { Foe } from "@/game/foes";
+import { TILE, canGrip, cellAt, T_SOLID, type Grid, type LevelDef } from "@/game/levelTypes";
+import { createBeams, drawBeams, stepBeams, type Beam } from "@/game/nature/beams";
+import type { Gust } from "@/game/nature/bend";
+import { createBirds, drawBirds, stepBirds, type Bird } from "@/game/nature/birds";
+import type { NatureEvent } from "@/game/nature/events";
+import { foeGusts, heroGusts } from "@/game/nature/gusts";
+import { stepProps } from "@/game/nature/hanging";
+import { createLitter, drawLitter, stepLitter, type Flake } from "@/game/nature/litter";
+import { createMeadow, drawMeadow, stepMeadow, type Tuft } from "@/game/nature/meadow";
+import { stepPlants } from "@/game/nature/plants";
+import { HERO_H, HERO_W, type PhysEvent, type Player } from "@/game/player";
+import type { Stage } from "@/game/stage";
+import { themeOf } from "@/game/themes";
+
+export type { NatureEvent } from "@/game/nature/events";
+
+/**
+ * El entorno que responde al robot. Todo es dibujo y sonido: no toca la física ni a los enemigos, así
+ * que los niveles se juegan igual. Cada cosa vive en su archivo; acá se juntan.
+ */
+export type Nature = {
+  meadow: Tuft[];
+  beams: Beam[];
+  litter: Flake[];
+  birds: Bird[];
+  gusts: Gust[];
+  seen: Map<Foe, { x: number; y: number }>;
+  /** Cuánto baja el robot por estar parado en una viga que cede, en píxeles. */
+  sink: number;
+};
+
+export function createNature(def: LevelDef, still: Grid): Nature {
+  return { meadow: createMeadow(def, still), beams: createBeams(still, themeOf(def)), litter: createLitter(def, still), birds: createBirds(def, still), gusts: [], seen: new Map(), sink: 0 };
+}
+
+/** Todo crecido, como lo muestra el editor. */
+export function showNature(n: Nature) {
+  for (const m of n.meadow) m.grow = 1;
+}
+
+/** ¿El robot empuja en el aire contra una pared lisa? */
+function slipsOn(p: Player, grid: Grid, moveX: number): boolean {
+  if (p.grounded || p.vy < 0 || Math.abs(moveX) < 0.3) return false;
+  const tx = Math.floor((moveX > 0 ? p.x + HERO_W + 1 : p.x - 2) / TILE);
+  const ty = Math.floor((p.y + HERO_H / 2) / TILE);
+  return cellAt(grid, tx, ty) === T_SOLID && !canGrip(grid, tx, ty);
+}
+
+export function stepNature(stage: Stage, p: Player, events: PhysEvent[], moveX: number, dt: number): NatureEvent[] {
+  const n = stage.nature;
+  const ev: NatureEvent[] = [];
+  const hero = { x: p.x + HERO_W / 2, y: p.y + HERO_H / 2 };
+  for (const g of n.gusts) g.life -= dt;
+  n.gusts = n.gusts.filter((g) => g.life > 0).concat(heroGusts(p, events), foeGusts(stage.foes, n.seen, hero, dt));
+  const { wind, w } = stage.gadgets;
+  const steady = (x: number, y: number) => {
+    const v = wind[Math.floor(y / TILE) * w + Math.floor(x / TILE)];
+    return v === 2 ? -48 : v === 3 ? 48 : 0;
+  };
+  stepMeadow(n.meadow, n.gusts, { x: hero.x, y: p.y + HERO_H }, steady, dt, ev);
+  stepPlants(stage.life, n.gusts, hero, steady, dt, ev);
+  stepProps(stage.props, n.gusts, hero, steady, dt, ev);
+  stepLitter(n.litter, n.gusts, hero, steady, stage.t, dt);
+  stepBirds(n.birds, n.gusts, hero, stage.grid, dt, ev);
+  n.sink = stepBeams(n.beams, p, events, dt, ev);
+  if (slipsOn(p, stage.grid, moveX)) ev.push({ type: "slip", x: moveX > 0 ? p.x + HERO_W : p.x, y: hero.y, power: 1 });
+  return ev;
+}
+
+/** Detrás del robot. */
+export function drawNature(f: Frame, n: Nature) {
+  drawBeams(f, n.beams);
+  drawLitter(f, n.litter);
+  drawBirds(f, n.birds);
+  drawMeadow(f, n.meadow, false);
+}
+
+/** Delante del robot, para que camine adentro del pasto. */
+export const drawNatureFront = (f: Frame, n: Nature) => drawMeadow(f, n.meadow, true);

@@ -10,6 +10,8 @@ import { createFoes, placeFoes, type Foe } from "@/game/foes";
 import { TILE, buildGrid, staticGrid, type Grid, type LevelDef } from "@/game/levelTypes";
 import { spawnLife, type Life } from "@/game/life";
 import type { Platform } from "@/game/player";
+import { createNature, type Nature } from "@/game/nature";
+import { wildProps } from "@/game/nature/wild";
 import { createProps, type Prop } from "@/game/props";
 import { createSentinels, type Sentinel } from "@/game/sentinels";
 import { bakeBackground, bakeTiles } from "@/game/terrain";
@@ -52,6 +54,8 @@ export type Stage = {
   /** Cuánta vida hay para descubrir. */
   lifeTotal: number;
   props: Prop[];
+  /** Lo que se mueve al paso del robot. */
+  nature: Nature;
   goal: { x: number; y: number };
   charge: number;
   t: number;
@@ -135,7 +139,8 @@ export function createStage(def: LevelDef, index: number, takenMask: number, art
     circuits: createCircuits(still, themeOf(def).trace),
     chase: startChase(def.chase, def.spawn.x * TILE),
     theme: themeOf(def),
-    props: createProps(def.props, still),
+    props: createProps([...(def.props ?? []), ...wildProps(def, still)], still),
+    nature: createNature(def, still),
     charge: 0,
     ...art,
     t: 0,

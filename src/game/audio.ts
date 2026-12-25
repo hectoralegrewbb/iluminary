@@ -136,6 +136,12 @@ export function createAudio() {
     gate: play(sfx.gate),
     wake: play(sfx.wake),
     blast: play(sfx.blast),
+    rustle: play(sfx.rustle),
+    creak: play(sfx.creak),
+    chime: play(sfx.chime),
+    flutter: play(sfx.flutter),
+    clink: play(sfx.clink),
+    slip: play(sfx.slip),
   };
 }
 

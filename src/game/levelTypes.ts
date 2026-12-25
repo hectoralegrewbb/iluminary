@@ -50,6 +50,8 @@ export type LevelDef = {
   spawn: Feet;
   solids: TRect[];
   oneways: TRect[];
+  /** Bloques lisos: sólidos como los demás, pero el robot no se puede agarrar de su costado. */
+  slicks?: TRect[];
   spikes: TRect[];
   thorns: TRect[];
   /** Plataformas de luz: solo son sólidas mientras una luz las toca. */
@@ -93,20 +95,29 @@ export type LevelDef = {
   chase?: number;
 };
 
-export type Grid = { w: number; h: number; cells: Uint8Array };
+export type Grid = {
+  w: number;
+  h: number;
+  cells: Uint8Array;
+  /** 1 donde el bloque es liso. */
+  slick: Uint8Array;
+};
 
 export function buildGrid(def: LevelDef): Grid {
   const cells = new Uint8Array(def.w * def.h);
-  const paint = (list: TRect[], t: number) => {
+  const slick = new Uint8Array(def.w * def.h);
+  const paint = (list: TRect[], t: number, into = cells) => {
     for (const r of list) {
       for (let y = r.y; y < r.y + r.h; y++) {
         for (let x = r.x; x < r.x + r.w; x++) {
-          if (x >= 0 && y >= 0 && x < def.w && y < def.h) cells[y * def.w + x] = t;
+          if (x >= 0 && y >= 0 && x < def.w && y < def.h) into[y * def.w + x] = t;
         }
       }
     }
   };
   paint(def.solids, T_SOLID);
+  paint(def.slicks ?? [], T_SOLID);
+  paint(def.slicks ?? [], 1, slick);
   paint(def.oneways, T_ONEWAY);
   paint(def.spikes, T_SPIKE);
   paint(def.thorns, T_THORN);
@@ -114,7 +125,7 @@ export function buildGrid(def: LevelDef): Grid {
   paint(def.curtains ?? [], T_SOLID);
   paint(def.belts ?? [], T_SOLID);
   paint(gateRects(def), T_SOLID);
-  return { w: def.w, h: def.h, cells };
+  return { w: def.w, h: def.h, cells, slick };
 }
 
 /** Casillas que cierra cada compuerta. La posición es la de abajo. */
@@ -130,6 +141,9 @@ export function staticGrid(def: LevelDef): Grid {
   }
   return grid;
 }
+
+/** ¿Se puede agarrar el robot del costado de esta casilla? */
+export const canGrip = (grid: Grid, tx: number, ty: number) => cellAt(grid, tx, ty) === T_SOLID && !(tx >= 0 && ty >= 0 && tx < grid.w && ty < grid.h && grid.slick[ty * grid.w + tx]);
 
 export function cellAt(grid: Grid, tx: number, ty: number): number {
   // Bordes y techo del mapa son sólidos: no se puede pasar por encima del nivel.

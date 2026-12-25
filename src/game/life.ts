@@ -1,6 +1,7 @@
 import { T_EMPTY, T_SOLID, TILE, cellAt, type Grid, type LevelDef, type PlantDef } from "@/game/levelTypes";
 import { intensityAt, type Light } from "@/game/lighting";
 import { PAL } from "@/game/palette";
+import { still, type Bend } from "@/game/nature/bend";
 import type { KindOf } from "@/game/elements";
 import type { SpriteBank } from "@/game/sprites";
 import { themeOf } from "@/game/themes";
@@ -11,7 +12,7 @@ import { hash } from "@/game/themes/kit";
  * y quedan brillando un poco, para que el camino recorrido siga encendido.
  */
 
-export type Life = {
+export type Life = Bend & {
   kind: KindOf<"plant">;
   x: number;
   y: number;
@@ -22,7 +23,15 @@ export type Life = {
   ox: number;
   dir: 1 | -1;
   len: number;
+  /** Aplastada por una caída, 0 a 1. */
+  squash: number;
+  /** Segundos que sigue escondido (caracol). */
+  hide: number;
+  /** Espera antes de volver a sonar o soltar algo. */
+  cool: number;
 };
+
+const calm = () => ({ ...still(), squash: 0, hide: 0, cool: 0 });
 
 const GLOW: Partial<Record<Life["kind"], number>> = { mushroom: 16, flower: 11, fern: 9, sprout: 8, grass: 7, vine: 9, bell: 15, coral: 13, lure: 18, jelly: 17 };
 /** Las del bosque tiñen su luz de otro color. */
@@ -48,6 +57,7 @@ function plant(p: PlantDef): Life {
     ox: 0,
     dir: hash(p.x, p.y + 9) > 0.5 ? 1 : -1,
     len: hangs ? (p.len ?? 1) * TILE : 0,
+    ...calm(),
   };
 }
 
@@ -88,14 +98,15 @@ function growWild(def: LevelDef, grid: Grid): Life[] {
           ox: 0,
           dir: hash(tx, ty + 9) > 0.5 ? 1 : -1,
           len: 0,
+          ...calm(),
         });
         if (theme.floats && hash(tx + 31, ty + seed) > 0.8) {
-          list.push({ kind: theme.floats, x: tx * TILE + 4, y: ty * TILE - 14, variant: 0, awake: false, grow: 0, phase: h * 30, ox: 0, dir: 1, len: 0 });
+          list.push({ kind: theme.floats, x: tx * TILE + 4, y: ty * TILE - 14, variant: 0, awake: false, grow: 0, phase: h * 30, ox: 0, dir: 1, len: 0, ...calm() });
         }
       }
       const under = ty + 3 < grid.h && cellAt(grid, tx, ty) === T_SOLID && isOpen(grid, tx, ty + 1) && isOpen(grid, tx, ty + 2);
       if (under && theme.hangs && hash(tx + 11, ty + seed) < 0.14) {
-        list.push({ kind: theme.hangs, x: tx * TILE + 2 + Math.floor(h * 4), y: (ty + 1) * TILE, variant: 0, awake: false, grow: 0, phase: h * 10, ox: 0, dir: 1, len: 4 + Math.floor(hash(ty, tx) * 9) });
+        list.push({ kind: theme.hangs, x: tx * TILE + 2 + Math.floor(h * 4), y: (ty + 1) * TILE, variant: 0, awake: false, grow: 0, phase: h * 10, ox: 0, dir: 1, len: 4 + Math.floor(hash(ty, tx) * 9), ...calm() });
       }
     }
   }
@@ -121,7 +132,7 @@ export function updateLife(list: Life[], lights: Light[], dt: number, t: number,
       const speed = flee ? 40 : Math.sin(t * 0.7 + l.phase) > 0.8 ? 10 : 0;
       l.ox = Math.max(-14, Math.min(14, l.ox + l.dir * speed * dt));
       if (Math.abs(l.ox) >= 14) l.dir = l.ox > 0 ? -1 : 1;
-    } else if (l.kind === "snail") {
+    } else if (l.kind === "snail" && l.hide <= 0) {
       l.ox += l.dir * 1.5 * dt;
       if (Math.abs(l.ox) > 6) l.dir = l.ox > 0 ? -1 : 1;
     }
@@ -146,6 +157,15 @@ function px(g: CanvasRenderingContext2D, x: number, y: number, c: string, w = 1,
   g.fillRect(Math.round(x), Math.round(y), w, h);
 }
 
+/** Dibuja una planta fila por fila: el pie queda quieto y la punta se corre y baja. */
+function drawBent(g: CanvasRenderingContext2D, img: HTMLCanvasElement, s: { w: number; h: number }, shown: number, x: number, y: number, bend: number, squash: number) {
+  const low = 1 - Math.abs(bend) * 0.3 - squash;
+  for (let j = 0; j < shown; j++) {
+    const k = (j + 1) / shown;
+    g.drawImage(img, 0, s.h - 1 - j, s.w, 1, x + Math.round(bend * shown * 0.9 * k * k), y - 1 - Math.round(j * low), s.w, 1);
+  }
+}
+
 export function drawLife(g: CanvasRenderingContext2D, list: Life[], sprites: SpriteBank, camX: number, camY: number, t: number, viewW: number, viewH: number) {
   for (const l of list) {
     const sx = l.x - camX;
@@ -154,11 +174,11 @@ export function drawLife(g: CanvasRenderingContext2D, list: Life[], sprites: Spr
     if (l.kind === "vine") {
       const len = l.awake ? Math.round(l.len * l.grow) : 2;
       for (let i = 0; i < len; i++) {
-        const sway = Math.round(Math.sin(t * 1.3 + l.phase + i * 0.5) * (i / 6));
+        const sway = Math.round(Math.sin(t * 1.3 + l.phase + i * 0.5) * (i / 6) + l.bend * i * 0.8 * (i / Math.max(6, len)));
         px(g, sx + sway, sy + i, l.awake ? PAL.moss : PAL.stone);
         if (l.awake && i % 3 === 1) px(g, sx + sway + (i % 2 ? 1 : -1), sy + i, PAL.leaf);
       }
-      if (l.awake && l.grow >= 1 && l.len > 6) px(g, sx + Math.round(Math.sin(t + l.phase)), sy + len, PAL.firefly);
+      if (l.awake && l.grow >= 1 && l.len > 6) px(g, sx + Math.round(Math.sin(t + l.phase) + l.bend * len * 0.8), sy + len, PAL.firefly);
       continue;
     }
     const bank = sprites.life[l.kind];
@@ -172,13 +192,20 @@ export function drawLife(g: CanvasRenderingContext2D, list: Life[], sprites: Spr
     const s = bank.awake[base + (Math.floor(t * speed + l.phase) % frames)];
     const k = l.grow;
     if (l.kind === "moth" || l.kind === "jelly") {
-      const mx = sx + Math.sin(t * 1.7 + l.phase) * 10;
-      const my = sy + Math.sin(t * 2.6 + l.phase) * 5;
+      const mx = sx + Math.sin(t * 1.7 + l.phase) * 10 + l.bend * 30;
+      const my = sy + Math.sin(t * 2.6 + l.phase) * 5 - Math.abs(l.bend) * 12;
       g.drawImage(s.right, Math.round(mx), Math.round(my));
       continue;
     }
-    const h = Math.max(1, Math.round(s.h * k));
     const img = l.dir === 1 ? s.right : s.left;
-    g.drawImage(img, 0, s.h - h, s.w, h, Math.round(sx + l.ox), Math.round(sy - h), s.w, h);
+    const x = Math.round(sx + l.ox);
+    const shown = Math.max(1, Math.round(s.h * k));
+    if (l.kind === "mouse" || l.kind === "snail") {
+      // asustado, el caracol se mete y queda a mitad de alto
+      const h = l.hide > 0 ? Math.max(2, shown - 1) : shown;
+      g.drawImage(img, 0, s.h - shown, l.hide > 0 ? s.w - 1 : s.w, shown, x, Math.round(sy - h), l.hide > 0 ? s.w - 1 : s.w, h);
+      continue;
+    }
+    drawBent(g, img, s, shown, x, Math.round(sy), l.bend, l.squash);
   }
 }

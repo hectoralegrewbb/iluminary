@@ -31,7 +31,8 @@ function drawSolid(g: G, grid: Grid, tx: number, ty: number) {
   if (!up) {
     for (let i = 0; i < TILE; i++) {
       const h = hash(x + i, y);
-      const tuft = h > 0.55 ? 1 + Math.floor(h * 3) : 0;
+      // el pasto que se mueve lo pone nature/meadow.ts; esto es solo la raíz
+      const tuft = h > 0.55 ? 1 : 0;
       px(g, x + i, y, PAL.mossGlowDark, 1, 2);
       px(g, x + i, y + 2, PAL.barkLight, 1, h > 0.4 ? 2 : 1);
       if (tuft) px(g, x + i, y - tuft, PAL.mossGlowDark, 1, tuft);
@@ -98,6 +99,8 @@ export const forest: Theme = {
   wild: ["bell", "coral", "lure", "bell", "coral", "mushroom", "fern"],
   critters: ["snail", "mouse"],
   trace: "root",
+  grass: { cover: 0.74, height: [3, 7], tones: [PAL.mossGlowDark, PAL.barkLight, PAL.mossGlowDark], tip: PAL.mossGlow },
+  litter: [PAL.mossGlowDark, PAL.violet, PAL.emberLight, PAL.barkLight],
   hangs: "vine",
   floats: "jelly",
   lamp: "bloom",
@@ -110,5 +113,6 @@ export const forest: Theme = {
     curtain: [PAL.violetDark, PAL.barkDeep, PAL.barkVoid, PAL.violet],
     beacon: [PAL.mossGlow, PAL.mossGlowDark, PAL.barkLight],
     gate: [PAL.barkLight, PAL.bark, PAL.barkDark],
+    slick: [PAL.sparkDark, PAL.spark, PAL.sparkLight],
   },
 };

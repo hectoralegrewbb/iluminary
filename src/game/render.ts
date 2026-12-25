@@ -224,7 +224,8 @@ export function drawGhosts(v: View, ghosts: Ghost[]) {
   g.globalAlpha = 1;
 }
 
-export function drawHero(v: View, p: Player, look: HeroLook) {
+/** `sink` lo baja lo que cede la viga que pisa. */
+export function drawHero(v: View, p: Player, look: HeroLook, sink = 0) {
   if (look.flicker && Math.floor(v.t * 20) % 2 === 0) return;
   const { g, sprites } = v;
   const s = sprites.hero[poseFor(p, look)];
@@ -232,7 +233,7 @@ export function drawHero(v: View, p: Player, look: HeroLook) {
   const w = Math.max(6, Math.round(s.w * look.sx));
   const h = Math.max(8, Math.round(s.h * look.sy));
   const feetX = Math.round(p.x + HERO_W / 2 - v.camX);
-  const feetY = Math.round(p.y + HERO_H - v.camY);
+  const feetY = Math.round(p.y + HERO_H - v.camY) + sink;
   g.drawImage(img, feetX - Math.round(w / 2), feetY - h, w, h);
   if (p.sliding) {
     const wx = p.wallL ? feetX - 5 : feetX + 4;

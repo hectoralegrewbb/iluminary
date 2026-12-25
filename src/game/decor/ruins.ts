@@ -15,7 +15,7 @@ export function trafficLight(p: Prop, t: number): { row: number; color: string }
 
 const sprite = (id: PropSprite, extra?: (f: Parameters<Draw>[0], p: Prop, left: number, top: number, w: number) => void): Draw => (f, p, x, y) => {
   const s = propSprites()[id];
-  const left = x - Math.floor(s.w / 2);
+  const left = x - Math.floor(s.w / 2) + Math.round(p.bend * 5);
   f.g.drawImage(p.flip ? s.left : s.right, left, y - s.h);
   extra?.(f, p, left, y - s.h, s.w);
 };

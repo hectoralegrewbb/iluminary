@@ -26,7 +26,9 @@ import * as draw from "@/game/render";
 import { countBits, loadSave, storeSave } from "@/game/save";
 import { buildSprites } from "@/game/sprites";
 import { updateLife } from "@/game/life";
-import { drawScene, drawSceneGlow, sceneLights } from "@/game/scene";
+import { stepNature } from "@/game/nature";
+import { createNatureFeedback } from "@/game/nature/feedback";
+import { drawScene, drawSceneFront, drawSceneGlow, sceneLights } from "@/game/scene";
 import { exitTrial, type Trial } from "@/game/trial";
 import { GOAL_TIME, createStage, solidPlatforms, updateCrystals, updateFireflies, updateMovers, type Stage } from "@/game/stage";
 import { drawEnding, drawIntro } from "@/game/story";
@@ -62,7 +64,11 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
   audio.setMuted(save.mute);
   audio.setMusic(save.music);
   audio.setSfx(save.sfx);
+  const natureFeedback = createNatureFeedback(fx, audio);
   let windNow = 0;
+  /** Cuánto lleva resbalando en paredes lisas, y si ya se le explicó en este nivel. */
+  let slipT = 0;
+  let slipTold = false;
 
   let W = 320;
   let H = 180;
@@ -152,6 +158,8 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
     say(stage.def.hint);
     falls = 0;
     pulseT = 0;
+    slipT = 0;
+    slipTold = false;
     chapterCard = !trial && (index === 0 || LEVELS[index - 1].chapter !== stage.def.chapter);
     introT = chapterCard ? 2.6 : 1.6;
     if (chapterCard) audio.chapter();
@@ -347,6 +355,14 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
     look.gaze = isPeeking(cam) ? Math.sign(cam.peek) : 0;
     const strong = strongLightOf(fx.flashes);
     lifeFound += playStage(stage, player, dt, strong, fx, audio);
+    for (const e of stepNature(stage, player, events, moveX, dt)) {
+      natureFeedback(e, stage.theme, t);
+      if (e.type === "slip") slipT += dt;
+    }
+    if (slipT > 0.5 && !slipTold) {
+      slipTold = true;
+      say("Esa pared brilla: es lisa y no hay de dónde agarrarse.");
+    }
     const heard = new Set<string>();
     for (const e of stepGadgets(stage.gadgets, stage.grid, player, dt, strong, true)) {
       if (heard.has(e.type) && e.type !== "spring" && e.type !== "orb") continue;
@@ -707,7 +723,8 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
     drawScene(view, stage);
     if (withHero) {
       draw.drawGhosts(view, ghosts);
-      if (deathT <= 0) draw.drawHero(view, player, look);
+      if (deathT <= 0) draw.drawHero(view, player, look, stage.nature.sink);
+      drawSceneFront(view, stage);
     }
     draw.drawParticles(view, fx);
     let lights = worldLights();
