@@ -8,6 +8,7 @@ import { createButterflies, drawButterflies, stepButterflies, type Butterfly } f
 import type { Life } from "@/game/life";
 import type { NatureEvent } from "@/game/nature/events";
 import { foeGusts, heroGusts } from "@/game/nature/gusts";
+import { stepBranches } from "@/game/nature/branches";
 import { stepProps } from "@/game/nature/hanging";
 import { drawPieces, stepKnocks, type Piece } from "@/game/nature/knocks";
 import { createLitter, drawLitter, stepLitter, type Flake } from "@/game/nature/litter";
@@ -74,7 +75,7 @@ export function stepNature(stage: Stage, p: Player, events: PhysEvent[], moveX: 
   stepLitter(n.litter, n.gusts, hero, steady, stage.t, dt);
   stepBirds(n.birds, n.gusts, hero, stage.grid, dt, ev);
   stepButterflies(n.butterflies, hero, Math.hypot(p.vx, p.vy), stage.t, dt);
-  n.sink = stepBeams(n.beams, p, events, stage.theme.id === "forest", dt, ev);
+  n.sink = stepBeams(n.beams, p, events, stage.theme.id === "forest", dt, ev) || stepBranches(stage.props, p, dt, ev);
   if (slipsOn(p, stage.grid, moveX)) ev.push({ type: "slip", x: moveX > 0 ? p.x + HERO_W : p.x, y: hero.y, power: 1 });
   return ev;
 }

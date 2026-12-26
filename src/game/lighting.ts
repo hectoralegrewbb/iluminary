@@ -27,6 +27,13 @@ export function intensityAt(lights: Light[], x: number, y: number): number {
   return 1 - keep;
 }
 
+/** Color ya armado (ABGR) para cada tinte y banda. */
+const shades = new Uint32Array(TINTS.flatMap((t) => BAND_ALPHA.map((a, band) => {
+  const [r, g, b] = band ? TINT_SHADOW[t] : [5, 4, 10];
+  return ((a << 24) | (b << 16) | (g << 8) | r) >>> 0;
+})));
+const bandOf = (v: number) => (v < 1 ? 0 : v < 2 ? 1 : v < 3 ? 2 : 3);
+
 export function createLighting(): Lighting {
   const canvas = document.createElement("canvas");
   const ctx = canvas.getContext("2d")!;
@@ -38,6 +45,7 @@ export function createLighting(): Lighting {
   let best = new Float32Array(0);
   let tint = new Uint8Array(0);
   let img: ImageData | null = null;
+  let pixels = new Uint32Array(0);
 
   function resize(w: number, h: number) {
     if (w === W && h === H) return;
@@ -51,6 +59,7 @@ export function createLighting(): Lighting {
     best = new Float32Array(hw * hh);
     tint = new Uint8Array(hw * hh);
     img = ctx.createImageData(w, h);
+    pixels = new Uint32Array(img.data.buffer);
   }
 
   function render(lights: Light[], camX: number, camY: number, ambient: number) {
@@ -85,30 +94,22 @@ export function createLighting(): Lighting {
         }
       }
     }
-    const data = img!.data;
-    const shadows = TINTS.map((t) => TINT_SHADOW[t]);
-    let p = 0;
-    for (let y = 0; y < H; y++) {
-      const row = (y >> 1) * hw;
-      const by = (y & 3) * 4;
-      for (let x = 0; x < W; x++) {
-        const i = row + (x >> 1);
-        const level = (1 - keep[i]) * 3.3;
-        let band = Math.floor(level + BAYER[by + (x & 3)] - 0.5);
-        if (band < 0) band = 0;
-        else if (band > 3) band = 3;
-        if (band === 0) {
-          data[p] = 5;
-          data[p + 1] = 4;
-          data[p + 2] = 10;
-        } else {
-          const s = shadows[tint[i]];
-          data[p] = s[0];
-          data[p + 1] = s[1];
-          data[p + 2] = s[2];
+    // cada casilla de luz son 2x2 píxeles: la cuenta se hace una vez y solo cambia el tramado
+    for (let hy = 0; hy < hh; hy++) {
+      for (let row = 0; row < 2; row++) {
+        const y = hy * 2 + row;
+        if (y >= H) break;
+        const by = (y & 3) * 4;
+        let p = y * W;
+        const end = p + W;
+        let i = hy * hw;
+        for (let hx = 0; p < end; hx++, i++) {
+          const level = (1 - keep[i]) * 3.3 - 0.5;
+          const own = tint[i] * 4;
+          const bx = (hx & 1) * 2;
+          pixels[p++] = shades[own + bandOf(level + BAYER[by + bx])];
+          if (p < end) pixels[p++] = shades[own + bandOf(level + BAYER[by + bx + 1])];
         }
-        data[p + 3] = BAND_ALPHA[band];
-        p += 4;
       }
     }
     ctx.putImageData(img!, 0, 0);

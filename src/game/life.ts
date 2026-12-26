@@ -193,6 +193,10 @@ function px(g: CanvasRenderingContext2D, x: number, y: number, c: string, w = 1,
 
 /** Dibuja una planta fila por fila: el pie queda quieto y la punta se corre y baja. */
 function drawBent(g: CanvasRenderingContext2D, img: HTMLCanvasElement, s: { w: number; h: number }, shown: number, x: number, y: number, bend: number, squash: number) {
+  if (Math.abs(bend) < 0.01 && squash < 0.01) {
+    g.drawImage(img, 0, s.h - shown, s.w, shown, x, y - shown, s.w, shown);
+    return;
+  }
   const low = 1 - Math.abs(bend) * 0.3 - squash;
   for (let j = 0; j < shown; j++) {
     const k = (j + 1) / shown;

@@ -11,8 +11,9 @@ import { actionFlash } from "@/game/actionLight";
 import { CHAPTER_NAMES, CUT_AFTER, type CutId } from "@/game/campaign";
 import { gatherCast, stepCast } from "@/game/cast/cast";
 import { castFeedback } from "@/game/cast/castPlay";
+import type { Moment } from "@/game/cast/barks";
 import type { Story } from "@/game/cast/story";
-import { ENDINGS, ENDING_COUNT, endingFor, isEnding } from "@/game/finale/outcome";
+import { ENDINGS, endingFor, isEnding } from "@/game/finale/outcome";
 import { createMenus, type MenuMode } from "@/game/menus";
 import { caught, startChase } from "@/game/chase";
 import { touchesLaser } from "@/game/devices";
@@ -40,7 +41,7 @@ import { stepNature } from "@/game/nature";
 import { createNatureFeedback } from "@/game/nature/feedback";
 import { drawScene, drawSceneFront, drawSceneGlow, sceneLights } from "@/game/scene";
 import type { Trial } from "@/game/trial";
-import { GOAL_TIME, createStage, solidPlatforms, updateCrystals, updateFireflies, updateMovers, type Stage } from "@/game/stage";
+import { GOAL_TIME, createStage, solidPlatforms, stageArt, updateCrystals, updateFireflies, updateMovers, type Stage } from "@/game/stage";
 import { createTheater } from "@/game/theater";
 import { drawHint, drawHud, drawMenu, drawPanel, drawTitle, drawTouch, formatTime, inRect, touchLayout, type Hit, type Rect } from "@/game/ui";
 
@@ -61,11 +62,11 @@ const ALL_NOTES = LEVELS.reduce((n, l) => n + (l.props ?? []).filter((p) => p.ki
 
 /** Con `trial` juega solo ese nivel, sin guardar nada, y al salir vuelve al editor. */
 export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null) {
-  const sctx = screen.getContext("2d")!;
+  const sctx = screen.getContext("2d", { alpha: false })!;
   const scene = document.createElement("canvas");
   const g = scene.getContext("2d")!;
   const worldC = document.createElement("canvas");
-  const wg = worldC.getContext("2d")!;
+  const wg = worldC.getContext("2d", { alpha: false })!;
   const sprites = buildSprites();
   const lighting = createLighting();
   const fx = createFx();
@@ -357,6 +358,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
         attempts += 1;
         falls += 1;
         if (falls % HINT_EVERY === 0) say(hintText);
+        hears(falls % HINT_EVERY === 0 ? "stuck" : "fall");
         placeHero();
         audio.respawn();
       }
@@ -367,6 +369,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
     if (pulseT > 0) pulseT -= dt;
     const light = input.pressed("dash");
     if (light && !canDash() && pulseT <= 0) pulse();
+    if (light) hears("answer");
 
     const wind = windFor(stage.gadgets, stage.grid, player);
     windNow = wind.windUp || wind.windX ? 1 : 0;
@@ -394,6 +397,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
     for (const e of stepNature(stage, player, events, moveX, mood.calm, dt)) {
       natureFeedback(e, stage.theme, t);
       if (e.type === "slip") slipT += dt;
+      if (e.type === "yield") hears("branch");
     }
     if (slipT > 0.5 && !slipTold) {
       slipTold = true;
@@ -491,6 +495,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
         fx.flash(c.x, c.y - 8, 90, 1.1, "gold", SOFT);
         fx.burst(c.x, c.y - 10, PAL.gold, 14, 70, 30);
         audio.check();
+        hears("lamp");
         fx.haptic(16);
         falls = 0;
         const words = stage.def.lamps?.[i];
@@ -506,6 +511,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
         fx.flash(s.x, s.y, 70, 0.9, "life", SOFT);
         fx.burst(s.x, s.y, PAL.firefly, 12, 60, 10);
         audio.collect(got - 1);
+        hears("firefly");
         fx.haptic(12);
       }
     });
@@ -538,6 +544,9 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
     audio.win();
     sel = 0;
     winT = 0;
+    // el nivel que sigue se prepara ahora, con la pantalla quieta
+    const after = LEVELS[stage.index + 1];
+    if (after && !trial) window.setTimeout(() => stageArt(after), 350);
     const next = cutAfter();
     if (!next) mode = "win";
     else if (next === "sky") watch({ kind: "finale", ending: endingFor(save.freed, allFlies()) });
@@ -575,7 +584,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
       if (!save.endings.includes(e)) save.endings.push(e);
       persist();
     },
-    stats: (e) => [`Final: ${ENDINGS[e].name} (${save.endings.length}/${ENDING_COUNT})`, `Luciérnagas ${flies()}/${ALL_FLIES}   Vida ${save.levels.reduce((n, l) => n + l.life, 0)}   Carteles ${save.notes.length}/${ALL_NOTES}`],
+    stats: (e) => [`Final: ${ENDINGS[e].name}`, `Luciérnagas ${flies()}/${ALL_FLIES}   Vida ${save.levels.reduce((n, l) => n + l.life, 0)}   Carteles ${save.notes.length}/${ALL_NOTES}`],
   });
 
   function watch(show: Parameters<typeof theater.open>[0]) {
@@ -589,11 +598,17 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
   const allFlies = () => flies() >= ALL_FLIES;
   const storySoFar = (): Story => (trial ? { flies: followers(), allFlies: 3, notes: stage.cast.spots.filter((s) => s.kind === "note" && s.done).length, freed: false, rehearsal: true } : { flies: flies(), allFlies: ALL_FLIES, notes: save.notes.length, freed: save.freed, rehearsal: false });
 
+  /** Le cuenta a D33 lo que acaba de pasar. */
+  const hears = (what: Moment) => {
+    if (stage.cast.flyer) stage.cast.buddy.heard.push(what);
+  };
+
   /** Los personajes: qué dicen, qué oyen y qué queda anotado. */
   function stepCharacters(dt: number) {
     const hero = { x: player.x + HERO_W / 2, y: player.y + HERO_H / 2, facing: player.facing, calm: mood.calm };
-    for (const e of stepCast(stage.cast, { hero, story: storySoFar(), hush: introT > 0 || hintT > 0, front: stage.chase ? stage.chase.x : null, clock: t, dt })) {
+    for (const e of stepCast(stage.cast, { hero, story: storySoFar(), stage, light: brasa, hush: introT > 0 || hintT > 0, front: stage.chase ? stage.chase.x : null, clock: t, dt })) {
       castFeedback(e, fx, audio);
+      if (e.type === "lend") brasa = Math.min(1, brasa + 0.45);
       if (e.type === "read" && !trial && !save.notes.includes(e.id)) {
         save.notes.push(e.id);
         persist();
@@ -849,13 +864,19 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
 
   // ---------- Bucle ----------
 
+  /** Los relojes de pantalla tiemblan unas décimas: emparejarlos evita que cada tanto un cuadro se repita o se saltee. */
+  function evenStep(sec: number) {
+    const part = [1, 2, 0.5].find((k) => Math.abs(sec - STEP * k) < 0.0018);
+    return part ? STEP * part : sec;
+  }
+
   let acc = 0;
   let last = performance.now();
   let raf = 0;
 
   function frame(now: number) {
     raf = requestAnimationFrame(frame);
-    acc += Math.min(0.1, (now - last) / 1000);
+    acc += evenStep(Math.min(0.1, (now - last) / 1000));
     last = now;
     input.poll();
     let steps = 0;

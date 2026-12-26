@@ -15,6 +15,9 @@ const SAPLING: Stiff = { hold: 60, damp: 3 };
 /** Medio ancho de la copa de un árbol de luz, en píxeles. */
 const CROWN = 30;
 const COOL = 0.6;
+/** Fuerza con que se vence una rama cargada y con que cuelga cuando cede. */
+const SAG = 52;
+const DROOP = 150;
 const SHOVE = 90;
 const CORDS: Prop["kind"][] = ["chain", "hanging", "cable"];
 
@@ -36,8 +39,9 @@ export function stepProps(list: Prop[], touch: Touch, hero: { x: number; y: numb
       const x = (base + tip) / 2;
       const side = touchSide(touch, { x0: Math.min(base, tip), x1: Math.max(base, tip), y0: p.py - 9, y1: p.py + 3 });
       // pasar de costado también la baja: el robot la empuja con el cuerpo
-      const f = side ? touch.lift + Math.abs(side) * 0.6 : 0;
-      stepBend(p, f, dt, TWIG);
+      const f = side && !p.load ? touch.lift + Math.abs(side) * 0.6 : 0;
+      // con b10s encima se va venciendo, y al ceder cuelga
+      stepBend(p, p.limp > 0.5 ? DROOP : f + p.load * SAG, dt, TWIG);
       if (Math.abs(f) > SHOVE && p.cool === 0) {
         p.cool = COOL;
         ev.push({ type: "leaves", x, y: p.py, power: Math.min(1, Math.abs(f) / 300) });

@@ -15,6 +15,9 @@ export type Prop = PropDef & Bend & {
   touched: boolean;
   /** Segundos de cortocircuito que le quedan. */
   zap: number;
+  /** Ramas (nature/branches.ts): cuánto se venció, 0 a 1, y segundos que le faltan para volver. */
+  load: number;
+  limp: number;
   /** Punto de apoyo en píxeles: centro abajo, o centro arriba si cuelga. */
   px: number;
   py: number;

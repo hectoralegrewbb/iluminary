@@ -34,6 +34,15 @@ export function castFeedback(e: CastEvent, fx: Fx, audio: Sfx) {
       audio.blast(true);
       audio.chirp("sad");
       break;
+    case "lend":
+      fx.burst(e.x, e.y, PAL.sparkLight, 10, 60, 20);
+      audio.crystal();
+      fx.haptic(8);
+      break;
+    case "answer":
+      fx.burst(e.x, e.y, PAL.sparkLight, 5, 34, 0);
+      audio.chirp("happy");
+      break;
     case "leave":
       fx.puff(e.x, e.y, PAL.sparkLight, 5, 26, 8);
       audio.flutter();

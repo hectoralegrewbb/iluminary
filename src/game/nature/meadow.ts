@@ -21,14 +21,16 @@ const SPREAD = 0.09;
 const GROW = 2.4;
 /** Qué parte de los manchones es matorral, y su alto en píxeles. */
 const THICKET = 0.3;
-const THICKET_H: [number, number] = [8, 14];
+const THICKET_H: [number, number] = [5, 8];
+/** Nada de pasto pasa de acá: la cabeza de b10s siempre queda afuera. */
+const MAX_H = 8;
 /** Pasto alto donde el tema no tiene pasto propio. */
 const PLASTIC: Grass = { cover: 0, height: [3, 6], tones: [NEON.life[0], NEON.life[1]], tip: NEON.life[2] };
 
 function tuft(tx: number, ty: number, n: number, [min, max]: [number, number], look: Grass, tall: boolean): Tuft {
   const blades = Array.from({ length: n }, (_, i) => {
     const v = hash(tx * 13 + i, ty * 7);
-    return { ox: ((i + v) / n) * TILE, h: min + v * (max - min), tone: look.tones[Math.floor(hash(i, tx + ty) * look.tones.length)], tip: hash(tx + i * 3, ty) > 0.7 ? look.tip : null, front: i % 3 === 1 };
+    return { ox: ((i + v) / n) * TILE, h: Math.min(MAX_H, min + v * (max - min)), tone: look.tones[Math.floor(hash(i, tx + ty) * look.tones.length)], tip: hash(tx + i * 3, ty) > 0.7 ? look.tip : null, front: i % 3 === 1 };
   });
   return { x: tx * TILE, y: ty * TILE, blades, grow: 0, wait: -1, tall, ...still() };
 }
@@ -46,7 +48,7 @@ export function createMeadow(def: LevelDef, grid: Grid): Tuft[] {
   };
   for (const p of def.props ?? []) {
     if (p.kind !== "tallgrass") continue;
-    const h = (p.h ?? 2) * TILE;
+    const h = (p.h ?? 1) * TILE;
     for (let x = p.x; x < p.x + (p.w ?? 5); x++) add(x, p.y + 1, () => tuft(x, p.y + 1, 5, [h * 0.55, h], look ?? PLASTIC, true));
   }
   if (look && !def.bare) {

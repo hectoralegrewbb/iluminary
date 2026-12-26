@@ -1,4 +1,4 @@
-import { dot, rand, sway, type Draw } from "@/game/decor/kit";
+import { dot, rand, sway, type Draw, type Prop } from "@/game/decor/kit";
 import { TILE } from "@/game/levelTypes";
 import { NEON, PAL } from "@/game/palette";
 
@@ -9,6 +9,12 @@ const BARK = [
   { wood: PAL.barkLight, shade: PAL.bark, leaf: PAL.mossGlowDark, bright: PAL.mossGlow },
 ];
 
+/** Alto de la rama a `i` píxeles de la pared, medido desde su apoyo: sale hacia arriba y la punta cae con el peso. */
+export function branchTop(p: Pick<Prop, "bend" | "len">, i: number): number {
+  const k = i / ((p.len ?? 3) * TILE);
+  return -2 - Math.sin(k * 2.2) * 5 + p.bend * 15 * k * k + k * k * 3;
+}
+
 export const WILD = {
   branch: ((f, p, x, y) => {
     const { g } = f;
@@ -16,11 +22,9 @@ export const WILD = {
     const s = p.flip ? -1 : 1;
     const len = (p.len ?? 3) * TILE;
     const base = x - s * (TILE / 2);
-    // sale hacia arriba y la punta cae con el peso y con los golpes
-    const at = (i: number) => {
-      const k = i / len;
-      return y - 2 - Math.sin(k * 2.2) * 5 + p.bend * 15 * k * k + k * k * 3;
-    };
+    // antes de ceder tiembla
+    const shake = p.load > 0.45 ? Math.sin(f.t * 46) * p.load : 0;
+    const at = (i: number) => y + branchTop(p, i) + shake * (i / len);
     for (let i = 0; i < len; i++) {
       const thick = i < len * 0.35 ? 2 : 1;
       dot(g, base + s * i, at(i), c.wood, 1, thick);

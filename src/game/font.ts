@@ -94,7 +94,30 @@ export function drawText(
   return paint(g, t, x, y, color, scale);
 }
 
+const texts = new Map<string, HTMLCanvasElement>();
+const MAX_TEXTS = 260;
+/** Filas de arriba reservadas para tildes. */
+const ACCENT_H = 2;
+
+/** Cada texto se arma una vez y después es una sola imagen. */
 function paint(g: CanvasRenderingContext2D, t: string, x: number, y: number, color: string, s: number) {
+  const w = textWidth(t, s);
+  if (!w) return Math.round(x);
+  const key = `${s}${color}${t}`;
+  let c = texts.get(key);
+  if (!c) {
+    c = document.createElement("canvas");
+    c.width = w;
+    c.height = (FONT_H + ACCENT_H) * s;
+    etch(c.getContext("2d")!, t, 0, ACCENT_H * s, color, s);
+    if (texts.size >= MAX_TEXTS) texts.delete(texts.keys().next().value!);
+    texts.set(key, c);
+  }
+  g.drawImage(c, Math.round(x), Math.round(y) - ACCENT_H * s);
+  return Math.round(x) + w + s;
+}
+
+function etch(g: CanvasRenderingContext2D, t: string, x: number, y: number, color: string, s: number) {
   g.fillStyle = color;
   let cx = Math.round(x);
   const cy = Math.round(y);

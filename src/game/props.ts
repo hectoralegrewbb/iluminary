@@ -52,7 +52,7 @@ export function createProps(defs: (PropDef & { dim?: boolean })[] | undefined, g
       while (drop < MAX_FALL && d.y + drop + 1 < grid.h && ![T_SOLID, T_ONEWAY].includes(cellAt(grid, d.x, d.y + drop + 1)) && cellAt(grid, d.x, d.y + drop) !== T_SOLID) drop++;
     }
     const hangs = specOf(d.kind).anchor === "hang";
-    return { ...d, px: d.x * TILE + TILE / 2, py: hangs ? d.y * TILE : (d.y + 1) * TILE, fall: (drop + 1) * TILE - 1, seed: rand(d.x * 3.7 + d.y * 9.1) * 10, bend: 0, vel: 0, cool: 0, wear: 0, lost: 0, touched: false, zap: 0 };
+    return { ...d, px: d.x * TILE + TILE / 2, py: hangs ? d.y * TILE : (d.y + 1) * TILE, fall: (drop + 1) * TILE - 1, seed: rand(d.x * 3.7 + d.y * 9.1) * 10, bend: 0, vel: 0, cool: 0, wear: 0, lost: 0, touched: false, zap: 0, load: 0, limp: 0 };
   });
 }
 

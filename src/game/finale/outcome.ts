@@ -13,12 +13,11 @@ const RULES: Rule[] = [
 ];
 
 export const ENDINGS: Record<Ending, { name: string; line: string }> = {
-  gift: { name: "La última luz", line: "D33 contó un amanecer. Uno solo. El que faltaba." },
+  gift: { name: "La última luz", line: "D33 terminó la cuenta." },
   shared: { name: "Mitad y mitad", line: "Ninguno de los dos tuvo que darlo todo." },
   alone: { name: "Luz propia", line: "b10s dio la última que le quedaba. Alcanzó para todos." },
   fallen: { name: "Nadie se apaga solo", line: "Se apagaron los dos. El cielo, no." },
 };
 
-export const ENDING_COUNT = RULES.length;
 export const isEnding = (v: unknown): v is Ending => typeof v === "string" && Object.hasOwn(ENDINGS, v);
 export const endingFor = (freed: boolean, all: boolean): Ending => RULES.find((r) => r.freed === freed && r.all === all)!.ending;

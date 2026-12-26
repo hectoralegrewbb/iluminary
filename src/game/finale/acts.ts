@@ -70,7 +70,7 @@ export const ACTS: Record<Ending, Act> = {
         hero: { x: mix(walkIn(t), -36, ease(span(t, 15.2, 16.6))), pose: walking(t) || (t > 15.2 && t < 16.6) ? "run" : t > 17 ? "sit" : t > 9.6 && t < 14 ? "up" : "stand", light: mix(1, 0.45, span(t, 3.2, 6)), gives: during(t, 3.2, 6.2) },
         d33: { x: mix(mix(walkIn(t) - 17, -4, lift), -22, drop), up: mix(mix(24, 62, lift), 5, drop) + (t < 13.8 ? Math.sin(t * 2.6) * 2 : 0), light: mix(1, 0, span(t, 11, 13.8)), eye: t > 9.4 && t < 11 ? "happy" : t > 13 ? "closed" : "open", gives: during(t, 11, 13.7), smoke: false },
         flies: Math.round(12 * (1 - span(t, 3.2, 6))),
-        say: saying(t, [[6.6, 9, "Falta poco. Siempre falta la última."], [9.2, 11.4, "Esa la tengo yo."], [11.8, 13.8, "Gracias por contarme a mí."]]),
+        say: saying(t, [[6.6, 9, "Falta una. Siempre falta una."], [9.2, 11.6, "Esta vez me cuento."]]),
         white: span(t, 21, 22.3),
       };
     },
@@ -92,7 +92,7 @@ export const ACTS: Record<Ending, Act> = {
         hero: { x: walkIn(t), pose: walking(t) ? "run" : t > 13 ? "sit" : t > 6.8 && t < 9 ? "back" : "stand", light: mix(mix(1, 0.7, span(t, 3.2, 6)), 0.32, both), gives: Math.max(during(t, 3.2, 6.2), during(t, 9, 12.3)) },
         d33: { x: walkIn(t) - 17, up: mix(mix(24, 11, ease(span(t, 6.8, 7.8))), 5, seat) + (t < 13 ? Math.sin(t * 2.6) * 1.5 : 0), light: mix(1, 0.32, both), eye: t > 7 && t < 9 ? "happy" : t > 14 ? "happy" : "open", gives: during(t, 9, 12.3), smoke: false },
         flies: Math.round(6 * (1 - span(t, 3.2, 6))),
-        say: saying(t, [[6.8, 9.2, "¿Mitad y mitad?"], [14.6, 17.4, "Uno. Dos. Listo. Estamos todos."]]),
+        say: saying(t, [[6.8, 9.2, "¿Mitad y mitad?"], [14.6, 17.4, "Uno. Dos. Listo."]]),
         white: span(t, 19, 20.3),
       };
     },
@@ -138,7 +138,7 @@ export const ACTS: Record<Ending, Act> = {
         hero: { x: walkIn(t), pose: walking(t) ? "run" : t > 8.6 ? "off" : "stand", light: t < 6.4 ? mix(1, 0.75, span(t, 3.2, 6)) : mix(0.75, 0, span(t, 6.4, 8.6)), gives: Math.max(during(t, 3.2, 6.2), during(t, 6.4, 8.8)) },
         d33: t < 11 ? null : { x: mix(mix(mix(-230, POST - 15, come), -4, lift), POST - 16, drop), up: mix(mix(mix(70, 14, come), 60, lift), 5, drop) + (t < 20.2 ? Math.sin(t * 9) * 1.5 : 0), light: t < 17.4 ? 0.7 : mix(0.7, 0, span(t, 17.4, 20.2)), eye: t < 13 ? "wide" : t > 19.4 ? "closed" : "open", gives: during(t, 17.4, 20.1), smoke: t < 20 },
         flies: Math.round(6 * (1 - span(t, 3.2, 6))),
-        say: saying(t, [[13.2, 15.6, "Uno. Falta uno."], [16, 18.6, "Llegué tarde. Pero llegué."]]),
+        say: saying(t, [[12.4, 14, "Noventa y nueve."], [14.6, 17, "Cien. Te encontré."]]),
         white: span(t, 27, 28.3),
       };
     },

@@ -62,14 +62,38 @@ export function px(g: G, x: number, y: number, c: string, w = 1, h = 1) {
 export const isSolid = (grid: Grid, tx: number, ty: number) => cellAt(grid, tx, ty) === T_SOLID;
 
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+const strips = new Map<string, HTMLCanvasElement>();
+const MAX_STRIPS = 24;
 
-/** Cielo en bandas con tramado, de arriba hacia abajo. */
-export function bands(g: G, w: number, h: number, colors: string[]) {
-  for (let y = 0; y < h; y++) {
-    const k = (y / h) * (colors.length - 1);
-    const i = Math.min(colors.length - 2, Math.floor(k));
-    px(g, 0, y, colors[i], w, 1);
-    g.fillStyle = colors[i + 1];
-    for (let x = 0; x < w; x++) if (k - i > BAYER[(y & 3) * 4 + (x & 3)] / 16) g.fillRect(x, y, 1, 1);
+/**
+ * Tramado de alto `h`. El dibujo se repite cada cuatro columnas, así que se pinta una sola tira y el
+ * resto es un patrón: cuesta lo mismo para cualquier ancho.
+ */
+export function dither(g: G, w: number, h: number, key: string, bandAt: (y: number) => { from: string; to: string; mix: number }) {
+  const id = `${h}:${key}`;
+  let strip = strips.get(id);
+  if (!strip) {
+    strip = document.createElement("canvas");
+    strip.width = 4;
+    strip.height = Math.max(1, h);
+    const s = strip.getContext("2d")!;
+    for (let y = 0; y < h; y++) {
+      const { from, to, mix } = bandAt(y);
+      px(s, 0, y, from, 4, 1);
+      for (let x = 0; x < 4; x++) if (mix > BAYER[(y & 3) * 4 + x] / 16) px(s, x, y, to);
+    }
+    if (strips.size >= MAX_STRIPS) strips.delete(strips.keys().next().value!);
+    strips.set(id, strip);
   }
+  g.fillStyle = g.createPattern(strip, "repeat")!;
+  g.fillRect(0, 0, w, h);
+}
+
+/** Cielo en bandas con tramado, de arriba hacia abajo. `spread` muestra solo la primera parte de los colores. */
+export function bands(g: G, w: number, h: number, colors: string[], spread = 1) {
+  dither(g, w, h, `${colors.join()}:${spread}`, (y) => {
+    const k = (y / h) * (colors.length - 1) * spread;
+    const i = Math.min(colors.length - 2, Math.floor(k));
+    return { from: colors[i], to: colors[i + 1], mix: k - i };
+  });
 }

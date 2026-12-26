@@ -1,4 +1,4 @@
-import { T_EMPTY, T_SOLID, T_SPIKE, cellAt, type Grid, type LevelDef, type PropDef } from "@/game/levelTypes";
+import { T_EMPTY, T_ONEWAY, T_SOLID, T_SPIKE, canGrip, cellAt, type Grid, type LevelDef, type PropDef } from "@/game/levelTypes";
 import { themeOf } from "@/game/themes";
 import { hash } from "@/game/themes/kit";
 
@@ -10,6 +10,24 @@ const OVER_FLOOR = [2, 6];
 const SAPLING_CHANCE = 0.14;
 const CABLE_CHANCE = 0.07;
 const GAP = 5;
+/** Lo que sube un salto doble y lo que avanza, en casillas. */
+const JUMP = { up: 9, side: 13 };
+
+/**
+ * Las ramas se pisan: donde la pared es lisa, una que acerque a un borde que desde el piso no se
+ * alcanza sería un atajo. `floor` es la fila del piso de abajo.
+ */
+function givesHeight(grid: Grid, x: number, y: number, side: number, floor: number): boolean {
+  if (canGrip(grid, x - side, y)) return false;
+  const tall = floor - y;
+  for (let c = Math.max(0, x - JUMP.side); c <= Math.min(grid.w - 1, x + JUMP.side); c++) {
+    for (let r = Math.max(1, floor - JUMP.up - tall); r < floor - JUMP.up; r++) {
+      const holds = cellAt(grid, c, r) === T_SOLID || cellAt(grid, c, r) === T_ONEWAY;
+      if (holds && cellAt(grid, c, r - 1) !== T_SOLID) return true;
+    }
+  }
+  return false;
+}
 
 export function wildProps(def: LevelDef, grid: Grid): PropDef[] {
   if (def.bare) return [];
@@ -45,6 +63,7 @@ export function wildProps(def: LevelDef, grid: Grid): PropDef[] {
       let drop = 0;
       while (drop <= OVER_FLOOR[1] && open(x + side * 2, y + 1 + drop)) drop++;
       if (drop < OVER_FLOOR[0] || drop > OVER_FLOOR[1] || cellAt(grid, x + side * 2, y + 1 + drop) === T_SPIKE) continue;
+      if (givesHeight(grid, x, y, side, y + 1 + drop)) continue;
       if (free(x, y)) out.push({ kind: "branch", x, y, flip: side < 0, len: 2 + Math.floor(hash(y, x + 1) * 2), variant: theme.id === "forest" ? 1 : 0 });
     }
   }

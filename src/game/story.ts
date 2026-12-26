@@ -3,6 +3,7 @@ import { PAL } from "@/game/palette";
 import { drawFarewell } from "@/game/finale/finaleDraw";
 import { ENDINGS, type Ending } from "@/game/finale/outcome";
 import type { SpriteBank } from "@/game/sprites";
+import { bands } from "@/game/themes/kit";
 
 /** Pantallas de historia: la introducción y el final con el sol. */
 
@@ -50,39 +51,13 @@ export function drawIntro(g: CanvasRenderingContext2D, w: number, h: number, t: 
   return done;
 }
 
-const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-const skyCache = new Map<string, HTMLCanvasElement>();
-
-/** Cielo en bandas con tramado. Se arma una vez por tamaño y paso del amanecer. */
-function sky(w: number, h: number, step: number): HTMLCanvasElement {
-  const key = `${w}x${h}:${step}`;
-  const hit = skyCache.get(key);
-  if (hit) return hit;
-  const c = document.createElement("canvas");
-  c.width = w;
-  c.height = h;
-  const g = c.getContext("2d")!;
-  const bands = [PAL.skyTop, PAL.skyMid, PAL.skyLow, PAL.skyWarm];
-  const spread = 0.55 + (step / 8) * 0.45;
-  for (let y = 0; y < h; y++) {
-    const k = (y / h) * (bands.length - 1) * spread;
-    const i = Math.floor(k);
-    const f = k - i;
-    for (let x = 0; x < w; x++) {
-      const up = f > BAYER[(y & 3) * 4 + (x & 3)] / 16;
-      g.fillStyle = bands[Math.min(bands.length - 1, up ? i + 1 : i)];
-      g.fillRect(x, y, 1, 1);
-    }
-  }
-  if (skyCache.size > 12) skyCache.clear();
-  skyCache.set(key, c);
-  return c;
-}
+/** Cielo del amanecer: `step` va de 0 a 8. */
+const sky = (g: CanvasRenderingContext2D, w: number, h: number, step: number) => bands(g, w, h, [PAL.skyTop, PAL.skyMid, PAL.skyLow, PAL.skyWarm], 0.55 + (step / 8) * 0.45);
 
 /** Final: amanecer, sol y la ciudad rota recortada abajo. */
 export function drawEnding(g: CanvasRenderingContext2D, w: number, h: number, t: number, sprites: SpriteBank, stats: string[], ending: Ending): boolean {
   const rise = Math.min(1, t / 4);
-  g.drawImage(sky(w, h, Math.round(rise * 8)), 0, 0);
+  sky(g, w, h, Math.round(rise * 8));
   const sx = Math.round(w * 0.62);
   const sy = Math.round(h * 0.72 - rise * h * 0.26);
   for (let r = 22; r >= 10; r -= 4) {

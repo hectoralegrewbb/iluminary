@@ -40,7 +40,22 @@ function drawLid(g: G, w: number, ground: number, cx: number, b: Beat) {
   }
   const lit = open > 0.5;
   dot(g, 0, ground, lit ? PAL.moss : PAL.barkDark, w, GROUND + 400);
-  for (let x = 0; x < w; x++) dot(g, x, ground - Math.floor(rand(x) * 4), lit ? PAL.leaf : PAL.mossGlowDark, 1, 4);
+  g.drawImage(lawn(w, lit), 0, ground - 3);
+}
+
+const lawns = new Map<string, HTMLCanvasElement>();
+function lawn(w: number, lit: boolean): HTMLCanvasElement {
+  const key = `${w}${lit}`;
+  let c = lawns.get(key);
+  if (!c) {
+    c = document.createElement("canvas");
+    c.width = w;
+    c.height = 7;
+    const own = c.getContext("2d")!;
+    for (let x = 0; x < w; x++) dot(own, x, 3 - Math.floor(rand(x) * 4), lit ? PAL.leaf : PAL.mossGlowDark, 1, 4);
+    lawns.set(key, c);
+  }
+  return c;
 }
 
 const [machine] = createProps([{ kind: "machine", x: 0, y: 0 }], { w: 1, h: 1, cells: new Uint8Array(1), slick: new Uint8Array(1) });

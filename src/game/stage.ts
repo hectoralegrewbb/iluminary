@@ -13,6 +13,7 @@ import { TILE, buildGrid, staticGrid, type Grid, type LevelDef } from "@/game/le
 import { spawnLife, type Life } from "@/game/life";
 import type { Platform } from "@/game/player";
 import { createNature, type Nature } from "@/game/nature";
+import { branchPlatforms } from "@/game/nature/branches";
 import { wildProps } from "@/game/nature/wild";
 import { createProps, type Prop } from "@/game/props";
 import { createSentinels, type Sentinel } from "@/game/sentinels";
@@ -70,6 +71,20 @@ export type Stage = {
 /** Lo que se hornea una vez por nivel. */
 export type StageArt = { tiles: HTMLCanvasElement; bgFar: HTMLCanvasElement; bgNear: HTMLCanvasElement; mid: HTMLCanvasElement | null; jets: Jet[] };
 
+const arts = new Map<LevelDef, StageArt>();
+/** El nivel actual y el que sigue: más sería gastar memoria. */
+const MAX_ARTS = 2;
+
+/** El arte de un nivel tarda en hornearse. Llamarla antes de tiempo evita el tirón al entrar. */
+export function stageArt(def: LevelDef): StageArt {
+  let art = arts.get(def);
+  if (!art) art = bakeStage(def);
+  arts.delete(def);
+  arts.set(def, art);
+  if (arts.size > MAX_ARTS) arts.delete(arts.keys().next().value!);
+  return art;
+}
+
 export function bakeStage(def: LevelDef): StageArt {
   const pxW = def.w * TILE;
   const pxH = def.h * TILE;
@@ -82,7 +97,7 @@ const allProps = (def: LevelDef, still: Grid) => [...placeRemains(def, still), .
 export const GOAL_TIME = 0.5;
 const CRYSTAL_HOLD = 0.55;
 
-export function createStage(def: LevelDef, index: number, takenMask: number, art: StageArt = bakeStage(def)): Stage {
+export function createStage(def: LevelDef, index: number, takenMask: number, art: StageArt = stageArt(def)): Stage {
   const grid = buildGrid(def);
   const still = staticGrid(def);
   const pxW = def.w * TILE;
@@ -194,6 +209,8 @@ export function solidPlatforms(stage: Stage): Platform[] {
   for (const c of stage.crystals) {
     if (c.energy > 0) list.push({ id: c.id, x: c.x, y: c.y, w: c.w, h: c.h, dx: 0, dy: 0 });
   }
+  // el simulador arma niveles sin decoración
+  if (stage.props) list.push(...branchPlatforms(stage.props));
   return list;
 }
 

@@ -22,6 +22,8 @@ export type ThingProps = {
   other?: string;
   need?: Need;
   count?: number;
+  /** D33 se queda todo el nivel después de hablar. */
+  stays?: boolean;
   w?: number;
   h?: number;
   axis?: "x" | "y";
@@ -151,7 +153,7 @@ export const ELEMENTS = {
   sentinel: el("foe", "enemigos", "Dormido", "Duerme en la oscuridad y no lastima. La luz de un salto o un estallido lo despierta y te corre unos segundos.", { size: [1.6, 1.6], fields: [reach(8, 30)] }),
 
   // Personajes
-  d33: el("decor", "personajes", "D33", "Espera en el aire. Al verte te acompaña mientras habla y después se va. En el bosque, si lo rescataste, va siempre con vos y acá dice esta frase.", { anchor: "float", size: [1.7, 1.6], fields: speech("¡Una luz que camina!") }),
+  d33: el("decor", "personajes", "D33", "Espera en el aire. Al verte se arrima, habla y te acompaña: comenta, señala luciérnagas y te presta luz. En el bosque, si lo rescataste, ya viene con vos y acá dice esta frase.", { anchor: "float", size: [1.7, 1.6], fields: [...speech("¡Una luz que camina!"), { type: "check", key: "stays", label: "Se queda todo el nivel", base: true }] }),
   folk: el("decor", "personajes", "Robot que cuenta algo", "Sigue con lo suyo y habla cuando te acercás. No frena el juego. Al lado, la luz no se gasta.", {
     size: [1.8, 2.2],
     fields: [{ type: "select", key: "variant", label: "Quién", options: [["0", "Barrendero"], ["1", "Cartero"], ["2", "Jardinera"], ["3", "Guarda"], ["4", "Vigía"], ["5", "Músico"], ["6", "De la ciudad"], ["7", "Musgoso"], ["8", "Cuidador"]], base: "0" }, ...speech("Barro todos los días. El polvo vuelve todos los días."), flip],
@@ -184,8 +186,8 @@ export const ELEMENTS = {
   bell: plant("Campana", "Flor del bosque: cuelga su luz violeta.", { size: [1, 1.5] }),
   coral: plant("Coral", "Planta del bosque que brilla en las puntas.", { size: [1.2, 1.2] }),
   lure: plant("Señuelo", "Tallo del bosque con una gota de luz.", { size: [1, 2] }),
-  tallgrass: el("decor", "vida", "Pasto alto", "Un matorral para caminar adentro. Se abre al pasar.", { size: [2, 2], fields: [range("w", "Ancho", [1, 24, 1], 5), range("h", "Alto", [1, 3, 0.5], 2)] }),
-  branch: el("decor", "vida", "Rama", "Sale de una pared. Se mueve y suelta hojas si la rozás. No se pisa.", { anchor: "float", size: [2.5, 1.2], fields: [range("len", "Largo", [2, 5, 1], 3), { type: "select", key: "variant", label: "De dónde es", options: [["0", "Escombros"], ["1", "Bosque"]], base: "1" }, flip] }),
+  tallgrass: el("decor", "vida", "Pasto alto", "Un matorral para caminar adentro. Se abre al pasar y nunca tapa la cabeza de b10s.", { size: [2, 1], fields: [range("w", "Ancho", [1, 24, 1], 5), range("h", "Alto", [0.5, 1, 0.25], 1)] }),
+  branch: el("decor", "vida", "Rama", "Sale de una pared. Se puede pisar, pero aguanta menos de un segundo: cede y te deja caer. Después vuelve.", { anchor: "float", size: [2.5, 1.2], fields: [range("len", "Largo", [2, 5, 1], 3), { type: "select", key: "variant", label: "De dónde es", options: [["0", "Escombros"], ["1", "Bosque"]], base: "1" }, flip] }),
   sapling: el("decor", "vida", "Arbolito", "Se dobla al rozarlo y suelta hojas.", { size: [1.5, 3], fields: [range("len", "Alto", [2, 5, 1], 3), { type: "select", key: "variant", label: "De dónde es", options: [["0", "Escombros"], ["1", "Bosque"]], base: "1" }] }),
   birds: el("decor", "vida", "Pajaritos", "Se espantan cuando te acercás y vuelven cuando te vas.", { size: [2, 0.8], fields: [{ type: "select", key: "variant", label: "Cuántos", options: [["1", "Uno"], ["2", "Dos"], ["3", "Tres"], ["5", "Cinco"]], base: "3" }] }),
   butterfly: el("decor", "vida", "Mariposa", "Pasea por acá. Si b10s se queda quieto cerca, se le posa en la mano o en la cabeza.", { anchor: "float" }),

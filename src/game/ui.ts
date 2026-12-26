@@ -141,15 +141,25 @@ export function drawHint(g: CanvasRenderingContext2D, w: number, text: string, a
   lines.forEach((line, i) => drawTextCentered(g, line, w / 2, r.y + 5 + i * LINE_H, PAL.bone));
 }
 
+const circles = new Map<string, HTMLCanvasElement>();
+
 function circle(g: CanvasRenderingContext2D, cx: number, cy: number, r: number, c: string, ring = false) {
-  for (let y = -r; y <= r; y++) {
-    for (let x = -r; x <= r; x++) {
-      const d = x * x + y * y;
-      if (d > r * r + r * 0.6) continue;
-      if (ring && d < (r - 1.4) * (r - 1.4)) continue;
-      px(g, cx + x, cy + y, c);
+  const key = `${r}${c}${ring}`;
+  let img = circles.get(key);
+  if (!img) {
+    img = document.createElement("canvas");
+    img.width = img.height = r * 2 + 1;
+    const own = img.getContext("2d")!;
+    for (let y = -r; y <= r; y++) {
+      for (let x = -r; x <= r; x++) {
+        const d = x * x + y * y;
+        if (d > r * r + r * 0.6 || (ring && d < (r - 1.4) * (r - 1.4))) continue;
+        px(own, r + x, r + y, c);
+      }
     }
+    circles.set(key, img);
   }
+  g.drawImage(img, Math.round(cx) - r, Math.round(cy) - r);
 }
 
 export type TouchLayout = { zones: TouchZone[]; stickArea: Rect; jump: Rect; dash: Rect };
