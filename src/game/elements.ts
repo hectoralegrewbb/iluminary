@@ -164,6 +164,7 @@ export const ELEMENTS = {
   branch: el("decor", "vida", "Rama", "Sale de una pared. Se mueve y suelta hojas si la rozás. No se pisa.", { anchor: "float", size: [2.5, 1.2], fields: [range("len", "Largo", [2, 5, 1], 3), { type: "select", key: "variant", label: "De dónde es", options: [["0", "Escombros"], ["1", "Bosque"]], base: "1" }, flip] }),
   sapling: el("decor", "vida", "Arbolito", "Se dobla al rozarlo y suelta hojas.", { size: [1.5, 3], fields: [range("len", "Alto", [2, 5, 1], 3), { type: "select", key: "variant", label: "De dónde es", options: [["0", "Escombros"], ["1", "Bosque"]], base: "1" }] }),
   birds: el("decor", "vida", "Pajaritos", "Se espantan cuando te acercás y vuelven cuando te vas.", { size: [2, 0.8], fields: [{ type: "select", key: "variant", label: "Cuántos", options: [["1", "Uno"], ["2", "Dos"], ["3", "Tres"], ["5", "Cinco"]], base: "3" }] }),
+  butterfly: el("decor", "vida", "Mariposa", "Pasea por acá. Si b10s se queda quieto cerca, se le posa en la mano o en la cabeza.", { anchor: "float" }),
   litter: el("decor", "vida", "Hojas sueltas", "Vuelan cuando pasás corriendo. En la ciudad son virutas.", { size: [1.5, 0.6], fields: [range("w", "Ancho", [1, 16, 1], 4)] }),
   jelly: plant("Medusa", "Flota en el aire del bosque.", { anchor: "float", size: [1.2, 1.5] }),
 
@@ -191,6 +192,17 @@ export const ELEMENTS = {
   rubble: el("decor", "escombros", "Escombros", looks, { size: [2.75, 1], fields: [flip] }),
   antenna: el("decor", "escombros", "Antena", "Titila una luz roja.", { size: [1.9, 2.6], fields: [flip] }),
   chain: el("decor", "escombros", "Cadena", "Cuelga de un techo.", { anchor: "hang", fields: [range("len", "Largo", [1, 16, 1], 4)] }),
+
+  fallen: el("decor", "escombros", "Robot caído", "Del mismo molde que b10s. Si se acerca, el visor intenta prenderse.", { size: [3, 2.4], fields: [{ type: "select", key: "variant", label: "Cuál", options: [["0", "Sentado"], ["1", "Cabeza enterrada"], ["2", "Una mano"]], base: "0" }, flip] }),
+  walker: el("decor", "escombros", "Máquina de guerra", "Enorme, vencida sobre sus patas.", { size: [8.2, 5.5], fields: [flip] }),
+  digger: el("decor", "escombros", "Excavadora", looks, { size: [7.8, 4], fields: [flip] }),
+  generator: el("decor", "escombros", "Generador", "La aguja todavía tiembla.", { size: [4.5, 2.7], fields: [flip] }),
+  gears: el("decor", "escombros", "Engranajes", looks, { size: [4, 2.5], fields: [flip] }),
+  vending: el("decor", "escombros", "Expendedora", "Con el vidrio rajado. A veces parpadea.", { size: [2.5, 3.7], fields: [flip] }),
+  screens: el("decor", "escombros", "Monitores", "Una pila. Uno todavía recibe estática.", { size: [3.7, 3.5], fields: [flip] }),
+  helmet: el("decor", "escombros", "Casco", "De un soldado. Le creció una flor.", { size: [1.4, 1.1], fields: [flip] }),
+  billboard: el("decor", "escombros", "Cartelera", "Propaganda vieja, hecha jirones.", { size: [7, 5.4], fields: [{ type: "text", key: "text", label: "Texto", max: 28, base: "EL FUTURO ES HOY" }] }),
+  brokenNeon: el("decor", "escombros", "Neón roto", "Cuelga torcido, con letras quemadas y chispas.", { anchor: "hang", size: [4.5, 3], fields: [{ type: "text", key: "text", label: "Texto", max: 12, base: "HOTEL" }, range("len", "Cadena", [1, 6, 1], 1), tint("rose")] }),
 
   // Decoración: ciudad aérea
   console: el("decor", "ciudad", "Consola", "Una terminal encendida.", { size: [2, 1.6], fields: [tint("spark"), flip] }),

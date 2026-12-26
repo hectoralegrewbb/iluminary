@@ -16,7 +16,7 @@ const SAPLING: Stiff = { hold: 60, damp: 3 };
 const CROWN = 30;
 const COOL = 0.6;
 const SHOVE = 90;
-const CORDS: Prop["kind"][] = ["chain", "hanging", "cable"];
+const CORDS: Prop["kind"][] = ["chain", "hanging", "cable", "brokenNeon"];
 
 export function stepProps(list: Prop[], gusts: Gust[], touch: Touch, hero: { x: number; y: number }, wind: (x: number, y: number) => number, dt: number, ev: NatureEvent[]) {
   for (const p of list) {

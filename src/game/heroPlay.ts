@@ -2,7 +2,23 @@ import type { Sfx } from "@/game/audio";
 import type { Fx } from "@/game/fx";
 import { PAL } from "@/game/palette";
 import { HERO_H, HERO_W, type PhysEvent, type Player } from "@/game/player";
-import type { HeroLook } from "@/game/render";
+import type { HeroLook } from "@/game/hero/heroDraw";
+
+/** Chispas que deja al moverse. Con poca luz son siempre rosadas: es un aviso. */
+export function heroTrail(p: Player, brasa: number, colors: [string, string], fx: Fx) {
+  if (Math.abs(p.vx) <= 30 && p.grounded) return;
+  fx.particles.push({
+    x: p.x + HERO_W / 2 - p.facing * 3,
+    y: p.y + 7,
+    vx: -p.facing * 10,
+    vy: -12,
+    life: 0.35,
+    max: 0.4,
+    color: brasa < 0.3 ? PAL.rose : colors[Math.random() < 0.5 ? 0 : 1],
+    grav: -10,
+    size: 1,
+  });
+}
 
 /** Partículas, sonido, vibración y estirón del robot en cada acción. Devuelve la luz que gana. */
 export function heroFeedback(e: PhysEvent, p: Player, fx: Fx, audio: Sfx, look: HeroLook): number {

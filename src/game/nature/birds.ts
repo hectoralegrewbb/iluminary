@@ -16,6 +16,8 @@ export type Bird = { hx: number; hy: number; x: number; y: number; vx: number; v
 const SCARE = 44;
 const SAFE = 190;
 const REST = 5;
+/** Con el robot tranquilo este tiempo, no se asustan y vuelven aunque siga ahí. */
+const TRUST = 2.2;
 
 const ROWS = {
   sit: [".bb.", "bbbk", "bbb.", ".l.."],
@@ -60,13 +62,13 @@ export function createBirds(def: LevelDef, grid: Grid): Bird[] {
   return out;
 }
 
-export function stepBirds(list: Bird[], gusts: Gust[], hero: { x: number; y: number }, grid: Grid, dt: number, ev: NatureEvent[]) {
+export function stepBirds(list: Bird[], gusts: Gust[], hero: { x: number; y: number; calm: number }, grid: Grid, dt: number, ev: NatureEvent[]) {
   const scared = new Set<number>();
   for (const b of list) {
     if (b.state !== "perched" || b.fright >= 0) continue;
     const d = Math.hypot(b.x - hero.x, b.y - 4 - hero.y);
     // el golpe de una caída fuerte se siente más lejos que los pasos
-    if (d < SCARE || gusts.some((g) => g.burst > 220 && Math.hypot(b.x - g.x, b.y - g.y) < 90)) scared.add(b.flock);
+    if ((d < SCARE && hero.calm < 0.4) || gusts.some((g) => g.burst > 220 && Math.hypot(b.x - g.x, b.y - g.y) < 90)) scared.add(b.flock);
   }
   for (const b of list) {
     const far = Math.abs(b.hx - hero.x);
@@ -91,7 +93,7 @@ export function stepBirds(list: Bird[], gusts: Gust[], hero: { x: number; y: num
       b.y += b.vy * dt;
       if (b.t > 3 || cellAt(grid, Math.floor(b.x / TILE), Math.floor((b.y - 3) / TILE)) === T_SOLID) Object.assign(b, { state: "away", t: 0 });
     } else if (b.state === "away") {
-      if (far < SAFE) b.t = 0;
+      if (far < SAFE && hero.calm < TRUST) b.t = 0;
       if (b.t > REST) Object.assign(b, { state: "back", t: 0, x: b.hx - b.dir * 46, y: b.hy - 60 });
     } else {
       const k = Math.min(1, b.t / 1.3);

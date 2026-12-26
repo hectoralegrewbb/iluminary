@@ -3,6 +3,7 @@ import { intensityAt, type Light } from "@/game/lighting";
 import { PAL } from "@/game/palette";
 import { isRooted } from "@/game/nature/plants";
 import { still, type Bend } from "@/game/nature/bend";
+import { flownTo, type Pull } from "@/game/nature/pull";
 import type { KindOf } from "@/game/elements";
 import type { SpriteBank } from "@/game/sprites";
 import { themeOf } from "@/game/themes";
@@ -30,9 +31,17 @@ export type Life = Bend & {
   hide: number;
   /** Espera antes de volver a sonar o soltar algo. */
   cool: number;
+  /** Las que vuelan pueden ir con el robot. */
+  pull: Pull | null;
 };
 
-const calm = () => ({ ...still(), squash: 0, hide: 0, cool: 0 });
+const calm = () => ({ ...still(), squash: 0, hide: 0, cool: 0, pull: null });
+
+/** Lo que un bichito del piso sabe del robot. */
+export type Visitor = { x: number; y: number; /** Segundos que lleva tranquilo. */ calm: number };
+/** Quieto este tiempo, los del piso se acercan en vez de escapar. */
+const TRUST = 1;
+const TRUST_REACH = 72;
 
 const GLOW: Partial<Record<Life["kind"], number>> = { mushroom: 16, flower: 11, fern: 9, sprout: 8, grass: 7, vine: 9, bell: 15, coral: 13, lure: 18, jelly: 17 };
 /** Las del bosque tiñen su luz de otro color. */
@@ -115,7 +124,29 @@ function growWild(def: LevelDef, grid: Grid): Life[] {
 }
 
 /** Despierta lo que toca la luz. Devuelve cuántas cosas despertaron este cuadro y dónde. */
-export function updateLife(list: Life[], lights: Light[], dt: number, t: number, hero: { x: number; y: number }): Life[] {
+/** Camina hacia el robot tranquilo mientras haya piso. Devuelve si le hizo caso. */
+function befriend(l: Life, hero: Visitor, grid: Grid | undefined, speed: number, dt: number): boolean {
+  const x = l.x + l.ox + 2;
+  const gap = hero.x - x;
+  if (!grid || hero.calm < TRUST || Math.abs(gap) > TRUST_REACH || Math.abs(hero.y - l.y) > 3) return false;
+  l.dir = gap > 0 ? 1 : -1;
+  // cada uno se queda a su distancia, para que no se encimen
+  if (Math.abs(gap) < 11 + (l.phase % 3) * 4) return true;
+  const ahead = Math.floor((x + l.dir * 4) / TILE);
+  const row = Math.round(l.y / TILE);
+  if (cellAt(grid, ahead, row) === T_SOLID && isOpen(grid, ahead, row - 1)) l.ox += l.dir * speed * dt;
+  return true;
+}
+
+/** Vuelve caminando a su lugar si se había alejado con el robot. */
+function goHome(l: Life, reach: number, speed: number, dt: number): boolean {
+  if (Math.abs(l.ox) <= reach) return false;
+  l.dir = l.ox > 0 ? -1 : 1;
+  l.ox += l.dir * speed * dt;
+  return true;
+}
+
+export function updateLife(list: Life[], lights: Light[], dt: number, t: number, hero: Visitor, grid?: Grid): Life[] {
   const woke: Life[] = [];
   for (const l of list) {
     if (!l.awake) {
@@ -128,12 +159,14 @@ export function updateLife(list: Life[], lights: Light[], dt: number, t: number,
     }
     l.grow = Math.min(1, l.grow + dt * 1.8);
     if (l.kind === "mouse") {
+      if (befriend(l, hero, grid, 26, dt) || goHome(l, 14, 40, dt)) continue;
       const flee = Math.abs(hero.x - (l.x + l.ox)) < 18;
       if (flee) l.dir = hero.x < l.x + l.ox ? 1 : -1;
       const speed = flee ? 40 : Math.sin(t * 0.7 + l.phase) > 0.8 ? 10 : 0;
       l.ox = Math.max(-14, Math.min(14, l.ox + l.dir * speed * dt));
       if (Math.abs(l.ox) >= 14) l.dir = l.ox > 0 ? -1 : 1;
     } else if (l.kind === "snail" && l.hide <= 0) {
+      if (befriend(l, hero, grid, 5, dt) || goHome(l, 6, 4, dt)) continue;
       l.ox += l.dir * 1.5 * dt;
       if (Math.abs(l.ox) > 6) l.dir = l.ox > 0 ? -1 : 1;
     }
@@ -195,9 +228,12 @@ export function drawLife(g: CanvasRenderingContext2D, list: Life[], sprites: Spr
     const s = bank.awake[base + (Math.floor(beat) % frames)];
     const k = l.grow;
     if (l.kind === "moth" || l.kind === "jelly") {
-      const mx = sx + Math.sin(t * 1.7 + l.phase) * 10 + l.bend * 30;
-      const my = sy + Math.sin(t * 2.6 + l.phase) * 5 - Math.abs(l.bend) * 12;
-      g.drawImage(s.right, Math.round(mx), Math.round(my));
+      const home = { x: l.x + Math.sin(t * 1.7 + l.phase) * 10 + l.bend * 30, y: l.y + Math.sin(t * 2.6 + l.phase) * 5 - Math.abs(l.bend) * 12 };
+      const landed = l.kind === "moth" && l.pull && l.pull.k >= 1;
+      const at = flownTo(home, l.pull, t, l.phase);
+      // posada mueve las alas despacio
+      const pose = landed ? bank.awake[Math.floor(t * 2 + l.phase) % 2] : s;
+      g.drawImage(pose.right, Math.round(at.x - camX) - (l.pull ? 1 : 0), Math.round(at.y - camY));
       continue;
     }
     const img = l.dir === 1 ? s.right : s.left;

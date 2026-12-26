@@ -145,6 +145,16 @@ export const sfx = {
     tone(880, 0.08, { type: "p25", gain: 0.03, at: 0.22 });
     tone(880, 0.08, { type: "p25", gain: 0.03, at: 0.34 });
   },
+  /** La voz de b10s: bips cortos que suben, bajan o cantan según cómo se siente. */
+  chirp(mood: "curious" | "happy" | "sleepy" | "startled" | "sad" | "hum") {
+    const bip = (freq: number, at: number, slide: number, len = 0.07) => tone(vary(freq, freq * 0.03), len, { type: "p25", gain: 0.02, slide, at, filter: 3200, echo: 0.3 });
+    if (mood === "curious") [bip(620, 0, 40), bip(780, 0.09, 220, 0.1)];
+    else if (mood === "happy") [0, 2, 3].forEach((n, i) => bip(chordTone(n, 5), i * 0.07, 30));
+    else if (mood === "startled") [bip(980, 0, 300, 0.05), bip(1180, 0.06, -200, 0.08)];
+    else if (mood === "sad") [bip(440, 0, -40, 0.14), bip(350, 0.17, -70, 0.2)];
+    else if (mood === "sleepy") tone(vary(300, 20), 0.5, { type: "triangle", gain: 0.018, slide: -90, attack: 0.12, echo: 0.2 });
+    else [0, 1, 2, 1, 3, 2].forEach((n, i) => bip(chordTone(n, 5), i * 0.42, 0, 0.16));
+  },
   /** Pasto y hojas al pasar. */
   rustle(power: number) {
     noise(0.09, { gain: 0.012 + power * 0.02, freq: vary(3600, 700), sweep: -900, type: "bandpass", q: 0.8, attack: 0.02 });

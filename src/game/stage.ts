@@ -1,3 +1,4 @@
+import { placeRemains } from "@/game/decor/placeRemains";
 import { bakeMid, type Jet } from "@/game/structure";
 import { createAutomata, type Auto } from "@/game/automata";
 import { createCircuits, type Circuits } from "@/game/circuits";
@@ -72,6 +73,9 @@ export function bakeStage(def: LevelDef): StageArt {
   return { tiles: bakeTiles(def, staticGrid(def)), bgFar: bakeBackground(def, pxW, pxH, 0.35, "far"), bgNear: bakeBackground(def, pxW, pxH, 0.65, "near"), ...bakeMid(def, staticGrid(def)) };
 }
 
+/** Atrás los restos de la guerra; después lo puesto a mano y lo que crece solo. */
+const allProps = (def: LevelDef, still: Grid) => [...placeRemains(def, still), ...(def.props ?? []), ...wildProps(def, still)];
+
 export const GOAL_TIME = 0.5;
 const CRYSTAL_HOLD = 0.55;
 
@@ -139,8 +143,8 @@ export function createStage(def: LevelDef, index: number, takenMask: number, art
     circuits: createCircuits(still, themeOf(def).trace),
     chase: startChase(def.chase, def.spawn.x * TILE),
     theme: themeOf(def),
-    props: createProps([...(def.props ?? []), ...wildProps(def, still)], still),
-    nature: createNature(def, still),
+    props: createProps(allProps(def, still), still),
+    nature: createNature(def, still, life),
     charge: 0,
     ...art,
     t: 0,

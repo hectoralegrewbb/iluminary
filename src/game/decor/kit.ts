@@ -5,6 +5,8 @@ import type { Tint } from "@/game/palette";
 /** Lo que comparten los dibujos de decoración. */
 
 export type Prop = PropDef & Bend & {
+  /** Alumbra poco (decor/placeRemains.ts). */
+  dim?: boolean;
   /** Espera antes de volver a sonar o soltar hojas. */
   cool: number;
   /** Punto de apoyo en píxeles: centro abajo, o centro arriba si cuelga. */

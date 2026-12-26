@@ -1,3 +1,5 @@
+import { SKINS, type Skin } from "@/game/hero/skins";
+import { createHeroArt, type HeroArt } from "@/game/hero/suit";
 import type { KindOf } from "@/game/elements";
 import { NEON, PAL } from "@/game/palette";
 import { bake, type ColorMap, type Sprite } from "@/game/pixelArt";
@@ -7,45 +9,6 @@ import type { Theme } from "@/game/themes";
 
 export type { Sprite } from "@/game/pixelArt";
 
-const ROBOT_COLORS: ColorMap = {
-  k: PAL.void,
-  l: PAL.metalLight,
-  s: PAL.metal,
-  d: PAL.metalDark,
-  y: PAL.emberLight,
-  r: PAL.ember,
-  e: PAL.sparkLight,
-  b: PAL.spark,
-};
-
-const ROBOT_BODY = [
-  "....k.....",
-  "...kyk....",
-  "....k.....",
-  ".kkkkkkk..",
-  "kllllllsk.",
-  "klkkkkksk.",
-  "klkkkebsk.",
-  "kllllllsk.",
-  ".kssyrsk..",
-  ".ksdrydk..",
-];
-
-const ROBOT_BODY_BLINK = ROBOT_BODY.map((row, i) => (i === 6 ? "klkkkkksk." : row));
-
-/** Mirando arriba el ojo sube; mirando abajo la cabeza se hunde entre los hombros. */
-const ROBOT_BODY_UP = ROBOT_BODY.map((row, i) => (i === 5 ? "klkkebksk." : i === 6 ? "klkkkkksk." : row));
-const ROBOT_BODY_DOWN = ["..........", ...ROBOT_BODY.slice(0, 8), ROBOT_BODY[9]];
-
-const LEGS = {
-  stand: [".ksssssk..", "..kd.dk...", "..kd.dk...", ".kkk.kkk.."],
-  runA: [".ksssssk..", "..kd.kd...", ".kd...kd..", ".kk....kk."],
-  runB: [".ksssssk..", "..kd.dk...", "..kdkdk...", "..kkkkk..."],
-  runC: [".ksssssk..", "...kd.kd..", "..kd...kd.", "..kk...kk."],
-  jump: [".ksssssk..", ".kdk.kdk..", "..kk.kk...", ".........."],
-  fall: [".ksssssk..", "kd.....dk.", "kd.....dk.", "k.......k."],
-};
-
 export type HeroPose = "idle" | "blink" | "up" | "down" | "runA" | "runB" | "runC" | "jump" | "fall";
 
 /** Todo lo vivo que tiene dibujo propio. La enredadera se dibuja aparte porque cambia de largo. */
@@ -53,6 +16,8 @@ export type LifeKind = Exclude<KindOf<"plant">, "vine">;
 
 export type SpriteBank = {
   hero: Record<HeroPose, Sprite>;
+  /** El cuerpo por partes, para las poses que se arman en el momento. */
+  body: HeroArt;
   /** Punto de control apagado y prendido, según el tema. */
   lamps: Record<Theme["lamp"], [Sprite, Sprite]>;
   firefly: [Sprite, Sprite];
@@ -184,17 +149,33 @@ function asleepColors(): ColorMap {
   return c;
 }
 
+const heroPoses = ({ pose }: HeroArt): SpriteBank["hero"] => ({
+  idle: pose("front"),
+  blink: pose("closed"),
+  up: pose("up"),
+  down: pose("front", "sunk"),
+  runA: pose("front", "runA"),
+  runB: pose("front", "runB"),
+  runC: pose("front", "runC"),
+  jump: pose("front", "jump"),
+  fall: pose("front", "fall"),
+});
+
+const bodies = new Map<string, HeroArt>();
+export function bodyOf(skin: Skin): HeroArt {
+  let art = bodies.get(skin.id);
+  if (!art) bodies.set(skin.id, (art = createHeroArt(skin.suit)));
+  return art;
+}
+
+/** Le cambia la apariencia al robot en todo lo que use este banco, escenas incluidas. */
+export function dressHero(bank: SpriteBank, skin: Skin) {
+  bank.body = bodyOf(skin);
+  bank.hero = heroPoses(bank.body);
+}
+
 export function buildSprites(): SpriteBank {
-  const hero = {} as Record<HeroPose, Sprite>;
-  hero.idle = bake([...ROBOT_BODY, ...LEGS.stand], ROBOT_COLORS);
-  hero.blink = bake([...ROBOT_BODY_BLINK, ...LEGS.stand], ROBOT_COLORS);
-  hero.up = bake([...ROBOT_BODY_UP, ...LEGS.stand], ROBOT_COLORS);
-  hero.down = bake([...ROBOT_BODY_DOWN, ...LEGS.stand], ROBOT_COLORS);
-  hero.runA = bake([...ROBOT_BODY, ...LEGS.runA], ROBOT_COLORS);
-  hero.runB = bake([...ROBOT_BODY, ...LEGS.runB], ROBOT_COLORS);
-  hero.runC = bake([...ROBOT_BODY, ...LEGS.runC], ROBOT_COLORS);
-  hero.jump = bake([...ROBOT_BODY, ...LEGS.jump], ROBOT_COLORS);
-  hero.fall = bake([...ROBOT_BODY, ...LEGS.fall], ROBOT_COLORS);
+  const body = bodyOf(SKINS[0]);
   const life = {} as SpriteBank["life"];
   (Object.keys(LIFE_ROWS) as LifeKind[]).forEach((kind) => {
     const def = LIFE_ROWS[kind];
@@ -208,7 +189,8 @@ export function buildSprites(): SpriteBank {
   const batteryBase = { k: PAL.hullVoid, e: PAL.hullEdge, l: PAL.hullLight, d: PAL.hullDark };
   const bloomColors = { g: PAL.mossGlowDark, l: PAL.barkLight, v: PAL.violet, V: PAL.violetDark, w: PAL.bone, y: PAL.gold };
   return {
-    hero,
+    hero: heroPoses(body),
+    body,
     lamps: {
       lamp: [bake(LAMP, { ...lampBase, g: PAL.stoneDark, "3": PAL.deep }), bake(LAMP, { ...lampBase, g: PAL.gold, "3": PAL.emberHot })],
       battery: [bake(BATTERY, { ...batteryBase, "1": PAL.hullDeep, "2": PAL.hullDeep, "3": NEON.ember[1] }), bake(BATTERY, { ...batteryBase, "1": NEON.life[2], "2": NEON.life[1], "3": NEON.life[3] })],

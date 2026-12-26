@@ -39,6 +39,10 @@ Build estático: `npm run build` (sale en `dist/`). `npm run build:docs` deja un
 - **Circuitos y raíces:** el piso guarda el calor de cada paso y cada salto manda un pulso que despierta a las máquinas que toca.
 - **Paredes lisas:** en la ciudad y el bosque, las paredes que brillan no se trepan. Quedan con agarre los pozos (dos paredes enfrentadas) y el borde de arriba de cada paredón. Las pone solo `grip.ts` en las salas del juego; en el editor está el bloque liso.
 - **Entorno vivo:** el pasto brota al paso del robot, se contagia y se abre al caminar adentro; flores, hongos, campanas, ramas y árboles están quietos y solo se mueven si el robot los toca (`touch.ts`); lianas, cadenas y cables se hamacan; las vigas ceden; las hojas vuelan y los pajaritos se espantan. Las máquinas también mueven el aire. Es solo dibujo y sonido: no cambia ningún salto.
+- **b10s tiene carácter:** quieto un rato, mira lo que tiene cerca (árboles, luces, escombros, flores, animales), estira el brazo para que se pose una mariposa o una polilla, deja que otra le suba a la cabeza, tararea, se sienta y se duerme. Los animales se le acercan si no los asusta. Todo se corta apenas se aprieta una tecla.
+- **Descanso:** al lado de un farol encendido la luz no baja, se recarga. Con un bichito posado baja al 30 % de lo normal. Así se lo puede ver quieto en las etapas donde la luz se gasta.
+- **Vestuario:** doce apariencias que se abren con luciérnagas, vida descubierta, niveles perfectos y finales de etapa. No cambian la física. Se calculan desde la partida guardada, así que lo ya jugado cuenta.
+- **Restos del mundo anterior:** excavadoras, robots caídos, generadores, expendedoras, pantallas y neones rotos en los niveles 1 a 35. Los pone solo `placeRemains.ts`, detrás de todo: no se pisan, no tapan y su luz no despierta vida.
 - **El rosa lastima:** todo lo que daña tiene rosa o rojo; nada inofensivo los usa.
 - **Balizas:** una luz ámbar muy tenue marca el borde donde se cae después de un hueco.
 - **Faroles que enseñan:** cada farol, al encenderse, dice algo sobre el tramo que sigue. Si caés tres veces en el mismo tramo, el consejo vuelve a aparecer.
@@ -88,7 +92,11 @@ El código está en `src/sim/simulador.ts`, `src/sim/dificultad.ts` (los usa tam
 
 `src/game/levelDoc.ts` es el formato de los niveles del editor; `scene.ts`, el dibujo del nivel que comparten juego y editor; `foes.ts`, los enemigos; `props.ts`, decoración y efectos; `trial.ts`, la prueba desde el editor; `themes/` y `decor/`, el aspecto y la decoración de cada etapa; `tubes.ts`, las cápsulas; `devices.ts`, láseres, interruptores y compuertas; `sentinels.ts`, los Dormidos; `chase.ts`, el derrumbe; `camera.ts` y `screenFit.ts`, la cámara y las dos escalas (mundo y menús); `foeArt.ts` y `foeDraw.ts`, los robots; `automata.ts` y `circuits.ts`, la vida artificial y los circuitos; `structure.ts`, lo que sostiene las plataformas; `themes/backdrops/`, los fondos; `cutscenes.ts`, las escenas de paso.
 
-`src/game/nature/`: el entorno que responde. `bend.ts` (resortes y ráfagas), `gusts.ts` (el aire que mueven el robot y las máquinas), `meadow.ts` (pasto), `plants.ts` (plantas y bichitos), `hanging.ts` (lo que cuelga, ramas y arbolitos), `beams.ts` (vigas que ceden), `litter.ts` (hojas sueltas), `birds.ts`, `wild.ts` (lo que crece solo) y `feedback.ts` (partículas y sonido). Para sumar algo que se mueva alcanza con darle un `bend` y pasarle las ráfagas.
+`src/game/nature/`: el entorno que responde. `bend.ts` (resortes y ráfagas), `gusts.ts` (el aire que mueven el robot y las máquinas), `meadow.ts` (pasto), `plants.ts` (plantas y bichitos), `hanging.ts` (lo que cuelga, ramas y arbolitos), `beams.ts` (vigas que ceden), `litter.ts` (hojas sueltas), `birds.ts`, `butterflies.ts`, `pull.ts` (cómo se acercan los que vuelan), `wild.ts` (lo que crece solo) y `feedback.ts` (partículas y sonido). Para sumar algo que se mueva alcanza con darle un `bend` y pasarle las ráfagas.
+
+`src/game/hero/`: b10s. `suit.ts` (arma las poses desde un dibujo de cabeza, torso y patas), `skins.ts` (las apariencias y qué pide cada una), `wardrobe.ts` y `wardrobeView.ts` (qué está abierto y su pantalla), `mood.ts` (qué hace cuando está quieto), `interests.ts` (qué le llama la atención), `guests.ts` (quién se le posa), `rest.ts` (descanso) y `heroDraw.ts`. Para sumar una apariencia alcanza con una entrada en `SKINS`.
+
+`src/game/decor/`: `forge.ts` (pinceles de metal), `remainsArt.ts` y `remains.ts` (los restos) y `placeRemains.ts` (dónde van, según el capítulo).
 
 `src/editor/`: `store.ts` (nivel abierto y deshacer), `ops.ts` (pintar, pegar, cambiar tamaño), `tools.ts` (mouse), `viewport.ts` (vista), `panels.ts`, `dialogs.ts`, `report.ts`, `drafts.ts`.
 

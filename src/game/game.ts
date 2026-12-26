@@ -12,7 +12,13 @@ import { caught, startChase } from "@/game/chase";
 import { CUTSCENES } from "@/game/cutscenes";
 import { touchesLaser } from "@/game/devices";
 import { touchesFoe } from "@/game/foes";
-import { heroFeedback } from "@/game/heroPlay";
+import { heroFeedback, heroTrail } from "@/game/heroPlay";
+import { drawGhosts, drawHero, type Ghost, type HeroLook } from "@/game/hero/heroDraw";
+import { createMood, hasCompany, stepMood } from "@/game/hero/mood";
+import { COMPANY_DRAIN, restsAtLamp } from "@/game/hero/rest";
+import { newSkins, wardrobe, wornSkin } from "@/game/hero/wardrobe";
+import { drawWardrobe, moveInGrid } from "@/game/hero/wardrobeView";
+import { drawBand, drawIris } from "@/game/veil";
 import { createSentinels, touchesSentinel } from "@/game/sentinels";
 import { playStage } from "@/game/stagePlay";
 import { touchesHazard } from "@/game/hazards";
@@ -24,7 +30,7 @@ import { PAL } from "@/game/palette";
 import { HERO_H, HERO_SPEED, HERO_W, createPlayer, stepPlayer, type PhysEvent, type Player } from "@/game/player";
 import * as draw from "@/game/render";
 import { countBits, loadSave, storeSave } from "@/game/save";
-import { buildSprites } from "@/game/sprites";
+import { buildSprites, dressHero } from "@/game/sprites";
 import { updateLife } from "@/game/life";
 import { stepNature } from "@/game/nature";
 import { createNatureFeedback } from "@/game/nature/feedback";
@@ -34,7 +40,7 @@ import { GOAL_TIME, createStage, solidPlatforms, updateCrystals, updateFireflies
 import { drawEnding, drawIntro } from "@/game/story";
 import { drawHint, drawHud, drawMenu, drawPanel, drawTitle, drawTouch, formatTime, inRect, touchLayout, type Hit, type MenuItem, type Rect } from "@/game/ui";
 
-type Mode = "title" | "levels" | "options" | "play" | "pause" | "win" | "story" | "cut" | "ending";
+type Mode = "title" | "levels" | "options" | "wardrobe" | "play" | "pause" | "win" | "story" | "cut" | "ending";
 
 const STEP = 1 / 60;
 const BRASA_DRAIN = 1 / 3;
@@ -59,6 +65,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
   const fx = createFx();
   const audio = createAudio();
   const save = loadSave(LEVELS.length);
+  dressHero(sprites, wornSkin(save));
   fx.settings.shake = save.shake;
   fx.settings.haptics = save.haptics;
   audio.setMuted(save.mute);
@@ -113,8 +120,11 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
   let ghostT = 0;
   let trailT = 0;
   let blinkT = 2;
-  const ghosts: draw.Ghost[] = [];
-  const look: draw.HeroLook = { sx: 1, sy: 1, blink: false, dashing: false, flicker: false, gaze: 0 };
+  const ghosts: Ghost[] = [];
+  let mood = createMood();
+  /** Nombres de las apariencias ganadas en este nivel. */
+  let gained: string[] = [];
+  const look: HeroLook = { sx: 1, sy: 1, blink: false, dashing: false, flicker: false, gaze: 0 };
   const cam = createCamera();
   let titleCamT = 0;
   const forceTouch = new URLSearchParams(location.search).has("tactil");
@@ -203,6 +213,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
 
   function placeHero() {
     player = createPlayer(spawn.x, spawn.y);
+    mood = createMood();
     brasa = 1;
     stillT = 0;
     armed = false;
@@ -355,7 +366,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
     look.gaze = isPeeking(cam) ? Math.sign(cam.peek) : 0;
     const strong = strongLightOf(fx.flashes);
     lifeFound += playStage(stage, player, dt, strong, fx, audio);
-    for (const e of stepNature(stage, player, events, moveX, dt)) {
+    for (const e of stepNature(stage, player, events, moveX, mood.calm, dt)) {
       natureFeedback(e, stage.theme, t);
       if (e.type === "slip") slipT += dt;
     }
@@ -392,19 +403,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
     trailT -= dt;
     if (trailT <= 0) {
       trailT = 0.06;
-      if (Math.abs(player.vx) > 30 || !player.grounded) {
-        fx.particles.push({
-          x: player.x + HERO_W / 2 - player.facing * 3,
-          y: player.y + 7,
-          vx: -player.facing * 10,
-          vy: -12,
-          life: 0.35,
-          max: 0.4,
-          color: brasa < 0.3 ? PAL.rose : Math.random() < 0.5 ? PAL.emberLight : PAL.ember,
-          grav: -10,
-          size: 1,
-        });
-      }
+      heroTrail(player, brasa, wornSkin(save).trail, fx);
     }
 
     // Brasa: se carga moviéndote, se apaga si te quedás quieto.
@@ -415,10 +414,14 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
     } else if (moving) {
       stillT = 0;
       brasa = Math.min(1, brasa + dt * 0.6);
+    } else if (restsAtLamp(stage, feet())) {
+      brasa = Math.min(1, brasa + dt * 0.5);
     } else {
       stillT += dt;
-      if (stillT > BRASA_GRACE) brasa -= dt * BRASA_DRAIN * (isPeeking(cam) ? 0.5 : 1) * Math.max(0.4, 1 - followers() * 0.2);
+      if (stillT > BRASA_GRACE) brasa -= dt * BRASA_DRAIN * (isPeeking(cam) ? 0.5 : 1) * (hasCompany(mood) ? COMPANY_DRAIN : 1) * Math.max(0.4, 1 - followers() * 0.2);
     }
+    const idle = !moving && player.grounded && moveX === 0 && !isPeeking(cam) && !input.held("up") && !input.held("down");
+    for (const s of stepMood(mood, { player, stage, crown: sprites.body.crown, resting: idle, cold: brasa < 0.3, t, dt })) audio.chirp(s);
     if (armed && brasa < 0.3 && !moving) {
       lowT -= dt;
       if (lowT <= 0) {
@@ -482,7 +485,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
     });
 
     updateFireflies(stage, player.x + HERO_W / 2, player.y + HERO_H / 2, dt);
-    for (const l of updateLife(stage.life, worldLights(), dt, t, { x: player.x + HERO_W / 2, y: player.y + HERO_H })) {
+    for (const l of updateLife(stage.life, worldLights(), dt, t, { ...feet(), calm: mood.calm }, stage.grid)) {
       lifeFound++;
       fx.burst(l.x + 2, l.y - 3, l.kind === "mushroom" ? PAL.sparkLight : PAL.firefly, 4, 24, -10);
       audio.bloom();
@@ -499,7 +502,9 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
   }
 
   function win() {
+    const had = wardrobe(save);
     if (!trial) keepRecord();
+    gained = newSkins(had, wardrobe(save)).map((s) => s.name);
     fx.flash(stage.goal.x, stage.goal.y, 200, 1.6, "spark");
     fx.burst(stage.goal.x, stage.goal.y, PAL.gold, 30, 140, 40);
     fx.shake(0.3);
@@ -552,6 +557,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
         return [
           { label: next > 0 ? "Seguir" : "Jugar", run: () => (next === 0 ? startStory() : loadLevel(next < 0 ? 0 : next)) },
           { label: "Niveles", run: () => go("levels") },
+          { label: "Vestuario", run: () => go("wardrobe") },
           { label: "Opciones", run: () => openOptions("title") },
           ...(canInstall() ? [{ label: "Instalar app", run: () => void installApp() }] : []),
         ];
@@ -591,6 +597,11 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
           { label: "Volver", run: levelsBack },
         ];
       }
+      case "wardrobe":
+        return [
+          ...wardrobe(save).map(({ skin, open }) => ({ label: skin.name, run: () => (open ? wear(skin.id) : audio.ui()) })),
+          { label: "Volver", run: () => go("title") },
+        ];
       case "options":
         return [
           { label: "Música", value: onOff(save.music), run: () => { save.music = !save.music; audio.setMusic(save.music); persist(); } },
@@ -619,6 +630,13 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
       default:
         return [];
     }
+  }
+
+  function wear(id: string) {
+    save.skin = id;
+    dressHero(sprites, wornSkin(save));
+    persist();
+    audio.chirp("happy");
   }
 
   /** Un paso atrás en el menú de niveles. */
@@ -676,18 +694,15 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
     t += dt;
     fx.update(dt);
     if (mode === "win") winT += dt;
-    if (mode === "title" || mode === "levels" || mode === "options") {
+    if (mode !== "pause" && mode !== "win") {
       titleCamT += dt;
       updateMovers(stage, dt);
     }
     const items = menuItems();
-    if (input.pressed("up")) {
-      sel = (sel + items.length - 1) % items.length;
-      audio.ui();
-      fx.haptic(4);
-    }
-    if (input.pressed("down")) {
-      sel = (sel + 1) % items.length;
+    const dy = (input.pressed("down") ? 1 : 0) - (input.pressed("up") ? 1 : 0);
+    const dx = mode === "wardrobe" ? (input.pressed("right") ? 1 : 0) - (input.pressed("left") ? 1 : 0) : 0;
+    if (dx || dy) {
+      sel = mode === "wardrobe" ? moveInGrid(sel, dx, dy) : (sel + items.length + dy) % items.length;
       audio.ui();
       fx.haptic(4);
     }
@@ -695,7 +710,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
       if (mode === "pause") mode = "play";
       else if (mode === "options") go(optionsBack);
       else if (mode === "levels" && menuStage >= 0) levelsBack();
-      else if (mode === "levels") go("title");
+      else if (mode === "levels" || mode === "wardrobe") go("title");
       return;
     }
     if (mode === "win" && winT < 0.4) return;
@@ -722,13 +737,13 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
     draw.drawBackground(view, stage);
     drawScene(view, stage);
     if (withHero) {
-      draw.drawGhosts(view, ghosts);
-      if (deathT <= 0) draw.drawHero(view, player, look, stage.nature.sink);
+      drawGhosts(view, ghosts);
+      if (deathT <= 0) drawHero(view, player, look, mood, stage.nature.sink);
       drawSceneFront(view, stage);
     }
     draw.drawParticles(view, fx);
     let lights = worldLights();
-    if (mode === "title" || mode === "levels" || mode === "options") lights = lights.concat(titleLights(view));
+    if (!withHero) lights = lights.concat(titleLights(view));
     wg.drawImage(lighting.render(lights, view.camX, view.camY, ambient(view.camY)), 0, 0);
     drawSceneGlow(view, stage);
     draw.drawMotes(view, stage.index, stage.theme.motes);
@@ -742,24 +757,6 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
       { x, y, r: 60, a: 0.95, tint: "ember" },
       { x: view.camX + view.w / 2, y: view.camY + 34, r: 90, a: 0.55, tint: "ember" },
     ];
-  }
-
-  function drawIris() {
-    if (iris >= 1) return;
-    const cx = Math.round(player.x + HERO_W / 2 - cam.x);
-    const cy = Math.round(player.y + HERO_H / 2 - cam.y);
-    const r = Math.max(0, Math.floor((iris * Math.max(fit.viewW, fit.viewH) * 1.2) / 4) * 4);
-    wg.fillStyle = PAL.void;
-    for (let y = 0; y < fit.viewH; y += 2) {
-      const dy = y - cy;
-      if (Math.abs(dy) >= r) {
-        wg.fillRect(0, y, fit.viewW, 2);
-        continue;
-      }
-      const half = Math.floor(Math.sqrt(r * r - dy * dy) / 2) * 2;
-      wg.fillRect(0, y, Math.max(0, cx - half), 2);
-      wg.fillRect(cx + half, y, fit.viewW, 2);
-    }
   }
 
   function render() {
@@ -790,14 +787,14 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
         cam.y += (tgt.y - cam.y) * 0.1;
       }
       renderWorld(true);
-      drawIris();
-      drawBand();
+      drawIris(wg, fit.viewW, fit.viewH, { x: player.x + HERO_W / 2 - cam.x, y: player.y + HERO_H / 2 - cam.y }, iris);
+      drawBand(g, W, fit);
       if (mode === "play") renderPlayUi();
     } else {
       cam.x = Math.max(0, Math.min(stage.pxW - fit.viewW, (Math.sin(titleCamT * 0.05) * 0.5 + 0.5) * (stage.pxW - fit.viewW)));
       cam.y = Math.max(0, stage.pxH - fit.viewH);
       renderWorld(false);
-      drawBand();
+      drawBand(g, W, fit);
     }
     renderMenus();
     const touch = isTouch();
@@ -824,14 +821,6 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
       sctx.restore();
     }
     sctx.drawImage(scene, offX, offY, W * scale, H * scale);
-  }
-
-  /** Bordes de la franja del mundo cuando la pantalla está vertical. */
-  function drawBand() {
-    if (fit.bandY <= 0) return;
-    g.fillStyle = PAL.stoneDark;
-    g.fillRect(0, fit.bandY - 1, W, 1);
-    g.fillRect(0, fit.bandY + fit.bandH, W, 1);
   }
 
   function renderPlayUi() {
@@ -872,15 +861,19 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
     if (mode === "title") {
       drawTitle(g, cx, Math.round(H * 0.16), t);
       drawTextCentered(g, "La luz nace de cada paso", cx, Math.round(H * 0.16) + 22, PAL.ash, 1, PAL.void);
-      hits = drawMenu(g, items, sel, cx, Math.round(H * 0.5), t);
+      hits = drawMenu(g, items, sel, cx, Math.min(Math.round(H * 0.5), H - 18 - items.length * 14), t);
       const help = isTouch() ? "Stick a la izquierda. Salto y luz a la derecha" : "Flechas: mover  Z: salto  X: luz  Esc: pausa";
       drawTextCentered(g, help, cx, H - 12, PAL.ashDark);
+      return;
+    }
+    if (mode === "wardrobe") {
+      hits = drawWardrobe(g, W, H, wardrobe(save), sel, wornSkin(save).id, t);
       return;
     }
     const titles: Record<string, string> = { levels: "Niveles", options: "Opciones", pause: "Pausa", win: "Un rincón encendido" };
     if (mode === "levels" && levelsChapter >= 0) titles.levels = `Capítulo ${levelsChapter + 1}  ${CHAPTER_NAMES[levelsChapter] ?? "Nuevos"}`;
     const width = mode === "levels" ? Math.min(W - 16, 220) : 150;
-    const extra = mode === "win" ? 34 : 0;
+    const extra = mode === "win" ? 34 + gained.length * 8 : 0;
     const h = 26 + extra + items.length * 14 + 6;
     const panel = { x: Math.round(cx - width / 2 - 8), y: Math.max(4, Math.round(H / 2 - h / 2)), w: width + 16, h };
     if (mode === "pause" || mode === "win") {
@@ -898,11 +891,12 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
         ["Vida descubierta", `${lifeFound}/${stage.lifeTotal}`],
         ["Luciérnagas", `${got}/3`],
         ["Tiempo", formatTime(levelTime)],
+        ...gained.map((name) => ["Apariencia nueva", name]),
       ];
       rows.forEach(([k, v], i) => {
         const y = panel.y + 18 + i * 8;
         drawText(g, k, panel.x + 12, y, PAL.ash);
-        drawText(g, v, panel.x + panel.w - 12 - textWidth(v), y, PAL.bone);
+        drawText(g, v, panel.x + panel.w - 12 - textWidth(v), y, i > 3 ? PAL.gold : PAL.bone);
       });
     }
     hits = drawMenu(g, items, sel, cx, panel.y + 20 + extra, t, width);

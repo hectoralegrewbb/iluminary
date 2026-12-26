@@ -1,9 +1,8 @@
 import { allSwitched } from "@/game/devices";
 import { backdropOf } from "@/game/themes/backdrops";
 import type { Fx } from "@/game/fx";
-import { HERO_H, HERO_W, type Player } from "@/game/player";
 import { PAL } from "@/game/palette";
-import type { HeroPose, Sprite, SpriteBank } from "@/game/sprites";
+import type { Sprite, SpriteBank } from "@/game/sprites";
 import { T_SPIKE, T_THORN, TILE } from "@/game/levelTypes";
 import { GOAL_TIME, type Stage } from "@/game/stage";
 
@@ -18,10 +17,6 @@ export type View = {
   t: number;
   sprites: SpriteBank;
 };
-
-export type Ghost = { x: number; y: number; life: number; facing: 1 | -1 };
-
-export type HeroLook = { sx: number; sy: number; blink: boolean; dashing: boolean; flicker: boolean; /** Mira arriba (-1), adelante o abajo (1). */ gaze: number };
 
 function px(g: CanvasRenderingContext2D, x: number, y: number, c: string, w = 1, h = 1) {
   g.fillStyle = c;
@@ -200,44 +195,6 @@ export function drawPortal(v: View, stage: Stage) {
   for (let k = 0; k < 3; k++) {
     const a = v.t * (2 + k) + k * 2;
     px(g, cx + Math.round(Math.cos(a) * (2 + k)), cy + Math.round(Math.sin(a) * (2 + k)), PAL.sparkLight);
-  }
-}
-
-function poseFor(p: Player, look: HeroLook): HeroPose {
-  if (look.dashing) return "jump";
-  if (!p.grounded) return p.vy < -20 ? "jump" : "fall";
-  if (Math.abs(p.vx) > 12) {
-    const f = Math.floor(p.anim) % 4;
-    return f === 0 ? "runA" : f === 2 ? "runC" : "runB";
-  }
-  if (look.gaze) return look.gaze < 0 ? "up" : "down";
-  return look.blink ? "blink" : "idle";
-}
-
-export function drawGhosts(v: View, ghosts: Ghost[]) {
-  const { g, sprites } = v;
-  for (const gh of ghosts) {
-    const s = sprites.hero.jump;
-    g.globalAlpha = Math.max(0, gh.life / 0.22) * 0.55;
-    g.drawImage(gh.facing === 1 ? s.right : s.left, Math.round(gh.x - 1 - v.camX), Math.round(gh.y + HERO_H - s.h - v.camY));
-  }
-  g.globalAlpha = 1;
-}
-
-/** `sink` lo baja lo que cede la viga que pisa. */
-export function drawHero(v: View, p: Player, look: HeroLook, sink = 0) {
-  if (look.flicker && Math.floor(v.t * 20) % 2 === 0) return;
-  const { g, sprites } = v;
-  const s = sprites.hero[poseFor(p, look)];
-  const img = p.facing === 1 ? s.right : s.left;
-  const w = Math.max(6, Math.round(s.w * look.sx));
-  const h = Math.max(8, Math.round(s.h * look.sy));
-  const feetX = Math.round(p.x + HERO_W / 2 - v.camX);
-  const feetY = Math.round(p.y + HERO_H - v.camY) + sink;
-  g.drawImage(img, feetX - Math.round(w / 2), feetY - h, w, h);
-  if (p.sliding) {
-    const wx = p.wallL ? feetX - 5 : feetX + 4;
-    px(g, wx, feetY - 9 + (Math.floor(v.t * 20) % 3), PAL.emberLight);
   }
 }
 

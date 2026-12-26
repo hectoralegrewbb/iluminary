@@ -2,6 +2,7 @@ import { CITY } from "@/game/decor/city";
 import { FOREST } from "@/game/decor/forest";
 import { dot, flickers, rand, sway, type Draw, type Frame, type Prop } from "@/game/decor/kit";
 import { WILD } from "@/game/decor/wild";
+import { REMAINS, dying } from "@/game/decor/remains";
 import { RUINS, trafficLight } from "@/game/decor/ruins";
 import { isRole, specOf, type KindOf } from "@/game/elements";
 import { T_ONEWAY, T_SOLID, TILE, cellAt, type Grid, type PropDef } from "@/game/levelTypes";
@@ -20,6 +21,7 @@ const elsewhere: Draw = () => undefined;
 
 const DECOR: Record<KindOf<"decor">, Draw> = {
   ...RUINS,
+  ...REMAINS,
   ...CITY,
   ...FOREST,
   // las cápsulas tienen estado propio: las dibuja tubesDraw.ts
@@ -28,13 +30,14 @@ const DECOR: Record<KindOf<"decor">, Draw> = {
   tallgrass: elsewhere,
   birds: elsewhere,
   litter: elsewhere,
+  butterfly: elsewhere,
   ...WILD,
 };
 
 const MAX_FALL = 40;
 const STEAM_RISE = 40;
 
-export function createProps(defs: PropDef[] | undefined, grid: Grid): Prop[] {
+export function createProps(defs: (PropDef & { dim?: boolean })[] | undefined, grid: Grid): Prop[] {
   return (defs ?? []).map((d) => {
     let drop = 0;
     if (d.kind === "drip") {
@@ -154,10 +157,13 @@ export function drawEffects(f: Frame, props: Prop[]) {
   for (const p of props) if (isRole(p.kind, "effect") && inView(f, p)) EFFECTS[p.kind](f, p, p.px - f.camX, p.py - f.camY);
 }
 
+/** Tope de luz de los restos: por debajo de lo que despierta a una planta. */
+const DIM = 0.3;
+
 export function propLights(props: Prop[], t: number, powered: boolean): Light[] {
   const out: Light[] = [];
   for (const p of props) {
-    const at = (r: number, a: number, tint: Light["tint"], dy = 0, dx = 0) => out.push({ x: p.px + dx, y: p.py + dy, r, a, tint });
+    const at = (r: number, a: number, tint: Light["tint"], dy = 0, dx = 0) => out.push({ x: p.px + dx, y: p.py + dy, r, a: p.dim ? Math.min(DIM, a) : a, tint });
     switch (p.kind) {
       case "traffic": {
         const on = trafficLight(p, t);
@@ -185,6 +191,15 @@ export function propLights(props: Prop[], t: number, powered: boolean): Light[] 
       }
       case "embers":
         at(Math.min(44, 10 + (p.w ?? 10) * 3), 0.35 + Math.sin(t * 5) * 0.05, "ember", -4, ((p.w ?? 10) * TILE) / 2 - TILE / 2);
+        break;
+      case "brokenNeon":
+        if (dying(p, t)) at(30, 0.5, p.tint ?? "rose", (p.len ?? 1) * TILE + 8);
+        break;
+      case "vending":
+        if (dying(p, t)) at(20, 0.4, "spark", -16);
+        break;
+      case "screens":
+        if (dying(p, t)) at(20 + rand(Math.floor(t * 14)) * 4, 0.4, "spark", -10);
         break;
       case "console":
         at(22, 0.45, p.tint ?? "spark", -10);
