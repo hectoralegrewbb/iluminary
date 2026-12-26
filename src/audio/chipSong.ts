@@ -15,6 +15,8 @@
 //   .:4     silencio          _:4  estira la nota anterior
 //   >e5     llega deslizando  e5!  acento   e5?  suave
 //   e5~     tremolo de mandolina (repite la nota)      *:2  rasguido: las notas del acorde muy rapido
+//
+// Una seccion tambien puede llevar open: "0.2>1", que abre o cierra el filtro de toda la cancion mientras dura.
 
 export type EnvelopeName = "pluck" | "short" | "hold" | "soft" | "bell" | "pad";
 export type EnvelopeShape = { attack: number; decay: number; sustain: number; release: number };
@@ -32,13 +34,29 @@ export type VoiceSpec = {
   echo?: number;
   filter?: number;
   vibrato?: number;
+  /** dos osciladores mas, desafinados esto (en cents) y abiertos a los lados */
+  wide?: number;
+  /** refuerzo una octava abajo, de 0 a 1 */
+  sub?: number;
+  /** el filtro se cierra en cada nota: de cuantos Hz a cuantos, en segundos. Con q alta suena acido */
+  sweep?: { from: number; to: number; time: number; q?: number };
+  /** campana de vidrio: un segundo oscilador que modula al primero y se apaga */
+  fm?: { ratio: number; depth: number; decay: number };
+  /** cuanto se agacha con cada bombo, de 0 a 1 */
+  duck?: number;
+  /** saturacion, de 0 a 1 */
+  dirt?: number;
+  /** lo que tarda en deslizarse a una nota con >, en segundos */
+  glide?: number;
+  /** cuanto manda a la sala de la cancion (song.hall) */
+  hall?: number;
   /** capa desde la que se escucha */
   at?: number;
   /** linea que se repite si la seccion no escribe otra */
   pattern?: string;
 };
 export type DrumLanes = Record<string, string>;
-export type Section = { chords?: string; from?: string; drums?: DrumLanes | null; [voice: string]: string | DrumLanes | null | undefined };
+export type Section = { chords?: string; from?: string; drums?: DrumLanes | null; open?: string; [voice: string]: string | DrumLanes | null | undefined };
 export type Song = {
   bpm: number;
   gain?: number;
@@ -50,6 +68,8 @@ export type Song = {
   once?: boolean;
   echoSteps?: number;
   echoFeedback?: number;
+  /** segundos de cola de la sala; sin esto no hay sala */
+  hall?: number;
   drumVolume?: number;
   drumsAt?: number | Record<string, number>;
   voices: Record<string, VoiceSpec>;
@@ -63,7 +83,7 @@ type Span = { step: number; chord: Chord };
 type LineEvent = { step: number; len: number; midi: number; vel: number; slide?: boolean; tight?: boolean };
 export type NoteEvent = LineEvent & { voice: string; at: number };
 export type HitEvent = { step: number; lane: string; vel: number; at: number };
-export type Chunk = { notes: NoteEvent[]; hits: HitEvent[]; chords: (Span & { at: number })[] };
+export type Chunk = { notes: NoteEvent[]; hits: HitEvent[]; chords: (Span & { at: number })[]; /** apertura del filtro al empezar y al terminar */ open?: [number, number] };
 export type CompiledSong = { total: number; loopChunk: number; sectionChunks: number[]; chunks: Chunk[] };
 
 const letterSemis: Record<string, number> = { c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, b: 11 };
@@ -196,6 +216,7 @@ export function compileSong(song: Song, name = "tema"): CompiledSong {
   const hits: Omit<HitEvent, "at">[] = [];
   const chordSpans: Span[] = [];
   const starts: number[] = [];
+  const opens: { from: number; steps: number; a: number; b: number }[] = [];
   let offset = 0;
   for (const id of song.order) {
     const base = song.sections[id];
@@ -213,6 +234,10 @@ export function compileSong(song: Song, name = "tema"): CompiledSong {
     }
     const drums = section.drums === undefined ? song.drums : section.drums;
     if (drums) for (const hit of compileDrums(drums, bars * meter, `${name}/${id}/bateria`)) hits.push({ ...hit, step: offset + hit.step });
+    if (section.open) {
+      const [from, to] = section.open.split(">").map(Number);
+      opens.push({ from: offset, steps: bars * meter, a: from, b: to ?? from });
+    }
     offset += bars * meter;
   }
   const chunks = Array.from({ length: Math.ceil(offset / 4) }, (): Chunk => ({ notes: [], hits: [], chords: [] }));
@@ -224,6 +249,13 @@ export function compileSong(song: Song, name = "tema"): CompiledSong {
   place(notes, (chunk) => chunk.notes);
   place(hits, (chunk) => chunk.hits);
   place(chordSpans, (chunk) => chunk.chords);
+  if (opens.length) {
+    chunks.forEach((chunk, i) => {
+      const o = opens.find((item) => i * 4 >= item.from && i * 4 < item.from + item.steps);
+      const at = (step: number) => (o ? o.a + ((o.b - o.a) * (step - o.from)) / o.steps : 1);
+      chunk.open = [at(i * 4), at(i * 4 + 4)];
+    });
+  }
   const loopStep = song.loopFrom ? starts[song.loopFrom] : 0;
   return { total: offset, loopChunk: Math.round(loopStep / 4), sectionChunks: starts.map((step) => Math.round(step / 4)), chunks };
 }
