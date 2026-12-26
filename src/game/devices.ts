@@ -5,12 +5,15 @@ import { HERO_H, HERO_W } from "@/game/player";
 /** Aparatos: láseres, interruptores y compuertas. Lógica pura, la misma para el juego y el validador. */
 
 export type Laser = { x: number; y: number; dir: Dir; /** Largo del rayo en píxeles. */ len: number; on: number; off: number; phase: number };
-export type Switch = { x: number; y: number; channel: number; on: boolean };
+export type Switch = { x: number; y: number; channel: number; on: boolean; /** Mueve agua: se dibuja como una válvula. */ valve?: boolean; /** Segundos que queda tocado, 0 = para siempre, y los que le quedan. */ hold: number; left: number; /** Ya se tocó alguna vez. */ used: boolean };
 /** `slide` va de 0 (cerrada) a 1 (abierta) y solo sirve para el dibujo. */
 export type Gate = { tx: number; ty: number; w: number; h: number; channel: number; open: boolean; slide: number };
 export type Devices = { lasers: Laser[]; switches: Switch[]; gates: Gate[] };
-export type DeviceEvent = { type: "switch" | "gate"; x: number; y: number };
+export type DeviceEvent = { type: "switch" | "gate" | "tick" | "release"; x: number; y: number };
 
+/** En los últimos segundos hace tictac. */
+const TICKS_FROM = 2.5;
+const TICK = 0.5;
 /** Titila antes de encenderse, para que siempre haya aviso. */
 export const LASER_WARN = 0.4;
 const BEAM = 3;
@@ -26,7 +29,7 @@ export function createDevices(defs: DeviceDef[] | undefined, still: Grid): Devic
       let n = 0;
       while (n < 60 && d.y + dy * n < still.h && cellAt(still, d.x + dx * n, d.y + dy * n) !== T_SOLID) n++;
       out.lasers.push({ x: d.x * TILE + TILE / 2 - (dx * TILE) / 2, y: d.y * TILE + TILE / 2 - (dy * TILE) / 2, dir, len: n * TILE, on: d.on ?? 1, off: d.off ?? 1.6, phase: d.phase ?? 0 });
-    } else if (d.kind === "switch") out.switches.push({ x: d.x * TILE + TILE / 2, y: (d.y + 1) * TILE, channel, on: false });
+    } else if (d.kind === "switch") out.switches.push({ x: d.x * TILE + TILE / 2, y: (d.y + 1) * TILE, channel, on: false, hold: d.hold ?? 0, left: 0, used: false });
     else out.gates.push({ tx: d.x, ty: d.y + 1 - (d.h ?? 4), w: d.w ?? 1, h: d.h ?? 4, channel, open: false, slide: 0 });
   }
   return out;
@@ -70,19 +73,53 @@ export function applyGates(d: Devices, grid: Grid) {
   }
 }
 
-/** Interruptores que toca el robot. Lo abierto queda abierto aunque el robot se reinicie. */
+const inGate = (g: Gate, p: { x: number; y: number }) => p.x < (g.tx + g.w) * TILE && p.x + HERO_W > g.tx * TILE && p.y < (g.ty + g.h) * TILE && p.y + HERO_H > g.ty * TILE;
+
+/**
+ * Interruptores que toca el robot. Los que tienen `hold` se sueltan solos: el tiempo corre desde que b10s
+ * se aleja. Una compuerta no se cierra con él en el medio.
+ */
 export function stepDevices(d: Devices, grid: Grid, p: { x: number; y: number }, dt: number): DeviceEvent[] {
   const ev: DeviceEvent[] = [];
-  for (const g of d.gates) if (g.open && g.slide < 1) g.slide = Math.min(1, g.slide + dt * 2.5);
+  for (const g of d.gates) {
+    g.slide = Math.max(0, Math.min(1, g.slide + (g.open ? dt : -dt) * 2.5));
+    if (g.open && !isReady(d, g.channel) && !inGate(g, p)) applyGates(d, grid);
+  }
   for (const s of d.switches) {
-    if (s.on || p.x >= s.x + 5 || p.x + HERO_W <= s.x - 5 || p.y >= s.y || p.y + HERO_H <= s.y - 12) continue;
-    s.on = true;
-    ev.push({ type: "switch", x: s.x, y: s.y - 8 });
+    const touching = p.x < s.x + 5 && p.x + HERO_W > s.x - 5 && p.y < s.y && p.y + HERO_H > s.y - 12;
+    const at = { x: s.x, y: s.y - 8 };
+    if (s.on && s.hold > 0) {
+      const was = s.left;
+      s.left = touching ? s.hold : s.left - dt;
+      if (s.left <= 0) {
+        s.on = false;
+        ev.push({ type: "release", ...at });
+      } else if (s.left < TICKS_FROM && Math.floor(was / TICK) !== Math.floor(s.left / TICK)) ev.push({ type: "tick", ...at });
+    }
+    if (s.on || !touching) continue;
+    s.on = s.used = true;
+    s.left = s.hold;
+    ev.push({ type: "switch", ...at });
     if (!isReady(d, s.channel)) continue;
     applyGates(d, grid);
     for (const g of d.gates) if (g.channel === s.channel) ev.push({ type: "gate", x: (g.tx + g.w / 2) * TILE, y: (g.ty + g.h / 2) * TILE });
   }
   return ev;
+}
+
+/** El robot vuelve a un farol: lo que se suelta solo, se suelta. Lo demás queda tocado. */
+export function resetDevices(d: Devices, grid: Grid) {
+  for (const s of d.switches) if (s.hold > 0) {
+    s.on = false;
+    s.left = 0;
+  }
+  applyGates(d, grid);
+}
+
+/** Lo que falta para que se suelte el que está más cerca de soltarse, de 1 a 0. `null`: no hay ninguno corriendo. */
+export function timeLeft(d: Devices): number | null {
+  const running = d.switches.filter((s) => s.on && s.hold > 0);
+  return running.length ? Math.min(...running.map((s) => s.left / s.hold)) : null;
 }
 
 /** ¿Están tocados todos los interruptores del nivel? Enciende la máquina del cielo. */

@@ -22,6 +22,8 @@ import { createProps, type Prop } from "@/game/props";
 import { createSentinels, type Sentinel } from "@/game/sentinels";
 import { bakeBackground, bakeTiles } from "@/game/terrain";
 import { themeOf, type Theme } from "@/game/themes";
+import { createWater, stepWater, valveChannels, type Water } from "@/game/water/water";
+import { dryLand, fishFor } from "@/game/water/fauna";
 import { createTubes, isInhabited, type Tube } from "@/game/tubes";
 
 /** Estado vivo de un nivel: plataformas móviles, cristales, checkpoints, chispas y meta. */
@@ -62,6 +64,8 @@ export type Stage = {
   tapes: TapeSpot[];
   automata: Auto[];
   circuits: Circuits | null;
+  /** Piletas, cascadas y lo que flota. */
+  water: Water;
   chase: Chase | null;
   theme: Theme;
   /** Cuánta vida hay para descubrir. */
@@ -114,7 +118,11 @@ export function createStage(def: LevelDef, index: number, takenMask: number, art
   const devices = createDevices(def.devices, still);
   applyGates(devices, grid);
   const tubes = createTubes(def.props, still);
-  const life = spawnLife(def, still);
+  const water = createWater(def.waters, still);
+  const valves = valveChannels(def);
+  for (const s of devices.switches) s.valve = valves.has(s.channel);
+  const ashore = dryLand(spawnLife(def, still), water);
+  const life = [...ashore, ...fishFor(def, water, still, ashore)];
   const automata = createAutomata(def, still);
   const movers: Mover[] = def.movers.map((m, i) => ({
     id: `m${i}`,
@@ -174,9 +182,10 @@ export function createStage(def: LevelDef, index: number, takenMask: number, art
     tapes: createTapes(def, had.tapes),
     automata,
     circuits: createCircuits(still, themeOf(def).trace),
+    water,
     chase: startChase(def.chase, def.spawn.x * TILE),
     theme: themeOf(def),
-    props: createProps(allProps(def, still), still),
+    props: createProps(allProps(def, still), still, water),
     nature: createNature(def, still, life),
     charge: 0,
     ...art,
@@ -185,9 +194,13 @@ export function createStage(def: LevelDef, index: number, takenMask: number, art
   };
 }
 
+const AWAY = { x: -9999, y: -9999 };
+
 /** Avanza el reloj del nivel: chapas y máquinas de guardia. */
-export function updateMovers(stage: Stage, dt: number) {
+/** `p`: el robot, si está jugando. Sin él el agua se mueve sola, como en el inicio y el editor. */
+export function updateMovers(stage: Stage, dt: number, p: { x: number; y: number } = AWAY) {
   stage.t += dt;
+  stepWater(stage.water, stage.devices, p, stage.t, dt);
   placeFoes(stage.foes, stage.t);
   for (const m of stage.movers) {
     const off = Math.sin((stage.t / m.period) * Math.PI * 2 + m.phase) * m.amp;
@@ -219,7 +232,7 @@ export function updateCrystals(stage: Stage, live: Light[], dt: number): string[
 }
 
 export function solidPlatforms(stage: Stage): Platform[] {
-  const list: Platform[] = stage.movers.slice();
+  const list: Platform[] = [...stage.movers, ...stage.water.rafts];
   for (const c of stage.crystals) {
     if (c.energy > 0) list.push({ id: c.id, x: c.x, y: c.y, w: c.w, h: c.h, dx: 0, dy: 0 });
   }

@@ -38,8 +38,10 @@ function saveLevels(): Plugin {
   };
 }
 
-export default defineConfig({
+/** `--mode prueba`: la misma página, con su propia partida guardada, para probar algo sin tocar lo publicado. */
+export default defineConfig(({ mode }) => ({
   base: "./",
+  define: mode === "prueba" ? { "import.meta.env.VITE_SAVE_KEY": JSON.stringify("iluminary-prueba-cloacas") } : {},
   plugins: [saveLevels()],
   resolve: { alias: { "@": at("./src") } },
   worker: { format: "es" },
@@ -48,4 +50,4 @@ export default defineConfig({
     assetsInlineLimit: 0,
     rollupOptions: { input: { index: at("./index.html"), editor: at("./editor.html") } },
   },
-});
+}));

@@ -22,6 +22,19 @@ const COYOTE = 0.1;
 const BUFFER = 0.12;
 const DASH_V = 250;
 const DASH_T = 0.14;
+/** Parte del cuerpo bajo el agua desde la que empieza a pesar: hasta la rodilla se camina normal. */
+export const KNEE = 0.5;
+/** Con el cuerpo entero bajo el agua: qué parte de la velocidad le queda, hasta cuánto se hunde y cuánto salta. */
+const WADE = 0.55;
+const SINK = 82;
+const WET_JUMP = 0.8;
+/** Trepar mojado cuesta un poco más que saltar, y todo pesa un poco más. */
+const WET_CLIMB = 0.75;
+const WET_G = 1.15;
+const WET_DASH = 0.6;
+/** La cascada empuja hacia abajo y frena el paso. */
+const POUR_G = 1500;
+const POUR_WALK = 0.65;
 /** Pequeña suspensión en el aire al tocar una recarga de luz. Si estás en pleno estallido, llega al terminarlo. */
 export const ORB_LIFT = -70;
 
@@ -38,6 +51,10 @@ export type PlayerInput = {
   windX?: number;
   /** Corriente de aire que sube. */
   windUp?: boolean;
+  /** Parte del cuerpo bajo el agua, 0 a 1. */
+  wet?: number;
+  /** Está abajo de una cascada. */
+  pour?: boolean;
 };
 
 export type PhysEvent =
@@ -210,10 +227,14 @@ export function stepPlayer(p: Player, inp: PlayerInput, grid: Grid, plats: Platf
   const left = inp.moveX < -0.3;
   const right = inp.moveX > 0.3;
   if (inp.jumpPressed) p.buffer = BUFFER;
+  const wet = inp.wet ?? 0;
+  /** Cuánto pesa el agua, 0 a 1. */
+  const heavy = Math.max(0, (wet - KNEE) / (1 - KNEE));
+  const lift = heavy > 0 ? WET_JUMP : 1;
 
   if (p.dashT > 0) {
     p.dashT -= dt;
-    p.vx = p.dashDx * DASH_V;
+    p.vx = p.dashDx * DASH_V * (wet >= 1 ? WET_DASH : 1);
     p.vy = 0;
     if (p.dashT <= 0) {
       p.vx = p.dashDx * SPEED;
@@ -228,16 +249,22 @@ export function stepPlayer(p: Player, inp: PlayerInput, grid: Grid, plats: Platf
       const f = FRICTION * dt;
       p.vx = Math.abs(p.vx) <= f ? 0 : p.vx - Math.sign(p.vx) * f;
     } else p.vx *= Math.exp(-1.2 * dt);
-    p.vx = Math.max(-SPEED, Math.min(SPEED, p.vx));
+    const top = SPEED * (1 - heavy * (1 - WADE)) * (inp.pour ? POUR_WALK : 1);
+    p.vx = Math.max(-top, Math.min(top, p.vx));
 
     if (p.wallLock > 0) p.wallLock -= dt;
+    if (inp.pour) p.wallL = p.wallR = false;
     p.sliding = p.wallLock <= 0 && !p.grounded && p.vy > 0 && ((left && p.wallL) || (right && p.wallR));
 
     let g = p.vy < 0 ? G_UP : G_FALL;
     if (!p.grounded && Math.abs(p.vy) < 45 && inp.jump) g = G_APEX;
     if (p.sliding) g = 500;
-    p.vy = Math.min(TERMINAL, p.vy + g * dt);
+    p.vy = Math.min(TERMINAL, p.vy + g * (1 + (WET_G - 1) * heavy) * dt);
     if (p.sliding && p.vy > SLIDE_MAX) p.vy = SLIDE_MAX;
+    if (inp.pour) p.vy = Math.min(TERMINAL, p.vy + POUR_G * dt);
+    // el agua frena de a poco lo que cae de golpe
+    const sink = TERMINAL + (SINK - TERMINAL) * heavy;
+    if (heavy > 0 && p.vy > sink) p.vy = Math.max(sink, p.vy * Math.exp(-14 * dt));
     if (inp.windUp) {
       p.vy = Math.max(-150, p.vy - 1900 * dt);
       p.jumps = Math.max(p.jumps, 1);
@@ -257,13 +284,13 @@ export function stepPlayer(p: Player, inp: PlayerInput, grid: Grid, plats: Platf
       used = true;
       events.push({ type: "drop" });
     } else if (canGround && p.buffer > 0) {
-      startJump(p, JUMP_V);
+      startJump(p, JUMP_V * lift);
       used = true;
       events.push({ type: "jump" });
     } else if ((p.sliding || (!p.grounded && (p.wallL || p.wallR) && p.vy > -40)) && p.buffer > 0) {
       const dir: 1 | -1 = p.wallL && !p.wallR ? 1 : p.wallR && !p.wallL ? -1 : p.facing === 1 ? -1 : 1;
       p.vx = dir * WALL_VX;
-      startJump(p, WALL_VY);
+      startJump(p, WALL_VY * (heavy > 0 ? WET_CLIMB : 1));
       p.facing = dir;
       p.jumps = 1;
       p.wallLock = 0.13;
@@ -271,7 +298,7 @@ export function stepPlayer(p: Player, inp: PlayerInput, grid: Grid, plats: Platf
       events.push({ type: "walljump" });
     } else if (inp.jumpPressed && !p.grounded && p.coyote <= 0 && p.jumps > 0) {
       p.jumps -= 1;
-      startJump(p, DJUMP_V);
+      startJump(p, DJUMP_V * lift);
       used = true;
       events.push({ type: "djump" });
     }

@@ -1,3 +1,4 @@
+import { levelNumber } from "@/game/campaign";
 import { createDialogs } from "@/editor/dialogs";
 import { button, byId, el } from "@/editor/dom";
 import { createDrafts } from "@/editor/drafts";
@@ -54,7 +55,7 @@ function saveToGame() {
   if (!drafts.publish(doc)) return say("El navegador no deja guardar. Bajá el archivo desde Exportar para no perderlo.", true);
   void navigator.storage?.persist?.();
   syncSave();
-  say(doc.slot ? `Guardado. En este navegador ya reemplaza al nivel ${doc.slot}.` : "Guardado. En este navegador ya está en el juego: Niveles, Nuevos.");
+  say(doc.slot ? `Guardado. En este navegador ya reemplaza al nivel ${levelNumber(doc.slot)}.` : "Guardado. En este navegador ya está en el juego: Niveles, Nuevos.");
 }
 
 const saveButton = button("Guardar", saveToGame, { title: "Guarda el nivel y lo pasa al juego en este navegador (Ctrl+S)" });

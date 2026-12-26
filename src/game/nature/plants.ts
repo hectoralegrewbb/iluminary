@@ -28,7 +28,7 @@ export function stepPlants(list: Life[], gusts: Gust[], touch: Touch, hero: { x:
     l.cool = Math.max(0, l.cool - dt);
     l.hide = Math.max(0, l.hide - dt);
     const hangs = l.kind === "vine";
-    const floats = l.kind === "moth" || l.kind === "jelly";
+    const floats = l.kind === "moth" || l.kind === "jelly" || l.kind === "fish";
     const x = l.x + 2 + l.ox;
     const rooted = isRooted(l);
     const f = rooted ? touchSide(touch, { x0: x - HALF, x1: x + HALF, y0: l.y - TALL, y1: l.y }) : hangs ? hangForce(gusts, x, l.y, l.y + l.len) : sideForce(gusts, x, l.y - 4);

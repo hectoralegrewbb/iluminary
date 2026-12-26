@@ -1,3 +1,4 @@
+import { SOUNDS } from "@/game/campaign";
 import { isBackdrop, type BackdropId } from "@/game/themes/backdrops";
 import { ELEMENTS, defaultsOf, isKind, isRole, readProps, specOf, type ThingKind, type ThingProps } from "@/game/elements";
 import type { Feet, Idea, LevelDef, TRect, ThemeId } from "@/game/levelTypes";
@@ -37,13 +38,13 @@ export type LevelDoc = {
   autoLife: boolean;
   /** Semilla de las ruinas del fondo y de la vida que crece sola. */
   seed: number;
-  /** Lugar en el juego: número de nivel que reemplaza, o 0 si va al final como nuevo. */
+  /** Lugar en el juego: id del nivel que reemplaza (campaign.ts), o 0 si va al final como nuevo. */
   slot?: number;
   map: string[];
   things: Thing[];
 };
 
-export const LIMITS = { minW: 20, maxW: 600, minH: 14, maxH: 260, things: 2000, chase: 90, sounds: 10 };
+export const LIMITS = { minW: 20, maxW: 600, minH: 14, maxH: 260, things: 2000, chase: 90, sounds: SOUNDS.length };
 
 const TURN = Math.PI * 2;
 
@@ -87,6 +88,7 @@ export function placeThings(def: LevelDef, things: Thing[]) {
   def.plants ??= [];
   def.props ??= [];
   def.devices ??= [];
+  def.waters ??= [];
   def.autos ??= [];
   def.springs ??= [];
   def.orbs ??= [];
@@ -98,6 +100,7 @@ export function placeThings(def: LevelDef, things: Thing[]) {
     else if (isRole(kind, "decor") || isRole(kind, "effect")) def.props.push({ ...t, kind });
     else if (isRole(kind, "bot")) def.autos.push({ ...t, kind });
     else if (isRole(kind, "device")) def.devices.push({ ...t, kind });
+    else if (isRole(kind, "water")) def.waters.push({ ...t, kind });
     else if (kind === "spring") def.springs.push({ x: t.x, y: t.y });
     else if (kind === "orb") def.orbs.push({ x: t.x, y: t.y });
     else if (kind === "firefly") def.sparks.push({ x: t.x, y: t.y });
@@ -159,7 +162,7 @@ export function defToDoc(def: LevelDef, dash: boolean): LevelDoc {
     ...at("spring", def.springs),
     ...at("orb", def.orbs),
     ...def.movers.map((m) => ({ kind: "mover" as const, x: m.x, y: m.y, w: m.w, axis: m.axis, amp: m.amp, period: m.period, phase: ((((m.phase ?? 0) / TURN) % 1) + 1) % 1 })),
-    ...[...(def.devices ?? []), ...(def.foes ?? []), ...(def.plants ?? []), ...(def.autos ?? []), ...(def.props ?? [])].map((t) => ({ ...t })),
+    ...[...(def.devices ?? []), ...(def.waters ?? []), ...(def.foes ?? []), ...(def.plants ?? []), ...(def.autos ?? []), ...(def.props ?? [])].map((t) => ({ ...t })),
   ];
   return {
     version: 2,
@@ -210,7 +213,7 @@ export function blankDoc(w = 60, h = 26): LevelDoc {
 
 const MOODS = ["ember", "spark", "moss", "rose"] as const;
 const THEMES: ThemeId[] = ["ruins", "city", "forest"];
-const IDEAS: Idea[] = ["resorte", "recarga", "losa", "hollin", "cristal", "chapa", "viento", "corriente", "estallido", "muro"];
+const IDEAS: Idea[] = ["resorte", "recarga", "losa", "hollin", "cristal", "chapa", "viento", "corriente", "estallido", "muro", "valvula", "flotador"];
 
 const text = (v: unknown, max: number) => (typeof v === "string" ? v.slice(0, max) : "");
 const int = (v: unknown, min: number, max: number) => (typeof v === "number" && Number.isFinite(v) ? Math.round(Math.max(min, Math.min(max, v))) : undefined);
@@ -233,7 +236,7 @@ export function parseDoc(raw: unknown): LevelDoc {
   const w = Math.min(LIMITS.maxW, Math.max(0, ...rows.map((row) => row.length)));
   if (rows.length < 4 || w < 4) throw new Error("El mapa del nivel está vacío o es demasiado chico.");
   const map = rows.map((row) => Array.from({ length: w }, (_, i) => (isTile(row[i]) ? row[i] : EMPTY)).join(""));
-  const slot = int(r.slot, 0, 99);
+  const slot = int(r.slot, 0, 999);
   const old = r.version !== 2;
   return {
     version: 2,

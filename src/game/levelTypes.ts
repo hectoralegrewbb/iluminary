@@ -21,7 +21,7 @@ export type Feet = { x: number; y: number };
 export type MoverDef = TRect & { axis: "x" | "y"; amp: number; period: number; phase?: number };
 
 /** Elemento que un nivel enseña y sin el cual no se puede terminar. */
-export type Idea = "resorte" | "recarga" | "losa" | "hollin" | "cristal" | "chapa" | "viento" | "corriente" | "estallido" | "muro";
+export type Idea = "resorte" | "recarga" | "losa" | "hollin" | "cristal" | "chapa" | "viento" | "corriente" | "estallido" | "muro" | "valvula" | "flotador";
 
 /** Una cosa con posición propia. Qué datos lleva cada una lo dice el registro de `elements.ts`. */
 type Placed<R extends Role> = Feet & { kind: KindOf<R> } & ThingProps;
@@ -30,6 +30,7 @@ export type PlantDef = Placed<"plant">;
 export type PropDef = Placed<"decor" | "effect">;
 export type DeviceDef = Placed<"device">;
 export type AutoDef = Placed<"bot">;
+export type WaterDef = Placed<"water">;
 
 /** Aspecto del lugar: escombros, ciudad aérea o bosque. */
 export type ThemeId = "ruins" | "city" | "forest";
@@ -79,6 +80,8 @@ export type LevelDef = {
   belts?: (TRect & { dir: "left" | "right" })[];
   foes?: FoeDef[];
   devices?: DeviceDef[];
+  /** Agua, cascadas, tablas que flotan y cables (water/water.ts). */
+  waters?: WaterDef[];
   /** Plantas y bichitos puestos a mano. */
   plants?: PlantDef[];
   /** Sin la vida que crece sola: solo la de `plants`. */

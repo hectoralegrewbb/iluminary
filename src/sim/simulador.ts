@@ -1,6 +1,6 @@
 import { actionFlash } from "@/game/actionLight";
 import { caught, startChase, stepChase, type Chase } from "@/game/chase";
-import { applyGates, createDevices, stepDevices, touchesLaser, type Devices } from "@/game/devices";
+import { applyGates, createDevices, resetDevices, stepDevices, touchesLaser, type Devices } from "@/game/devices";
 import { createFoes, touchesFoe, type Foe } from "@/game/foes";
 import { createGadgets, stepGadgets, windFor, type Gadgets } from "@/game/gadgets";
 import { touchesHazard } from "@/game/hazards";
@@ -10,6 +10,7 @@ import { HERO_H, HERO_W, createPlayer, stepPlayer, type Player, type PlayerInput
 import { createSentinels, stepSentinels, touchesSentinel, type Sentinel } from "@/game/sentinels";
 import { solidPlatforms, updateCrystals, updateMovers, type Crystal, type Mover, type Stage } from "@/game/stage";
 import { strongLightOf } from "@/game/strongLight";
+import { HOLDS, breathe, createWater, resetWater, shocked, soakOf, valveChannels, type Water } from "@/game/water/water";
 
 /**
  * Juega un nivel sin dibujarlo, con la misma física y los mismos elementos que el juego,
@@ -30,11 +31,16 @@ export type World = {
   orbs: number[];
   freeze: number;
   switches: boolean[];
+  /** Segundos que le quedan a cada uno, y si ya se tocó. */
+  left: number[];
+  used: boolean[];
   sentinels: Sentinel[];
   chase: Chase | null;
+  pools: { level: number; rising: boolean }[];
+  breath: number;
 };
 
-export type Use = "resorte" | "recarga" | "losa" | "hollin" | "cristal" | "chapa" | "viento" | "corriente" | "estallido" | "muro" | "doble";
+export type Use = "resorte" | "recarga" | "losa" | "hollin" | "cristal" | "chapa" | "viento" | "corriente" | "estallido" | "muro" | "doble" | "valvula" | "flotador";
 
 export type SolveOptions = {
   /** Cuadros que se mantiene cada decisión: más alto = botones más torpes. */
@@ -57,7 +63,7 @@ export type Move = { moveX: -1 | 0 | 1; up: boolean; down: boolean; jump: boolea
 
 type Node = { w: World; g: number; parent: Node | null; uses: number; presses: number; move?: Move; frames?: number };
 
-const USES: Use[] = ["resorte", "recarga", "losa", "hollin", "cristal", "chapa", "viento", "corriente", "estallido", "muro", "doble"];
+const USES: Use[] = ["resorte", "recarga", "losa", "hollin", "cristal", "chapa", "viento", "corriente", "estallido", "muro", "doble", "valvula", "flotador"];
 const bit = (u: Use) => 1 << USES.indexOf(u);
 
 export class LevelSim {
@@ -68,6 +74,8 @@ export class LevelSim {
   private readonly foes: Foe[];
   private readonly devices: Devices;
   private readonly sleepers: Sentinel[];
+  private readonly water: Water;
+  private readonly valves: Set<number>;
   private readonly stage: Stage;
 
   constructor(readonly def: LevelDef) {
@@ -82,10 +90,15 @@ export class LevelSim {
     this.foes = createFoes(def.foes, still);
     this.devices = createDevices(def.devices, still);
     this.sleepers = createSentinels(def.foes, still);
-    this.stage = { movers: this.movers, crystals: this.crystals, foes: this.foes, t: 0 } as unknown as Stage;
+    this.water = createWater(def.waters, still);
+    this.valves = valveChannels(def);
+    this.stage = { movers: this.movers, crystals: this.crystals, foes: this.foes, water: this.water, devices: this.devices, t: 0 } as unknown as Stage;
   }
 
   start(feetX: number, feetY: number, t0: number): World {
+    this.devices.switches.forEach((s) => (s.on = false));
+    resetDevices(this.devices, this.grid);
+    resetWater(this.water, this.devices, feetY * TILE, t0);
     return {
       p: createPlayer(feetX * TILE + TILE / 2, feetY * TILE),
       t: t0,
@@ -96,14 +109,21 @@ export class LevelSim {
       orbs: this.gadgets.orbs.map(() => 0),
       freeze: 0,
       switches: this.devices.switches.map(() => false),
+      left: this.devices.switches.map(() => 0),
+      used: this.devices.switches.map(() => false),
       sentinels: this.sleepers,
       chase: startChase(this.def.chase, feetX * TILE),
+      pools: this.water.pools.map((p) => ({ level: p.level, rising: false })),
+      breath: 1,
     };
   }
 
   private load(w: World) {
     const g = this.gadgets;
     this.stage.t = w.t;
+    this.devices.switches.forEach((s, i) => Object.assign(s, { on: w.switches[i], left: w.left[i], used: w.used[i] }));
+    this.water.pools.forEach((p, i) => Object.assign(p, w.pools[i]));
+    this.water.breath = w.breath;
     updateMovers(this.stage, 0);
     this.crystals.forEach((c, i) => (c.energy = w.crystals[i]));
     g.crumbles.forEach((c, i) => {
@@ -116,7 +136,6 @@ export class LevelSim {
       this.grid.cells[c.ty * this.grid.w + c.tx] = c.open > 0 ? T_EMPTY : T_SOLID;
     });
     g.orbs.forEach((o, i) => (o.cool = w.orbs[i]));
-    this.devices.switches.forEach((s, i) => (s.on = w.switches[i]));
     if (this.devices.gates.length) applyGates(this.devices, this.grid);
   }
 
@@ -138,11 +157,12 @@ export class LevelSim {
         freeze -= DT;
         continue;
       }
-      updateMovers(this.stage, DT);
+      updateMovers(this.stage, DT, p);
+      const soak = soakOf(this.water, p);
       const wind = windFor(this.gadgets, this.grid, p);
       if (wind.windUp) uses |= bit("corriente");
       if (wind.windX) uses |= bit("viento");
-      const inp: PlayerInput = { ...wind, moveX: m.moveX, up: m.up, down: m.down, jump: m.jump, jumpPressed: m.press && n === 0, dashPressed: m.dash && n === 0 };
+      const inp: PlayerInput = { ...wind, wet: soak.wet, pour: soak.pour, moveX: m.moveX, up: m.up, down: m.down, jump: m.jump, jumpPressed: m.press && n === 0, dashPressed: m.dash && n === 0 };
       for (const e of stepPlayer(p, inp, this.grid, solidPlatforms(this.stage), DT)) {
         const f = actionFlash(e, p);
         if (f) flashes.push({ x: f.x, y: f.y, r: f.r, a: f.a, tint: f.tint, life: f.life, max: f.life });
@@ -153,9 +173,13 @@ export class LevelSim {
         if (e.type === "walljump") uses |= bit("muro");
         if (e.type === "djump") uses |= bit("doble");
       }
-      if (p.rideId) uses |= bit(p.rideId[0] === "c" ? "cristal" : "chapa");
+      if (p.rideId) uses |= bit(p.rideId[0] === "c" ? "cristal" : p.rideId[0] === "r" ? "flotador" : "chapa");
       const strong = strongLightOf(flashes);
+      const on = this.valves.size ? this.devices.switches.map((s) => s.on) : [];
       stepDevices(this.devices, this.grid, p, DT);
+      if (on.length && this.devices.switches.some((s, i) => s.on && !on[i] && this.valves.has(s.channel))) uses |= bit("valvula");
+      const wet = soakOf(this.water, p);
+      if (breathe(this.water, wet, DT) || shocked(this.water, wet, this.stage.t)) return null;
       stepSentinels(sentinels, p.x + HERO_W / 2, DT, strong);
       if (chase) stepChase(chase, p.x, DT);
       for (const e of stepGadgets(this.gadgets, this.grid, p, DT, strong, true)) {
@@ -195,8 +219,12 @@ export class LevelSim {
         curtains: this.gadgets.curtains.map((c) => c.open),
         orbs: this.gadgets.orbs.map((o) => o.cool),
         switches: this.devices.switches.map((s) => s.on),
+        left: this.devices.switches.map((s) => s.left),
+        used: this.devices.switches.map((s) => s.used),
         sentinels,
         chase,
+        pools: this.water.pools.map((p) => ({ level: p.level, rising: p.rising })),
+        breath: this.water.breath,
       },
     };
   }
@@ -240,17 +268,25 @@ export class LevelSim {
     };
     const here = (f: Float32Array, p: Player) => at(f, p.x + HERO_W / 2, p.y + HERO_H / 2);
     const end = this.field(target);
+    // subir sobre una tabla lleva su tiempo: si no se lo cuenta, prueba todo lo demás antes de esperar
+    const tide = this.water.rafts.length ? this.water.pools.find((k) => k.flood) : undefined;
+    const pace = tide ? Math.max(8, (60 * TILE) / tide.speed + 2) : 8;
     const shut = new Set(this.devices.gates.map((g) => g.channel).filter((c) => here(this.field(target, c), root.p) === 400));
+    // una válvula del tramo también se busca: mueve el agua que está en el camino
+    const from = { x: root.p.x, y: root.p.y };
+    const between = (a: number, b: number, v: number) => v > Math.min(a, b) - 48 && v < Math.max(a, b) + 48;
+    const wide = this.grid.w >= this.grid.h;
+    this.devices.switches.forEach((s) => this.valves.has(s.channel) && (wide ? between(from.x, target.x, s.x) : between(from.y, target.y, s.y)) && shut.add(s.channel));
     const stops = this.devices.switches
       .map((s, i) => ({ i, x: s.x, y: s.y - 6, channel: s.channel, field: this.field({ x: s.x, y: s.y - 6, r: 4 }) }))
-      .filter((s) => shut.has(s.channel) && !root.switches[s.i])
+      .filter((s) => shut.has(s.channel) && !root.used[s.i])
       .sort((a, b) => here(a.field, root.p) - here(b.field, root.p));
     return (w) => {
-      const left = stops.filter((s) => !w.switches[s.i]);
-      if (!left.length) return here(end, w.p) * 8;
+      const left = stops.filter((s) => !w.used[s.i]);
+      if (!left.length) return here(end, w.p) * pace;
       let d = here(left[0].field, w.p);
       left.forEach((s, k) => (d += at(left[k + 1]?.field ?? end, s.x, s.y)));
-      return d * 8;
+      return d * pace;
     };
   }
 
@@ -285,10 +321,17 @@ export class LevelSim {
     let extra = "";
     const close = (x: number, y: number, far: number) => Math.abs(x - p.x) < 170 + far && Math.abs(y - p.y) < 150 + far;
     for (const l of this.devices.lasers) if (l.off > 0 && close(l.x, l.y, l.len)) extra += `|${Math.floor((((w.t / (l.on + l.off)) % 1) * 10))}`;
-    w.switches.forEach((on) => (extra += on ? "s" : "-"));
+    w.switches.forEach((on, i) => (extra += on ? `s${Math.ceil(w.left[i] * 5)}` : w.used[i] ? "u" : "-"));
     for (const s of w.sentinels) if (s.state) extra += `|${s.state}${(s.x / 12) | 0},${(s.t * 3) | 0}`;
     for (const m of this.movers) if (close(m.ox, m.oy, m.amp + m.w)) extra += `|${Math.floor((((w.t % m.period) + m.period) % m.period) / (m.period / 10))}`;
     for (const m of this.foes) if (close(m.x, m.y, m.amp)) extra += `|${Math.floor((((w.t % m.period) + m.period) % m.period) / (m.period / 10))}`;
+    for (const k of this.water.pools) {
+      if (p.x < k.x0 - 170 || p.x > k.x1 + 170) continue;
+      if (k.to !== k.base) extra += `|${(k.level / 2) | 0}`;
+      if (k.amp) extra += `|${Math.floor((((w.t / k.period) % 1) + 1) * 10) % 10}`;
+    }
+    if (w.breath < 1) extra += `|b${Math.ceil(w.breath * HOLDS * 2)}`;
+    for (const f of [...this.water.falls, ...this.water.wires]) if (f.off > 0 && close(f.x, f.y, f.len)) extra += `|${Math.floor((((w.t / (f.on + f.off)) % 1) * 10))}`;
     let near = 0;
     w.crumbles.forEach((c, i) => (near = (near * 31 + (c.state === 0 ? 0 : (i + 1) * c.state)) | 0));
     w.curtains.forEach((c, i) => (near = (near * 31 + (c > 0 ? i + 1 : 0)) | 0));
@@ -356,6 +399,8 @@ export function without(def: LevelDef, use: Use): LevelDef {
       return { ...def, winds: def.winds?.filter((w) => w.dir === "up") };
     case "corriente":
       return { ...def, winds: def.winds?.filter((w) => w.dir !== "up") };
+    case "flotador":
+      return { ...def, waters: def.waters?.filter((w) => w.kind !== "raft") };
     default:
       return def;
   }

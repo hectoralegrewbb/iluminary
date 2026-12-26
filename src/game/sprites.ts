@@ -111,6 +111,7 @@ const LIFE_ROWS: Record<LifeKind, { asleep: string[] | null; awake: string[][] }
       [".ggg..", "g...g.", "g...c.", "g..cCc", "g...c.", ".g....", ".g....", ".gl...", "lg....", ".g....", "ggg..."],
     ],
   },
+  fish: { asleep: null, awake: [["c.CCc.", "ccCCwC", "c.CCc."], [".cCCc.", "ccCCwC", ".cCCc."]] },
   jelly: {
     asleep: null,
     awake: [

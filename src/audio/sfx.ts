@@ -203,6 +203,26 @@ export const sfx = {
     noise(0.05, { gain: 0.12, freq: 1700, type: "bandpass", q: 1.4 });
     tone(vary(260, 30), 0.1, { type: "p25", gain: 0.03, slide: -120, filter: 1800, echo: 0.2 });
   },
+  /** La válvula que vuelve: tictac corto. */
+  tick() {
+    tone(vary(1250, 40), 0.03, { type: "p50", gain: 0.018, filter: 2600 });
+    noise(0.015, { gain: 0.02, freq: 2400, type: "bandpass", q: 3 });
+  },
+  /** Entrar al agua. */
+  splash(power = 1) {
+    noise(0.12 + power * 0.14, { gain: 0.03 + power * 0.06, freq: 700, sweep: 1500, type: "bandpass", q: 0.8, echo: 0.3 });
+    tone(vary(250, 40), 0.12 + power * 0.08, { type: "sine", gain: 0.03 + power * 0.05, slide: -130, echo: 0.25 });
+  },
+  /** Caminar con el agua a las rodillas. */
+  wade() {
+    noise(0.09, { gain: 0.03, freq: vary(850, 250), sweep: 500, type: "bandpass", q: 1.2, attack: 0.02 });
+  },
+  /** Una pileta que se llena o se vacía. */
+  drain() {
+    noise(1.8, { gain: 0.1, freq: 240, sweep: 240, type: "lowpass", brown: true, attack: 0.25 });
+    noise(1.4, { gain: 0.022, freq: 900, sweep: -500, type: "bandpass", q: 0.8, attack: 0.3, echo: 0.3 });
+    for (let i = 0; i < 5; i++) tone(vary(260, 120), 0.08, { type: "sine", gain: 0.022, slide: 160, at: 0.3 + i * 0.21 + Math.random() * 0.08, echo: 0.4 });
+  },
   /** Resbalar por una pared lisa. */
   slip() {
     noise(0.07, { gain: 0.018, freq: vary(5200, 400), sweep: -1500, type: "bandpass", q: 3 });

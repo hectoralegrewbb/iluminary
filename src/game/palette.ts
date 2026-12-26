@@ -40,6 +40,10 @@ export const PAL = {
   skyLow: "#9fc8e6",
   skyWarm: "#ffd9a0",
   sun: "#fff4c2",
+  // Cloacas
+  waterDeep: "#10294c",
+  water: "#1b4877",
+  waterLight: "#3373ad",
   // Ciudad aérea
   hullVoid: "#070a18",
   hullDeep: "#0f1530",

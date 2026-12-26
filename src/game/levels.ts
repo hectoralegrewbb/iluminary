@@ -1,11 +1,13 @@
-import { EXTRA_CHAPTER } from "@/game/campaign";
+import { EXTRA_CHAPTER, LEVEL_IDS, SEWER_FROM } from "@/game/campaign";
 import { CHUNKS } from "@/game/chunks";
 import { CITY_PLAN, FOREST_PLAN } from "@/game/plans";
+import { SEWER_PLAN } from "@/game/plansSewer";
 import { composeLevel, type LevelSpec } from "@/game/compose";
 import custom from "@/game/customLevels.json";
 import { LEGACY } from "@/game/legacyLevels";
 import { SCRIPT } from "@/game/cast/script";
 import { logbookThings } from "@/game/logbook/places";
+import { LEAKS } from "@/game/decor/leaks";
 import { LOCAL } from "@/game/localLevels";
 import { docToDef, parseDoc, placeThings } from "@/game/levelDoc";
 import type { LevelDef } from "@/game/levelTypes";
@@ -13,8 +15,8 @@ import type { LevelDef } from "@/game/levelTypes";
 export * from "@/game/levelTypes";
 
 /**
- * Los niveles de la campaña. Acá está la primera etapa (35 niveles en 5 capítulos); la ciudad y el
- * bosque están en plans.ts. Cada nivel enseña una idea (`idea`): la primera sala la presenta,
+ * Los niveles de la campaña. Acá está la primera etapa; las cloacas están en plansSewer.ts, y la ciudad y
+ * el bosque en plans.ts. El orden en que se juegan lo da LEVEL_IDS (campaign.ts). Cada nivel enseña una idea (`idea`): la primera sala la presenta,
  * la segunda la practica y, después del farol, vuelve con una vuelta más. El último de cada capítulo
  * es el examen y usa salas propias. `npm run validar` comprueba que todo se alcance, que haya tres
  * luciérnagas, que la idea haga falta de verdad y que ninguna sala se repita.
@@ -35,6 +37,7 @@ type Extra = Pick<LevelSpec, "fresh" | "idea" | "lamps" | "tower" | "dawn">;
 
 const S = (name: string, chapter: number, mood: LevelDef["mood"], hint: string, chunks: string[], extra: Extra = {}): LevelSpec => ({ name, chapter, mood, hint, chunks, ...extra });
 
+/** Por id: el primero es el 1. */
 const PLAN: PlanEntry[] = [
   // Capítulo 1: Despertar. Correr, saltar, paredes y vigas. Cada nivel cambia la dirección del recorrido.
   0,
@@ -106,7 +109,7 @@ const PLAN: PlanEntry[] = [
     idea: "losa",
     lamps: ["Colgado de una pared, el estallido te despega hacia el otro lado."],
   }),
-  S("Subte", 3, "spark", "La última estación antes del invernadero.", ["start", "subteA", "subteC", "rest", "subteB", "subteD", "rest", "subteE", "end"], {
+  S("Subte", 3, "spark", "La última estación. Más allá, las vías se hunden.", ["start", "subteA", "subteC", "rest", "subteB", "subteD", "rest", "subteE", "end"], {
     idea: "recarga",
     lamps: ["Chapa, esfera, losa. Uno por vez.", "La salida está arriba. Todo lo del subte, junto."],
   }),
@@ -180,21 +183,24 @@ const PLAN: PlanEntry[] = [
 
 const LEGACY_CHAPTER: Record<number, number> = { 0: 1, 1: 1, 2: 1, 3: 2, 4: 2, 6: 4 };
 
+const entryOf = (id: number): PlanEntry => (id >= SEWER_FROM ? SEWER_PLAN[id - SEWER_FROM] : PLAN[id - 1]);
+
 /** Salas de cada nivel armado con piezas (vacío si se hizo en el editor), para que el validador revise que no se repitan. */
-export const LEVEL_ROOMS: string[][] = PLAN.map((entry) => (typeof entry === "number" ? [] : entry.chunks.filter((c) => !["start", "rest", "end"].includes(c))));
+export const LEVEL_ROOMS: string[][] = LEVEL_IDS.map(entryOf).map((entry) => (typeof entry === "number" ? [] : entry.chunks.filter((c) => !["start", "rest", "end"].includes(c))));
 
 /** Suma los personajes del guion (cast/script.ts), la laptop y la memoria sin tocar el nivel original. */
 function withCast(def: LevelDef): LevelDef {
-  const cast = [...(SCRIPT[def.id] ?? []), ...logbookThings(def.id)];
+  const cast = [...(SCRIPT[def.id] ?? []), ...logbookThings(def.id), ...(LEAKS[def.id] ?? [])];
   if (!cast.length) return def;
   const out = { ...def, props: [...(def.props ?? [])] };
   placeThings(out, cast);
   return out;
 }
 
-const CAMPAIGN: LevelDef[] = PLAN.map((entry, i) => {
-  if (typeof entry === "number") return withCast({ ...LEGACY[entry], id: i + 1, chapter: LEGACY_CHAPTER[entry] });
-  return withCast(composeLevel(i + 1, entry, CHUNKS));
+const CAMPAIGN: LevelDef[] = LEVEL_IDS.map((id) => {
+  const entry = entryOf(id);
+  if (typeof entry === "number") return withCast({ ...LEGACY[entry], id, chapter: LEGACY_CHAPTER[entry] });
+  return withCast(composeLevel(id, entry, CHUNKS));
 });
 
 /** El último nivel de la historia. Los nuevos del editor vienen después. */
@@ -202,7 +208,7 @@ export const LAST_LEVEL = CAMPAIGN.length - 1;
 
 export const LEVELS: LevelDef[] = [
   ...CAMPAIGN.map((def, i) => {
-    const doc = IN_PLAY.find((d) => d.slot === i + 1);
+    const doc = IN_PLAY.find((d) => d.slot === def.id);
     if (!doc) return def;
     LEVEL_ROOMS[i] = [];
     return { ...docToDef(doc), chapter: def.chapter, sound: doc.chapter };

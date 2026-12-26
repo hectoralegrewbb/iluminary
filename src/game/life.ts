@@ -8,6 +8,7 @@ import type { KindOf } from "@/game/elements";
 import type { SpriteBank } from "@/game/sprites";
 import { themeOf } from "@/game/themes";
 import { hash } from "@/game/themes/kit";
+import { fishAt, stepFish, type Swim } from "@/game/water/fauna";
 
 /**
  * Vida escondida en la ciudad: plantas y bichitos que despiertan cuando la luz los toca
@@ -33,6 +34,8 @@ export type Life = Bend & {
   cool: number;
   /** Las que vuelan pueden ir con el robot. */
   pull: Pull | null;
+  /** Por dónde nada (peces). */
+  swim?: Swim;
 };
 
 const calm = () => ({ ...still(), squash: 0, hide: 0, cool: 0, pull: null });
@@ -46,9 +49,9 @@ const TRUST_REACH = 72;
 /** Las que hay de a montones: se encienden en silencio. */
 export const HUSHED: ReadonlySet<Life["kind"]> = new Set(["grass", "sprout", "fern", "vine", "flower", "coral"]);
 
-const GLOW: Partial<Record<Life["kind"], number>> = { mushroom: 16, flower: 11, fern: 9, sprout: 8, grass: 7, vine: 9, bell: 15, coral: 13, lure: 18, jelly: 17 };
+const GLOW: Partial<Record<Life["kind"], number>> = { mushroom: 16, flower: 11, fern: 9, sprout: 8, grass: 7, vine: 9, bell: 15, coral: 13, lure: 18, jelly: 17, fish: 13 };
 /** Las del bosque tiñen su luz de otro color. */
-const GLOW_TINT: Partial<Record<Life["kind"], Light["tint"]>> = { mushroom: "spark", bell: "rose", coral: "life", lure: "spark", jelly: "rose" };
+const GLOW_TINT: Partial<Record<Life["kind"], Light["tint"]>> = { mushroom: "spark", bell: "rose", coral: "life", lure: "spark", jelly: "rose", fish: "spark" };
 
 function isOpen(grid: Grid, tx: number, ty: number) {
   return cellAt(grid, tx, ty) === T_EMPTY;
@@ -58,7 +61,7 @@ function isOpen(grid: Grid, tx: number, ty: number) {
 function plant(p: PlantDef): Life {
   const kind = p.kind;
   const hangs = kind === "vine";
-  const floats = kind === "moth" || kind === "jelly";
+  const floats = kind === "moth" || kind === "jelly" || kind === "fish";
   return {
     kind,
     x: p.x * TILE + (hangs || floats ? 4 : 2),
@@ -187,6 +190,7 @@ export function updateLife(list: Life[], lights: Light[], dt: number, t: number,
       continue;
     }
     l.grow = Math.min(1, l.grow + dt * 1.8);
+    if (l.kind === "fish") stepFish(l, hero, dt);
     if (l.kind === "mouse") {
       if (befriend(l, hero, grid, 26, dt) || goHome(l, grid, 14, 40, dt)) continue;
       const flee = Math.abs(hero.x - (l.x + l.ox)) < 18;
@@ -211,8 +215,10 @@ export function lifeLights(list: Life[], t: number): Light[] {
     if (!l.awake) continue;
     const r = GLOW[l.kind];
     if (!r) continue;
+    const swims = l.kind === "fish" ? fishAt(l, t) : null;
+    if (l.kind === "fish" && !swims) continue;
     const pulse = 0.85 + Math.sin(t * 1.6 + l.phase) * 0.15;
-    out.push({ x: l.x + 2, y: l.kind === "vine" ? l.y + l.len / 2 : l.y - 3, r: r * l.grow * pulse, a: 0.45, tint: GLOW_TINT[l.kind] ?? "life" });
+    out.push({ x: swims ? swims.x + 3 : l.x + 2, y: swims ? swims.y : l.kind === "vine" ? l.y + l.len / 2 : l.y - 3, r: r * l.grow * pulse, a: 0.45, tint: GLOW_TINT[l.kind] ?? "life" });
   }
   return out;
 }
@@ -253,6 +259,12 @@ export function drawLife(g: CanvasRenderingContext2D, list: Life[], sprites: Spr
     const bank = sprites.life[l.kind];
     if (!l.awake) {
       if (bank.asleep) g.drawImage(bank.asleep.right, Math.round(sx), Math.round(sy - bank.asleep.h));
+      continue;
+    }
+    if (l.kind === "fish") {
+      const at = fishAt(l, t);
+      const pose = bank.awake[Math.floor(t * 5 + l.phase) % 2];
+      if (at) g.drawImage(at.dir > 0 ? pose.right : pose.left, Math.round(at.x - camX), Math.round(at.y - camY));
       continue;
     }
     const frames = l.kind === "flower" ? 2 : bank.awake.length;

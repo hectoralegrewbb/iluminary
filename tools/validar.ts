@@ -1,3 +1,4 @@
+import { LEVEL_IDS, levelNumber } from "@/game/campaign";
 import { CHUNKS } from "@/game/chunks";
 import { composeLevel } from "@/game/compose";
 import { DASH_LEVEL, LEVELS, LEVEL_ROOMS } from "@/game/levels";
@@ -15,16 +16,17 @@ import { LevelSim, without, type SolveOptions, type Target, type Use } from "@/s
  *   npm run validar              todos los niveles
  *   npm run validar -- 12 20     del 12 al 20
  *   npm run validar -- sala X    una sala suelta de chunks.ts, con su dificultad
- *   npm run validar -- curva 1 53  cuánto le cuesta cada salto a un jugador torpe, nivel por nivel
- *   npm run validar -- trepar 36 53  que ninguna pared suelta se pueda trepar entera
+ *   npm run validar -- curva 1 61  cuánto le cuesta cada salto a un jugador torpe, nivel por nivel
+ *   npm run validar -- trepar 44 61  que ninguna pared suelta se pueda trepar entera
  *   npm run validar -- personajes  que cada personaje esté en un lugar seguro
  *   npm run validar -- editor    que todo lo de los registros se pueda poner, guardar, abrir y jugar
- *   npm run validar -- saltos    cuántas veces de 100 le sale cada salto del 34 y 35 a un jugador torpe
+ *   npm run validar -- saltos    cuántas veces de 100 le sale cada salto del 42 y 43 a un jugador torpe
+ * Los números son los que ve el jugador, no los id (campaign.ts).
  */
 
 /** Estos se quitan del mapa; los otros alcanzan con prohibir tocarlos. */
-const REMOVABLE: Use[] = ["resorte", "recarga", "losa", "cristal", "chapa", "viento", "corriente"];
-const TOUCHED: Use[] = ["resorte", "recarga", "losa", "hollin", "cristal", "chapa", "muro"];
+const REMOVABLE: Use[] = ["resorte", "recarga", "losa", "cristal", "chapa", "viento", "corriente", "flotador"];
+const TOUCHED: Use[] = ["resorte", "recarga", "losa", "hollin", "cristal", "chapa", "muro", "valvula", "flotador"];
 
 /**
  * Elementos que hacen falta para terminar el tramo. Se prueba como una persona, no con precisión
@@ -55,6 +57,8 @@ function present(def: LevelDef, dash: boolean): Use[] {
   if (def.movers.length) out.push("chapa");
   if (def.winds?.some((w) => w.dir !== "up")) out.push("viento");
   if (def.winds?.some((w) => w.dir === "up")) out.push("corriente");
+  if (def.waters?.some((w) => w.kind === "raft")) out.push("flotador");
+  if (def.waters?.some((w) => w.channel)) out.push("valvula");
   return out;
 }
 
@@ -123,7 +127,7 @@ function level(i: number): boolean {
 const args = process.argv.slice(2);
 if (args[0] === "saltos") process.exitCode = checkJumps() ? 0 : 1;
 else if (args[0] === "curva") showCurve(Number(args[1] ?? 1), Number(args[2] ?? LEVELS.length));
-else if (args[0] === "trepar") process.exitCode = checkClimbs(Number(args[1] ?? 36), Number(args[2] ?? args[1] ?? 53)) ? 0 : 1;
+else if (args[0] === "trepar") process.exitCode = checkClimbs(Number(args[1] ?? levelNumber(36)), Number(args[2] ?? args[1] ?? LEVEL_IDS.length)) ? 0 : 1;
 else if (args[0] === "personajes") process.exitCode = checkCast() ? 0 : 1;
 else if (args[0] === "editor") process.exitCode = checkEditor() ? 0 : 1;
 else if (args[0] === "sala") (args.length > 1 ? args.slice(1) : Object.keys(CHUNKS)).filter((id) => !["start", "end", "rest"].includes(id)).forEach((id) => console.log(room(id)));

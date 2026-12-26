@@ -1,5 +1,5 @@
 import { BELT_SPEED, type Gadgets } from "@/game/gadgets";
-import { laserState, type Devices } from "@/game/devices";
+import { laserState, timeLeft, type Devices } from "@/game/devices";
 import { TILE } from "@/game/levelTypes";
 import type { Light } from "@/game/lighting";
 import { NEON, PAL } from "@/game/palette";
@@ -47,6 +47,23 @@ export function drawBelts(f: Frame, gd: Gadgets) {
   }
 }
 
+/** Válvula: una rueda sobre un caño. Al tocarla gira; si se cierra sola, desanda la vuelta mientras corre el tiempo (`left`, de 1 a 0). */
+function drawValve(g: CanvasRenderingContext2D, x: number, y: number, on: boolean, left: number, t: number, [off, mid, glow, white]: readonly string[]) {
+  dot(g, x - 5, y - 2, PAL.metalDark, 11, 2);
+  dot(g, x - 1, y - 7, PAL.metalDark, 3, 6);
+  dot(g, x - 1, y - 7, PAL.metal, 1, 6);
+  const cy = y - 9;
+  const spin = left > 0 ? left * Math.PI * 1.5 : on ? 0.6 : 0;
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * Math.PI * 2;
+    dot(g, x + Math.cos(a) * 5, cy + Math.sin(a) * 5, i < 9 ? PAL.rust : PAL.rustLight);
+  }
+  for (let i = 0; i < 4; i++) for (let k = 2; k < 5; k++) dot(g, x + Math.cos((i * Math.PI) / 2 + spin) * k, cy + Math.sin((i * Math.PI) / 2 + spin) * k, PAL.rustLight);
+  dot(g, x - 1, cy - 1, off, 3, 3);
+  dot(g, x, cy, on ? white : Math.floor(t * 3) % 2 ? glow : mid);
+  if (on) dot(g, x - 1, cy, glow), dot(g, x + 1, cy, glow);
+}
+
 export function drawDevices(f: Frame, d: Devices, theme: Theme) {
   const { g, t } = f;
   const [light, base, dark] = theme.skin.gate;
@@ -77,6 +94,10 @@ export function drawDevices(f: Frame, d: Devices, theme: Theme) {
     const x = Math.round(s.x - f.camX);
     const y = Math.round(s.y - f.camY);
     const [off, mid, glow, white] = circuit(s.channel);
+    if (s.valve) {
+      drawValve(g, x, y, s.on, s.hold > 0 && s.on ? s.left / s.hold : 0, t, [off, mid, glow, white]);
+      continue;
+    }
     if (theme.id === "forest") {
       // bulbo que se abre
       dot(g, x, y - 6, PAL.mossGlowDark, 1, 6);
@@ -105,6 +126,20 @@ export function drawDevices(f: Frame, d: Devices, theme: Theme) {
       dot(g, s > 0 ? x + 2 : x - 4, y - 1, hot ? NEON.rose[3] : NEON.rose[1], 2, 3);
     }
   }
+}
+
+/** Cuánto falta para que una válvula se cierre: puntos sobre la cabeza de b10s, que se van apagando. */
+const TIMER_DOTS = 7;
+export function drawTimer(f: Frame, d: Devices) {
+  const left = timeLeft(d);
+  if (left === null) return;
+  const n = Math.ceil(left * TIMER_DOTS);
+  // al final titila
+  if (n <= 2 && Math.floor(f.t * 9) % 2) return;
+  const x = Math.round(f.hero.x - f.camX) - TIMER_DOTS;
+  const y = Math.round(f.hero.y - f.camY) - 20;
+  dot(f.g, x - 2, y - 1, PAL.void, TIMER_DOTS * 2 + 3, 3);
+  for (let i = 0; i < TIMER_DOTS; i++) dot(f.g, x + i * 2, y, i < n ? (n <= 2 ? PAL.emberLight : PAL.gold) : PAL.stone);
 }
 
 /** Los rayos van por encima de la oscuridad. */

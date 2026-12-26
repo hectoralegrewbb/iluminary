@@ -44,6 +44,9 @@ function sample(item: Item): LevelDoc {
   if (specOf(item.kind).role === "effect" && props.w) Object.assign(props, { w: 6, h: 3 });
   const x = anchor === "area" || (props.w && specOf(item.kind).role === "effect") ? 5 : 7;
   doc.things = [{ kind: item.kind, x, y: anchor === "floor" ? FLOOR - 1 : anchor === "hang" ? 6 : FLOOR - 2, ...props }];
+  if (item.kind === "water") Object.assign(doc.things[0], { x: 4, w: 6, h: 2 });
+  if (item.kind === "raft") doc.things = [{ kind: "water", x: 2, y: FLOOR - 1, w: 10, h: 2 }, { kind: "raft", x: 5, y: FLOOR - 3, w: 4 }];
+  if (item.kind === "fish") doc.things.unshift({ kind: "water", x: 2, y: FLOOR - 1, w: 10, h: 2.5 });
   return doc;
 }
 

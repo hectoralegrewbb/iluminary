@@ -1,3 +1,5 @@
+import { DRAINS } from "@/game/decor/drains";
+import { poolAt, type Water } from "@/game/water/water";
 import { CITY } from "@/game/decor/city";
 import { FOREST } from "@/game/decor/forest";
 import { dot, flickers, rand, sway, type Draw, type Frame, type Prop } from "@/game/decor/kit";
@@ -27,6 +29,7 @@ const DECOR: Record<KindOf<"decor">, Draw> = {
   ...REMAINS,
   ...CITY,
   ...FOREST,
+  ...DRAINS,
   // las cápsulas tienen estado propio: las dibuja tubesDraw.ts
   tube: elsewhere,
   // los personajes también: cast/
@@ -47,16 +50,22 @@ const DECOR: Record<KindOf<"decor">, Draw> = {
 };
 
 const MAX_FALL = 40;
+/** Lo que gotea termina en la superficie si abajo hay agua. */
+function untilWater(d: PropDef, fall: number, water?: Water): number {
+  const pool = water && poolAt(water, d.x * TILE + 4, d.y * TILE + fall);
+  return pool ? Math.max(1, pool.surface - d.y * TILE) : fall;
+}
+
 const STEAM_RISE = 40;
 
-export function createProps(defs: (PropDef & { dim?: boolean })[] | undefined, grid: Grid): Prop[] {
+export function createProps(defs: (PropDef & { dim?: boolean })[] | undefined, grid: Grid, water?: Water): Prop[] {
   return (defs ?? []).map((d) => {
     let drop = 0;
-    if (d.kind === "drip") {
+    if (d.kind === "drip" || d.kind === "trickle") {
       while (drop < MAX_FALL && d.y + drop + 1 < grid.h && ![T_SOLID, T_ONEWAY].includes(cellAt(grid, d.x, d.y + drop + 1)) && cellAt(grid, d.x, d.y + drop) !== T_SOLID) drop++;
     }
     const hangs = specOf(d.kind).anchor === "hang";
-    return { ...d, px: d.x * TILE + TILE / 2, py: hangs ? d.y * TILE : (d.y + 1) * TILE, fall: (drop + 1) * TILE - 1, seed: rand(d.x * 3.7 + d.y * 9.1) * 10, bend: 0, vel: 0, cool: 0, wear: 0, lost: 0, touched: false, zap: 0, load: 0, limp: 0 };
+    return { ...d, px: d.x * TILE + TILE / 2, py: hangs ? d.y * TILE : (d.y + 1) * TILE, fall: untilWater(d, (drop + 1) * TILE - 1, water), seed: rand(d.x * 3.7 + d.y * 9.1) * 10, bend: 0, vel: 0, cool: 0, wear: 0, lost: 0, touched: false, zap: 0, load: 0, limp: 0 };
   });
 }
 
@@ -120,6 +129,18 @@ const EFFECTS: Record<KindOf<"effect">, Draw> = {
       const s = (drop - p.fall) / 90;
       for (const side of [-1, 1]) dot(g, x + side * (1 + s * 3), y + p.fall - 1 - Math.sin(s * Math.PI) * 3, PAL.spark);
     }
+  },
+  trickle: (f, p, x, y) => {
+    const { g, t } = f;
+    // gotas sueltas de distinto largo: un hilo parejo parecería un rayo
+    for (let i = 0; i < p.fall / 13; i++) {
+      const at = (rand(i + p.seed) * p.fall + t * (75 + rand(i + 7) * 45)) % p.fall;
+      if (y + at < -8 || y + at > f.h) continue;
+      const bright = rand(i + 3) > 0.85;
+      dot(g, x - 1 + Math.floor(rand(i + 11) * 3), y + at, bright ? PAL.waterLight : PAL.sparkDark, 1, Math.min(p.fall - at, 2 + rand(i + 5) * 5));
+    }
+    const k = (t * 2.2 + p.seed) % 1;
+    for (const s of [-1, 1]) dot(g, x + s * (1 + k * 4), y + p.fall - Math.sin(k * Math.PI) * 3, PAL.spark);
   },
   steam: (f, p, x, y) => {
     for (let i = 0; i < 9; i++) {

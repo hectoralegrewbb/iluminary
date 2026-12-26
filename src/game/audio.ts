@@ -25,7 +25,7 @@ const PAUSE_OPENNESS = 0.3;
 /** Las escenas tienen su propia música, suene lo que suene en la laptop. */
 const SCENES = /^(story|ending|cut:)/;
 
-const ZONES: Zone[] = ["city", "avenue", "subway", "greenhouse", "ascent", "sky", "lab", "forest", "forest", "collapse"];
+const ZONES: Zone[] = ["city", "avenue", "subway", "greenhouse", "ascent", "sky", "lab", "forest", "forest", "collapse", "sewer"];
 /** Lo que suena en cada escena de paso. */
 const CUT_SOUND: Record<string, [ThemeId, Zone]> = { "cut:city": ["titulo", "sky"], "cut:forest": ["caida", "forest"], "cut:sky": ["final", "collapse"] };
 
@@ -120,6 +120,7 @@ export function createAudio() {
       music.play(theme);
       amb.set(zone);
       amb.wind(s.mode === "play" ? s.wind : 0);
+      if (s.mode !== "play") amb.pour(0);
       const playing = theme !== "titulo" && theme !== "final" && !solo && !byTape;
       music.setLevel(!playing ? 2 : s.awake >= 0.7 ? 2 : s.awake >= 0.3 ? 1 : 0);
       if (s.mode === "pause" || (s.mode === "log" && !byTape)) music.setOpenness(PAUSE_OPENNESS);
@@ -171,6 +172,11 @@ export function createAudio() {
     flutter: extra("flutter", sfx.flutter),
     clink: extra("clink", sfx.clink),
     slip: play(sfx.slip),
+    tick: play(sfx.tick),
+    splash: play(sfx.splash),
+    wade: extra("wade", sfx.wade),
+    drain: play(sfx.drain),
+    pour: (amount: number) => amb.pour(amount),
     zap: extra("zap", sfx.zap),
     clang: extra("clang", sfx.clang),
     snap: play(sfx.snap),

@@ -1,6 +1,6 @@
 import { TAPES } from "@/audio/tapes";
 import type { Sfx } from "@/game/audio";
-import { CHAPTER_NAMES, EXTRA_CHAPTER, STAGES } from "@/game/campaign";
+import { EXTRA_CHAPTER, STAGES, chapterName, chapterNumber, chapterTitle } from "@/game/campaign";
 import type { Fx } from "@/game/fx";
 import { hasLocal, playsLocal, toggleLocal } from "@/game/localLevels";
 import { wardrobe } from "@/game/hero/wardrobe";
@@ -89,7 +89,7 @@ export function createMenus(host: Host) {
         return [{ label: seen ? info.name : "???", value: seen ? value : "", disabled: !seen, run: seen ? () => at(n, info.chapters.length === 1 ? info.chapters[0] - 1 : -1) : () => audio.ui() }];
       });
     }
-    if (chapter < 0) return STAGES[stage].chapters.map((c) => ({ label: `${c} ${CHAPTER_NAMES[c - 1]}`, value: count([c]).value, run: () => at(stage, c - 1) }));
+    if (chapter < 0) return STAGES[stage].chapters.map((c) => ({ label: `${chapterNumber(c)} ${chapterName(c)}`, value: count([c]).value, run: () => at(stage, c - 1) }));
     return LEVELS.flatMap((l, i) => {
       if (l.chapter !== chapter + 1) return [];
       const rec = save.levels[i];
@@ -148,7 +148,7 @@ export function createMenus(host: Host) {
     }
   }
 
-  const levelsTitle = () => (chapter >= 0 ? `Capítulo ${chapter + 1}  ${CHAPTER_NAMES[chapter] ?? "Nuevos"}` : "Niveles");
+  const levelsTitle = () => (chapter < 0 ? "Niveles" : chapterNumber(chapter + 1) ? `${chapterTitle(chapter + 1)}  ${chapterName(chapter + 1)}` : chapterName(chapter + 1));
 
   return { items, back, showChapter, levelsTitle, fromPause: () => optionsBack === "pause" };
 }
