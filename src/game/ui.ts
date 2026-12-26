@@ -164,12 +164,19 @@ function circle(g: CanvasRenderingContext2D, cx: number, cy: number, r: number, 
 
 export type TouchLayout = { zones: TouchZone[]; stickArea: Rect; jump: Rect; dash: Rect };
 
-/** Zonas táctiles en coordenadas lógicas. Los botones son grandes y la zona de toque más aún. */
-export function touchLayout(w: number, h: number, safeBottom: number): TouchLayout {
-  const size = h > 300 ? 34 : 26;
-  const by = h - safeBottom - size - (h > 300 ? 24 : 8);
-  const jump = { x: w - size - 10, y: by, w: size, h: size };
-  const dash = { x: w - size * 2 - 18, y: by - 12, w: size, h: size };
+/** Diámetro de los botones en píxeles reales del teléfono, sin importar a qué escala se dibuje el juego. */
+const JUMP_SIZE = 80;
+const DASH_SIZE = 68;
+
+/** Zonas táctiles en coordenadas lógicas; `unit` es cuánto mide un píxel lógico en el teléfono. La zona de toque es más grande que el botón. */
+export function touchLayout(w: number, h: number, safeBottom: number, unit: number): TouchLayout {
+  // en pantallas muy bajas mandan los topes, para no tapar el juego
+  const fit = (px: number, part: number) => Math.round(Math.min(px / unit, h * part, w * 0.24));
+  const big = fit(JUMP_SIZE, 0.36);
+  const small = fit(DASH_SIZE, 0.31);
+  const by = h - safeBottom - big - (h > 300 ? 18 : 4);
+  const jump = { x: w - big - 6, y: by, w: big, h: big };
+  const dash = { x: jump.x - small - 5, y: by + big - small - Math.round(big * 0.28), w: small, h: small };
   const zones: TouchZone[] = [
     { action: "jump", x: jump.x - 8, y: jump.y - 10, w: w - jump.x + 8, h: h - jump.y + 10 },
     { action: "dash", x: dash.x - 10, y: dash.y - 12, w: jump.x - 8 - (dash.x - 10), h: h - dash.y + 12 },
@@ -180,15 +187,19 @@ export function touchLayout(w: number, h: number, safeBottom: number): TouchLayo
 export function drawTouch(g: CanvasRenderingContext2D, lay: TouchLayout, stick: Stick, jumpHeld: boolean, dashHeld: boolean, dashReady: boolean) {
   const j = lay.jump;
   const d = lay.dash;
+  // el relleno es transparente: son grandes y atrás se sigue viendo el nivel
+  const knob = (r: Rect, label: string, held: boolean, fill: [string, string], edge: string, ink: string) => {
+    const [cx, cy, radius] = [r.x + r.w / 2, r.y + r.h / 2, Math.floor(r.w / 2) - 1];
+    g.globalAlpha = held ? 0.8 : 0.42;
+    circle(g, cx, cy, radius, held ? fill[1] : fill[0]);
+    g.globalAlpha = 0.85;
+    circle(g, cx, cy, radius, edge, true);
+    const s = textWidth(label, 2) < r.w - 10 ? 2 : 1;
+    drawTextCentered(g, label, cx, cy - (s === 2 ? 5 : 2), ink, s);
+  };
+  knob(j, "SALTO", jumpHeld, [PAL.emberDeep, PAL.ember], PAL.emberLight, PAL.emberHot);
+  knob(d, "LUZ", dashHeld, [PAL.sparkDark, PAL.spark], dashReady ? PAL.sparkLight : PAL.stone, dashReady ? PAL.bone : PAL.ashDark);
   g.globalAlpha = 0.75;
-  const jr = Math.floor(j.w / 2) - 1;
-  const dr = Math.floor(d.w / 2) - 2;
-  circle(g, j.x + j.w / 2, j.y + j.h / 2, jr, jumpHeld ? PAL.ember : PAL.emberDeep);
-  circle(g, j.x + j.w / 2, j.y + j.h / 2, jr, PAL.emberLight, true);
-  drawTextCentered(g, "SALTO", j.x + j.w / 2, j.y + j.h / 2 - 2, PAL.emberHot);
-  circle(g, d.x + d.w / 2, d.y + d.h / 2, dr, dashHeld ? PAL.spark : PAL.sparkDark);
-  circle(g, d.x + d.w / 2, d.y + d.h / 2, dr, dashReady ? PAL.sparkLight : PAL.stone, true);
-  drawTextCentered(g, "LUZ", d.x + d.w / 2, d.y + d.h / 2 - 2, dashReady ? PAL.bone : PAL.ashDark);
   if (stick.active) {
     circle(g, stick.ox, stick.oy, 16, PAL.stone, true);
     const dx = Math.max(-14, Math.min(14, stick.x - stick.ox));

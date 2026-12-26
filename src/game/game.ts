@@ -3,6 +3,7 @@ import { fitScreen } from "@/game/screenFit";
 import { createAudio } from "@/game/audio";
 import { awakeningLights, createAwakening, drawAwakeningBack, drawAwakeningFront, endAwakening, stepAwakening, type Awakening } from "@/game/awakening/awakening";
 import { drawTextCentered, textWidth, drawText } from "@/game/font";
+import { CALLS } from "@/game/fireflyGlow";
 import { createFx } from "@/game/fx";
 import { createInput } from "@/game/input";
 import { resetGadgets, stepGadgets, windFor } from "@/game/gadgets";
@@ -512,6 +513,10 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
     });
     stage.sparks.forEach((s) => {
       if (s.taken) return;
+      if (!s.noticed && !s.had && Math.hypot(f.x - s.x, f.y - s.y) < CALLS) {
+        s.noticed = true;
+        audio.chirp("curious");
+      }
       if (Math.abs(f.x - s.x) < 8 && Math.abs(player.y + HERO_H / 2 - s.y) < 10) {
         s.taken = true;
         brasa = Math.min(1, brasa + 0.4);
@@ -791,7 +796,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
     if (mode === "log") logbook.draw(g, W, H);
     const touch = isTouch();
     if (mode === "play" && touch && !opening?.running) {
-      const lay = touchLayout(W, H, 4);
+      const lay = touchLayout(W, H, 4, fit.scale / dpr);
       input.setZones(lay.zones, lay.stickArea);
       drawTouch(g, lay, input.stick, input.held("jump"), input.held("dash"), lightReady());
     } else input.setZones([], null);

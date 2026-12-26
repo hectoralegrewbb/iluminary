@@ -32,7 +32,7 @@ export type Crystal = { id: string; x: number; y: number; w: number; h: number; 
 export type Checkpoint = { x: number; y: number; on: boolean };
 
 /** Luciérnaga: espera quieta hasta que la encontrás y después te sigue todo el nivel. */
-export type Firefly = { x: number; y: number; hx: number; hy: number; taken: boolean; had: boolean; bob: number };
+export type Firefly = { x: number; y: number; hx: number; hy: number; taken: boolean; had: boolean; /** b10s ya la notó en este nivel. */ noticed: boolean; bob: number };
 
 export type Stage = {
   index: number;
@@ -153,6 +153,7 @@ export function createStage(def: LevelDef, index: number, takenMask: number, art
       hy: s.y * TILE + TILE / 2,
       taken: false,
       had: ((takenMask >> i) & 1) === 1,
+      noticed: false,
       bob: i * 1.7,
     })),
     goal: { x: def.goal.x * TILE + TILE / 2, y: def.goal.y * TILE - 10 },
