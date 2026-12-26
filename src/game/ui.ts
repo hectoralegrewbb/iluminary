@@ -1,6 +1,7 @@
 import { LINE_H, drawText, drawTextCentered, textWidth, wrapText } from "@/game/font";
 import type { Stick, TouchZone } from "@/game/input";
 import { PAL } from "@/game/palette";
+import { WORDS, put } from "@/game/texts/words";
 
 /** Interfaz en pixel art: paneles, menús, HUD y controles táctiles, todo en el canvas lógico. */
 
@@ -117,7 +118,7 @@ export function drawHud(g: CanvasRenderingContext2D, w: number, hud: HudState, t
   const pause: Rect = { x: w - 20, y: 2, w: 18, h: 18 };
   px(g, pause.x + 6, pause.y + 5, PAL.bone, 2, 8);
   px(g, pause.x + 10, pause.y + 5, PAL.bone, 2, 8);
-  const att = `vida ${hud.life}/${hud.lifeTotal}`;
+  const att = put(WORDS.play.life, { n: `${hud.life}/${hud.lifeTotal}` });
   drawText(g, att, w - 24 - textWidth(att), 6, PAL.leaf, 1, PAL.void);
   hud.sparks.forEach((got, i) => {
     const sx = w - 24 - 3 * 7 + i * 7;
@@ -203,8 +204,8 @@ export function drawTouch(g: CanvasRenderingContext2D, lay: TouchLayout, stick: 
     const s = textWidth(label, 2) < r.w - 10 ? 2 : 1;
     drawTextCentered(g, label, cx, cy - (s === 2 ? 5 : 2), ink, s);
   };
-  knob(j, "SALTO", jumpHeld, [PAL.emberDeep, PAL.ember], PAL.emberLight, PAL.emberHot);
-  knob(d, "LUZ", dashHeld, [PAL.sparkDark, PAL.spark], dashReady ? PAL.sparkLight : PAL.stone, dashReady ? PAL.bone : PAL.ashDark);
+  knob(j, WORDS.play.jumpButton, jumpHeld, [PAL.emberDeep, PAL.ember], PAL.emberLight, PAL.emberHot);
+  knob(d, WORDS.play.lightButton, dashHeld, [PAL.sparkDark, PAL.spark], dashReady ? PAL.sparkLight : PAL.stone, dashReady ? PAL.bone : PAL.ashDark);
   g.globalAlpha = 0.75;
   if (stick.active) {
     circle(g, stick.ox, stick.oy, 16, PAL.stone, true);

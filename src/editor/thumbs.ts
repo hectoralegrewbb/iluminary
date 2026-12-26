@@ -3,6 +3,7 @@ import { drawCastSpots } from "@/game/cast/castDraw";
 import type { Clip } from "@/editor/ops";
 import { defaultsOf, specOf, type ThingProps } from "@/game/elements";
 import { EMPTY, blankDoc, docToDef, type LevelDoc } from "@/game/levelDoc";
+import { drawGiantMark, isGiantMark } from "@/game/giant/giantMarks";
 import { TILE } from "@/game/levelTypes";
 import { PAL } from "@/game/palette";
 import { TILES } from "@/game/tiles";
@@ -65,7 +66,7 @@ export function thumb(item: Item): HTMLCanvasElement {
   updateMovers(stage, 0);
   const spec = item.type === "thing" ? specOf(item.kind) : null;
   // lo más alto que la miniatura se dibuja en grande y se achica
-  const tall = spec ? Math.max(1, Math.ceil((spec.size[1] * TILE + 4) / H), Math.ceil((spec.size[0] * TILE) / W)) : 1;
+  const tall = spec ? Math.max(1, Math.ceil((spec.size[1] * TILE + 4) / H), Math.ceil((spec.size[0] * TILE) / W), isGiantMark(item.type === "thing" ? item.kind : "start") ? 2 : 1) : 1;
   const zoom = item.type === "thing" && item.kind === "tube" ? 1 : tall;
   const vw = W * zoom;
   const vh = H * zoom;
@@ -85,6 +86,7 @@ export function thumb(item: Item): HTMLCanvasElement {
   drawScene(view, stage);
   drawCastSpots(view, stage.cast);
   drawSceneFront(view, stage);
+  if (item.type === "thing") drawGiantMark(view.g, item.kind, 7.5 * TILE - view.camX, FLOOR * TILE - view.camY);
   if (item.type === "thing" && item.kind === "glow") {
     const r = g.createRadialGradient(W / 2, H / 2, 1, W / 2, H / 2, 13);
     r.addColorStop(0, PAL.emberHot);

@@ -56,6 +56,16 @@ const GLYPHS: Record<string, string[]> = {
   "<": ["..#", ".#.", "#..", ".#.", "..#"],
   ">": ["#..", ".#.", "..#", ".#.", "#.."],
   "*": ["...", "#.#", ".#.", "#.#", "..."],
+  '"': ["#.#", "#.#", "...", "...", "..."],
+  ";": ["..", ".#", "..", ".#", "#."],
+  "…": [".....", ".....", ".....", ".....", "#.#.#"],
+  "=": ["...", "###", "...", "###", "..."],
+  "°": [".#.", "#.#", ".#.", "...", "..."],
+  "&": [".#..", "#.#.", ".#..", "#.#.", ".#.#"],
+  "«": ["....", ".#.#", "#.#.", ".#.#", "...."],
+  "»": ["....", "#.#.", ".#.#", "#.#.", "...."],
+  _: ["...", "...", "...", "...", "###"],
+  "#": [".#.#.", "#####", ".#.#.", "#####", ".#.#."],
 };
 
 const ACCENTS: Record<string, string> = { Á: "A", É: "E", Í: "I", Ó: "O", Ú: "U", Ü: "U" };
@@ -71,7 +81,13 @@ function glyphOf(ch: string): { rows: string[]; accent: "acute" | "tilde" | null
 }
 
 function normalize(text: string): string {
-  return text.replace(/×/g, "x").toUpperCase().replace(/X(?=\d)/g, "x");
+  return text.replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/[—–]/g, "-").replace(/×/g, "x").toUpperCase().replace(/X(?=\d)/g, "x");
+}
+
+/** Las letras que la fuente no tiene: en el juego saldrían como un signo de pregunta. */
+export function missingGlyphs(text: string): string[] {
+  const known = (ch: string) => ch in GLYPHS || ch in ACCENTS || ch === "Ñ";
+  return [...new Set([...normalize(text)].filter((ch) => !known(ch)))];
 }
 
 export function textWidth(text: string, scale = 1): number {

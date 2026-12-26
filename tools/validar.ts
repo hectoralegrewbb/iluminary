@@ -4,11 +4,12 @@ import { composeLevel } from "@/game/compose";
 import { DASH_LEVEL, LEVELS, LEVEL_ROOMS } from "@/game/levels";
 import { staticGrid, type LevelDef } from "@/game/levelTypes";
 import { createWater, leaks } from "@/game/water/water";
-import { goalTarget, grade, gradeGoal, lampTarget, sparkTarget } from "@/sim/dificultad";
+import { goalTarget, grade, gradeGoal, lampTarget, reaches } from "@/sim/dificultad";
 import { checkClimbs } from "./trepar";
 import { showCurve } from "./curva";
 import { checkEditor } from "./editorCheck";
 import { checkCast } from "./personajes";
+import { checkTexts } from "./textos";
 import { checkJumps } from "./saltos";
 import { LevelSim, without, type SolveOptions, type Target, type Use } from "@/sim/simulador";
 
@@ -19,6 +20,7 @@ import { LevelSim, without, type SolveOptions, type Target, type Use } from "@/s
  *   npm run validar -- sala X    una sala suelta de chunks.ts, con su dificultad
  *   npm run validar -- curva 1 61  cuánto le cuesta cada salto a un jugador torpe, nivel por nivel
  *   npm run validar -- trepar 44 61  que ninguna pared suelta se pueda trepar entera
+ *   npm run validar -- textos      que las correcciones de texto encuentren su lugar y se puedan leer
  *   npm run validar -- personajes  que cada personaje esté en un lugar seguro
  *   npm run validar -- editor    que todo lo de los registros se pueda poner, guardar, abrir y jugar
  *   npm run validar -- saltos    cuántas veces de 100 le sale cada salto del 42 y 43 a un jugador torpe
@@ -95,15 +97,13 @@ function level(i: number): boolean {
     parts.push(r ? `${r.mark}:${(r.s.frames / 60).toFixed(0)}s` : "NO LLEGA");
   });
   const flies: string[] = def.sparks.map((sp) => {
-    const near = stops.map((s) => ({ s, d: Math.hypot(s.x - sp.x, s.y - sp.y) })).sort((a, b) => a.d - b.d);
-    const r = near.some(({ s }) => sim.solve(s, sparkTarget(sp), { hold: 9, grow: 1, dash, maxNodes: 60000 }) ?? sim.solve(s, sparkTarget(sp), { hold: 5, dash, maxNodes: 90000 }));
-    if (!r) ok = false;
-    return r ? "*" : "x";
+    const got = reaches(sim, stops, sp, dash);
+    if (!got) ok = false;
+    return got ? "*" : "x";
   });
-  // las memorias y las cintas también: se busca con más paciencia porque están lejos del camino
+  // las memorias y las cintas también
   for (const d of (def.props ?? []).filter((p) => p.kind === "disc" || p.kind === "tape")) {
-    const from = [...stops].sort((a, b) => Math.hypot(a.x - d.x, a.y - d.y) - Math.hypot(b.x - d.x, b.y - d.y));
-    const got = from.some((s) => sim.solve(s, sparkTarget(d), { hold: 9, grow: 1, dash, maxNodes: 90000 }));
+    const got = reaches(sim, stops, d, dash);
     if (!got) ok = false;
     notes.push(...(got ? [] : [`no se llega a la ${d.kind === "disc" ? "memoria" : "cinta"}`]));
     if (got) flies.push(d.kind === "disc" ? "D" : "C");
@@ -130,6 +130,7 @@ if (args[0] === "saltos") process.exitCode = checkJumps() ? 0 : 1;
 else if (args[0] === "curva") showCurve(Number(args[1] ?? 1), Number(args[2] ?? LEVELS.length));
 else if (args[0] === "trepar") process.exitCode = checkClimbs(Number(args[1] ?? levelNumber(36)), Number(args[2] ?? args[1] ?? LEVEL_IDS.length)) ? 0 : 1;
 else if (args[0] === "personajes") process.exitCode = checkCast() ? 0 : 1;
+else if (args[0] === "textos") process.exitCode = checkTexts() ? 0 : 1;
 else if (args[0] === "editor") process.exitCode = checkEditor() ? 0 : 1;
 else if (args[0] === "sala") (args.length > 1 ? args.slice(1) : Object.keys(CHUNKS)).filter((id) => !["start", "end", "rest"].includes(id)).forEach((id) => console.log(room(id)));
 else {

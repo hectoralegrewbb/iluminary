@@ -3,19 +3,9 @@ import { PAL } from "@/game/palette";
 import { drawFarewell } from "@/game/finale/finaleDraw";
 import { ENDINGS, type Ending } from "@/game/finale/outcome";
 import type { SpriteBank } from "@/game/sprites";
+import { ENDING_LINES, INTRO_LINES, WORDS } from "@/game/texts/words";
 
 /** Pantallas de historia: la introducción y el final con el sol. */
-
-export const INTRO_LINES = [
-  "La guerra terminó hace tanto que nadie recuerda quién ganó.",
-  "La ciudad quedó tapada por sus propios escombros y la luz dejó de entrar.",
-  "Abajo, en el silencio, algo quedó esperando.",
-];
-
-export const ENDING_LINES = [
-  "Más allá de los escombros de una guerra antigua,",
-  "el sol todavía brilla en el cielo.",
-];
 
 function px(g: CanvasRenderingContext2D, x: number, y: number, c: string, w = 1, h = 1) {
   g.fillStyle = c;
@@ -45,7 +35,7 @@ function revealLines(g: CanvasRenderingContext2D, lines: string[], w: number, y0
 export function drawIntro(g: CanvasRenderingContext2D, w: number, h: number, t: number): boolean {
   px(g, 0, 0, PAL.void, w, h);
   const done = revealLines(g, INTRO_LINES, w, Math.round(h * 0.28), t, PAL.ash);
-  if (done && Math.floor(t * 2) % 2 === 0) drawTextCentered(g, "Tocá o apretá salto para empezar", w / 2, h - 18, PAL.ashDark);
+  if (done && Math.floor(t * 2) % 2 === 0) drawTextCentered(g, WORDS.story.start, w / 2, h - 18, PAL.ashDark);
   return done;
 }
 
@@ -58,7 +48,7 @@ export function drawEnding(g: CanvasRenderingContext2D, w: number, h: number, t:
   // los datos van sobre la tierra, lejos del sol
   const low = h > w ? Math.round(h * 0.82) : h - 19;
   if (done) stats.forEach((line, i) => drawTextCentered(g, line, w / 2, low + i * LINE_H, i ? PAL.bone : PAL.gold, 1, PAL.void));
-  if (done && t > 6 && Math.floor(t * 2) % 2 === 0) drawTextCentered(g, "Gracias por iluminar. Tocá para volver", w / 2, low - 14, PAL.sun, 1, PAL.void);
+  if (done && t > 6 && Math.floor(t * 2) % 2 === 0) drawTextCentered(g, WORDS.story.thanks, w / 2, low - 14, PAL.sun, 1, PAL.void);
   // viene de un fundido a blanco
   if (t < 1.4) {
     g.globalAlpha = 1 - t / 1.4;

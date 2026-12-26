@@ -3,6 +3,7 @@ import { inside, thingBox, type Clip } from "@/editor/ops";
 import type { Preview } from "@/editor/preview";
 import type { Store } from "@/editor/store";
 import { isRole } from "@/game/elements";
+import { drawGiantMark } from "@/game/giant/giantMarks";
 import { lampsInOrder, type Thing } from "@/game/levelDoc";
 import { TILES } from "@/game/tiles";
 import { walkSpan } from "@/game/foes";
@@ -164,6 +165,8 @@ export function createViewport(canvas: HTMLCanvasElement, store: Store, preview:
       box({ x: from - 0.3, y: b.y, w: to - from + 1.6, h: b.h }, PAL.rose, 0.1, true);
     }
     if (isRole(thing.kind, "effect") && thing.w && thing.h) box({ x: thing.x, y: thing.y + 1 - thing.h, w: thing.w, h: thing.h }, PAL.ember, 0.06, true);
+    // desde dónde empieza a caer
+    if (thing.kind === "fist") box({ x: b.x + b.w / 2 - (thing.amp ?? 9), y: b.y, w: (thing.amp ?? 9) + b.w / 2, h: b.h }, PAL.rose, 0.08, true);
     if (thing.r) {
       ctx.strokeStyle = TINT_COLOR[thing.tint ?? "gold"];
       ctx.setLineDash([5 * dpr, 4 * dpr]);
@@ -182,6 +185,8 @@ export function createViewport(canvas: HTMLCanvasElement, store: Store, preview:
   /** Lo que en el juego no tiene cuerpo necesita una marca para poder agarrarlo. */
   function drawMarkers() {
     for (const thing of store.doc().things) {
+      if (thing.kind === "rise") box(thingBox(thing), PAL.rose, 0.05, true);
+      if (thing.kind === "abyss") box({ x: thing.x, y: thing.y - 4, w: 0.1, h: 12 }, PAL.rose, 0, true);
       if (isRole(thing.kind, "effect")) {
         const color = thing.kind === "glow" ? TINT_COLOR[thing.tint ?? "gold"] : PAL.sparkLight;
         ctx.fillStyle = color;
@@ -284,6 +289,7 @@ export function createViewport(canvas: HTMLCanvasElement, store: Store, preview:
       og.drawImage(lighting.render(lights, camX, camY, 0), 0, 0);
     }
     drawSceneGlow(view, s);
+    for (const k of store.doc().things) drawGiantMark(og, k.kind, (k.x + 0.5) * TILE - camX, (k.y + 1) * TILE - camY, k.kind === "fist" ? (k.w ?? 4) * TILE : 0);
     og.restore();
     const start = store.doc().things.find((k) => k.kind === "start");
     if (start) {

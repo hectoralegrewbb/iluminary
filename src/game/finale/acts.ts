@@ -2,6 +2,7 @@ import type { Sfx } from "@/game/audio";
 import { ease, mix, span } from "@/game/cutKit";
 import type { Ending } from "@/game/finale/outcome";
 import { EMOTE_TIME, type Emote } from "@/game/hero/mood";
+import { WORDS } from "@/game/texts/words";
 
 /**
  * El guion de cada final. Los cuatro comparten el tiempo (la música es una sola pieza de una vez) y
@@ -164,7 +165,7 @@ export const ACTS: Record<Ending, Act> = {
           light: mix(1, 0, span(t, 23, 29.4)),
           gives: during(t, 22.8, 29.3),
         }),
-        say: saying(t, [[14.1, 17, "Falta una. Siempre falta una."], [17.5, T.last, "Esta vez me cuento."]]),
+        say: saying(t, [[14.1, 17, WORDS.finale.giftMissing], [17.5, T.last, WORDS.finale.giftGives]]),
       });
     },
   },
@@ -195,7 +196,7 @@ export const ACTS: Record<Ending, Act> = {
           light: mix(1, 0.4, both) + (t > T.dawn ? 0.35 * span(t, T.dawn, T.wide) : 0),
           gives: during(t, 20.4, 29.4),
         }),
-        say: saying(t, [[15.4, 18.4, "¿Mitad y mitad?"], [T.dawn + 2, T.dawn + 5, "Uno. Dos. Listo."]]),
+        say: saying(t, [[15.4, 18.4, WORDS.finale.sharedAsks], [T.dawn + 2, T.dawn + 5, WORDS.finale.sharedDone]]),
       });
     },
   },
@@ -256,7 +257,7 @@ export const ACTS: Record<Ending, Act> = {
           gives: during(t, 26, 29.4),
           smoke: t < 29.6,
         }),
-        say: saying(t, [[21.3, 22.8, "Noventa y nueve."], [23, 25, "Cien. Te encontré."]]),
+        say: saying(t, [[21.3, 22.8, WORDS.finale.fallenNear], [23, 25, WORDS.finale.fallenFound]]),
       });
     },
   },

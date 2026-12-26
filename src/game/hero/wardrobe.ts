@@ -1,17 +1,18 @@
 import { indexOfLevel, levelNumber } from "@/game/campaign";
 import { SKINS, skinOf, type Need, type Skin } from "@/game/hero/skins";
 import { countBits, type SaveData } from "@/game/save";
+import { WORDS, put } from "@/game/texts/words";
 
 /** Qué apariencias ganó el jugador. Sale del progreso guardado, así que lo ya jugado también cuenta. */
 
 export type Status = { skin: Skin; open: boolean; have: number; goal: number; /** Lo que falta, en palabras. */ ask: string };
 
-const WORDS: Record<Need["kind"], (n: number) => string> = {
+const ASKS: Record<Need["kind"], (n: number) => string> = {
   always: () => "",
-  fireflies: () => "Luciérnagas",
-  life: () => "Vida descubierta",
-  perfect: () => "Niveles con las 3 luciérnagas",
-  level: (id) => `Terminá el nivel ${levelNumber(id)}`,
+  fireflies: () => WORDS.wardrobe.flies,
+  life: () => WORDS.wardrobe.life,
+  perfect: () => WORDS.wardrobe.perfect,
+  level: (id) => put(WORDS.wardrobe.level, { n: levelNumber(id) }),
 };
 
 function measure(need: Need, save: SaveData): [have: number, goal: number] {
@@ -27,7 +28,7 @@ function measure(need: Need, save: SaveData): [have: number, goal: number] {
 export function wardrobe(save: SaveData): Status[] {
   return SKINS.map((skin) => {
     const [have, goal] = measure(skin.need, save);
-    return { skin, open: have >= goal, have: Math.min(have, goal), goal, ask: WORDS[skin.need.kind]("n" in skin.need ? skin.need.n : 0) };
+    return { skin, open: have >= goal, have: Math.min(have, goal), goal, ask: ASKS[skin.need.kind]("n" in skin.need ? skin.need.n : 0) };
   });
 }
 

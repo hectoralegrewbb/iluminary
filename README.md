@@ -92,6 +92,15 @@ La única lista es `src/game/elements.ts` (cosas) y `src/game/tiles.ts` (casilla
 
 Un archivo de nivel viejo o con algo que ya no existe se abre igual, sin eso.
 
+
+## Editor de textos
+
+Se abre con `?textos` (https://hectoralegrewbb.github.io/iluminary/?textos). Quien lo abrió una vez lo encuentra después en Opciones > Textos; desde la pausa muestra primero los del nivel. Están todos: niveles, faroles, personajes, carteles, historia, bitácora, cintas, vestuario y menús. Cada uno se ve como sale en el juego, y avisa si no entra, si falta una clave como `{luces}` o si la letra no tiene algún signo.
+
+Los cambios quedan en ese navegador. Para publicarlos, Copiar o Bajar cambios da el contenido de `src/game/texts/customTexts.json` (con `npm run dev` se guarda ahí directo). "Bajar todos los textos" da un archivo para corregir en otro programa e importar.
+
+`src/game/texts/`: `words.ts` (menús y avisos), `catalog.ts` (la lista de todos los textos, cada uno con su `id` y el objeto donde vive) y `store.ts` (qué corrección se aplica). Cada corrección recuerda el texto que reemplaza: si ese cambió por otro lado, no se aplica y queda aparte. El panel está en `src/texts/`. `npm run validar -- textos` revisa las correcciones. **Un texto nuevo del código va en `words.ts` o en la lista que corresponda**, no suelto, para que se pueda editar.
+
 ## Validar los niveles
 
 `npm run validar` juega todos los niveles sin dibujarlos, con la misma física que el juego, y avisa si un tramo o una luciérnaga no se alcanza, si no hay tres luciérnagas, si el nivel se termina sin usar la idea que enseña (sin contar trepar paredes) o si una sala se repite. `npm run validar -- saltos` mide otra cosa: cuántas veces de 100 le sale cada salto de los niveles 42 y 43 a un jugador torpe, con tiempos al azar.
@@ -99,6 +108,7 @@ Un archivo de nivel viejo o con algo que ya no existe se abre igual, sin eso.
 - `npm run validar -- 12 20`: solo esos niveles.
 - `npm run validar -- curva 37 61`: repite el recorrido de cada nivel con errores de persona (aprieta tarde, suelta antes) y cuenta cuántos intentos lleva cada tramo. Sirve para comparar un nivel con otro: la salida de la etapa 1 (37 a 43) promedia 2,8. No mide lo que cuesta leer un patrón, así que con láseres y prensas se queda corto.
 - `npm run validar -- trepar 44 61`: un robot que solo sabe trepar prueba cada pared suelta. Avisa si alguna deja subir más que un salto doble.
+- `npm run validar -- textos`: que las correcciones de texto encuentren su original y que la letra del juego tenga todos los signos.
 - `npm run validar -- personajes`: que cada personaje tenga piso y esté lejos de trampas y enemigos.
 - `npm run validar -- sala resorteIsla`: una sala suelta, con la dificultad (1 a 6), el tramo más largo sin suelo firme y los elementos que exige.
 

@@ -55,7 +55,7 @@ export function thingBox(t: Thing): TRect {
   if (spec.anchor === "hang") return { x: t.x, y: t.y, w, h: t.len ?? h };
   // las zonas y las compuertas crecen desde su casilla; lo demás, desde su centro
   if (spec.anchor === "area") return { x: t.x, y: t.y, w, h };
-  if (t.kind === "gate" || t.kind === "water") return { x: t.x, y: t.y + 1 - h, w, h };
+  if (t.kind === "gate" || t.kind === "water" || t.kind === "rise") return { x: t.x, y: t.y + 1 - h, w, h };
   if (spec.anchor === "float") return { x: t.x + 0.5 - w / 2, y: t.y + 0.5 - h / 2, w, h };
   return { x: t.x + 0.5 - w / 2, y: t.y + 1 - h, w, h };
 }

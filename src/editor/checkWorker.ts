@@ -1,7 +1,7 @@
 import type { CheckMessage } from "@/editor/check";
 import { docToDef, type LevelDoc } from "@/game/levelDoc";
 import type { Feet } from "@/game/levelTypes";
-import { goalTarget, grade, gradeGoal, lampTarget, sparkTarget } from "@/sim/dificultad";
+import { goalTarget, grade, gradeGoal, lampTarget, reaches, sparkTarget } from "@/sim/dificultad";
 import { LevelSim, type Target } from "@/sim/simulador";
 
 /** Juega el nivel tramo por tramo, de farol en farol, y después busca cada luciérnaga. */
@@ -23,10 +23,11 @@ self.onmessage = (e: MessageEvent<LevelDoc>) => {
     send({ type: "leg", leg: r ? { label, mark: r.mark, seconds: r.s.frames / 60, reach: r.s.reach, path: r.s.path } : { label, mark: null, seconds: 0, reach: 0, path: straight(from, to) } });
   });
 
-  def.sparks.forEach((sp, i) => {
-    const near = stops.map((s) => ({ s, d: Math.hypot(s.x - sp.x, s.y - sp.y) })).sort((a, b) => a.d - b.d);
-    const ok = near.some(({ s }) => sim.solve(s, sparkTarget(sp), { hold: 5, dash: doc.dash, maxNodes: 60000 }));
-    if (!ok) send({ type: "leg", leg: { label: `Luciérnaga ${i + 1}`, mark: null, seconds: 0, reach: 0, path: straight(near[0].s, sparkTarget(sp)) } });
+  const hidden = (kind: "disc" | "tape") => (def.props ?? []).filter((p) => p.kind === kind);
+  const goods: [string, Feet[]][] = [["Luciérnaga", def.sparks], ["Memoria", hidden("disc")], ["Cinta", hidden("tape")]];
+  for (const [name, list] of goods) list.forEach((at, i) => {
+    if (reaches(sim, stops, at, doc.dash)) return;
+    send({ type: "leg", leg: { label: list.length > 1 ? `${name} ${i + 1}` : name, mark: null, seconds: 0, reach: 0, path: straight(stops[0], sparkTarget(at)) } });
   });
   send({ type: "done" });
 };

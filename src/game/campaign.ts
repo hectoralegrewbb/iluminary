@@ -1,3 +1,5 @@
+import { WORDS, put } from "@/game/texts/words";
+
 /** Cómo se reparte el juego: etapas, capítulos, orden de los niveles, músicas y escenas de paso. */
 
 /**
@@ -6,7 +8,7 @@
  * se puede sumar uno en el medio sin correr a los demás.
  */
 export const SEWER = 11;
-const NAMES: Record<number, string> = {
+export const NAMES: Record<number, string> = {
   1: "Despertar", 2: "Avenida", 3: "Subte", [SEWER]: "Las cloacas", 4: "Invernadero", 5: "Ascenso",
   6: "Ciudad aérea", 7: "Las cápsulas",
   8: "Bosque adentro", 9: "Destapar el cielo",
@@ -30,8 +32,8 @@ export const ESCAPE_SOUND = 10;
 const ORDER = STAGES.flatMap((s) => s.chapters);
 /** El número que ve el jugador, o 0 si no es de la historia. */
 export const chapterNumber = (id: number) => ORDER.indexOf(id) + 1;
-export const chapterName = (id: number) => NAMES[id] ?? "Nuevos";
-export const chapterTitle = (id: number) => (chapterNumber(id) ? `Capítulo ${chapterNumber(id)}` : "Capítulo extra");
+export const chapterName = (id: number) => NAMES[id] ?? WORDS.play.newLevels;
+export const chapterTitle = (id: number) => (chapterNumber(id) ? put(WORDS.play.chapter, { n: chapterNumber(id) }) : WORDS.play.chapterExtra);
 
 /** Las que suenan en niveles sueltos. */
 export const WASTE_SOUND = 12;

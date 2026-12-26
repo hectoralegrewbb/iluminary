@@ -38,6 +38,9 @@ const SIGNS: Remain[] = [
   { kind: "brokenNeon", text: "FARMACIA", tint: "life" }, { kind: "brokenNeon", text: "PIZZA", tint: "ember" }, { kind: "brokenNeon", text: "BAILE", tint: "rose" },
 ];
 
+/** Los que llevan algo escrito, para poder editarlo. */
+export const WRITTEN: Remain[] = [...new Set([...KITS, DRAINED].flatMap((k) => [...k.big, ...k.mid, ...k.small]).concat(SIGNS))].filter((r) => r.text);
+
 /** Aire entre dos del mismo tamaño, en casillas: cada máquina grande tiene que ser un hallazgo. */
 const GAPS: Record<keyof Kit, number> = { big: 38, mid: 20, small: 15 };
 const CHANCE: Record<keyof Kit, number> = { big: 1, mid: 0.5, small: 0.25 };

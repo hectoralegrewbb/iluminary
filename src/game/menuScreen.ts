@@ -5,6 +5,7 @@ import type { MenuMode } from "@/game/menus";
 import { PAL } from "@/game/palette";
 import { IS_TEST } from "@/game/save";
 import { drawMenu, drawPanel, drawTitle, type Hit, type MenuItem } from "@/game/ui";
+import { WORDS } from "@/game/texts/words";
 
 /** Dibujo de los menús: inicio, niveles, opciones, pausa, vestuario y el cartel de nivel terminado. */
 
@@ -24,15 +25,15 @@ export type MenuView = {
   result: () => Result;
 };
 
-const TITLES: Partial<Record<MenuMode, string>> = { options: "Opciones", pause: "Pausa", win: "Un rincón encendido" };
+const TITLES: Partial<Record<MenuMode, keyof typeof WORDS.menu>> = { options: "options", pause: "pause", win: "levelDone" };
 
 function drawFront(g: CanvasRenderingContext2D, v: MenuView): Hit[] {
   const { w, h, t } = v;
   const top = Math.round(h * 0.16);
   drawTitle(g, w / 2, top, t);
-  drawTextCentered(g, IS_TEST ? "Versión de prueba" : "La luz nace de cada paso", w / 2, top + 22, PAL.ash, 1, PAL.void);
+  drawTextCentered(g, IS_TEST ? "Versión de prueba" : WORDS.menu.slogan, w / 2, top + 22, PAL.ash, 1, PAL.void);
   const hits = drawMenu(g, v.items, v.sel, w / 2, Math.min(Math.round(h * 0.5), h - 18 - v.items.length * 14), t);
-  drawTextCentered(g, v.touch ? "Stick a la izquierda. Salto y luz a la derecha" : "Flechas: mover  Z: salto  X: luz  Esc: pausa", w / 2, h - 12, PAL.ashDark);
+  drawTextCentered(g, v.touch ? WORDS.menu.controlsTouch : WORDS.menu.controls, w / 2, h - 12, PAL.ashDark);
   return hits;
 }
 
@@ -54,9 +55,9 @@ export function drawMenuScreen(g: CanvasRenderingContext2D, v: MenuView): Hit[] 
     g.globalAlpha = 1;
   }
   drawPanel(g, panel, win ? PAL.gold : PAL.ember);
-  drawTextCentered(g, mode === "levels" ? v.title : (TITLES[mode] ?? ""), cx, panel.y + 7, win ? PAL.gold : PAL.emberLight, 1);
+  drawTextCentered(g, mode === "levels" ? v.title : WORDS.menu[TITLES[mode] ?? "options"], cx, panel.y + 7, win ? PAL.gold : PAL.emberLight, 1);
   if (win) {
-    const rows = [["Nivel", win.level], ["Vida descubierta", win.life], ["Luciérnagas", win.flies], ["Tiempo", win.time], ...win.gained.map((name) => ["Apariencia nueva", name])];
+    const rows = [[WORDS.menu.doneLevel, win.level], [WORDS.menu.doneLife, win.life], [WORDS.menu.doneFlies, win.flies], [WORDS.menu.doneTime, win.time], ...win.gained.map((name) => [WORDS.menu.doneSkin, name])];
     rows.forEach(([k, value], i) => {
       const y = panel.y + 18 + i * 8;
       drawText(g, k, panel.x + 12, y, PAL.ash);

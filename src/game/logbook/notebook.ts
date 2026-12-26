@@ -5,7 +5,7 @@ import type { Fx } from "@/game/fx";
 import type { Mood } from "@/game/hero/mood";
 import { discover } from "@/game/logbook/discover";
 import { stepDiscs } from "@/game/logbook/discs";
-import { DISC_NAMES, LIFE, MOMENTS, ROBOTS } from "@/game/logbook/entries";
+import { discName, LIFE, MOMENTS, ROBOTS } from "@/game/logbook/entries";
 import { stepTapes } from "@/game/logbook/tapes";
 import { BOOTS, laptopAt, stepLaptops, type Laptop } from "@/game/logbook/laptop";
 import { PAL } from "@/game/palette";
@@ -13,6 +13,7 @@ import { HERO_H, HERO_W, type Player } from "@/game/player";
 import type { SaveData } from "@/game/save";
 import type { Stage } from "@/game/stage";
 import { SOFT } from "@/game/strongLight";
+import { WORDS, put } from "@/game/texts/words";
 
 /**
  * Lo que b10s va anotando mientras juega: mira alrededor, junta memorias y prende laptops. La pantalla
@@ -81,7 +82,7 @@ export function createNotebook(host: Host) {
       fx.burst(x, y, PAL.violet, 16, 80, 20);
       fx.haptic([12, 20, 30]);
       audio.check();
-      toast.unshift({ text: DISC_NAMES[n], color: PAL.gold, left: SHOWS * 1.6 });
+      toast.unshift({ text: discName(n), color: PAL.gold, left: SHOWS * 1.6 });
       if (host.trial || save.discs.includes(n)) continue;
       save.discs.push(n);
       host.persist();
@@ -91,9 +92,9 @@ export function createNotebook(host: Host) {
       fx.burst(x, y, PAL.gold, 16, 80, 20);
       fx.haptic([12, 20, 30]);
       audio.check();
-      toast.unshift({ text: `Cinta: ${TAPES[n].name}`, color: PAL.gold, left: SHOWS * 1.6 });
+      toast.unshift({ text: put(WORDS.play.tapeToast, { nombre: TAPES[n].name }), color: PAL.gold, left: SHOWS * 1.6 });
       if (host.trial || save.tapes.includes(n)) continue;
-      if (!save.tapes.length) host.say("Una cinta de música. Se escucha en la laptop.");
+      if (!save.tapes.length) host.say(WORDS.play.tapeFound);
       save.tapes.push(n);
       host.persist();
     }
@@ -104,7 +105,7 @@ export function createNotebook(host: Host) {
     }
     if (!told && !save.seen.includes(KNOWS) && laptopAt(stage.laptops, feet)) {
       told = true;
-      host.say("Todavía tiene batería para un rato. Con {luz} le das energía.");
+      host.say(WORDS.play.laptop);
     }
     if (!booting || (booting.left -= dt) > 0) return;
     booting = null;

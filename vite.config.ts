@@ -5,13 +5,18 @@ import { defineConfig, type Plugin } from "vite";
 const at = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 const MAX_BYTES = 5_000_000;
 
-/** Con `npm run dev`, el editor puede guardar los niveles directo en el proyecto. */
-function saveLevels(): Plugin {
+/** Con `npm run dev`, los editores guardan directo en el proyecto: niveles y textos. */
+const SAVES = [
+  { url: "/__niveles", key: "levels", file: "./src/game/customLevels.json" },
+  { url: "/__textos", key: "texts", file: "./src/game/texts/customTexts.json" },
+] as const;
+
+function saveEdits({ url, key, file }: (typeof SAVES)[number]): Plugin {
   return {
-    name: "guardar-niveles",
+    name: `guardar-${key}`,
     apply: "serve",
     configureServer(server) {
-      server.middlewares.use("/__niveles", (req, res) => {
+      server.middlewares.use(url, (req, res) => {
         const reply = (code: number, text: string) => {
           res.statusCode = code;
           res.end(text);
@@ -25,9 +30,9 @@ function saveLevels(): Plugin {
         });
         req.on("end", async () => {
           try {
-            const data = JSON.parse(body) as { levels?: unknown };
-            if (!Array.isArray(data.levels)) return reply(400, "Falta la lista de niveles");
-            await writeFile(at("./src/game/customLevels.json"), `${JSON.stringify({ levels: data.levels }, null, 1)}\n`);
+            const list = (JSON.parse(body) as Record<string, unknown>)[key];
+            if (!Array.isArray(list)) return reply(400, "Falta la lista");
+            await writeFile(at(file), `${JSON.stringify({ [key]: list }, null, 1)}\n`);
             reply(200, "ok");
           } catch {
             reply(400, "No se pudo guardar");
@@ -42,7 +47,7 @@ function saveLevels(): Plugin {
 export default defineConfig(({ mode }) => ({
   base: "./",
   define: mode === "prueba" ? { "import.meta.env.VITE_SAVE_KEY": JSON.stringify("iluminary-prueba-cloacas") } : {},
-  plugins: [saveLevels()],
+  plugins: SAVES.map(saveEdits),
   resolve: { alias: { "@": at("./src") } },
   worker: { format: "es" },
   build: {

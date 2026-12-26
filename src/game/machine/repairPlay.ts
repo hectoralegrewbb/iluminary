@@ -2,6 +2,7 @@ import type { Sfx } from "@/game/audio";
 import type { Fx } from "@/game/fx";
 import type { Repair, RepairEvent } from "@/game/machine/repair";
 import { NEON, PAL } from "@/game/palette";
+import { WORDS } from "@/game/texts/words";
 
 /** Lo que se ve, se oye y se avisa al reparar la máquina. */
 
@@ -13,7 +14,7 @@ export function repairFeedback(r: Repair, e: RepairEvent, fx: Fx, audio: Sfx, sa
   if (e.type === "took") {
     fx.haptic(12);
     audio.collect(1);
-    if (r.items.filter((i) => i.state === "carried" || i.state === "in").length === 1) say("Una pieza. Llevala hasta la máquina.");
+    if (r.items.filter((i) => i.state === "carried" || i.state === "in").length === 1) say(WORDS.play.part);
   } else if (e.type === "fits") {
     fx.flash(e.x, e.y, 60, 0.6, TINT[e.kind], 0.6);
     fx.shake(0.1);
@@ -25,6 +26,6 @@ export function repairFeedback(r: Repair, e: RepairEvent, fx: Fx, audio: Sfx, sa
     fx.haptic([30, 40, 60]);
     audio.gate();
     audio.chapter();
-    say("Está entera. Ahora le falta luz.");
+    say(WORDS.play.whole);
   }
 }

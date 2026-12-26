@@ -9,6 +9,7 @@ import { NEON, PAL } from "@/game/palette";
 import type { SaveData } from "@/game/save";
 import type { SpriteBank } from "@/game/sprites";
 import { drawPanel, inRect, type Rect } from "@/game/ui";
+import { WORDS } from "@/game/texts/words";
 
 /** La pantalla de la laptop: solapas arriba, fichas en el medio y abajo lo que b10s anotó de cada una. */
 
@@ -88,7 +89,7 @@ export function createLogbook(host: Host) {
     drawHead(g, p);
     if (tab === 0) drawHere(g, p);
     else drawCells(g, p);
-    if (!host.touch()) drawTextCentered(g, `Flechas: mirar  Z: ${tab === TAPES_TAB ? "escuchar" : "otra solapa"}  X: apagar`, p.x + p.w / 2, p.y + p.h - 9, PAL.stoneEdge);
+    if (!host.touch()) drawTextCentered(g, tab === TAPES_TAB ? WORDS.log.keysTapes : WORDS.log.keys, p.x + p.w / 2, p.y + p.h - 9, PAL.stoneEdge);
     // la pantalla vieja se refresca de arriba abajo
     g.globalAlpha = 0.07;
     px(g, p.x + 2, p.y + 2 + ((t * 40) % (p.h - 12)), NEON.spark[3], p.w - 4, 6);
@@ -99,7 +100,7 @@ export function createLogbook(host: Host) {
     const list = tab ? cells() : [];
     const count = tab ? `  ${list.filter((c) => c.known).length}/${list.length}` : "";
     const mid = p.x + p.w / 2;
-    drawTextCentered(g, TABS[tab] + count, mid, p.y + 7, PAL.sparkLight);
+    drawTextCentered(g, WORDS.log[TABS[tab]] + count, mid, p.y + 7, PAL.sparkLight);
     if (!onlyTapes) TABS.forEach((_, i) => px(g, mid - TABS.length * 3 + i * 6, p.y + 15, i === tab ? PAL.sparkLight : PAL.stone, 4, 1));
     if (!onlyTapes) {
       drawText(g, "<", p.x + 9, p.y + 7, PAL.bone);
@@ -148,10 +149,10 @@ export function createLogbook(host: Host) {
     const y = p.y + p.h - DETAIL - FOOT;
     px(g, p.x + 6, y, PAL.stoneDark, p.w - 12, 1);
     drawText(g, pick.known ? pick.name : "???", p.x + 9, y + 5, PAL.gold);
-    const text = pick.known ? pick.text : (pick.missing ?? "Todavía no lo viste.");
+    const text = pick.known ? pick.text : (pick.missing ?? WORDS.log.unseen);
     const tape = pick.known && "tape" in pick.face ? pick.face.tape : null;
     if (tape !== null) hits.push(...drawDeck(g, { x: p.x + 9, y: y + 32, w: p.w - 18, h: 20 }, tape, host.deck));
-    const more = tape !== null && isOn(host.deck, tape) ? " Sigue sonando mientras jugás." : "";
+    const more = tape !== null && isOn(host.deck, tape) ? ` ${WORDS.log.stillPlaying}` : "";
     wrapText(text + more, p.w - 18).slice(0, tape === null ? 5 : 2).forEach((l, i) => drawText(g, l, p.x + 9, y + 14 + i * LINE_H, PAL.bone));
   }
 

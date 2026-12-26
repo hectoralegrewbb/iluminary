@@ -25,7 +25,8 @@ const STATES = { new: "Borrador", changed: "Con cambios sin guardar", saved: "Gu
 /** Un nivel del juego como borrador propio. */
 function fromGame(i: number): LevelDoc {
   const edited = EDITED.find((d) => d.slot === LEVELS[i].id);
-  return edited ? { ...edited } : { ...defToDoc(LEVELS[i], i >= DASH_LEVEL), slot: LEVEL_IDS[i] };
+  // sale del nivel ya armado, para que traiga los textos corregidos
+  return { ...defToDoc(LEVELS[i], edited?.dash ?? i >= DASH_LEVEL), ...(edited && { key: edited.key }), slot: LEVEL_IDS[i] };
 }
 
 export function createDialogs(host: Host) {

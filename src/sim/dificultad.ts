@@ -69,3 +69,9 @@ export function gradeGoal(sim: LevelSim, from: Feet, dash: boolean): Grade | nul
     },
   };
 }
+
+/** Si se llega a una luciérnaga, una memoria o una cinta, desde el inicio o algún farol, empezando por el más cercano. */
+export function reaches(sim: LevelSim, stops: Feet[], at: Feet, dash: boolean): boolean {
+  const near = [...stops].sort((a, b) => Math.hypot(a.x - at.x, a.y - at.y) - Math.hypot(b.x - at.x, b.y - at.y));
+  return near.some((s) => (sim.solve(s, sparkTarget(at), { hold: 9, grow: 1, dash, maxNodes: 90000 }) ?? sim.solve(s, sparkTarget(at), { hold: 5, dash, maxNodes: 90000 })) !== null);
+}

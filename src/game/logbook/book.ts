@@ -1,15 +1,18 @@
 import { TAPES } from "@/audio/tapes";
-import { DISC_NAMES, LIFE, MOMENTS, ROBOTS, type Entry } from "@/game/logbook/entries";
+import { discName, LIFE, MOMENTS, ROBOTS, type Entry } from "@/game/logbook/entries";
 import { LEVELS } from "@/game/levels";
 import type { SaveData } from "@/game/save";
 import type { Stage } from "@/game/stage";
+import { DISC_COUNT } from "@/game/logbook/places";
+import { WORDS } from "@/game/texts/words";
 
 /** Qué muestra cada solapa de la bitácora, según lo que hay en la partida. */
 
 export type Cell = { id: string; known: boolean; name: string; text: string; /** Lo que se lee mientras falta. */ missing?: string; face: Entry["icon"] | { disc: true } | { tape: number } };
 export type Row = { label: string; value: string; done: boolean };
-export const TABS = ["Este lugar", "Vida", "Robots", "Lo que pasó", "Carteles", "Memorias", "Cintas"] as const;
-export const TAPES_TAB = TABS.indexOf("Cintas");
+/** Cada solapa es una clave de WORDS.log: de ahí sale su nombre. */
+export const TABS = ["here", "life", "robots", "moments", "notes", "discs", "tapes"] as const;
+export const TAPES_TAB = TABS.indexOf("tapes");
 
 const cell = (e: Entry, seen: string[]): Cell => ({ id: e.id, known: seen.includes(e.id), name: e.name, text: e.text, face: e.icon });
 
@@ -17,18 +20,18 @@ const allNotes = () => LEVELS.flatMap((l) => (l.props ?? []).filter((p) => p.kin
 
 export function cellsOf(tab: number, save: SaveData): Cell[] {
   switch (TABS[tab]) {
-    case "Vida":
+    case "life":
       return LIFE.map((e) => cell(e, save.seen));
-    case "Robots":
+    case "robots":
       return ROBOTS.map((e) => cell(e, save.seen));
-    case "Lo que pasó":
+    case "moments":
       return MOMENTS.map((e) => cell(e, save.seen));
-    case "Carteles":
+    case "notes":
       return allNotes().map((n) => ({ id: n.id, known: save.notes.includes(n.id), name: n.place, text: n.text, face: { kind: "note" } }));
-    case "Memorias":
-      return DISC_NAMES.map((name, i) => ({ id: `disc${i}`, known: save.discs.includes(i), name, text: "Está entera. La laptop la reconoce, pero todavía no la puede abrir.", missing: "Falta. Las memorias no alumbran, pero se escuchan de cerca.", face: { disc: true } }));
-    case "Cintas":
-      return TAPES.map((t, i) => ({ id: `tape${i}`, known: save.tapes.includes(i), name: t.name, text: t.text, missing: "Falta. Las cintas no suenan, pero brillan un poco en los rincones.", face: { tape: i } }));
+    case "discs":
+      return Array.from({ length: DISC_COUNT }, (_, i) => ({ id: `disc${i}`, known: save.discs.includes(i), name: discName(i), text: WORDS.log.discText, missing: WORDS.log.discMissing, face: { disc: true } }));
+    case "tapes":
+      return TAPES.map((t, i) => ({ id: `tape${i}`, known: save.tapes.includes(i), name: t.name, text: t.text, missing: WORDS.log.tapeMissing, face: { tape: i } }));
     default:
       return [];
   }
@@ -43,10 +46,10 @@ export function rowsHere(stage: Stage, lifeFound: number): Row[] {
   const left = stage.discs.find((d) => !d.taken);
   const [tape] = stage.tapes;
   return [
-    row("Vida despierta", lifeFound, stage.lifeTotal),
-    row("Luciérnagas", flies, stage.sparks.length),
-    ...(notes.length ? [row("Carteles leídos hoy", read, notes.length)] : []),
-    { label: "Memorias", value: left ? "Hay señal" : stage.discs.length ? "Ya la tenés" : "Sin señal", done: !left },
-    ...(tape ? [{ label: "Cinta de música", value: tape.taken ? "Ya la tenés" : "Hay una", done: tape.taken }] : []),
+    row(WORDS.log.awake, lifeFound, stage.lifeTotal),
+    row(WORDS.log.flies, flies, stage.sparks.length),
+    ...(notes.length ? [row(WORDS.log.notesToday, read, notes.length)] : []),
+    { label: WORDS.log.discs, value: left ? WORDS.log.signal : stage.discs.length ? WORDS.log.have : WORDS.log.noSignal, done: !left },
+    ...(tape ? [{ label: WORDS.log.tapeHere, value: tape.taken ? WORDS.log.have : WORDS.log.oneHere, done: tape.taken }] : []),
   ];
 }

@@ -11,11 +11,14 @@ import { createViewport, type ViewOptions } from "@/editor/viewport";
 import { blankDoc, docProblems, docToDef } from "@/game/levelDoc";
 import { staticGrid, type Feet } from "@/game/levelTypes";
 import { spawnLife } from "@/game/life";
+import { applyTexts } from "@/game/texts/store";
 import { storeTrial, type TrialMessage } from "@/game/trial";
 
 /** Arranque del editor: une el nivel abierto, la vista, las herramientas y los paneles. */
 
 const SAVE_DELAY = 400;
+// los niveles se abren con los textos ya corregidos
+applyTexts();
 
 const canvas = byId<HTMLCanvasElement>("map");
 const drafts = createDrafts();
@@ -135,6 +138,7 @@ byId("bar").append(
   button("+", () => setZoom(1), { label: "Acercar" }),
   ...toggleButtons,
   el("span", { class: "gap" }),
+  button("Textos", () => window.open("./?textos", "_blank"), { title: "Abre el editor de textos del juego" }),
   button("?", dialogs.help, { label: "Atajos", title: "Atajos" }),
   saveButton,
   button("Exportar", dialogs.exportar),

@@ -5,6 +5,7 @@ import { linesOf, type Story } from "@/game/cast/story";
 import { startTalk, stepTalk, type Talk, type Voice } from "@/game/cast/talk";
 import type { Auto } from "@/game/automata";
 import { TILE, type AutoDef, type LevelDef, type PropDef } from "@/game/levelTypes";
+import { WORDS } from "@/game/texts/words";
 
 /**
  * Los personajes de un nivel. Hablan de a uno, sin frenar el juego, y lo que dicen depende de lo que
@@ -214,7 +215,7 @@ function callFlyer(c: Cast, s: Scene) {
 }
 
 /** Seguía contando: en el nivel 40 le pidió a b10s que contara hasta cien. */
-const CRIES = { far: "¡Ciento cuatro! ¡Ciento cinco! ¡Acá!", near: "¡Un segundo! ¡Quedate un segundo!", free: ["¡Piedra libre! ¡Corré, corré!"] };
+const CRIES = WORDS.cage;
 
 function stepPrison(c: Cast, s: Scene, ev: CastEvent[]) {
   const { cage } = c;
@@ -227,7 +228,7 @@ function stepPrison(c: Cast, s: Scene, ev: CastEvent[]) {
     c.freed = true;
     c.flyer = createFlyer(core.x, core.y, "fly", c.ahead);
     setMode(c.flyer, "meet");
-    begin(c, "flyer", "d33", CRIES.free, ev);
+    begin(c, "flyer", "d33", [CRIES.free], ev);
     ev.push({ type: "freed", ...core });
   } else if (e === "lost") {
     if (c.speaker === "cage") hush(c);

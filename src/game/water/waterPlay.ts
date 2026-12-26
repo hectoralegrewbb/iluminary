@@ -5,6 +5,7 @@ import { WATERS } from "@/game/water/waterDraw";
 import { HERO_H, HERO_W, type Player } from "@/game/player";
 import type { Stage } from "@/game/stage";
 import { breathe, shocked, soakOf } from "@/game/water/water";
+import { WORDS } from "@/game/texts/words";
 
 /** Lo que el agua le hace sentir al jugador: salpicones, burbujas, el aviso de que se apaga y el ruido de una cascada cerca. */
 
@@ -87,8 +88,8 @@ export function createWaterPlay(fx: Fx, audio: Sfx) {
       } else beatT = 0.15;
 
       hearLevels(stage, x);
-      if (shocked(water, soak, stage.t)) return "Cortocircuito";
-      return breathe(water, soak, dt) ? "El agua te apagó" : null;
+      if (shocked(water, soak, stage.t)) return WORDS.death.short;
+      return breathe(water, soak, dt) ? WORDS.death.water : null;
     },
   };
 

@@ -2,6 +2,7 @@ import { RISE_TIME, type Chase } from "@/game/chase";
 import { FIST, type Fist } from "@/game/giant/fists";
 import { UPRIGHT, coreOf, type HandPose, type Turn } from "@/game/giant/handArt";
 import { TILE, type LevelDef } from "@/game/levelTypes";
+import { WORDS } from "@/game/texts/words";
 
 /**
  * El guardián: dos manos enormes unidas por extensores a una cabeza que se asoma de a ratos. Las manos
@@ -59,8 +60,6 @@ const CLIMB_GRIP = 32;
 const TIPS = 22;
 /** Más lejos que esto no se estira: aparece de nuevo desde la cabeza. */
 const LOST = 190;
-
-const WORDS = { first: "VOS TIRASTE MI NAVE.", last: "YO TAMBIÉN CUIDABA ALGO." };
 
 const newHand = (): Hand => ({ x: -400, y: 0, pose: "open", turn: UPRIGHT, from: { x: 0, y: 0 }, to: { x: 0, y: 0 }, k: 1, busy: true, buried: false });
 export const createGiant = (def: LevelDef): Giant | null =>
@@ -122,7 +121,7 @@ export function stepGiant(q: Giant, c: Chase, fists: Fist[], solid: Solid, hero:
   if (q.intro && was < HEAD_AT && q.t >= HEAD_AT) ev.push({ type: "roar", x: q.root.x, y: q.root.y });
   const showing = q.intro && q.t < HEAD_AT ? false : (q.intro && q.t < RISE_TIME + 1.4) || q.t % PEEK.every < PEEK.lasts || hitting || (c.y !== null && hero.y + 40 > c.y);
   q.peek = near(q.peek, showing ? 1 : 0, dt * 3.4);
-  q.say = q.intro && q.t > HEAD_AT + 0.3 && q.t < RISE_TIME + 1 ? WORDS.first : null;
+  q.say = q.intro && q.t > HEAD_AT + 0.3 && q.t < RISE_TIME + 1 ? WORDS.guardian.first : null;
   if (c.y !== null) climb(q, c, c.y, solid, ev, dt);
   else run(q, c, solid, ev, dt);
   for (const h of q.hands) h.buried = hides(solid, h.x + coreOf(h.pose, h.turn).x, h.y + coreOf(h.pose, h.turn).y);
@@ -223,7 +222,7 @@ function fall(q: Giant, c: Chase, ev: GiantEvent[], dt: number): GiantEvent[] {
   else q.root.y += (t - FALL.lets) * 420 * dt;
   if (at(FALL.grab)) ev.push({ type: "grab", x: edge, y: q.floor });
   if (at(FALL.crash)) ev.push({ type: "crash", x: edge + 30, y: q.floor });
-  q.say = t > 1.3 && t < 4.1 ? WORDS.last : null;
+  q.say = t > 1.3 && t < 4.1 ? WORDS.guardian.last : null;
   return ev;
 }
 

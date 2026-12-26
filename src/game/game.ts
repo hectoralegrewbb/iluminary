@@ -55,6 +55,7 @@ import { createWaterPlay } from "@/game/water/waterPlay";
 import { GOAL_TIME, createStage, goalAwake, solidPlatforms, stageArt, updateCrystals, updateFireflies, updateMovers, type Stage } from "@/game/stage";
 import { createTheater } from "@/game/theater";
 import { drawHint, drawHud, drawTouch, formatTime, inRect, touchLayout, type Hit, type Rect } from "@/game/ui";
+import { WORDS, put } from "@/game/texts/words";
 
 type Mode = "title" | "levels" | "options" | "wardrobe" | "play" | "pause" | "log" | "win" | "show";
 
@@ -226,8 +227,8 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
   function say(text: string) {
     const touch = isTouch();
     hintText = text
-      .replace("{luz}", touch ? "LUZ" : "X")
-      .replace("{salto}", touch ? "SALTO" : "Z")
+      .replace("{luz}", touch ? WORDS.play.lightButton : "X")
+      .replace("{salto}", touch ? WORDS.play.jumpButton : "Z")
       .replace("{abajo}", "abajo")
       .replace("{arriba}", "arriba");
     hintT = hintText ? HINT_TIME : 0;
@@ -337,8 +338,8 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
     deathMsg = msg;
     const cx = player.x + HERO_W / 2;
     const cy = player.y + HERO_H / 2;
-    fx.flash(cx, cy, 50, 0.6, msg === "Cortocircuito" ? "spark" : "ember", 0.9);
-    fx.burst(cx, cy, msg === "Cortocircuito" ? PAL.sparkLight : PAL.emberLight, 12, 70, 120);
+    fx.flash(cx, cy, 50, 0.6, msg === WORDS.death.short ? "spark" : "ember", 0.9);
+    fx.burst(cx, cy, msg === WORDS.death.short ? PAL.sparkLight : PAL.emberLight, 12, 70, 120);
     fx.shake(0.25);
     fx.hitstop(0.06);
     fx.haptic([30, 30, 40]);
@@ -433,7 +434,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
     }
     if (slipT > 0.5 && !slipTold) {
       slipTold = true;
-      say("Esa pared brilla: es lisa y no hay de dónde agarrarse.");
+      say(WORDS.play.slick);
     }
     stepCharacters(dt);
     notebook.step(stage, player, mood, dt);
@@ -496,7 +497,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
     }
     if (brasa <= 0) {
       brasa = 0;
-      die("Tu luz se apagó");
+      die(WORDS.death.dark);
       return;
     }
 
@@ -507,7 +508,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
     }
 
     if (touchesHazard(stage.grid, player) || touchesFoe(stage.foes, player) || touchesLaser(stage.devices.lasers, stage.t, player) || touchesSentinel(stage.sentinels, player)) {
-      die("Cortocircuito");
+      die(WORDS.death.short);
       return;
     }
     const sunk = waterPlay.step(stage, player, dt);
@@ -516,11 +517,11 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
       return;
     }
     if (stage.giant ? touchesGiant(stage.giant, stage.chase, player) || touchesFist(stage.fists, player) : caught(stage.chase, player)) {
-      die(stage.giant ? "El gigante te alcanzó" : "El derrumbe te alcanzó");
+      die(stage.giant ? WORDS.death.giant : WORDS.death.fire);
       return;
     }
     if (player.y > stage.pxH + 16) {
-      die("Caíste a la oscuridad");
+      die(WORDS.death.fall);
       return;
     }
 
@@ -627,7 +628,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
       if (!save.endings.includes(e)) save.endings.push(e);
       persist();
     },
-    stats: (e) => [`Final: ${ENDINGS[e].name}`, `Luciérnagas ${flies()}/${ALL_FLIES}   Vida ${save.levels.reduce((n, l) => n + l.life, 0)}   Carteles ${save.notes.length}/${ALL_NOTES}`],
+    stats: (e) => [put(WORDS.story.ending, { nombre: ENDINGS[e].name }), put(WORDS.story.totals, { luces: `${flies()}/${ALL_FLIES}`, vida: save.levels.reduce((n, l) => n + l.life, 0), carteles: `${save.notes.length}/${ALL_NOTES}` })],
   });
 
   function watch(show: Parameters<typeof theater.open>[0]) {
@@ -834,7 +835,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
       renderWorld(true);
       drawIris(wg, fit.viewW, fit.viewH, { x: player.x + HERO_W / 2 - cam.x, y: player.y + HERO_H / 2 - cam.y }, iris);
       drawBand(g, W, fit);
-      if (mode === "play" && opening?.running) drawTextCentered(g, isTouch() ? "Tocá para saltear" : "Salto: saltear", W / 2, fit.bandY + fit.bandH - 10, PAL.stoneEdge);
+      if (mode === "play" && opening?.running) drawTextCentered(g, isTouch() ? WORDS.play.skipTouch : WORDS.play.skip, W / 2, fit.bandY + fit.bandH - 10, PAL.stoneEdge);
       else if (mode === "play") renderPlayUi();
     } else {
       cam.x = Math.max(0, Math.min(stage.pxW - fit.viewW, (Math.sin(titleCamT * 0.05) * 0.5 + 0.5) * (stage.pxW - fit.viewW)));
@@ -894,9 +895,9 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
           drawTextCentered(g, chapterTitle(stage.def.chapter), W / 2, y - 26, PAL.ash, 1, PAL.void);
           drawTextCentered(g, chapterName(stage.def.chapter), W / 2, y - 18, PAL.gold, 1, PAL.void);
         }
-        drawTextCentered(g, trial ? "Prueba (E vuelve al editor)" : `Nivel ${stage.index + 1}`, W / 2, y, PAL.ember, 1, PAL.void);
+        drawTextCentered(g, trial ? "Prueba (E vuelve al editor)" : put(WORDS.play.level, { n: stage.index + 1 }), W / 2, y, PAL.ember, 1, PAL.void);
         drawTextCentered(g, stage.def.name, W / 2, y + 10, PAL.emberHot, 2, PAL.void);
-        if (stage.def.fresh) drawTextCentered(g, `Aprendés: ${stage.def.fresh}`, W / 2, y + 27, PAL.sparkLight, 1, PAL.void);
+        if (stage.def.fresh) drawTextCentered(g, put(WORDS.play.learn, { idea: stage.def.fresh }), W / 2, y + 27, PAL.sparkLight, 1, PAL.void);
       }
     } else if (hintT > 0) drawHint(g, W, hintText, Math.min(1, hintT));
     if (deathT > 0 && deathMsg) drawTextCentered(g, deathMsg, W / 2, Math.round(fit.bandH * 0.42), PAL.emberLight, 1, PAL.void);

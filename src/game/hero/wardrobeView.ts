@@ -6,6 +6,7 @@ import { PAL } from "@/game/palette";
 import type { Sprite } from "@/game/pixelArt";
 import { bodyOf } from "@/game/sprites";
 import { drawPanel, type Hit } from "@/game/ui";
+import { WORDS } from "@/game/texts/words";
 
 /** Pantalla del vestuario: las apariencias en una grilla y la elegida, en grande y haciendo lo suyo. */
 
@@ -64,7 +65,7 @@ export function drawWardrobe(g: G, w: number, h: number, list: Status[], sel: nu
   const p = { x: Math.round(w / 2 - width / 2), y: Math.max(2, Math.round(h / 2 - height / 2)), w: width, h: height };
   drawPanel(g, p, PAL.ember);
   const open = list.filter((s) => s.open).length;
-  drawText(g, "Vestuario", p.x + 8, p.y + 6, PAL.emberLight);
+  drawText(g, WORDS.menu.wardrobe, p.x + 8, p.y + 6, PAL.emberLight);
   const count = `${open}/${list.length}`;
   drawText(g, count, p.x + p.w - 8 - textWidth(count), p.y + 6, PAL.ash);
 
@@ -100,7 +101,7 @@ export function drawWardrobe(g: G, w: number, h: number, list: Status[], sel: nu
   const back = sel === BACK;
   drawText(g, s.open ? s.skin.name : "???", p.x + 8, y, back ? PAL.ash : PAL.gold);
   if (s.open) {
-    wrapText(s.skin.id === worn ? "Puesta. " + s.skin.tip : s.skin.tip, p.w - 16).slice(0, 2).forEach((l, i) => drawText(g, l, p.x + 8, y + 8 + i * LINE_H, PAL.bone));
+    wrapText(s.skin.id === worn ? `${WORDS.wardrobe.worn} ${s.skin.tip}` : s.skin.tip, p.w - 16).slice(0, 2).forEach((l, i) => drawText(g, l, p.x + 8, y + 8 + i * LINE_H, PAL.bone));
   } else {
     drawText(g, s.ask, p.x + 8, y + 8, PAL.bone);
     if (s.goal > 1) {
@@ -117,6 +118,6 @@ export function drawWardrobe(g: G, w: number, h: number, list: Status[], sel: nu
     px(g, r.x, r.y, PAL.emberDeep, r.w, r.h);
     px(g, r.x, r.y, PAL.ember, 2, r.h);
   }
-  drawTextCentered(g, "Volver", r.x + r.w / 2, r.y + 3, back ? PAL.emberHot : PAL.bone);
+  drawTextCentered(g, WORDS.menu.back, r.x + r.w / 2, r.y + 3, back ? PAL.emberHot : PAL.bone);
   return hits;
 }
