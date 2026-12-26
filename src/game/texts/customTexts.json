@@ -1,1 +1,767 @@
-{ "texts": [] }
+{
+ "texts": [
+  {
+   "id": "nivel.1.inicio",
+   "from": "Caminá y saltá. Tu luz despierta lo que dormía. Si te quedás quieto, se apaga.",
+   "to": "No te quedes quieto, tu brillo es muy útil.",
+   "was": "No te quedes quieto, tu brillo es muy util."
+  },
+  {
+   "id": "nivel.1.farol1",
+   "from": "{luz} hace latir tu luz: por un momento ves más lejos.",
+   "to": "Con {luz} tu luz ilumina más fuerte: por un momento ves más lejos.",
+   "was": "{luz} Tu luz ilumina mas fuerte: por un momento ves más lejos."
+  },
+  {
+   "id": "nivel.2.inicio",
+   "from": "Hay huecos que un salto no cruza. Volvé a saltar en el aire.",
+   "to": "Hay lugares donde no llegás con un solo salto, quizás puedas con dos.",
+   "was": "Hay lugares donde no llegas con un solo salta, quizás puedas con dos."
+  },
+  {
+   "id": "nivel.2.farol1",
+   "from": "Más alto que un salto: usá el segundo cuando el primero deje de subir.",
+   "to": "Un segundo salto puede ser la solución.",
+   "was": "Un segundo salto puede ser la solucion."
+  },
+  {
+   "id": "nivel.2.farol2",
+   "from": "Las tablas finas se atraviesan desde abajo.",
+   "to": "Podés dejarte caer de las tablas finas.",
+   "was": "Puedes dejarte caer de las tables finas."
+  },
+  {
+   "id": "nivel.3.inicio",
+   "from": "La ciudad sube. Mirá arriba: no todo está en el camino.",
+   "to": "Podés mirar hacia arriba y hacia abajo, nunca dejes de mirar.",
+   "was": "Puedes mirar hacia arriba y hacia abajo, nunca dejes de mirar."
+  },
+  {
+   "id": "nivel.3.farol1",
+   "from": "Subí en zigzag. El segundo salto también sirve para corregir.",
+   "to": "Practicá tu zigzag saltando.",
+   "was": "Practica tu zig zag saltando."
+  },
+  {
+   "id": "nivel.4.inicio",
+   "from": "Bajá por el pozo. Pegate al muro para frenar y saltá desde ahí para cruzar.",
+   "to": "Pegate al muro para frenar y saltá desde ahí para cruzar."
+  },
+  {
+   "id": "nivel.5.inicio",
+   "from": "Rebotá entre dos paredes para subir: saltá apenas toques cada una.",
+   "to": "Rebotá entre dos paredes para subir."
+  },
+  {
+   "id": "nivel.5.farol1",
+   "from": "Bajar también es camino. Lo que se ve oscuro puede tener piso.",
+   "to": "Bajar también es camino. Puede haber un lugar seguro en la oscuridad."
+  },
+  {
+   "id": "nivel.7.inicio",
+   "from": "Techos bajos: tocá el salto apenas, no lo mantengas.",
+   "to": "Techos bajos: cuidado con la cabeza."
+  },
+  {
+   "id": "nivel.8.inicio",
+   "from": "Los cables chispean: no los toques. Saltalos con aire de sobra.",
+   "to": "Los cables chispean, eso nunca es bueno."
+  },
+  {
+   "id": "nivel.10.inicio",
+   "from": "Los resortes viejos todavía saltan. Caé encima y dejate llevar.",
+   "to": "Los resortes son útiles, pero cuidado a dónde apuntan.",
+   "was": "Los resortes son útiles, pero cuidado a donde apuntan."
+  },
+  {
+   "id": "nivel.10.farol1",
+   "from": "Después del rebote te queda el salto en el aire. Guardalo para el final.",
+   "to": "Después del rebote te queda el salto en el aire."
+  },
+  {
+   "id": "nivel.11.farol2",
+   "from": "Bajo las marañas, no uses el segundo salto arriba de todo.",
+   "to": "Bajo las marañas, no uses el segundo salto."
+  },
+  {
+   "id": "nivel.12.inicio",
+   "from": "Las chapas tienen su ritmo. Miralas una vuelta antes de saltar.",
+   "to": "Las chapas tienen su ritmo."
+  },
+  {
+   "id": "nivel.12.farol1",
+   "from": "Las que suben te dejan más alto si saltás cuando llegan arriba.",
+   "to": "Las que suben te dejan más alto."
+  },
+  {
+   "id": "nivel.13.inicio",
+   "from": "Las marañas cuelgan de las paredes. Elegí dónde apoyarte.",
+   "to": "Las marañas cuelgan de las paredes."
+  },
+  {
+   "id": "nivel.13.farol1",
+   "from": "Soltate de la pared antes de la maraña y volvé a agarrarte abajo.",
+   "to": "Soltate de la pared antes de la maraña."
+  },
+  {
+   "id": "nivel.15.farol1",
+   "from": "Bajo los cables va derecho: no cae mientras dura. Se recarga al pisar o deslizar.",
+   "to": ""
+  },
+  {
+   "id": "nivel.16.inicio",
+   "from": "Las esferas te devuelven el estallido y el salto. Pasá por el medio.",
+   "to": "Los cristales te devuelven el impulso y el salto. Tocalos."
+  },
+  {
+   "id": "nivel.16.farol1",
+   "from": "Una esfera atrás de la otra: estallá recién cuando tengas la próxima a la vista.",
+   "to": "Un cristal detrás de otro."
+  },
+  {
+   "id": "nivel.17.inicio",
+   "from": "Las losas se desmoronan si te quedás arriba. No frenes.",
+   "to": "Las losas se desmoronan si te quedás arriba."
+  },
+  {
+   "id": "nivel.17.farol1",
+   "from": "Si dudás, volvé: la losa se rehace en unos segundos.",
+   "to": ""
+  },
+  {
+   "id": "nivel.18.farol1",
+   "from": "Las esferas están a mitad de camino: saltá, estallá, recargá, estallá.",
+   "to": "Los cristales están a mitad de camino."
+  },
+  {
+   "id": "nivel.19.inicio",
+   "from": "La chapa viene y se va, la losa no espera. Contá antes de saltar.",
+   "to": ""
+  },
+  {
+   "id": "nivel.19.farol1",
+   "from": "Sin chapas de por medio: de losa en losa con un estallido.",
+   "to": ""
+  },
+  {
+   "id": "nivel.20.inicio",
+   "from": "Todo se cae y el camino es hacia arriba. Subí rápido.",
+   "to": "Todo se cae y el camino es hacia arriba."
+  },
+  {
+   "id": "nivel.20.farol1",
+   "from": "Colgado de una pared, el estallido te despega hacia el otro lado.",
+   "to": ""
+  },
+  {
+   "id": "nivel.21.farol1",
+   "from": "Chapa, esfera, losa. Uno por vez.",
+   "to": ""
+  },
+  {
+   "id": "nivel.21.farol2",
+   "from": "La salida está arriba. Todo lo del subte, junto.",
+   "to": "La salida está arriba."
+  },
+  {
+   "id": "nivel.101.inicio",
+   "from": "Hasta la rodilla se camina. Donde hay puntitos rosas, el agua te tapa.",
+   "to": "Cuidado, hay lugares con mucha agua."
+  },
+  {
+   "id": "nivel.101.farol1",
+   "from": "Tapado, tu luz aguanta un momento. Alcanza para pasar por abajo.",
+   "to": ""
+  },
+  {
+   "id": "nivel.102.farol1",
+   "from": "Abajo hay una válvula y una tabla. Girala y subite: no dura.",
+   "to": ""
+  },
+  {
+   "id": "nivel.102.farol2",
+   "from": "Lo que se vacía de un lado se llena del otro.",
+   "to": ""
+  },
+  {
+   "id": "nivel.102.farol3",
+   "from": "La cascada también tiene su válvula. Está arriba, y vuelve rápido.",
+   "to": ""
+  },
+  {
+   "id": "nivel.103.inicio",
+   "from": "Las tablas flotan, pero se hunden si te quedás arriba.",
+   "to": ""
+  },
+  {
+   "id": "nivel.103.aprende",
+   "from": "tablas que flotan",
+   "to": ""
+  },
+  {
+   "id": "nivel.103.farol1",
+   "from": "El agua respira. Saltá cuando esté arriba.",
+   "to": ""
+  },
+  {
+   "id": "nivel.103.farol2",
+   "from": "Acá conviene lo contrario: con el agua baja no tocás el techo.",
+   "to": ""
+  },
+  {
+   "id": "nivel.103.farol3",
+   "from": "El agua sube y baja. Andá con ella, a los saltitos.",
+   "to": ""
+  },
+  {
+   "id": "nivel.104.inicio",
+   "from": "Una cascada te empuja para abajo. El estallido la cruza derecho.",
+   "to": "Una cascada te empuja para abajo."
+  },
+  {
+   "id": "nivel.104.farol1",
+   "from": "Estas se cortan. Un hilito avisa que vuelven.",
+   "to": ""
+  },
+  {
+   "id": "nivel.104.farol2",
+   "from": "Donde cae agua no te podés agarrar. Cambiá de pared.",
+   "to": ""
+  },
+  {
+   "id": "nivel.104.farol3",
+   "from": "Esfera, cascada, piedra. En ese orden.",
+   "to": ""
+  },
+  {
+   "id": "nivel.105.inicio",
+   "from": "Un cable tocó el agua. Cuando chispea rosa, salí.",
+   "to": "Un cable tocó el agua."
+  },
+  {
+   "id": "nivel.105.farol1",
+   "from": "Las tablas están secas un momento, nada más.",
+   "to": ""
+  },
+  {
+   "id": "nivel.105.farol2",
+   "from": "Entrá apenas se apaga.",
+   "to": ""
+  },
+  {
+   "id": "nivel.105.farol3",
+   "from": "De borde en borde. Los charcos se turnan.",
+   "to": ""
+  },
+  {
+   "id": "nivel.108.inicio",
+   "from": "Agua de color: con solo tocarla se te va la luz.",
+   "to": ""
+  },
+  {
+   "id": "nivel.108.farol1",
+   "from": "Las tablas también se hunden acá. De una a la otra, sin frenar.",
+   "to": ""
+  },
+  {
+   "id": "nivel.108.farol2",
+   "from": "La válvula la baja, pero no la limpia. Pasá sin frenar.",
+   "to": ""
+  },
+  {
+   "id": "nivel.106.farol1",
+   "from": "De pared en pared. No mires abajo.",
+   "to": ""
+  },
+  {
+   "id": "nivel.106.farol2",
+   "from": "Acá no hay de dónde trepar. Subí con la tabla, sin dejar de saltar.",
+   "to": ""
+  },
+  {
+   "id": "nivel.107.inicio",
+   "from": "El último caño. Del otro lado huele a verde.",
+   "to": ""
+  },
+  {
+   "id": "nivel.107.farol1",
+   "from": "Bajá el agua, pero mirá el cable. Arriba hay otra válvula.",
+   "to": ""
+  },
+  {
+   "id": "nivel.107.farol2",
+   "from": "Cuando caigas, el agua va a subir.",
+   "to": ""
+  },
+  {
+   "id": "nivel.22.inicio",
+   "from": "Los cristales solo te sostienen si tus pasos los encienden. No te quedes quieto encima.",
+   "to": "Encendelos con tu brillo.",
+   "was": "Enciéndelos con tu brillo."
+  },
+  {
+   "id": "nivel.22.farol1",
+   "from": "El destello del segundo salto llega más lejos que tus pasos.",
+   "to": ""
+  },
+  {
+   "id": "nivel.23.inicio",
+   "from": "El hollín es sólido en la oscuridad. Saltá cerca para abrirlo. Caminando no se abre.",
+   "to": ""
+  },
+  {
+   "id": "nivel.23.farol1",
+   "from": "Se vuelve a cerrar enseguida. Abrí y pasá en el mismo salto.",
+   "to": ""
+  },
+  {
+   "id": "nivel.24.inicio",
+   "from": "Los cristales lejanos necesitan una luz más fuerte que tus pasos.",
+   "to": ""
+  },
+  {
+   "id": "nivel.24.farol1",
+   "from": "Estallá hacia el cristal: la luz llega antes que vos y lo encuentra listo.",
+   "to": ""
+  },
+  {
+   "id": "nivel.25.inicio",
+   "from": "Sobre el hollín no saltes: tu luz lo abre bajo tus pies.",
+   "to": ""
+  },
+  {
+   "id": "nivel.25.farol1",
+   "from": "¿Y si abajo hubiera algo? Acá sí podés saltar.",
+   "to": ""
+  },
+  {
+   "id": "nivel.26.inicio",
+   "from": "Un cristal pide luz, el hollín se abre con ella. Pensá qué te conviene.",
+   "to": ""
+  },
+  {
+   "id": "nivel.26.farol1",
+   "from": "La misma luz que te sostiene te abre la pared.",
+   "to": ""
+  },
+  {
+   "id": "nivel.27.inicio",
+   "from": "Resortes entre cristales. El rebote no alumbra: el salto en el aire, sí.",
+   "to": ""
+  },
+  {
+   "id": "nivel.27.farol1",
+   "from": "Encendé el cristal mientras caés, no antes.",
+   "to": ""
+  },
+  {
+   "id": "nivel.28.inicio",
+   "from": "El invernadero roto. Respirá en cada farol.",
+   "to": "El invernadero roto."
+  },
+  {
+   "id": "nivel.28.farol1",
+   "from": "Rebote, cristal, rebote. El hollín guarda la salida.",
+   "to": ""
+  },
+  {
+   "id": "nivel.29.inicio",
+   "from": "Las corrientes de aire te suben. Entrá y dejate llevar.",
+   "to": "Las corrientes de aire te suben."
+  },
+  {
+   "id": "nivel.29.farol1",
+   "from": "La corriente te devuelve el salto en el aire. Usalo al salir por arriba.",
+   "to": ""
+  },
+  {
+   "id": "nivel.30.inicio",
+   "from": "El viento empuja de costado. A favor llegás más lejos.",
+   "to": "El viento empuja de costado."
+  },
+  {
+   "id": "nivel.30.farol1",
+   "from": "En contra, saltá más tarde y estallá para no perder terreno.",
+   "to": ""
+  },
+  {
+   "id": "nivel.31.inicio",
+   "from": "Arriba se siente un aire distinto. No pares de subir.",
+   "to": "Arriba se siente un aire distinto."
+  },
+  {
+   "id": "nivel.31.farol1",
+   "from": "De corriente en corriente. Esquivá las marañas moviéndote apenas.",
+   "to": ""
+  },
+  {
+   "id": "nivel.32.inicio",
+   "from": "Viento, losas y cables. La ciudad no te la hace fácil.",
+   "to": "La ciudad no te la hace fácil."
+  },
+  {
+   "id": "nivel.32.farol1",
+   "from": "Con viento a favor pasás de largo: soltá la dirección antes de caer.",
+   "to": ""
+  },
+  {
+   "id": "nivel.33.inicio",
+   "from": "Las grúas todavía se mueven solas, y el viento las empuja.",
+   "to": "Las grúas todavía se mueven solas."
+  },
+  {
+   "id": "nivel.33.farol1",
+   "from": "Parado en la chapa el viento también te corre. Caminá en contra para quedarte.",
+   "to": ""
+  },
+  {
+   "id": "nivel.34.inicio",
+   "from": "Todo lo que sabés, una última vez. Arriba hay luz.",
+   "to": "Arriba hay luz."
+  },
+  {
+   "id": "nivel.34.farol1",
+   "from": "Resorte, cristal, viento y losa, en ese orden.",
+   "to": ""
+  },
+  {
+   "id": "nivel.34.farol2",
+   "from": "Corriente, chapa, hollín, esfera, cristal. Confiá en tu luz.",
+   "to": ""
+  },
+  {
+   "id": "nivel.35.inicio",
+   "from": "Arriba se filtra una luz que no es tuya. Subí.",
+   "to": "Arriba se filtra una luz que no es tuya."
+  },
+  {
+   "id": "nivel.35.farol1",
+   "from": "El rebote te lleva hasta el hollín. La luz la ponés vos.",
+   "to": ""
+  },
+  {
+   "id": "nivel.35.farol2",
+   "from": "Cada losa aguanta un suspiro. No te quedes a mirar.",
+   "to": ""
+  },
+  {
+   "id": "nivel.35.farol3",
+   "from": "La corriente te suelta alto. Buscá la chapa.",
+   "to": ""
+  },
+  {
+   "id": "nivel.35.farol4",
+   "from": "Bajo la maraña, derecho. Después, de pared en pared.",
+   "to": ""
+  },
+  {
+   "id": "nivel.35.farol5",
+   "from": "Sin piso. De esfera en esfera.",
+   "to": ""
+  },
+  {
+   "id": "nivel.36.inicio",
+   "from": "Los trepadores dan toda la vuelta. Mirá por dónde andan antes de caer.",
+   "to": "Los trepadores dan toda la vuelta."
+  },
+  {
+   "id": "nivel.36.farol1",
+   "from": "Acá la luz no se gasta. Y las paredes que brillan son lisas: no te vas a poder agarrar.",
+   "to": "Acá la luz no se gasta."
+  },
+  {
+   "id": "nivel.36.farol2",
+   "from": "Con el estallido llegás. Guardalo para el final del salto.",
+   "to": ""
+  },
+  {
+   "id": "nivel.37.inicio",
+   "from": "Las prensas tiemblan antes de caer. Las flechas dicen para dónde te lleva el piso.",
+   "to": "Las prensas tiemblan antes de caer."
+  },
+  {
+   "id": "nivel.37.farol1",
+   "from": "En contra, no te quedes quieto ni un segundo.",
+   "to": ""
+  },
+  {
+   "id": "nivel.37.farol2",
+   "from": "Cada cinta te empuja hacia el borde.",
+   "to": ""
+  },
+  {
+   "id": "nivel.37.farol3",
+   "from": "La cinta no espera: saltá cuando la prensa sube.",
+   "to": ""
+  },
+  {
+   "id": "nivel.38.inicio",
+   "from": "Los láseres titilan antes de encenderse. Los que no titilan no se apagan nunca.",
+   "to": "Los láseres titilan antes de encenderse."
+  },
+  {
+   "id": "nivel.38.farol1",
+   "from": "Saltá con el rayo prendido y llegás con el rayo apagado.",
+   "to": ""
+  },
+  {
+   "id": "nivel.38.farol2",
+   "from": "De bloque en bloque, por encima del que no se apaga.",
+   "to": ""
+  },
+  {
+   "id": "nivel.38.farol3",
+   "from": "De pared en pared. Esperá agarrado abajo de cada rayo.",
+   "to": ""
+  },
+  {
+   "id": "nivel.39.inicio",
+   "from": "Hacen siempre el mismo recorrido. Mirá una vuelta entera.",
+   "to": "Hacen siempre el mismo recorrido."
+  },
+  {
+   "id": "nivel.39.farol1",
+   "from": "Uno por abajo, otro por arriba. El hueco está en el medio.",
+   "to": ""
+  },
+  {
+   "id": "nivel.39.farol2",
+   "from": "Caé detrás del guardia, no adelante.",
+   "to": ""
+  },
+  {
+   "id": "nivel.39.farol3",
+   "from": "Subí cuando el trepador está del otro lado.",
+   "to": ""
+  },
+  {
+   "id": "nivel.40.farol1",
+   "from": "Esta pide dos. Lo que ya tocaste queda tocado aunque te apagues.",
+   "to": "Esta pide dos."
+  },
+  {
+   "id": "nivel.40.farol2",
+   "from": "Contra la cinta no aflojes.",
+   "to": ""
+  },
+  {
+   "id": "nivel.40.farol3",
+   "from": "Tres llaves. En el orden que quieras.",
+   "to": "Tres llaves."
+  },
+  {
+   "id": "nivel.41.inicio",
+   "from": "La cinta te lleva hacia las prensas. Caminá en contra para esperar.",
+   "to": "La cinta te lleva hacia las prensas."
+  },
+  {
+   "id": "nivel.41.farol1",
+   "from": "Tres pisos, cada uno para el otro lado.",
+   "to": ""
+  },
+  {
+   "id": "nivel.41.farol2",
+   "from": "Láser, losa, prensa. Lo que pisás se cae.",
+   "to": ""
+  },
+  {
+   "id": "nivel.42.farol1",
+   "from": "El interruptor está arriba de todo.",
+   "to": ""
+  },
+  {
+   "id": "nivel.42.farol2",
+   "from": "Saltá cuando el vigía se va.",
+   "to": ""
+  },
+  {
+   "id": "nivel.43.farol1",
+   "from": "Esperá abajo del rayo y subí apenas se corta.",
+   "to": ""
+  },
+  {
+   "id": "nivel.43.farol2",
+   "from": "Las losas no esperan. Los vigías sí.",
+   "to": ""
+  },
+  {
+   "id": "nivel.44.farol1",
+   "from": "Una llave abajo, otra arriba.",
+   "to": ""
+  },
+  {
+   "id": "nivel.44.farol2",
+   "from": "Losa, chapa, cinta, esfera.",
+   "to": ""
+  },
+  {
+   "id": "nivel.44.farol3",
+   "from": "De pared en pared, por debajo del rayo.",
+   "to": ""
+  },
+  {
+   "id": "nivel.46.farol1",
+   "from": "El rebote guarda tu carrera.",
+   "to": ""
+  },
+  {
+   "id": "nivel.46.farol2",
+   "from": "Ramas finas. Apuntá al medio.",
+   "to": "Ramas finas."
+  },
+  {
+   "id": "nivel.46.farol3",
+   "from": "Abajo hay techo bajo: tocá el salto apenas.",
+   "to": ""
+  },
+  {
+   "id": "nivel.47.inicio",
+   "from": "Duermen. Un salto cerca los despierta; caminando, no.",
+   "to": "Duermen. Un salto cerca los despierta."
+  },
+  {
+   "id": "nivel.47.farol1",
+   "from": "Tardan un momento en despertarse. Usalo.",
+   "to": ""
+  },
+  {
+   "id": "nivel.47.farol2",
+   "from": "Por las ramas no te alcanzan.",
+   "to": ""
+  },
+  {
+   "id": "nivel.47.farol3",
+   "from": "Pisá y salí. No te quedes a mirar.",
+   "to": ""
+  },
+  {
+   "id": "nivel.48.farol1",
+   "from": "Hay dos: uno abajo y otro arriba.",
+   "to": ""
+  },
+  {
+   "id": "nivel.48.farol2",
+   "from": "Esta raíz cierra el pozo por arriba.",
+   "to": ""
+  },
+  {
+   "id": "nivel.49.farol1",
+   "from": "El aire te sube. Esquivá apenas.",
+   "to": ""
+  },
+  {
+   "id": "nivel.50.farol1",
+   "from": "Prendé el cristal con el segundo salto y caé encima.",
+   "to": ""
+  },
+  {
+   "id": "nivel.50.farol2",
+   "from": "El viento empuja hacia la derecha. Contá con eso.",
+   "to": ""
+  },
+  {
+   "id": "nivel.51.inicio",
+   "from": "Las hojas se hunden. No frenes.",
+   "to": "Las hojas se hunden."
+  },
+  {
+   "id": "nivel.51.farol1",
+   "from": "De gota en gota, sin tocar el agua.",
+   "to": ""
+  },
+  {
+   "id": "nivel.51.farol2",
+   "from": "El tronco va y viene. Esperalo.",
+   "to": ""
+  },
+  {
+   "id": "nivel.52.farol1",
+   "from": "Dos bulbos. El de abajo está detrás de lo oscuro.",
+   "to": ""
+  },
+  {
+   "id": "nivel.52.farol2",
+   "from": "Hoja, hoja, y arriba hay uno durmiendo.",
+   "to": ""
+  },
+  {
+   "id": "nivel.52.farol3",
+   "from": "De pared en pared.",
+   "to": ""
+  },
+  {
+   "id": "nivel.54.farol1",
+   "from": "Cuando la tierra se marca, no estés ahí.",
+   "to": "Cuidado donde se marca la tierra."
+  },
+  {
+   "id": "nivel.53.farol1",
+   "from": "El aire de arriba empuja. Dejate llevar.",
+   "to": "El aire de arriba empuja."
+  },
+  {
+   "id": "nivel.53.farol2",
+   "from": "La mitad. El aire de arriba ya no es de acá.",
+   "to": "El aire de arriba ya no es de acá."
+  },
+  {
+   "id": "nivel.53.farol4",
+   "from": "Tres piezas, tres cristales, tres pulsadores. En el orden que quieras.",
+   "to": "Tres piezas, tres cristales, tres pulsadores."
+  },
+  {
+   "id": "final.shared.frase",
+   "from": "Ninguno de los dos tuvo que darlo todo.",
+   "to": "Ninguno tuvo que darlo todo."
+  },
+  {
+   "id": "final.fallen.frase",
+   "from": "Se apagaron los dos. El cielo, no.",
+   "to": "Hay mucha luz de sobra ahora."
+  },
+  {
+   "id": "play.slick",
+   "from": "Esa pared brilla: es lisa y no hay de dónde agarrarse.",
+   "to": "Esa pared es lisa, no hay de dónde agarrarse."
+  },
+  {
+   "id": "play.laptop",
+   "from": "Todavía tiene batería para un rato. Con {luz} le das energía.",
+   "to": "Todavía tiene batería. Con {luz} le das energía."
+  },
+  {
+   "id": "story.thanks",
+   "from": "Gracias por iluminar. Tocá para volver",
+   "to": "Gracias por darnos tu luz."
+  },
+  {
+   "id": "guardian.first",
+   "from": "VOS TIRASTE MI NAVE.",
+   "to": "DESTRUISTE TODO"
+  },
+  {
+   "id": "guardian.last",
+   "from": "YO TAMBIÉN CUIDABA ALGO.",
+   "to": "YA NO ME QUEDA ENERGÍA",
+   "was": "YA NO ME QUEDA ENERGIA"
+  },
+  {
+   "id": "finale.giftMissing",
+   "from": "Falta una. Siempre falta una.",
+   "to": "A veces puede faltar una.",
+   "was": "A veces puede faltar una"
+  },
+  {
+   "id": "finale.giftGives",
+   "from": "Esta vez me cuento.",
+   "to": "Pero esta vez, yo puedo contarme.",
+   "was": "Pero esta vez, yo puedo contarme"
+  },
+  {
+   "id": "finale.sharedAsks",
+   "from": "¿Mitad y mitad?",
+   "to": "¿Ponemos un poco de energía los dos?",
+   "was": "¿Ponemos un poco de energia los dos?"
+  }
+ ]
+}

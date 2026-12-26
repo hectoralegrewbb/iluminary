@@ -8,7 +8,8 @@ import custom from "@/game/texts/customTexts.json";
  * no se aplica y queda aparte, para no pisar algo nuevo con una corrección vieja.
  */
 
-export type Change = { id: string; from: string; to: string };
+/** `was`: cómo vino escrito, si al publicarlo se corrigió. */
+export type Change = { id: string; from: string; to: string; was?: string };
 
 const KEY = "iluminary-textos-v1";
 const ON_KEY = "iluminary-textos-panel";
@@ -17,7 +18,7 @@ const EDITOR_KEY = "iluminary-editor-v1";
 export function readChanges(raw: unknown): Change[] {
   const list = (raw as { texts?: unknown } | null)?.texts;
   if (!Array.isArray(list)) throw new Error("El archivo no tiene textos.");
-  return list.flatMap((c: Partial<Change> | null) => (typeof c?.id === "string" && typeof c.from === "string" && typeof c.to === "string" ? [{ id: c.id, from: c.from, to: c.to.slice(0, 600) }] : []));
+  return list.flatMap((c: Partial<Change> | null) => (typeof c?.id === "string" && typeof c.from === "string" && typeof c.to === "string" ? [{ id: c.id, from: c.from, to: c.to.slice(0, 600), ...(typeof c.was === "string" && { was: c.was }) }] : []));
 }
 
 function saved(): Change[] {
@@ -37,7 +38,12 @@ const wanted = (t: TextItem) => [own.get(t.id), published.get(t.id)].find((c) =>
 /** Pone los textos corregidos en su lugar. Va una vez, antes de arrancar. */
 export function applyTexts() {
   for (const c of readChanges(custom)) published.set(c.id, c);
-  for (const c of saved()) own.set(c.id, c);
+  // lo propio que ya se publicó, tal cual o corregido, deja de mandar
+  const taken = ({ id, from, to }: Change) => {
+    const p = published.get(id);
+    return p?.from === from && (p.to === to || p.was === to);
+  };
+  for (const c of saved()) if (!taken(c)) own.set(c.id, c);
   if (!published.size && !own.size) return;
   for (const t of allTexts()) t.set(wanted(t));
 }

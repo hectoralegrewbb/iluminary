@@ -539,6 +539,8 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
         falls = 0;
         const words = stage.def.lamps?.[i];
         if (words) say(words);
+        // un farol callado también calla el consejo anterior
+        else hintText = "";
       }
     });
     stage.sparks.forEach((s) => {

@@ -99,7 +99,7 @@ Se abre con `?textos` (https://hectoralegrewbb.github.io/iluminary/?textos). Qui
 
 Los cambios quedan en ese navegador. Para publicarlos, Copiar o Bajar cambios da el contenido de `src/game/texts/customTexts.json` (con `npm run dev` se guarda ahí directo). "Bajar todos los textos" da un archivo para corregir en otro programa e importar.
 
-`src/game/texts/`: `words.ts` (menús y avisos), `catalog.ts` (la lista de todos los textos, cada uno con su `id` y el objeto donde vive) y `store.ts` (qué corrección se aplica). Cada corrección recuerda el texto que reemplaza: si ese cambió por otro lado, no se aplica y queda aparte. El panel está en `src/texts/`. `npm run validar -- textos` revisa las correcciones. **Un texto nuevo del código va en `words.ts` o en la lista que corresponda**, no suelto, para que se pueda editar.
+`src/game/texts/`: `words.ts` (menús y avisos), `catalog.ts` (la lista de todos los textos, cada uno con su `id` y el objeto donde vive) y `store.ts` (qué corrección se aplica). Cada corrección recuerda el texto que reemplaza (`from`) y, si se retocó al publicarla, cómo había venido (`was`): si ese cambió por otro lado, no se aplica y queda aparte. El panel está en `src/texts/`. `npm run validar -- textos` revisa las correcciones. **Un texto nuevo del código va en `words.ts` o en la lista que corresponda**, no suelto, para que se pueda editar.
 
 ## Validar los niveles
 
