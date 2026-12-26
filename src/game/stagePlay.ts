@@ -28,6 +28,14 @@ export function playStage(stage: Stage, p: Player, dt: number, lit: (x: number, 
   for (const f of stage.foes) if (f.kind === "debris" && f.k * f.period < dt && Math.hypot(f.ox - x, f.oy + f.amp - y) < 130) audio.land(true);
 
   for (const e of stepDevices(stage.devices, stage.grid, p, dt)) {
+    if (e.type === "tick") {
+      audio.tick();
+      continue;
+    }
+    if (e.type === "release") {
+      fx.puff(e.x, e.y, PAL.rustLight, 5, 30, 10);
+      continue;
+    }
     if (e.type === "switch") {
       fx.flash(e.x, e.y, 90, 0.9, "gold", 0.8);
       fx.burst(e.x, e.y, PAL.bone, 12, 70, 20);

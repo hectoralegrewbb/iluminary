@@ -16,11 +16,11 @@ import { LevelSim, without, type SolveOptions, type Target, type Use } from "@/s
  *   npm run validar              todos los niveles
  *   npm run validar -- 12 20     del 12 al 20
  *   npm run validar -- sala X    una sala suelta de chunks.ts, con su dificultad
- *   npm run validar -- curva 1 60  cuánto le cuesta cada salto a un jugador torpe, nivel por nivel
- *   npm run validar -- trepar 43 60  que ninguna pared suelta se pueda trepar entera
+ *   npm run validar -- curva 1 61  cuánto le cuesta cada salto a un jugador torpe, nivel por nivel
+ *   npm run validar -- trepar 44 61  que ninguna pared suelta se pueda trepar entera
  *   npm run validar -- personajes  que cada personaje esté en un lugar seguro
  *   npm run validar -- editor    que todo lo de los registros se pueda poner, guardar, abrir y jugar
- *   npm run validar -- saltos    cuántas veces de 100 le sale cada salto del 41 y 42 a un jugador torpe
+ *   npm run validar -- saltos    cuántas veces de 100 le sale cada salto del 42 y 43 a un jugador torpe
  * Los números son los que ve el jugador, no los id (campaign.ts).
  */
 

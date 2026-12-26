@@ -172,6 +172,7 @@ export function createAudio() {
     flutter: extra("flutter", sfx.flutter),
     clink: extra("clink", sfx.clink),
     slip: play(sfx.slip),
+    tick: play(sfx.tick),
     splash: play(sfx.splash),
     wade: extra("wade", sfx.wade),
     drain: play(sfx.drain),

@@ -26,8 +26,10 @@ export type Pool = {
   level: number;
   /** Fila de la superficie, en píxeles del nivel. */
   surface: number;
+  /** Color: 0 es limpia; el resto, contaminada. */
+  brew: number;
 };
-export type Fall = { x: number; y: number; w: number; /** Hasta el primer piso, en píxeles. */ len: number; on: number; off: number; phase: number; channel: number; shut: boolean; flow: FallState };
+export type Fall = { x: number; y: number; w: number; /** Hasta el primer piso, en píxeles. */ len: number; on: number; off: number; phase: number; channel: number; shut: boolean; flow: FallState; brew: number };
 export type FallState = "on" | "warn" | "off";
 /** Tabla que flota. `low` y `high`: hasta dónde la dejan bajar y subir el piso y el techo. */
 export type Raft = Platform & { pool: number; low: number; high: number };
@@ -37,6 +39,8 @@ export type Water = { pools: Pool[]; falls: Fall[]; rafts: Raft[]; wires: Wire[]
 /** Lo que tarda en apagarse b10s con la cabeza tapada, y lo que tarda en recuperarse. */
 export const HOLDS = 2;
 const RECOVERS = 0.8;
+/** Lo que aguanta tocando agua contaminada, aunque sea con los pies. Tapado se suman las dos. */
+export const TAINTED = 2.6;
 /** Con esto encima de los pies ya no asoma la cabeza. */
 const COVERED = HERO_H - 1;
 /** Una inundación nunca espera al robot pegada a sus pies: al volver a un farol le deja este aire. */
@@ -61,7 +65,7 @@ export function createWater(defs: WaterDef[] | undefined, still: Grid): Water {
     return {
       id, x0: d.x * TILE, x1: (d.x + (d.w ?? 10)) * TILE, bottom, base, to: (d.to ?? 0) * TILE, speed: (d.speed ?? 4) * TILE,
       channel: d.channel ?? 0, flood: d.flood ?? false, rising: false,
-      amp: (d.amp ?? 0) * TILE, period: d.period ?? 6, phase: d.phase ?? 0, level: base, surface: bottom - base,
+      amp: (d.amp ?? 0) * TILE, period: d.period ?? 6, phase: d.phase ?? 0, level: base, surface: bottom - base, brew: d.variant ?? 0,
     };
   });
   /** La pileta de esa columna: la más cercana hacia abajo. */
@@ -75,7 +79,7 @@ export function createWater(defs: WaterDef[] | undefined, still: Grid): Water {
       const mid = d.x + (w >> 1);
       let n = 0;
       while (n * TILE < MAX_FALL && d.y + n < still.h && !blocks(still, mid, d.y + n)) n++;
-      out.falls.push({ x, y, w: w * TILE, len: n * TILE, on: d.on ?? 2, off: d.off ?? 0, phase: d.phase ?? 0, channel: d.channel ?? 0, shut: false, flow: "on" });
+      out.falls.push({ x, y, w: w * TILE, len: n * TILE, on: d.on ?? 2, off: d.off ?? 0, phase: d.phase ?? 0, channel: d.channel ?? 0, shut: false, flow: "on", brew: d.variant ?? 0 });
     } else if (d.kind === "wire") {
       const len = (d.len ?? 3) * TILE;
       out.wires.push({ x: x + TILE / 2, y, len, pool: under(x + TILE / 2, y), on: d.on ?? 1.2, off: d.off ?? 2.2, phase: d.phase ?? 0 });
@@ -136,10 +140,14 @@ export function stepWater(w: Water, d: Devices, hero: { x: number; y: number }, 
   settleWater(w, t);
 }
 
-/** El robot vuelve a un farol: respira, y las inundaciones bajan hasta dejarle aire. Lo que movió una válvula queda. */
-export function resetWater(w: Water, feetY: number, t: number) {
+/** El robot vuelve a un farol: respira, cada pileta va a donde la dejan sus válvulas y las inundaciones bajan hasta dejarle aire. */
+export function resetWater(w: Water, d: Devices, feetY: number, t: number) {
   w.breath = 1;
-  for (const p of w.pools) if (p.flood) {
+  for (const p of w.pools) {
+    if (!p.flood) {
+      p.level = opened(d, p.channel) ? p.to : p.base;
+      continue;
+    }
     p.rising = false;
     p.level = Math.max(p.base, Math.min(p.to, p.bottom - feetY - HEAD_START));
   }
@@ -149,7 +157,7 @@ export function resetWater(w: Water, feetY: number, t: number) {
 export const poolAt = (w: Water, x: number, y: number): Pool | null => w.pools.find((p) => x >= p.x0 && x < p.x1 && y > p.surface && y <= p.bottom) ?? null;
 
 /** Lo que el agua le hace al robot en este cuadro. */
-export type Soak = { /** Parte del cuerpo bajo el agua, 0 a 1. */ wet: number; /** Está abajo de una cascada. */ pour: boolean; pool: Pool | null };
+export type Soak = { /** Parte del cuerpo bajo el agua, 0 a 1. */ wet: number; /** Está abajo de una cascada. */ pour: boolean; /** La toca contaminada. */ taint: boolean; pool: Pool | null };
 
 export function soakOf(w: Water, p: { x: number; y: number }): Soak {
   const cx = p.x + HERO_W / 2;
@@ -161,13 +169,14 @@ export function soakOf(w: Water, p: { x: number; y: number }): Soak {
     deep = feet - k.surface;
     pool = k;
   }
-  const pour = w.falls.some((f) => f.flow === "on" && cx > f.x + 1 && cx < f.x + f.w - 1 && feet > f.y && p.y < f.y + f.len && !(pool && p.y > pool.surface));
-  return { wet: Math.min(1, deep / COVERED), pour, pool };
+  const over = w.falls.find((f) => f.flow === "on" && cx > f.x + 1 && cx < f.x + f.w - 1 && feet > f.y && p.y < f.y + f.len && !(pool && p.y > pool.surface));
+  return { wet: Math.min(1, deep / COVERED), pour: over !== undefined, taint: (pool as Pool | null)?.brew ? true : !!over?.brew, pool };
 }
 
-/** Con la cabeza tapada se le va la luz; afuera vuelve. Devuelve si ya no aguantó. */
+/** Con la cabeza tapada, o tocando agua contaminada, se le va la luz; afuera vuelve. Devuelve si ya no aguantó. */
 export function breathe(w: Water, s: Soak, dt: number): boolean {
-  w.breath = s.wet >= 1 ? w.breath - dt / HOLDS : Math.min(1, w.breath + dt / RECOVERS);
+  const loss = (s.wet >= 1 ? 1 / HOLDS : 0) + (s.taint ? 1 / TAINTED : 0);
+  w.breath = loss ? w.breath - dt * loss : Math.min(1, w.breath + dt / RECOVERS);
   return w.breath <= 0;
 }
 

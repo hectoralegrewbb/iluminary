@@ -34,7 +34,7 @@ export function fishFor(def: LevelDef, w: Water, grid: Grid, life: Life[] = []):
     if (pool) l.swim = swimAt(grid, pool, Math.floor(l.x / TILE), l.y);
   }
   if (def.bare) return [];
-  return w.pools.flatMap((pool) => {
+  return w.pools.filter((p) => !p.brew).flatMap((pool) => {
     const cols = Array.from({ length: Math.round((pool.x1 - pool.x0) / TILE) }, (_, i) => pool.x0 / TILE + i).filter((tx) => depthAt(grid, tx, pool) >= DEEP);
     const n = Math.min(MOST, Math.ceil(cols.length / EVERY));
     return Array.from({ length: n }, (_, i): Life => {

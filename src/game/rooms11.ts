@@ -6,7 +6,7 @@ import type { ThingProps } from "@/game/elements";
  * Las cloacas, entre el Subte y el Invernadero: ahí termina el agua que tira la ciudad de arriba. Casi no hay
  * pinches: caer es mojarse, y salir a tiempo es parte del juego. Filtración (las tres honduras), Válvulas (el
  * agua cambia de lugar), A la deriva (tablas y mareas), Desagüe (cascadas), Corto (agua con corriente),
- * Crecida (una torre que se inunda) y Colector (examen).
+ * Descarte (agua contaminada), Crecida (una torre que se inunda) y Colector (examen).
  */
 
 /** Techo de una sala: cuántas filas de aire deja `composeMap` sobre la pieza. */
@@ -95,7 +95,7 @@ export const ROOMS11: Record<string, Chunk> = {
   valvulaBaja: sketch(66, 20, (p) => {
     p.ground(0, 15, 12);
     p.slab(5, 9, 8, 1);
-    p.on("switch", 7, 8, { channel: 1 });
+    p.on("switch", 7, 8, { channel: 1, hold: 3.5 });
     p.ground(16, 47, 17);
     p.fill(20, 0, 43, 13);
     pool(p, 16, 47, 17, 4.5, { channel: 1, to: 0.5 });
@@ -111,7 +111,7 @@ export const ROOMS11: Record<string, Chunk> = {
     p.fill(11, 9, 11, 25, "|");
     p.fill(36, 7, 36, 25, "|");
     pool(p, 12, 35, 26, 0.75, { channel: 2, to: 17, speed: 5 });
-    p.on("switch", 17, 26, { channel: 2 });
+    p.on("switch", 17, 26, { channel: 2, hold: 4.5 });
     p.at("raft", 23, 25, { w: 4 });
     p.fly(31, 21);
     p.at("pipe", 13, 14);
@@ -119,26 +119,27 @@ export const ROOMS11: Record<string, Chunk> = {
   }),
   valvulaCambia: sketch(78, 25, (p) => {
     p.ground(0, 9, 12);
-    p.on("switch", 5, 12, { channel: 3 });
-    p.ground(10, 33, 18);
-    p.fill(14, 0, 29, 14);
-    pool(p, 10, 33, 18, 5.5, { channel: 3, to: 0.5 });
-    p.ground(34, 37, 8);
-    p.ground(38, 61, 22);
-    p.ground(62, 77, 9);
-    p.fill(62, 10, 62, 21, "|");
-    p.fill(37, 9, 37, 21, "|");
-    pool(p, 38, 61, 22, 0.75, { channel: 3, to: 12.5 });
-    p.at("raft", 47, 21, { w: 4 });
-    p.fly(55, 4);
-    p.at("pipe", 60, 13, { flip: true });
-    p.on("grating", 70, 9);
+    // lo que se vacía de este lado...
+    p.ground(10, 33, 20);
+    pool(p, 10, 33, 20, 7, { channel: 3, to: 0.75, speed: 5 });
+    p.at("raft", 20, 12, { w: 4 });
+    p.ground(34, 39, 10);
+    p.on("switch", 37, 10, { channel: 3, hold: 4 });
+    // ...sube de este
+    p.ground(40, 63, 22);
+    pool(p, 40, 63, 22, 0.75, { channel: 3, to: 12.5, speed: 5 });
+    p.at("raft", 50, 21, { w: 4 });
+    p.ground(64, 77, 9);
+    p.fill(64, 10, 64, 21, "|");
+    p.fly(57, 4);
+    p.at("pipe", 62, 13, { flip: true });
+    p.on("grating", 71, 9);
   }),
   valvulaCorta: sketch(62, 21, (p) => {
     p.ground(0, 19, 13);
     p.slab(4, 7, 9, 1);
     p.slab(12, 15, 5, 1);
-    p.on("switch", 13, 5, { channel: 4 });
+    p.on("switch", 13, 5, { channel: 4, hold: 2.5 });
     deep(p, 20, 37, 19, 4);
     fall(p, 24, 10, { channel: 4 });
     p.ground(38, 61, 12);
@@ -314,6 +315,67 @@ export const ROOMS11: Record<string, Chunk> = {
     p.at("rungs", 60, TOP, { len: 5 });
   }),
 
+  // ----- Descarte: lo que tira la ciudad de arriba. Con solo tocar el agua se va la luz -----
+  descarteVado: sketch(68, 17, (p) => {
+    p.ground(0, 9, 12);
+    p.on("tube", 6, 12, { mode: "broken", tint: "life", w: 3, h: 5 });
+    deep(p, 10, 27, 13, 0.75, { variant: 1 });
+    p.ground(28, 33, 12);
+    p.on("tube", 31, 12, { mode: "broken", tint: "life", w: 4, h: 6 });
+    deep(p, 34, 59, 13, 0.75, { variant: 1 });
+    p.fill(46, 12, 48, 12);
+    p.on("tube", 40, 13, { mode: "broken", tint: "life", w: 3, h: 3 });
+    p.ground(60, 67, 12);
+    p.slab(20, 24, 7, 1);
+    p.fly(22, 5);
+    p.at("trickle", 56, TOP);
+  }),
+  descarteIslas: sketch(72, 22, (p) => {
+    p.ground(0, 5, 12);
+    deep(p, 6, 61, 20, 7, { variant: 2, amp: 1, period: 4.4 });
+    p.fill(14, 11, 17, 19);
+    p.on("tube", 15, 11, { mode: "broken", tint: "gold", w: 3, h: 4 });
+    p.at("raft", 26, 12, { w: 3 });
+    p.fill(36, 10, 39, 19);
+    p.on("tube", 38, 10, { mode: "broken", tint: "gold", w: 3, h: 5 });
+    p.at("raft", 49, 12, { w: 3 });
+    p.on("tube", 30, 20, { mode: "broken", tint: "gold", w: 4, h: 5 });
+    p.ground(62, 71, 11);
+    p.fly(32, 7);
+    p.at("rungs", 43, TOP, { len: 7 });
+  }),
+  descarteValvula: sketch(62, 20, (p) => {
+    p.ground(0, 13, 12);
+    p.slab(4, 8, 8, 1);
+    p.on("switch", 6, 8, { channel: 1, hold: 3.5 });
+    p.ground(14, 43, 17);
+    p.fill(18, 0, 39, 13);
+    // la válvula baja el agua, pero no del todo: lo que queda sigue contaminado
+    pool(p, 14, 43, 17, 4.5, { variant: 3, channel: 1, to: 0.5 });
+    p.fill(28, 16, 29, 16);
+    p.on("tube", 23, 17, { mode: "broken", tint: "ember", w: 4, h: 3 });
+    p.on("tube", 34, 17, { mode: "broken", tint: "ember", w: 3, h: 3 });
+    p.ground(44, 61, 12);
+    p.on("tube", 54, 12, { mode: "broken", tint: "ember", w: 3, h: 6 });
+    p.fly(29, 14);
+  }),
+  descarteMezcla: sketch(74, 22, (p) => {
+    p.ground(0, 5, 12);
+    deep(p, 6, 65, 20, 6.5, { variant: 4 });
+    p.row(13, 16, 11, "C");
+    fall(p, 20, 3, { variant: 1, on: 1.4, off: 1.8 });
+    p.at("orb", 27, 7);
+    p.at("raft", 33, 13, { w: 3 });
+    p.row(43, 46, 10, "C");
+    fall(p, 50, 3, { variant: 3, on: 1.4, off: 1.8, phase: 0.5 });
+    p.fill(56, 11, 58, 19);
+    p.ground(66, 73, 10);
+    p.on("tube", 24, 20, { mode: "broken", tint: "life", w: 4, h: 7 });
+    p.on("tube", 40, 20, { mode: "broken", tint: "gold", w: 3, h: 5 });
+    p.on("tube", 62, 20, { mode: "broken", tint: "ember", w: 3, h: 6 });
+    p.fly(38, 6);
+  }),
+
   // ----- Crecida: una torre de abajo hacia arriba -----
   crecidaBase: sketch(TOWER, 30, (p) => {
     sides(p, 30);
@@ -377,7 +439,7 @@ export const ROOMS11: Record<string, Chunk> = {
   // ----- Colector -----
   colectorTablas: sketch(76, 22, (p) => {
     p.ground(0, 5, 12);
-    deep(p, 6, 67, 20, 7, { amp: 1.5, period: 5 });
+    deep(p, 6, 67, 20, 7, { amp: 1.5, period: 5, variant: 4 });
     p.at("raft", 12, 12, { w: 4 });
     fall(p, 19, 3, { on: 1.4, off: 1.8 });
     p.at("raft", 26, 12, { w: 4 });
@@ -389,25 +451,25 @@ export const ROOMS11: Record<string, Chunk> = {
     p.fly(33, 8);
     p.at("rungs", 62, TOP, { len: 7 });
   }),
-  colectorValvula: sketch(80, 26, (p) => {
+  colectorValvula: sketch(82, 26, (p) => {
     p.ground(0, 9, 14);
     p.ground(10, 31, 19);
     p.fill(14, 0, 27, 15);
     pool(p, 10, 31, 19, 4.5, { channel: 1, to: 0.75 });
     p.slab(4, 7, 10, 1);
-    p.on("switch", 5, 10, { channel: 1 });
+    p.on("switch", 5, 10, { channel: 1, hold: 4.5 });
     // al bajar, el agua que queda tiene corriente
     wire(p, 30, 19, { on: 1.1, off: 2.4 });
-    p.ground(32, 35, 9);
-    p.fill(35, 10, 35, 23, "|");
-    p.ground(36, 63, 24);
-    pool(p, 36, 63, 24, 0.75, { channel: 1, to: 13.5 });
-    p.at("raft", 44, 23, { w: 4 });
-    fall(p, 52, 3, { on: 1.4, off: 1.8 });
-    p.ground(64, 79, 9);
-    p.fill(64, 10, 64, 23, "|");
-    p.fly(58, 4);
-    p.on("grating", 74, 9);
+    p.ground(32, 37, 9);
+    p.on("switch", 35, 9, { channel: 2, hold: 5 });
+    p.ground(38, 65, 24);
+    pool(p, 38, 65, 24, 0.75, { channel: 2, to: 13.5, speed: 6 });
+    p.at("raft", 46, 23, { w: 4 });
+    fall(p, 54, 3, { on: 1.4, off: 1.8 });
+    p.ground(66, 81, 9);
+    p.fill(66, 10, 66, 23, "|");
+    p.fly(60, 4);
+    p.on("grating", 76, 9);
   }),
   colectorCrecida: sketch(72, 34, (p) => {
     p.ground(0, 7, 28);

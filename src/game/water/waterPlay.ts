@@ -1,6 +1,7 @@
 import type { Sfx } from "@/game/audio";
 import type { Fx } from "@/game/fx";
 import { PAL } from "@/game/palette";
+import { WATERS } from "@/game/water/waterDraw";
 import { HERO_H, HERO_W, type Player } from "@/game/player";
 import type { Stage } from "@/game/stage";
 import { breathe, shocked, soakOf } from "@/game/water/water";
@@ -40,10 +41,11 @@ export function createWaterPlay(fx: Fx, audio: Sfx) {
       if (!water.pools.length && !water.falls.length) return null;
       const soak = soakOf(water, p);
       const { wet, pool } = soak;
+      const spray = WATERS[pool?.brew ?? 0].line[2];
 
       if (pool && was <= 0) {
         const power = Math.min(1, Math.abs(p.vy) / 260);
-        fx.burst(x, pool.surface, PAL.sparkLight, 5 + Math.round(power * 9), 40 + power * 60, 240);
+        fx.burst(x, pool.surface, spray, 5 + Math.round(power * 9), 40 + power * 60, 240);
         audio.splash(power);
         if (power > 0.5) fx.haptic(8);
       }
@@ -52,7 +54,7 @@ export function createWaterPlay(fx: Fx, audio: Sfx) {
       wadeT -= dt;
       if (pool && wet < 1 && Math.abs(p.vx) > 20 && wadeT <= 0) {
         wadeT = WADE_EVERY;
-        fx.puff(x + p.facing * 4, pool.surface, PAL.sparkLight, 2, 46, 26);
+        fx.puff(x + p.facing * 4, pool.surface, spray, 2, 46, 26);
         audio.wade();
       }
       if (soak.pour && Math.random() < 0.5) fx.puff(x, p.y, PAL.sparkLight, 1, 60, 20);
@@ -63,6 +65,8 @@ export function createWaterPlay(fx: Fx, audio: Sfx) {
           bubbleT = BUBBLE_EVERY;
           fx.particles.push({ x: x + p.facing * 2, y: p.y + 3, vx: (Math.random() - 0.5) * 14, vy: -26, life: 0.7, max: 0.7, color: PAL.sparkLight, grav: -30, size: 1 });
         }
+      }
+      if (wet >= 1 || soak.taint) {
         beatT -= dt;
         if (beatT <= 0) {
           beatT = BEAT.fast + (BEAT.slow - BEAT.fast) * water.breath;

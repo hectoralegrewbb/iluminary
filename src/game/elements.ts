@@ -47,6 +47,8 @@ export type ThingProps = {
   to?: number;
   speed?: number;
   flood?: boolean;
+  /** Interruptores: segundos que queda tocado. */
+  hold?: number;
 };
 
 type KeysOf<T> = { [K in keyof ThingProps]-?: NonNullable<ThingProps[K]> extends T ? K : never }[keyof ThingProps];
@@ -104,6 +106,8 @@ const tint = (base: Tint): Field => ({ type: "select", key: "tint", label: "Colo
 const channel: Field = { type: "select", key: "channel", label: "Circuito", options: [["1", "1"], ["2", "2"], ["3", "3"], ["4", "4"]], base: "1" };
 
 const valve = (label: string): Field => ({ type: "select", key: "channel", label, options: [["0", "Ninguno"], ["1", "1"], ["2", "2"], ["3", "3"], ["4", "4"]], base: "0" });
+/** El color dice que está contaminada: con solo tocarla se va la luz. */
+const brew: Field = { type: "select", key: "variant", label: "Color", options: [["0", "Limpia"], ["1", "Contaminada, verde"], ["2", "Contaminada, amarilla"], ["3", "Contaminada, naranja"], ["4", "Contaminada, mezclada"]], base: "0" };
 const pulse = (on: number, off: number): Field[] => [range("on", "Encendido", [0.3, 6, 0.1], on, "segundos"), range("off", "Apagado (0 = nunca)", [0, 8, 0.1], off, "segundos"), phase];
 
 /** Lo que habla: frases separadas con |, y otra cosa para decir si todavía no se cumple la condición. */
@@ -143,7 +147,7 @@ export const ELEMENTS = {
       phase,
     ],
   }),
-  switch: el("device", "mecanicas", "Interruptor", "Al tocarlo abre las compuertas de su circuito. Si hay varios, hacen falta todos.", { size: [1, 1.5], fields: [channel] }),
+  switch: el("device", "mecanicas", "Interruptor", "Al tocarlo abre las compuertas de su circuito. Si hay varios, hacen falta todos.", { size: [1, 1.5], fields: [channel, range("hold", "Se suelta solo (0 = nunca)", [0, 30, 0.5], 0, "segundos")] }),
   gate: el("device", "mecanicas", "Compuerta", "Cierra el paso hasta que se tocan los interruptores de su circuito. La casilla es la de abajo.", {
     fields: [range("w", "Ancho", [1, 8, 1], 1), range("h", "Alto", [1, 14, 1], 4), channel],
   }),
@@ -154,6 +158,7 @@ export const ELEMENTS = {
     fields: [
       range("w", "Ancho", [1, 200, 1], 10),
       range("h", "Profundidad", [0, 120, 0.25], 2),
+      brew,
       valve("Interruptores que la mueven"),
       range("to", "Con los interruptores, o al inundarse, queda en", [0, 120, 0.25], 0),
       range("speed", "Cuánto cambia por segundo", [0.5, 12, 0.5], 4),
@@ -166,7 +171,7 @@ export const ELEMENTS = {
   fall: el("water", "agua", "Cascada", "Cae hasta el primer piso o hasta el agua. Empuja hacia abajo y no deja agarrarse de la pared. El estallido la cruza.", {
     anchor: "hang",
     size: [2, 3],
-    fields: [range("w", "Ancho", [1, 10, 1], 2), range("on", "Cae durante", [0.3, 6, 0.1], 2, "segundos"), range("off", "Se corta durante (0 = nunca)", [0, 8, 0.1], 0, "segundos"), phase, valve("Interruptores que la cortan")],
+    fields: [range("w", "Ancho", [1, 10, 1], 2), range("on", "Cae durante", [0.3, 6, 0.1], 2, "segundos"), range("off", "Se corta durante (0 = nunca)", [0, 8, 0.1], 0, "segundos"), phase, valve("Interruptores que la cortan"), brew],
   }),
   raft: el("water", "agua", "Tabla que flota", "Se pisa. Sube y baja con el agua que tiene abajo.", { anchor: "area", size: [4, 0.7], fields: [range("w", "Ancho", [2, 10, 1], 4)] }),
   wire: el("water", "agua", "Cable en el agua", "Da corriente al agua que toca. Avisa con chispas rosas antes de encenderse. Colgalo encima del agua.", { anchor: "hang", size: [1, 3], fields: [range("len", "Largo", [1, 40, 1], 3), ...pulse(1.2, 2.2)] }),

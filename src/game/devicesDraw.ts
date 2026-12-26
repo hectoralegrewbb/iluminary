@@ -1,5 +1,5 @@
 import { BELT_SPEED, type Gadgets } from "@/game/gadgets";
-import { laserState, type Devices } from "@/game/devices";
+import { laserState, timeLeft, type Devices } from "@/game/devices";
 import { TILE } from "@/game/levelTypes";
 import type { Light } from "@/game/lighting";
 import { NEON, PAL } from "@/game/palette";
@@ -47,13 +47,13 @@ export function drawBelts(f: Frame, gd: Gadgets) {
   }
 }
 
-/** Válvula: una rueda sobre un caño. Al tocarla gira y queda con la luz prendida. */
-function drawValve(g: CanvasRenderingContext2D, x: number, y: number, on: boolean, t: number, [off, mid, glow, white]: readonly string[]) {
+/** Válvula: una rueda sobre un caño. Al tocarla gira; si se cierra sola, desanda la vuelta mientras corre el tiempo (`left`, de 1 a 0). */
+function drawValve(g: CanvasRenderingContext2D, x: number, y: number, on: boolean, left: number, t: number, [off, mid, glow, white]: readonly string[]) {
   dot(g, x - 5, y - 2, PAL.metalDark, 11, 2);
   dot(g, x - 1, y - 7, PAL.metalDark, 3, 6);
   dot(g, x - 1, y - 7, PAL.metal, 1, 6);
   const cy = y - 9;
-  const spin = on ? 0.6 : 0;
+  const spin = left > 0 ? left * Math.PI * 1.5 : on ? 0.6 : 0;
   for (let i = 0; i < 16; i++) {
     const a = (i / 16) * Math.PI * 2;
     dot(g, x + Math.cos(a) * 5, cy + Math.sin(a) * 5, i < 9 ? PAL.rust : PAL.rustLight);
@@ -95,7 +95,7 @@ export function drawDevices(f: Frame, d: Devices, theme: Theme) {
     const y = Math.round(s.y - f.camY);
     const [off, mid, glow, white] = circuit(s.channel);
     if (s.valve) {
-      drawValve(g, x, y, s.on, t, [off, mid, glow, white]);
+      drawValve(g, x, y, s.on, s.hold > 0 && s.on ? s.left / s.hold : 0, t, [off, mid, glow, white]);
       continue;
     }
     if (theme.id === "forest") {
@@ -126,6 +126,20 @@ export function drawDevices(f: Frame, d: Devices, theme: Theme) {
       dot(g, s > 0 ? x + 2 : x - 4, y - 1, hot ? NEON.rose[3] : NEON.rose[1], 2, 3);
     }
   }
+}
+
+/** Cuánto falta para que una válvula se cierre: puntos sobre la cabeza de b10s, que se van apagando. */
+const TIMER_DOTS = 7;
+export function drawTimer(f: Frame, d: Devices) {
+  const left = timeLeft(d);
+  if (left === null) return;
+  const n = Math.ceil(left * TIMER_DOTS);
+  // al final titila
+  if (n <= 2 && Math.floor(f.t * 9) % 2) return;
+  const x = Math.round(f.hero.x - f.camX) - TIMER_DOTS;
+  const y = Math.round(f.hero.y - f.camY) - 20;
+  dot(f.g, x - 2, y - 1, PAL.void, TIMER_DOTS * 2 + 3, 3);
+  for (let i = 0; i < TIMER_DOTS; i++) dot(f.g, x + i * 2, y, i < n ? (n <= 2 ? PAL.emberLight : PAL.gold) : PAL.stone);
 }
 
 /** Los rayos van por encima de la oscuridad. */

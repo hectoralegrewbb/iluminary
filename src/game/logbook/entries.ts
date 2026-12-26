@@ -66,6 +66,7 @@ export const MOMENTS: Entry[] = [
   moment("branch", "Una rama", "Aguantó hasta que no aguantó más. Ella volvió a su lugar. Yo caí.", "branch"),
   moment("company", "Visita", "Se me posó una mariposa. No me moví por las dudas.", "butterfly"),
   moment("sewer", "Las cloacas", "Toda el agua de arriba termina acá. Nadie bajó a preguntar si sobraba.", "pipe"),
+  moment("spill", "Agua de color", "Brillaba lindo y me apagaba. Las dos cosas a la vez.", "tube", { mode: "broken", tint: "life" }),
   moment("city", "Arriba", "Pensé que era el cielo. Era una ciudad.", "holo"),
   moment("tube", "Los tubos", "Hay alguien adentro. Hay alguien en cada uno.", "tube", { mode: "lit", inside: "curled" }),
   of("phantom", "Un recuerdo", "Un árbol hecho de luz. Lo atravesé y pedí perdón."),

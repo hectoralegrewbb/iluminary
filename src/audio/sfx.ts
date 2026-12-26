@@ -203,6 +203,11 @@ export const sfx = {
     noise(0.05, { gain: 0.12, freq: 1700, type: "bandpass", q: 1.4 });
     tone(vary(260, 30), 0.1, { type: "p25", gain: 0.03, slide: -120, filter: 1800, echo: 0.2 });
   },
+  /** La válvula que vuelve: tictac corto. */
+  tick() {
+    tone(vary(1250, 40), 0.03, { type: "p50", gain: 0.018, filter: 2600 });
+    noise(0.015, { gain: 0.02, freq: 2400, type: "bandpass", q: 3 });
+  },
   /** Entrar al agua. */
   splash(power = 1) {
     noise(0.12 + power * 0.14, { gain: 0.03 + power * 0.06, freq: 700, sweep: 1500, type: "bandpass", q: 0.8, echo: 0.3 });

@@ -7,7 +7,7 @@ import { allSwitched } from "@/game/devices";
 import { discLights, drawDiscs } from "@/game/logbook/discs";
 import { drawTapes, tapeLights } from "@/game/logbook/tapes";
 import { drawLaptopCue, drawLaptops, laptopLights } from "@/game/logbook/laptop";
-import { chaseLights, deviceLights, drawBeams, drawBelts, drawChase, drawDevices, drawSentinels } from "@/game/devicesDraw";
+import { chaseLights, deviceLights, drawBeams, drawBelts, drawChase, drawDevices, drawSentinels, drawTimer } from "@/game/devicesDraw";
 import { drawCrumbles, drawCurtains, drawOrbs, drawSprings, drawWind, gadgetLights } from "@/game/gadgetsDraw";
 import { drawLife, lifeLights } from "@/game/life";
 import type { Light } from "@/game/lighting";
@@ -79,6 +79,7 @@ export function drawSceneGlow(v: draw.View, stage: Stage) {
   drawLaptopCue(f, stage.laptops);
   drawCastCue(f, stage.cast);
   drawCastTalk(f, stage.cast);
+  drawTimer(f, stage.devices);
 }
 
 /** Luz propia del nivel, sin la del robot. */

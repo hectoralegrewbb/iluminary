@@ -20,7 +20,7 @@ import { createLogbook } from "@/game/logbook/logbookView";
 import { createNotebook } from "@/game/logbook/notebook";
 import { createMenus, type MenuMode } from "@/game/menus";
 import { caught, startChase } from "@/game/chase";
-import { touchesLaser } from "@/game/devices";
+import { resetDevices, touchesLaser } from "@/game/devices";
 import { touchesFoe } from "@/game/foes";
 import { heroFeedback, heroTrail } from "@/game/heroPlay";
 import { drawGhosts, drawHero, type Ghost, type HeroLook } from "@/game/hero/heroDraw";
@@ -174,7 +174,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
     stage = createStage(trial?.def ?? LEVELS[index], index, trial ? 0 : save.levels[index].sparks, undefined, trial ? undefined : save);
     notebook.reset();
     waterPlay.reset();
-    if (!trial && stage.def.chapter === SEWER) notebook.note("m:sewer");
+    if (!trial && stage.def.chapter === SEWER) notebook.note(stage.water.pools.some((p) => p.brew) ? "m:spill" : "m:sewer");
     if (!trial && stage.def.theme === "city") notebook.note("m:city");
     if (!trial && stage.def.theme === "forest") notebook.note("m:crash");
     const start = trial?.start ?? stage.def.spawn;
@@ -255,7 +255,8 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
     armed = false;
     iris = 0;
     resetGadgets(stage.gadgets, stage.grid);
-    resetWater(stage.water, spawn.y, stage.t);
+    resetDevices(stage.devices, stage.grid);
+    resetWater(stage.water, stage.devices, spawn.y, stage.t);
     if (stage.sentinels.length) stage.sentinels = createSentinels(stage.def.foes, staticGrid(stage.def));
     stage.chase = startChase(stage.def.chase, spawn.x);
     fx.flash(spawn.x, spawn.y - 8, 70, 0.9, "gold");

@@ -1,6 +1,6 @@
 import { actionFlash } from "@/game/actionLight";
 import { caught, startChase, stepChase, type Chase } from "@/game/chase";
-import { applyGates, createDevices, stepDevices, touchesLaser, type Devices } from "@/game/devices";
+import { applyGates, createDevices, resetDevices, stepDevices, touchesLaser, type Devices } from "@/game/devices";
 import { createFoes, touchesFoe, type Foe } from "@/game/foes";
 import { createGadgets, stepGadgets, windFor, type Gadgets } from "@/game/gadgets";
 import { touchesHazard } from "@/game/hazards";
@@ -31,6 +31,9 @@ export type World = {
   orbs: number[];
   freeze: number;
   switches: boolean[];
+  /** Segundos que le quedan a cada uno, y si ya se tocó. */
+  left: number[];
+  used: boolean[];
   sentinels: Sentinel[];
   chase: Chase | null;
   pools: { level: number; rising: boolean }[];
@@ -93,8 +96,9 @@ export class LevelSim {
   }
 
   start(feetX: number, feetY: number, t0: number): World {
-    for (const p of this.water.pools) p.level = p.base;
-    resetWater(this.water, feetY * TILE, t0);
+    this.devices.switches.forEach((s) => (s.on = false));
+    resetDevices(this.devices, this.grid);
+    resetWater(this.water, this.devices, feetY * TILE, t0);
     return {
       p: createPlayer(feetX * TILE + TILE / 2, feetY * TILE),
       t: t0,
@@ -105,6 +109,8 @@ export class LevelSim {
       orbs: this.gadgets.orbs.map(() => 0),
       freeze: 0,
       switches: this.devices.switches.map(() => false),
+      left: this.devices.switches.map(() => 0),
+      used: this.devices.switches.map(() => false),
       sentinels: this.sleepers,
       chase: startChase(this.def.chase, feetX * TILE),
       pools: this.water.pools.map((p) => ({ level: p.level, rising: false })),
@@ -115,7 +121,7 @@ export class LevelSim {
   private load(w: World) {
     const g = this.gadgets;
     this.stage.t = w.t;
-    this.devices.switches.forEach((s, i) => (s.on = w.switches[i]));
+    this.devices.switches.forEach((s, i) => Object.assign(s, { on: w.switches[i], left: w.left[i], used: w.used[i] }));
     this.water.pools.forEach((p, i) => Object.assign(p, w.pools[i]));
     this.water.breath = w.breath;
     updateMovers(this.stage, 0);
@@ -171,7 +177,7 @@ export class LevelSim {
       const strong = strongLightOf(flashes);
       const on = this.valves.size ? this.devices.switches.map((s) => s.on) : [];
       stepDevices(this.devices, this.grid, p, DT);
-      if (on.length && this.devices.switches.some((s, i) => s.on !== on[i] && this.valves.has(s.channel))) uses |= bit("valvula");
+      if (on.length && this.devices.switches.some((s, i) => s.on && !on[i] && this.valves.has(s.channel))) uses |= bit("valvula");
       const wet = soakOf(this.water, p);
       if (breathe(this.water, wet, DT) || shocked(this.water, wet, this.stage.t)) return null;
       stepSentinels(sentinels, p.x + HERO_W / 2, DT, strong);
@@ -213,6 +219,8 @@ export class LevelSim {
         curtains: this.gadgets.curtains.map((c) => c.open),
         orbs: this.gadgets.orbs.map((o) => o.cool),
         switches: this.devices.switches.map((s) => s.on),
+        left: this.devices.switches.map((s) => s.left),
+        used: this.devices.switches.map((s) => s.used),
         sentinels,
         chase,
         pools: this.water.pools.map((p) => ({ level: p.level, rising: p.rising })),
@@ -271,10 +279,10 @@ export class LevelSim {
     this.devices.switches.forEach((s) => this.valves.has(s.channel) && (wide ? between(from.x, target.x, s.x) : between(from.y, target.y, s.y)) && shut.add(s.channel));
     const stops = this.devices.switches
       .map((s, i) => ({ i, x: s.x, y: s.y - 6, channel: s.channel, field: this.field({ x: s.x, y: s.y - 6, r: 4 }) }))
-      .filter((s) => shut.has(s.channel) && !root.switches[s.i])
+      .filter((s) => shut.has(s.channel) && !root.used[s.i])
       .sort((a, b) => here(a.field, root.p) - here(b.field, root.p));
     return (w) => {
-      const left = stops.filter((s) => !w.switches[s.i]);
+      const left = stops.filter((s) => !w.used[s.i]);
       if (!left.length) return here(end, w.p) * pace;
       let d = here(left[0].field, w.p);
       left.forEach((s, k) => (d += at(left[k + 1]?.field ?? end, s.x, s.y)));
@@ -313,7 +321,7 @@ export class LevelSim {
     let extra = "";
     const close = (x: number, y: number, far: number) => Math.abs(x - p.x) < 170 + far && Math.abs(y - p.y) < 150 + far;
     for (const l of this.devices.lasers) if (l.off > 0 && close(l.x, l.y, l.len)) extra += `|${Math.floor((((w.t / (l.on + l.off)) % 1) * 10))}`;
-    w.switches.forEach((on) => (extra += on ? "s" : "-"));
+    w.switches.forEach((on, i) => (extra += on ? `s${Math.ceil(w.left[i] * 5)}` : w.used[i] ? "u" : "-"));
     for (const s of w.sentinels) if (s.state) extra += `|${s.state}${(s.x / 12) | 0},${(s.t * 3) | 0}`;
     for (const m of this.movers) if (close(m.ox, m.oy, m.amp + m.w)) extra += `|${Math.floor((((w.t % m.period) + m.period) % m.period) / (m.period / 10))}`;
     for (const m of this.foes) if (close(m.x, m.y, m.amp)) extra += `|${Math.floor((((w.t % m.period) + m.period) % m.period) / (m.period / 10))}`;

@@ -64,6 +64,7 @@ export const SCRIPT: Record<number, Thing[]> = {
   103: [sit(171, 33, "Pasó un barquito de papel. Lo seguí tres cuadras.|Adentro decía: contá conmigo.")],
   104: [folk(MUSICIAN, 166, 42, "La cascada toca mejor que yo.|Eso sí: siempre la misma.")],
   105: [note(247, 26, "PELIGRO: AGUA CON CORRIENTE. Se repara el lunes. (Nadie anotó de qué año.)")],
+  108: [note(169, 17, "DESCARTE. Lote 4. Cápsulas usadas. Vacías. Contadas dos veces."), sit(228, 17, "Cuarenta y dos tubos rotos. Adentro no hay nadie.|Los conté igual. Por si alguno se escondía.")],
   106: [note(12, 117, "MARCA DE CRECIDA: hasta acá. (Hay otra más arriba. Y otra. Y otra.)")],
   107: [d33(184, 38, "¿Olés eso? Es verde.|No sé contar olores. Voy a intentar."), note(316, 16, "Las raíces bajaron a buscar agua. No las corten.")],
 

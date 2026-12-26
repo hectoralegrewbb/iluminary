@@ -43,14 +43,14 @@ export const CUT_AFTER: Record<number, CutId> = { 5: "city", 7: "forest", 9: "sk
 // ---------- Orden de los niveles ----------
 
 const run = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
-/** Los niveles de las cloacas se sumaron después de publicar el juego: sus id arrancan en 101. */
+/** Los niveles de las cloacas se sumaron después de publicar el juego: sus id arrancan en 101. El 108 llegó último y va antes de los dos finales. */
 export const SEWER_FROM = 101;
-const SEWER_LEVELS = 7;
+const SEWER_IDS = [101, 102, 103, 104, 105, 108, 106, 107];
 
 /**
  * Los niveles de la historia, en orden. El `id` no cambia: con él se guardan las partidas y se ubican
  * personajes, laptops, memorias y cintas. El número que se ve es el lugar en esta lista.
  */
-export const LEVEL_IDS = [...run(1, 21), ...run(SEWER_FROM, SEWER_FROM + SEWER_LEVELS - 1), ...run(22, 53)];
+export const LEVEL_IDS = [...run(1, 21), ...SEWER_IDS, ...run(22, 53)];
 export const indexOfLevel = (id: number) => LEVEL_IDS.indexOf(id);
 export const levelNumber = (id: number) => indexOfLevel(id) + 1;
