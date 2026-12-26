@@ -198,7 +198,7 @@ const AWAY = { x: -9999, y: -9999 };
 
 /** Avanza el reloj del nivel: chapas y máquinas de guardia. */
 /** `p`: el robot, si está jugando. Sin él el agua se mueve sola, como en el inicio y el editor. */
-export function updateMovers(stage: Stage, dt: number, p: { x: number; y: number } = AWAY) {
+export function updateMovers(stage: Stage, dt: number, p: { x: number; y: number; rideId?: string | null } = AWAY) {
   stage.t += dt;
   stepWater(stage.water, stage.devices, p, stage.t, dt);
   placeFoes(stage.foes, stage.t);

@@ -19,10 +19,10 @@ export const SEWER_PLAN: LevelSpec[] = [
     idea: "valvula",
     lamps: ["Abajo hay una válvula y una tabla. Girala y subite: no dura.", "Lo que se vacía de un lado se llena del otro.", "La cascada también tiene su válvula. Está arriba, y vuelve rápido."],
   }),
-  W("A la deriva", "spark", "Las tablas flotan. Suben y bajan con el agua.", ["start", "derivaTablas", "rest", "derivaMarea", "rest", "derivaTecho", "rest", "derivaPozo", "end"], {
+  W("A la deriva", "spark", "Las tablas flotan, pero se hunden si te quedás arriba.", ["start", "derivaTablas", "rest", "derivaMarea", "rest", "derivaTecho", "rest", "derivaPozo", "end"], {
     fresh: "tablas que flotan",
     idea: "flotador",
-    lamps: ["El agua respira. Saltá cuando esté arriba.", "Acá conviene lo contrario: con el agua baja no tocás el techo.", "Dejate subir."],
+    lamps: ["El agua respira. Saltá cuando esté arriba.", "Acá conviene lo contrario: con el agua baja no tocás el techo.", "El agua sube y baja. Andá con ella, a los saltitos."],
   }),
   W("Desagüe", "spark", "Una cascada te empuja para abajo. El estallido la cruza derecho.", ["start", "cascadaUna", "rest", "cascadaRitmo", "rest", "cascadaMuro", "rest", "cascadaSalto", "end"], {
     fresh: "cascadas",
@@ -31,18 +31,18 @@ export const SEWER_PLAN: LevelSpec[] = [
   }),
   W("Corto", "rose", "Un cable tocó el agua. Cuando chispea rosa, salí.", ["start", "cableCharco", "rest", "cableTablas", "rest", "cableSifon", "rest", "cableEscalera", "end"], {
     fresh: "agua con corriente",
-    lamps: ["Las tablas están secas. El agua no.", "Entrá apenas se apaga.", "De borde en borde. Los charcos se turnan."],
+    lamps: ["Las tablas están secas un momento, nada más.", "Entrá apenas se apaga.", "De borde en borde. Los charcos se turnan."],
   }),
   W("Crecida", "rose", "El agua sube. Vos también.", ["crecidaBase", "crecidaMuros", "crecidaTabla", "crecidaCima"], {
     fresh: "inundación",
     tower: true,
-    lamps: ["De pared en pared. No mires abajo.", "Acá no hay de dónde trepar. Subite a la tabla y esperala."],
+    lamps: ["De pared en pared. No mires abajo.", "Acá no hay de dónde trepar. Subí con la tabla, sin dejar de saltar."],
   }),
   W("Colector", "moss", "El último caño. Del otro lado huele a verde.", ["start", "colectorTablas", "rest", "colectorValvula", "rest", "colectorCrecida", "rest", "colectorSalida", "end"], {
-    lamps: ["Bajá el agua, pero mirá el cable. Arriba hay otra válvula.", "Cuando entres, va a subir.", "Ya se ven las raíces."],
+    lamps: ["Bajá el agua, pero mirá el cable. Arriba hay otra válvula.", "Cuando caigas, el agua va a subir.", "Ya se ven las raíces."],
   }),
   W("Descarte", "moss", "Agua de color: con solo tocarla se te va la luz.", ["start", "descarteVado", "rest", "descarteIslas", "rest", "descarteValvula", "rest", "descarteMezcla", "end"], {
     fresh: "agua contaminada",
-    lamps: ["Arriba de las tablas no llega.", "La válvula la baja, pero no la limpia. Pasá sin frenar.", "Se mezcló todo. No toques nada."],
+    lamps: ["Las tablas también se hunden acá. De una a la otra, sin frenar.", "La válvula la baja, pero no la limpia. Pasá sin frenar.", "Se mezcló todo. No toques nada."],
   }),
 ];

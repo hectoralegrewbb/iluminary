@@ -256,7 +256,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
     iris = 0;
     resetGadgets(stage.gadgets, stage.grid);
     resetDevices(stage.devices, stage.grid);
-    resetWater(stage.water, stage.devices, spawn.y, stage.t);
+    resetWater(stage.water, stage.devices, spawn, stage.t);
     if (stage.sentinels.length) stage.sentinels = createSentinels(stage.def.foes, staticGrid(stage.def));
     stage.chase = startChase(stage.def.chase, spawn.x);
     fx.flash(spawn.x, spawn.y - 8, 70, 0.9, "gold");

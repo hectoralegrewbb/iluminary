@@ -2,7 +2,8 @@ import { LEVEL_IDS, levelNumber } from "@/game/campaign";
 import { CHUNKS } from "@/game/chunks";
 import { composeLevel } from "@/game/compose";
 import { DASH_LEVEL, LEVELS, LEVEL_ROOMS } from "@/game/levels";
-import type { LevelDef } from "@/game/levelTypes";
+import { staticGrid, type LevelDef } from "@/game/levelTypes";
+import { createWater, leaks } from "@/game/water/water";
 import { goalTarget, grade, lampTarget, sparkTarget } from "@/sim/dificultad";
 import { checkClimbs } from "./trepar";
 import { showCurve } from "./curva";
@@ -108,6 +109,7 @@ function level(i: number): boolean {
     notes.push(...(got ? [] : [`no se llega a la ${d.kind === "disc" ? "memoria" : "cinta"}`]));
     if (got) flies.push(d.kind === "disc" ? "D" : "C");
   }
+  for (const k of leaks(createWater(def.waters, staticGrid(def)))) notes.push(`el agua se escapa por ${k.x},${k.y}`);
   if (def.sparks.length !== 3) notes.push(`${def.sparks.length} luciérnagas`);
   if ((def.lamps ?? []).length !== def.checkpoints.length && def.checkpoints.length > 0 && i > 0) notes.push("faroles sin texto");
   const idea = def.idea;

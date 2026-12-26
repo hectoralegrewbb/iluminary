@@ -38,6 +38,7 @@ export type World = {
   chase: Chase | null;
   pools: { level: number; rising: boolean }[];
   breath: number;
+  loads: number[];
 };
 
 export type Use = "resorte" | "recarga" | "losa" | "hollin" | "cristal" | "chapa" | "viento" | "corriente" | "estallido" | "muro" | "doble" | "valvula" | "flotador";
@@ -98,7 +99,7 @@ export class LevelSim {
   start(feetX: number, feetY: number, t0: number): World {
     this.devices.switches.forEach((s) => (s.on = false));
     resetDevices(this.devices, this.grid);
-    resetWater(this.water, this.devices, feetY * TILE, t0);
+    resetWater(this.water, this.devices, { x: feetX * TILE + TILE / 2, y: feetY * TILE }, t0);
     return {
       p: createPlayer(feetX * TILE + TILE / 2, feetY * TILE),
       t: t0,
@@ -115,6 +116,7 @@ export class LevelSim {
       chase: startChase(this.def.chase, feetX * TILE),
       pools: this.water.pools.map((p) => ({ level: p.level, rising: false })),
       breath: 1,
+      loads: this.water.rafts.map(() => 0),
     };
   }
 
@@ -124,6 +126,7 @@ export class LevelSim {
     this.devices.switches.forEach((s, i) => Object.assign(s, { on: w.switches[i], left: w.left[i], used: w.used[i] }));
     this.water.pools.forEach((p, i) => Object.assign(p, w.pools[i]));
     this.water.breath = w.breath;
+    this.water.rafts.forEach((r, i) => (r.load = w.loads[i]));
     updateMovers(this.stage, 0);
     this.crystals.forEach((c, i) => (c.energy = w.crystals[i]));
     g.crumbles.forEach((c, i) => {
@@ -225,6 +228,7 @@ export class LevelSim {
         chase,
         pools: this.water.pools.map((p) => ({ level: p.level, rising: p.rising })),
         breath: this.water.breath,
+        loads: this.water.rafts.map((r) => r.load),
       },
     };
   }
@@ -330,6 +334,7 @@ export class LevelSim {
       if (k.to !== k.base) extra += `|${(k.level / 2) | 0}`;
       if (k.amp) extra += `|${Math.floor((((w.t / k.period) % 1) + 1) * 10) % 10}`;
     }
+    w.loads.forEach((k, i) => k > 0.1 && close(this.water.rafts[i].x, this.water.rafts[i].y, 40) && (extra += `|r${i}${Math.ceil(k * 5)}`));
     if (w.breath < 1) extra += `|b${Math.ceil(w.breath * HOLDS * 2)}`;
     for (const f of [...this.water.falls, ...this.water.wires]) if (f.off > 0 && close(f.x, f.y, f.len)) extra += `|${Math.floor((((w.t / (f.on + f.off)) % 1) * 10))}`;
     let near = 0;

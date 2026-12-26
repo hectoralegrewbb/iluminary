@@ -22,12 +22,14 @@ export function createWaterPlay(fx: Fx, audio: Sfx) {
   let bubbleT = 0;
   let beatT = 0;
   let levels: number[] = [];
+  let aboard: string | null = null;
   let moving = false;
 
   return {
     reset() {
       was = 0;
       moving = false;
+      aboard = null;
       levels = [];
     },
     /** Va después de mover al robot. Devuelve por qué se apagó, si se apagó. */
@@ -50,6 +52,15 @@ export function createWaterPlay(fx: Fx, audio: Sfx) {
         if (power > 0.5) fx.haptic(8);
       }
       was = wet;
+
+      // la tabla acusa el peso: salpica al pisarla y burbujea cuando se va para abajo
+      const raft = p.rideId ? water.rafts.find((r) => r.id === p.rideId) : undefined;
+      if (raft && aboard !== raft.id && raft.y < raft.low - 1) {
+        for (const end of [raft.x + 1, raft.x + raft.w - 1]) fx.puff(end, raft.y + 2, spray, 2, 40, 22);
+        audio.splash(0.1);
+      }
+      if (raft && raft.load > 0.8 && Math.random() < 0.25) fx.puff(raft.x + Math.random() * raft.w, raft.y, spray, 1, 10, 24);
+      aboard = raft?.id ?? null;
 
       wadeT -= dt;
       if (pool && wet < 1 && Math.abs(p.vx) > 20 && wadeT <= 0) {

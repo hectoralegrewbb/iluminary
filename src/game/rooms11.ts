@@ -127,7 +127,7 @@ export const ROOMS11: Record<string, Chunk> = {
     p.on("switch", 37, 10, { channel: 3, hold: 4 });
     // ...sube de este
     p.ground(40, 63, 22);
-    pool(p, 40, 63, 22, 0.75, { channel: 3, to: 12.5, speed: 5 });
+    pool(p, 40, 63, 22, 0.75, { channel: 3, to: 11.75, speed: 5 });
     p.at("raft", 50, 21, { w: 4 });
     p.ground(64, 77, 9);
     p.fill(64, 10, 64, 21, "|");
@@ -165,7 +165,7 @@ export const ROOMS11: Record<string, Chunk> = {
   }),
   derivaMarea: sketch(70, 24, (p) => {
     p.ground(0, 5, 12);
-    deep(p, 6, 61, 21, 6.5, { amp: 3, period: 5.2 });
+    deep(p, 6, 61, 21, 6, { amp: 3, period: 5.2 });
     p.at("raft", 12, 14, { w: 4 });
     p.slab(24, 27, 7, 2);
     p.at("raft", 34, 14, { w: 4 });
@@ -178,28 +178,29 @@ export const ROOMS11: Record<string, Chunk> = {
   }),
   derivaTecho: sketch(68, 22, (p) => {
     p.ground(0, 5, 13);
-    deep(p, 6, 58, 20, 6, { amp: 2.5, period: 4.6 });
+    deep(p, 6, 58, 20, 4.5, { amp: 2.5, period: 4.6 });
     p.at("raft", 10, 13, { w: 4 });
-    p.fill(16, 0, 52, 4, "%");
+    p.fill(16, 0, 52, 6, "%");
     p.at("raft", 22, 13, { w: 4 });
     p.at("raft", 34, 13, { w: 4 });
     p.at("raft", 46, 13, { w: 4 });
     p.ground(59, 67, 12);
-    p.fly(30, 8);
+    p.fly(30, 10);
     p.at("pipe", 57, 17, { flip: true });
   }),
   derivaPozo: sketch(46, 36, (p) => {
-    p.ground(0, 7, 27);
-    deep(p, 8, 35, 33, 9, { amp: 5.5, period: 7 });
+    // se entra por arriba: las paredes del pozo contienen la marea
+    p.ground(0, 7, 17);
+    deep(p, 8, 35, 33, 9.5, { amp: 6, period: 7 });
     p.at("raft", 14, 23, { w: 4 });
-    p.slab(26, 29, 14, 1);
-    p.slab(15, 18, 9, 1);
-    p.fill(8, 0, 9, 8, "%");
+    p.slab(26, 29, 13, 1);
+    p.fill(17, 0, 18, 9, "%");
     p.ground(36, 45, 8);
     p.fill(36, 9, 36, 32, "|");
-    p.fly(30, 9);
+    p.fly(27, 22);
     p.at("rungs", 22, TOP, { len: 10 });
     p.at("trickle", 33, TOP);
+    p.at("pipe", 9, 22);
   }),
 
   // ----- Desagüe -----
@@ -306,7 +307,8 @@ export const ROOMS11: Record<string, Chunk> = {
     const steps = [[7, 21], [19, 18], [31, 15], [43, 12]] as const;
     steps.forEach(([x, rim], i) => {
       deep(p, x, x + 10, rim + 1, 0.75);
-      p.ground(x + 11, x + 11, rim - 1);
+      // el borde llega hasta el charco de arriba: es la pared que lo contiene
+      p.ground(x + 11, x + 11, rim - 3);
       wire(p, x + 5, rim + 1, { on: 1.3, off: 1.7, phase: (i % 2) * 0.5 });
     });
     p.ground(55, 65, 9);
@@ -439,7 +441,7 @@ export const ROOMS11: Record<string, Chunk> = {
   // ----- Colector -----
   colectorTablas: sketch(76, 22, (p) => {
     p.ground(0, 5, 12);
-    deep(p, 6, 67, 20, 7, { amp: 1.5, period: 5, variant: 4 });
+    deep(p, 6, 67, 20, 6.5, { amp: 1.5, period: 5, variant: 4 });
     p.at("raft", 12, 12, { w: 4 });
     fall(p, 19, 3, { on: 1.4, off: 1.8 });
     p.at("raft", 26, 12, { w: 4 });
@@ -472,10 +474,11 @@ export const ROOMS11: Record<string, Chunk> = {
     p.on("grating", 76, 9);
   }),
   colectorCrecida: sketch(72, 34, (p) => {
-    p.ground(0, 7, 28);
+    // un pozo cerrado: se cae hasta el fondo y se sale por arriba, antes que el agua
+    p.ground(0, 7, 6);
     p.ground(8, 63, 32);
     p.at("water", 8, 31, { w: 56, h: 3, to: 26, speed: 2, flood: true });
-    p.slab(13, 16, 26, 1);
+    p.slab(11, 17, 25, 1);
     p.at("orb", 22, 21);
     p.slab(28, 31, 21, 1);
     p.row(38, 41, 18, "C");
@@ -487,6 +490,8 @@ export const ROOMS11: Record<string, Chunk> = {
     p.ground(64, 71, 5);
     p.fill(64, 6, 64, 31, "|");
     p.fly(33, 17);
+    p.at("pipe", 9, 16);
+    p.at("rungs", 20, TOP, { len: 14 });
   }),
   colectorSalida: sketch(64, 22, (p) => {
     p.ground(0, 5, 14);

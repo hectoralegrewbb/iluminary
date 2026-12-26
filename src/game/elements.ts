@@ -173,7 +173,7 @@ export const ELEMENTS = {
     size: [2, 3],
     fields: [range("w", "Ancho", [1, 10, 1], 2), range("on", "Cae durante", [0.3, 6, 0.1], 2, "segundos"), range("off", "Se corta durante (0 = nunca)", [0, 8, 0.1], 0, "segundos"), phase, valve("Interruptores que la cortan"), brew],
   }),
-  raft: el("water", "agua", "Tabla que flota", "Se pisa. Sube y baja con el agua que tiene abajo.", { anchor: "area", size: [4, 0.7], fields: [range("w", "Ancho", [2, 10, 1], 4)] }),
+  raft: el("water", "agua", "Tabla que flota", "Se pisa, pero se hunde de a poco con b10s arriba. Al soltarla vuelve a flotar. Sube y baja con el agua que tiene abajo.", { anchor: "area", size: [4, 0.7], fields: [range("w", "Ancho", [2, 10, 1], 4)] }),
   wire: el("water", "agua", "Cable en el agua", "Da corriente al agua que toca. Avisa con chispas rosas antes de encenderse. Colgalo encima del agua.", { anchor: "hang", size: [1, 3], fields: [range("len", "Largo", [1, 40, 1], 3), ...pulse(1.2, 2.2)] }),
 
   // Enemigos

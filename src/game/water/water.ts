@@ -32,7 +32,7 @@ export type Pool = {
 export type Fall = { x: number; y: number; w: number; /** Hasta el primer piso, en píxeles. */ len: number; on: number; off: number; phase: number; channel: number; shut: boolean; flow: FallState; brew: number };
 export type FallState = "on" | "warn" | "off";
 /** Tabla que flota. `low` y `high`: hasta dónde la dejan bajar y subir el piso y el techo. */
-export type Raft = Platform & { pool: number; low: number; high: number };
+export type Raft = Platform & { pool: number; low: number; high: number; /** Segundos de peso encima: de ahí sale cuánto se hundió. */ load: number };
 export type Wire = { x: number; y: number; len: number; pool: number; on: number; off: number; phase: number };
 export type Water = { pools: Pool[]; falls: Fall[]; rafts: Raft[]; wires: Wire[]; /** El terreno que no cambia. */ still: Grid; /** Lo que aguanta tapado, de 1 a 0. */ breath: number };
 
@@ -47,6 +47,8 @@ const COVERED = HERO_H - 1;
 const HEAD_START = 5 * TILE;
 /** Si b10s le sacó mucha ventaja, la inundación se apura: nunca hay que esperarla un rato largo. */
 const FAR = 10 * TILE;
+/** Empieza cuando b10s se acerca al agua, no cuando recién se asoma al pozo. */
+const WAKES = 8 * TILE;
 const CATCH_UP = 4;
 const FALL_WARN = 0.5;
 const WIRE_WARN = 0.6;
@@ -54,6 +56,11 @@ const RAFT_H = 5;
 /** Cuánto asoma la tabla. */
 const FREEBOARD = 3;
 const MAX_FALL = 80 * TILE;
+/** Con b10s arriba la tabla se hunde, primero despacio y después de golpe: medio segundo en seco, y al segundo y medio lo tapa. */
+const dipOf = (load: number) => 3 * load + 5 * load * load;
+const MOST_LOAD = 1.8;
+/** Libre, vuelve a flotar más rápido de lo que se hundió. */
+const REFLOATS = 1.7;
 
 const blocks = (grid: Grid, tx: number, ty: number) => cellAt(grid, tx, ty) === T_SOLID;
 
@@ -92,7 +99,7 @@ export function createWater(defs: WaterDef[] | undefined, still: Grid): Water {
       while (low + 1 < still.h && free(low + 1, T_EMPTY)) low++;
       let high = d.y;
       while (high > 0 && free(high - 1, T_EMPTY, T_ONEWAY)) high--;
-      out.rafts.push({ id: `r${out.rafts.length}`, x, y, w, h: RAFT_H, dx: 0, dy: 0, pool: under(x + w / 2, y), low: (low + 1) * TILE - RAFT_H, high: high * TILE });
+      out.rafts.push({ id: `r${out.rafts.length}`, x, y, w, h: RAFT_H, dx: 0, dy: 0, pool: under(x + w / 2, y), low: (low + 1) * TILE - RAFT_H, high: high * TILE, load: 0 });
     }
   }
   settleWater(out, 0);
@@ -116,7 +123,7 @@ export function settleWater(w: Water, t: number) {
   for (const f of w.falls) f.flow = f.shut ? "off" : pulseAt(f, t, FALL_WARN);
   for (const r of w.rafts) {
     const p = w.pools[r.pool];
-    const float = p && p.surface < p.bottom ? p.surface - FREEBOARD + Math.sin(t * 1.4 + r.x) * 0.6 : r.low;
+    const float = p && p.surface < p.bottom ? p.surface - FREEBOARD + dipOf(r.load) + Math.sin(t * 1.4 + r.x) * 0.6 : r.low;
     const y = Math.max(r.high, Math.min(r.low, float));
     r.dy = y - r.y;
     r.y = y;
@@ -127,29 +134,33 @@ export function settleWater(w: Water, t: number) {
 const opened = (d: Devices, channel: number) => channel > 0 && d.switches.some((s) => s.channel === channel) && d.switches.every((s) => s.channel !== channel || s.on);
 
 /** Mueve los niveles. Va antes que el robot, como las chapas, para que lo que flota lo lleve. */
-export function stepWater(w: Water, d: Devices, hero: { x: number; y: number }, t: number, dt: number) {
+export function stepWater(w: Water, d: Devices, hero: { x: number; y: number; rideId?: string | null }, t: number, dt: number) {
   for (const p of w.pools) {
     const feet = hero.y + HERO_H;
     const cx = hero.x + HERO_W / 2;
-    if (p.flood && !p.rising && cx >= p.x0 && cx < p.x1 && feet <= p.bottom && feet > p.bottom - Math.max(p.to, p.base) - 4 * TILE) p.rising = true;
+    if (p.flood && !p.rising && cx >= p.x0 && cx < p.x1 && feet <= p.bottom && feet > p.surface - WAKES) p.rising = true;
     const goal = (p.flood ? p.rising : opened(d, p.channel)) ? p.to : p.base;
     const step = p.speed * dt * (p.rising && p.surface - feet > FAR ? CATCH_UP : 1);
     p.level = Math.abs(goal - p.level) <= step ? goal : p.level + Math.sign(goal - p.level) * step;
   }
   for (const f of w.falls) f.shut = opened(d, f.channel);
+  for (const r of w.rafts) r.load = hero.rideId === r.id ? Math.min(MOST_LOAD, r.load + dt) : Math.max(0, r.load - dt * REFLOATS);
   settleWater(w, t);
 }
 
 /** El robot vuelve a un farol: respira, cada pileta va a donde la dejan sus válvulas y las inundaciones bajan hasta dejarle aire. */
-export function resetWater(w: Water, d: Devices, feetY: number, t: number) {
+export function resetWater(w: Water, d: Devices, feet: { x: number; y: number }, t: number) {
   w.breath = 1;
+  for (const r of w.rafts) r.load = 0;
   for (const p of w.pools) {
     if (!p.flood) {
       p.level = opened(d, p.channel) ? p.to : p.base;
       continue;
     }
     p.rising = false;
-    p.level = Math.max(p.base, Math.min(p.to, p.bottom - feetY - HEAD_START));
+    // si el farol está afuera del pozo, el pozo vuelve a cero
+    const within = feet.x >= p.x0 && feet.x < p.x1;
+    p.level = within ? Math.max(p.base, Math.min(p.to, p.bottom - feet.y - HEAD_START)) : p.base;
   }
   settleWater(w, t);
 }
@@ -182,6 +193,18 @@ export function breathe(w: Water, s: Soak, dt: number): boolean {
 
 /** ¿Está tocando agua con corriente? */
 export const shocked = (w: Water, s: Soak, t: number) => s.pool !== null && w.wires.some((k) => k.pool === s.pool!.id && wireState(k, t) === "on");
+
+/** Por dónde se escaparía el agua en su punto más alto: costados sin pared. Un nivel bien hecho no tiene ninguno. */
+export function leaks(w: Water): { x: number; y: number }[] {
+  return w.pools.flatMap((p) => {
+    const top = p.bottom - Math.max(p.base, p.channel || p.flood ? p.to : 0) - p.amp;
+    const rows = Array.from({ length: Math.max(0, Math.ceil((p.bottom - top) / TILE)) }, (_, i) => Math.floor(top / TILE) + i).filter((ty) => (ty + 1) * TILE > top && ty * TILE < p.bottom);
+    return ([[p.x0 / TILE, -1], [p.x1 / TILE - 1, 1]] as const).flatMap(([tx, side]) => {
+      const ty = rows.find((row) => !blocks(w.still, tx, row) && !blocks(w.still, tx + side, row));
+      return ty === undefined ? [] : [{ x: tx + side, y: ty }];
+    });
+  });
+}
 
 /** Los circuitos que mueven agua: sus interruptores son válvulas. */
 export const valveChannels = (def: LevelDef): Set<number> => new Set((def.waters ?? []).flatMap((d) => ((d.kind === "water" || d.kind === "fall") && d.channel ? [d.channel] : [])));
