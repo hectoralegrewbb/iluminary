@@ -10,6 +10,7 @@ import { TILE, type Feet, type TRect } from "@/game/levelTypes";
 import { createLighting } from "@/game/lighting";
 import { PAL, TINT_COLOR } from "@/game/palette";
 import { drawBackground, type View } from "@/game/render";
+import { drawCastSpots } from "@/game/cast/castDraw";
 import { drawScene, drawSceneFront, drawSceneGlow, sceneLights } from "@/game/scene";
 import { buildSprites } from "@/game/sprites";
 import { updateMovers } from "@/game/stage";
@@ -274,6 +275,7 @@ export function createViewport(canvas: HTMLCanvasElement, store: Store, preview:
     og.clip();
     drawBackground(view, s);
     drawScene(view, s);
+    drawCastSpots(view, s.cast);
     drawSceneFront(view, s);
     if (options.dark) {
       lighting.resize(w, h);

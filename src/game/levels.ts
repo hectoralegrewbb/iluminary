@@ -4,7 +4,8 @@ import { CITY_PLAN, FOREST_PLAN } from "@/game/plans";
 import { composeLevel, type LevelSpec } from "@/game/compose";
 import custom from "@/game/customLevels.json";
 import { LEGACY } from "@/game/legacyLevels";
-import { docToDef, parseDoc } from "@/game/levelDoc";
+import { SCRIPT } from "@/game/cast/script";
+import { docToDef, parseDoc, placeThings } from "@/game/levelDoc";
 import type { LevelDef } from "@/game/levelTypes";
 
 export * from "@/game/levelTypes";
@@ -178,9 +179,18 @@ const LEGACY_CHAPTER: Record<number, number> = { 0: 1, 1: 1, 2: 1, 3: 2, 4: 2, 6
 /** Salas de cada nivel armado con piezas (vacío si se hizo en el editor), para que el validador revise que no se repitan. */
 export const LEVEL_ROOMS: string[][] = PLAN.map((entry) => (typeof entry === "number" ? [] : entry.chunks.filter((c) => !["start", "rest", "end"].includes(c))));
 
+/** Suma los personajes del guion (cast/script.ts) sin tocar el nivel original. */
+function withCast(def: LevelDef): LevelDef {
+  const cast = SCRIPT[def.id];
+  if (!cast) return def;
+  const out = { ...def, props: [...(def.props ?? [])] };
+  placeThings(out, cast);
+  return out;
+}
+
 const CAMPAIGN: LevelDef[] = PLAN.map((entry, i) => {
-  if (typeof entry === "number") return { ...LEGACY[entry], id: i + 1, chapter: LEGACY_CHAPTER[entry] };
-  return composeLevel(i + 1, entry, CHUNKS);
+  if (typeof entry === "number") return withCast({ ...LEGACY[entry], id: i + 1, chapter: LEGACY_CHAPTER[entry] });
+  return withCast(composeLevel(i + 1, entry, CHUNKS));
 });
 
 /** El último nivel de la historia. Los nuevos del editor vienen después. */

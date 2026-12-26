@@ -29,6 +29,11 @@ const DECOR: Record<KindOf<"decor">, Draw> = {
   ...FOREST,
   // las cápsulas tienen estado propio: las dibuja tubesDraw.ts
   tube: elsewhere,
+  // los personajes también: cast/
+  d33: elsewhere,
+  folk: elsewhere,
+  note: elsewhere,
+  cage: elsewhere,
   // y estos, su archivo en nature/
   tallgrass: elsewhere,
   birds: elsewhere,

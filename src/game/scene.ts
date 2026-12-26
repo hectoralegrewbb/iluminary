@@ -1,5 +1,6 @@
 import { drawJets, jetLights } from "@/game/structure";
 import { automataLights, drawAutomata } from "@/game/automataDraw";
+import { castLights, drawCast, drawCastFront, drawCastTalk } from "@/game/cast/castDraw";
 import { circuitLights, drawCircuits } from "@/game/circuits";
 import { allSwitched } from "@/game/devices";
 import { chaseLights, deviceLights, drawBeams, drawBelts, drawChase, drawDevices, drawSentinels } from "@/game/devicesDraw";
@@ -25,6 +26,7 @@ export function drawScene(v: draw.View, stage: Stage) {
   drawJets(f, stage.jets);
   drawProps(f, stage.props);
   drawTubes(f, stage.tubes);
+  drawCast(f, stage.cast);
   draw.drawTerrain(v, stage);
   drawCircuits(f, stage.circuits);
   drawNature(f, stage.nature);
@@ -46,7 +48,11 @@ export function drawScene(v: draw.View, stage: Stage) {
 }
 
 /** Lo que tapa al robot. Va después de dibujarlo y antes de la oscuridad. */
-export const drawSceneFront = (v: draw.View, stage: Stage) => drawNatureFront(frameOf(v, stage), stage.nature);
+export function drawSceneFront(v: draw.View, stage: Stage) {
+  const f = frameOf(v, stage);
+  drawNatureFront(f, stage.nature);
+  drawCastFront(f, stage.cast);
+}
 
 /** Lo que se ve por encima de la oscuridad. */
 export function drawSceneGlow(v: draw.View, stage: Stage) {
@@ -58,6 +64,7 @@ export function drawSceneGlow(v: draw.View, stage: Stage) {
   drawEffects(f, stage.props);
   drawBeams(f, stage.devices);
   drawChase(f, stage.chase);
+  drawCastTalk(f, stage.cast);
 }
 
 /** Luz propia del nivel, sin la del robot. */
@@ -76,7 +83,7 @@ export function sceneLights(stage: Stage, t: number, camX: number, camY: number,
   for (const s of stage.sparks) lights.push({ x: s.x, y: s.y, r: s.taken ? 20 : 14 + Math.sin(t * 5 + s.bob) * 3, a: s.taken ? 0.7 : 0.6, tint: "life" });
   for (const b of stage.beacons) lights.push({ x: b.x + 1, y: b.y - 1, r: 15 + Math.sin(t * 1.8 + b.x) * 1.5, a: 0.55, tint: "gold" });
   lights.push(...lifeLights(stage.life, t), ...gadgetLights(stage.gadgets, t), ...propLights(stage.props, stage.t, allSwitched(stage.devices)), ...foeLights(stage.foes, t));
-  lights.push(...tubeLights(stage.tubes, stage.t), ...deviceLights(stage.devices, stage.sentinels, stage.t), ...chaseLights(stage.chase, camY, h), ...jetLights(stage.jets), ...automataLights(stage.automata), ...circuitLights(stage.circuits));
+  lights.push(...tubeLights(stage.tubes, stage.t), ...deviceLights(stage.devices, stage.sentinels, stage.t), ...chaseLights(stage.chase, camY, h), ...jetLights(stage.jets), ...castLights(stage.cast), ...automataLights(stage.automata), ...circuitLights(stage.circuits));
   lights.push(...draw.cableLights(stage, t, camX, camY, w, h));
   for (const c of stage.crystals) if (c.energy > 0) lights.push({ x: c.x + c.w / 2, y: c.y + 2, r: 24, a: Math.min(1, c.energy * 2) * 0.6, tint: "spark" });
   return lights;

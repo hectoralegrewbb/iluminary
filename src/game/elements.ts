@@ -11,11 +11,17 @@ export type Role = "core" | "device" | "foe" | "plant" | "bot" | "decor" | "effe
 export type Tint = "ember" | "spark" | "gold" | "rose" | "life";
 export type Dir = "up" | "down" | "left" | "right";
 export type TubeMode = "lit" | "wake" | "dark" | "breaks" | "broken";
+/** De qué depende lo que dice un personaje. */
+export type Need = "none" | "flies" | "notes" | "all" | "freed";
 export type TubeInside = "none" | "shadow" | "curled" | "hand" | "standing";
 
 /** Datos que puede llevar una cosa, además de su posición. */
 export type ThingProps = {
   text?: string;
+  /** Lo que dice si todavía no se cumple `need`. */
+  other?: string;
+  need?: Need;
+  count?: number;
   w?: number;
   h?: number;
   axis?: "x" | "y";
@@ -42,8 +48,8 @@ export type Unit = "casillas" | "segundos" | "vuelta" | "";
 
 export type Field =
   | { type: "range"; key: KeysOf<number>; label: string; min: number; max: number; step: number; base: number; unit: Unit }
-  | { type: "select"; key: Exclude<KeysOf<string>, "text"> | "variant" | "channel"; label: string; options: [string, string][]; base: string }
-  | { type: "text"; key: "text"; label: string; max: number; long?: boolean; base: string }
+  | { type: "select"; key: Exclude<KeysOf<string>, "text" | "other"> | "variant" | "channel"; label: string; options: [string, string][]; base: string }
+  | { type: "text"; key: "text" | "other"; label: string; max: number; long?: boolean; base: string }
   | { type: "check"; key: KeysOf<boolean>; label: string; base: boolean };
 
 /** Dónde se apoya: en el piso de su casilla, del techo, en el aire o como esquina de una zona. */
@@ -67,6 +73,7 @@ export const GROUPS = {
   recorrido: "Recorrido",
   mecanicas: "Mecánicas",
   enemigos: "Enemigos",
+  personajes: "Personajes",
   capsulas: "Cápsulas",
   vida: "Vida",
   artificial: "Vida artificial",
@@ -88,6 +95,14 @@ const cycle = (base: number) => range("period", "Ida y vuelta", [1, 16, 0.1], ba
 const axis: Field = { type: "select", key: "axis", label: "Se mueve", options: [["x", "De lado a lado"], ["y", "De arriba abajo"]], base: "x" };
 const tint = (base: Tint): Field => ({ type: "select", key: "tint", label: "Color", options: [["life", "Verde"], ["spark", "Azul"], ["gold", "Amarillo"], ["rose", "Rosa"], ["ember", "Naranja"]], base });
 const channel: Field = { type: "select", key: "channel", label: "Circuito", options: [["1", "1"], ["2", "2"], ["3", "3"], ["4", "4"]], base: "1" };
+
+/** Lo que habla: frases separadas con |, y otra cosa para decir si todavía no se cumple la condición. */
+const speech = (base: string): Field[] => [
+  { type: "text", key: "text", label: "Lo que dice (separá las frases con |)", max: 280, long: true, base },
+  { type: "select", key: "need", label: "Lo dice si", options: [["none", "Siempre"], ["flies", "Hay tantas luciérnagas"], ["notes", "Leyó tantos carteles"], ["all", "Están todas las luciérnagas"], ["freed", "D33 está libre"]], base: "none" },
+  range("count", "Cuántas", [0, 200, 1], 0, ""),
+  { type: "text", key: "other", label: "Si no, dice (vacío = no dice nada)", max: 280, long: true, base: "" },
+];
 
 type Options = { size?: [number, number]; limit?: number; fields?: Field[]; anchor?: Anchor };
 const el = <R extends Role>(role: R, group: GroupId, label: string, tip: string, o: Options = {}) => ({ role, group, label, tip, anchor: "floor" as Anchor, size: [1, 1] as [number, number], fields: [] as Field[], ...o });
@@ -134,6 +149,15 @@ export const ELEMENTS = {
   }),
   debris: el("foe", "enemigos", "Carga que cae", "En la ciudad la suelta un cargador; en el bosque, una vaina que cuelga; en los escombros, un bloque flojo. Cae hasta el primer piso.", { anchor: "float", size: [1.8, 1.8], fields: [range("period", "Un ciclo", [1.4, 8, 0.1], 2.4, "segundos"), phase] }),
   sentinel: el("foe", "enemigos", "Dormido", "Duerme en la oscuridad y no lastima. La luz de un salto o un estallido lo despierta y te corre unos segundos.", { size: [1.6, 1.6], fields: [reach(8, 30)] }),
+
+  // Personajes
+  d33: el("decor", "personajes", "D33", "Espera en el aire. Al verte te acompaña mientras habla y después se va. En el bosque, si lo rescataste, va siempre con vos y acá dice esta frase.", { anchor: "float", size: [1.7, 1.6], fields: speech("¡Una luz que camina!") }),
+  folk: el("decor", "personajes", "Robot que cuenta algo", "Sigue con lo suyo y habla cuando te acercás. No frena el juego. Al lado, la luz no se gasta.", {
+    size: [1.8, 2.2],
+    fields: [{ type: "select", key: "variant", label: "Quién", options: [["0", "Barrendero"], ["1", "Cartero"], ["2", "Jardinera"], ["3", "Guarda"], ["4", "Vigía"], ["5", "Músico"], ["6", "De la ciudad"], ["7", "Musgoso"], ["8", "Cuidador"]], base: "0" }, ...speech("Barro todos los días. El polvo vuelve todos los días."), flip],
+  }),
+  note: el("decor", "personajes", "Cartel para leer", "Se lee al pasar y queda anotado: hay frases y finales que dependen de lo que encontraste.", { size: [1.5, 1.6], fields: [{ type: "text", key: "text", label: "Lo que dice", max: 200, long: true, base: "AVISO" }] }),
+  cage: el("decor", "personajes", "D33 atrapado", "Se abre quedándose al lado casi un segundo. Si el derrumbe pasa antes, se pierde.", { size: [3.2, 5], limit: 1 }),
 
   // Cápsulas
   tube: el("decor", "capsulas", "Cápsula", "Tubo con líquido. Puede encenderse o romperse cuando te acercás. Con algo adentro, cuenta como vida.", {

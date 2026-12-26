@@ -155,6 +155,13 @@ export const sfx = {
     else if (mood === "sleepy") tone(vary(300, 20), 0.5, { type: "triangle", gain: 0.018, slide: -90, attack: 0.12, echo: 0.2 });
     else [0, 1, 2, 1, 3, 2].forEach((n, i) => bip(chordTone(n, 5), i * 0.42, 0, 0.16));
   },
+  /** Una sílaba de quien habla: D33 es agudo y rápido, los demás más graves, la ciudad siempre igual. */
+  babble(voice: "d33" | "folk" | "city" | "note") {
+    if (voice === "note") noise(0.015, { gain: 0.012, freq: vary(2600, 400), type: "bandpass", q: 2 });
+    else if (voice === "city") tone(440, 0.05, { type: "sine", gain: 0.022, echo: 0.3 });
+    else if (voice === "d33") tone(vary(860, 170), 0.045, { type: "p25", gain: 0.014, slide: vary(0, 120), filter: 3400, echo: 0.2 });
+    else tone(vary(300, 70), 0.055, { type: "p50", gain: 0.018, slide: vary(0, 50), filter: 1500, echo: 0.15 });
+  },
   /** Pasto y hojas al pasar. */
   rustle(power: number) {
     noise(0.09, { gain: 0.012 + power * 0.02, freq: vary(3600, 700), sweep: -900, type: "bandpass", q: 0.8, attack: 0.02 });

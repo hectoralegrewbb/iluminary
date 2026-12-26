@@ -42,6 +42,9 @@ Build estático: `npm run build` (sale en `dist/`). `npm run build:docs` deja un
 - **El despertar:** el juego empieza adentro del nivel 1. Una cápsula se abre, b10s cae dormido y derrama luz; cada planta cercana recibe su gota, brota y se inclina hacia él; los bichitos se acercan, lo despiertan y se asustan. Lo que despierta ahí ya cuenta como vida. Se saltea con salto o un toque y no se repite al reiniciar el nivel.
 - **Lo rígido no se dobla:** semáforos, autos, carteles y máquinas quedan firmes. Pasar corriendo les saca chispas u óxido; tres pasadas, un estallido o una caída encima les arrancan una parte, que queda en el piso y se puede patear. De qué está hecha cada cosa y qué pierde está en `TOUGH` (`decor/damage.ts`); los golpes, en `nature/knocks.ts`.
 - **b10s tiene carácter:** quieto un rato, mira lo que tiene cerca (árboles, luces, escombros, flores, animales), estira el brazo para que se pose una mariposa o una polilla, deja que otra le suba a la cabeza, tararea, se sienta y se duerme. Los animales se le acercan si no los asusta. Todo se corta apenas se aprieta una tecla.
+- **D33:** un robot volador que cuenta cosas. Aparece en algunos niveles, acompaña a b10s mientras habla y se va. En el nivel 45 está atrapado: se lo suelta quedándose al lado casi un segundo, con el derrumbe atrás. Si está libre, va con b10s por todo el bosque y la luz se gasta más despacio. Vale lo que pasó la última vez que se terminó el 45.
+- **Personajes y carteles:** robots que siguen con lo suyo y cuentan algo al pasar, sin frenar el juego, y carteles que quedan anotados al leerlos. Lo que dicen puede depender de las luciérnagas, los carteles leídos o D33.
+- **Cuatro finales:** según si D33 está libre y si están las 159 luciérnagas. La tabla está en `finale/outcome.ts`.
 - **Descanso:** al lado de un farol encendido la luz no baja, se recarga. Con un bichito posado baja al 30 % de lo normal. Así se lo puede ver quieto en las etapas donde la luz se gasta.
 - **Vestuario:** doce apariencias que se abren con luciérnagas, vida descubierta, niveles perfectos y finales de etapa. No cambian la física. Se calculan desde la partida guardada, así que lo ya jugado cuenta.
 - **Restos del mundo anterior:** excavadoras, robots caídos, generadores, expendedoras, pantallas y neones rotos en los niveles 1 a 35. Los pone solo `placeRemains.ts`, detrás de todo: no se pisan, no tapan y su luz no despierta vida.
@@ -53,7 +56,7 @@ Build estático: `npm run build` (sale en `dist/`). `npm run build:docs` deja un
 
 La primera sala presenta la idea, la segunda la practica y, después del farol, vuelve con una vuelta más. El último nivel de cada capítulo es el examen y usa salas propias: ninguna sala se repite en dos niveles.
 
-Para probar: `?nivel=N` abre un nivel, `?escena=city`, `forest` o `sky` muestra una escena de paso, `?final` muestra el final, `?tactil` fuerza los controles táctiles.
+Para probar: `?nivel=N` abre un nivel, `?escena=city` o `forest` muestra una escena de paso, `?final=gift`, `shared`, `alone` o `fallen` muestra un final (solo `?final`, el que toca según la partida), `?tactil` fuerza los controles táctiles.
 
 ## Editor de niveles
 
@@ -84,6 +87,7 @@ Un archivo de nivel viejo o con algo que ya no existe se abre igual, sin eso.
 - `npm run validar -- 12 20`: solo esos niveles.
 - `npm run validar -- curva 29 53`: repite el recorrido de cada nivel con errores de persona (aprieta tarde, suelta antes) y cuenta cuántos intentos lleva cada tramo. Sirve para comparar un nivel con otro: la salida de la etapa 1 (29 a 35) promedia 2,8. No mide lo que cuesta leer un patrón, así que con láseres y prensas se queda corto.
 - `npm run validar -- trepar 36 53`: un robot que solo sabe trepar prueba cada pared suelta. Avisa si alguna deja subir más que un salto doble.
+- `npm run validar -- personajes`: que cada personaje tenga piso y esté lejos de trampas y enemigos.
 - `npm run validar -- sala resorteIsla`: una sala suelta, con la dificultad (1 a 6), el tramo más largo sin suelo firme y los elementos que exige.
 
 El código está en `src/sim/simulador.ts`, `src/sim/dificultad.ts` (los usa también el editor) y `tools/validar.ts`. No mide si algo se ve o se entiende: eso se prueba jugando.
@@ -95,6 +99,10 @@ El código está en `src/sim/simulador.ts`, `src/sim/dificultad.ts` (los usa tam
 `src/game/levelDoc.ts` es el formato de los niveles del editor; `scene.ts`, el dibujo del nivel que comparten juego y editor; `foes.ts`, los enemigos; `props.ts`, decoración y efectos; `trial.ts`, la prueba desde el editor; `themes/` y `decor/`, el aspecto y la decoración de cada etapa; `tubes.ts`, las cápsulas; `devices.ts`, láseres, interruptores y compuertas; `sentinels.ts`, los Dormidos; `chase.ts`, el derrumbe; `camera.ts` y `screenFit.ts`, la cámara y las dos escalas (mundo y menús); `foeArt.ts` y `foeDraw.ts`, los robots; `automata.ts` y `circuits.ts`, la vida artificial y los circuitos; `structure.ts`, lo que sostiene las plataformas; `themes/backdrops/`, los fondos; `cutscenes.ts`, las escenas de paso.
 
 `src/game/nature/`: el entorno que responde. `bend.ts` (resortes y ráfagas), `gusts.ts` (el aire que mueven el robot y las máquinas), `meadow.ts` (pasto), `plants.ts` (plantas y bichitos), `hanging.ts` (lo que cuelga, ramas y arbolitos), `beams.ts` (vigas que ceden), `litter.ts` (hojas sueltas), `birds.ts`, `butterflies.ts`, `pull.ts` (cómo se acercan los que vuelan), `wild.ts` (lo que crece solo) y `feedback.ts` (partículas y sonido). Para sumar algo que se mueva alcanza con darle un `bend` y pasarle las ráfagas.
+
+`src/game/cast/`: los personajes. `script.ts` (**todos los textos**, por nivel), `cast.ts` (quién habla y cuándo), `story.ts` (de qué depende cada frase), `talk.ts` (el globo), `flyer.ts` y `flyerArt.ts` (D33), `folkArt.ts` (los robots del mundo), `cage.ts` (el rescate) y `castPlay.ts` (sonido). Para cambiar lo que dicen alcanza con `script.ts`.
+
+`src/game/finale/`: los finales. `outcome.ts` (cuál toca), `acts.ts` (qué pasa en cada segundo y con qué plano) y `finaleDraw.ts`. `theater.ts` pasa las escenas y `menus.ts` tiene los menús.
 
 `src/game/awakening/`: el comienzo. `awakening.ts` (los tiempos y quién hace qué), `pod.ts` (la cápsula), `spill.ts` (la energía que se derrama) y `bugs.ts` (los bichitos). Los tiempos están juntos en `HATCH` y `WAKE`.
 

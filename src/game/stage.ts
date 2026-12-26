@@ -1,6 +1,7 @@
 import { placeRemains } from "@/game/decor/placeRemains";
 import { bakeMid, type Jet } from "@/game/structure";
 import { createAutomata, type Auto } from "@/game/automata";
+import { createCast, type Cast } from "@/game/cast/cast";
 import { createCircuits, type Circuits } from "@/game/circuits";
 import { findBeacons } from "@/game/beacons";
 import { intensityAt, type Light } from "@/game/lighting";
@@ -48,6 +49,8 @@ export type Stage = {
   sentinels: Sentinel[];
   devices: Devices;
   tubes: Tube[];
+  /** Personajes que hablan. */
+  cast: Cast;
   automata: Auto[];
   circuits: Circuits | null;
   chase: Chase | null;
@@ -139,6 +142,7 @@ export function createStage(def: LevelDef, index: number, takenMask: number, art
     sentinels: createSentinels(def.foes, still),
     devices,
     tubes,
+    cast: createCast(def),
     automata: createAutomata(def, still),
     circuits: createCircuits(still, themeOf(def).trace),
     chase: startChase(def.chase, def.spawn.x * TILE),

@@ -1,6 +1,10 @@
+import { isEnding } from "@/game/finale/outcome";
+
 /** Progreso guardado en este navegador. */
 
-const KEY = "iluminary-pixel-v1";
+const MAIN_KEY = "iluminary-pixel-v1";
+/** La versión de prueba guarda aparte y arranca con una copia de la partida de siempre. */
+const KEY = import.meta.env.VITE_SAVE_KEY || MAIN_KEY;
 
 export type LevelRecord = { bestAttempts: number | null; bestTime: number | null; sparks: number; life: number };
 
@@ -16,6 +20,12 @@ export type SaveData = {
   near?: boolean;
   /** Apariencia elegida. */
   skin?: string;
+  /** Rescató a D33. */
+  freed: boolean;
+  /** Carteles leídos. */
+  notes: string[];
+  /** Finales vistos. */
+  endings: string[];
 };
 
 export function loadSave(count: number): SaveData {
@@ -27,9 +37,12 @@ export function loadSave(count: number): SaveData {
     sfx: true,
     shake: !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches,
     haptics: true,
+    freed: false,
+    notes: [],
+    endings: [],
   };
   try {
-    const raw = localStorage.getItem(KEY);
+    const raw = localStorage.getItem(KEY) ?? localStorage.getItem(MAIN_KEY);
     if (!raw) return empty;
     const p = JSON.parse(raw) as Partial<SaveData>;
     for (let i = 0; i < count; i++) {
@@ -53,6 +66,10 @@ export function loadSave(count: number): SaveData {
     empty.haptics = p.haptics !== false;
     if (typeof p.near === "boolean") empty.near = p.near;
     if (typeof p.skin === "string") empty.skin = p.skin;
+    const words = (v: unknown) => (Array.isArray(v) ? [...new Set(v.filter((x): x is string => typeof x === "string"))] : []);
+    empty.freed = p.freed === true;
+    empty.notes = words(p.notes);
+    empty.endings = words(p.endings).filter(isEnding);
     return empty;
   } catch {
     return empty;

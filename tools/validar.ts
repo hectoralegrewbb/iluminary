@@ -6,6 +6,7 @@ import { goalTarget, grade, lampTarget, sparkTarget } from "@/sim/dificultad";
 import { checkClimbs } from "./trepar";
 import { showCurve } from "./curva";
 import { checkEditor } from "./editorCheck";
+import { checkCast } from "./personajes";
 import { checkJumps } from "./saltos";
 import { LevelSim, without, type SolveOptions, type Target, type Use } from "@/sim/simulador";
 
@@ -16,6 +17,7 @@ import { LevelSim, without, type SolveOptions, type Target, type Use } from "@/s
  *   npm run validar -- sala X    una sala suelta de chunks.ts, con su dificultad
  *   npm run validar -- curva 1 53  cuánto le cuesta cada salto a un jugador torpe, nivel por nivel
  *   npm run validar -- trepar 36 53  que ninguna pared suelta se pueda trepar entera
+ *   npm run validar -- personajes  que cada personaje esté en un lugar seguro
  *   npm run validar -- editor    que todo lo de los registros se pueda poner, guardar, abrir y jugar
  *   npm run validar -- saltos    cuántas veces de 100 le sale cada salto del 34 y 35 a un jugador torpe
  */
@@ -114,6 +116,7 @@ const args = process.argv.slice(2);
 if (args[0] === "saltos") process.exitCode = checkJumps() ? 0 : 1;
 else if (args[0] === "curva") showCurve(Number(args[1] ?? 1), Number(args[2] ?? LEVELS.length));
 else if (args[0] === "trepar") process.exitCode = checkClimbs(Number(args[1] ?? 36), Number(args[2] ?? args[1] ?? 53)) ? 0 : 1;
+else if (args[0] === "personajes") process.exitCode = checkCast() ? 0 : 1;
 else if (args[0] === "editor") process.exitCode = checkEditor() ? 0 : 1;
 else if (args[0] === "sala") (args.length > 1 ? args.slice(1) : Object.keys(CHUNKS)).filter((id) => !["start", "end", "rest"].includes(id)).forEach((id) => console.log(room(id)));
 else {

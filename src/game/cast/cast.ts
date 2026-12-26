@@ -1,0 +1,194 @@
+import { cageCore, createCage, stepCage, type Cage } from "@/game/cast/cage";
+import { createFlyer, setMode, stepFlyer, type Flyer, type Guide } from "@/game/cast/flyer";
+import { folkTall } from "@/game/cast/folkArt";
+import { linesOf, type Story } from "@/game/cast/story";
+import { startTalk, stepTalk, type Talk, type Voice } from "@/game/cast/talk";
+import { TILE, type LevelDef, type PropDef } from "@/game/levelTypes";
+
+/**
+ * Los personajes de un nivel. Hablan de a uno, sin frenar el juego, y lo que dicen depende de lo que
+ * el jugador hizo (story.ts). No tocan la física: a lo sumo, al lado de ellos la luz no se gasta.
+ */
+
+export type Spot = {
+  kind: "d33" | "folk" | "note";
+  def: PropDef;
+  /** Apoyo en el piso (o centro, si vuela), en píxeles. */
+  x: number;
+  y: number;
+  /** Ya habló y el jugador todavía no se alejó. */
+  told: boolean;
+  /** D33 ya vio a b10s y se le arrimó: habla apenas pueda. */
+  met: boolean;
+  /** D33 ya pasó por acá, o el cartel ya se leyó en este nivel. */
+  done: boolean;
+  /** Nombre fijo del cartel en la partida guardada. */
+  id: string;
+};
+
+export type Cast = {
+  spots: Spot[];
+  cage: Cage | null;
+  flyer: Flyer | null;
+  talk: Talk | null;
+  /** Quién habla: un lugar, D33 o la jaula. */
+  speaker: Spot | "flyer" | "cage" | null;
+  /** D33 va con b10s todo el nivel. */
+  escort: boolean;
+  /** Lo soltaron en este nivel. */
+  freed: boolean;
+  /** Arriba hay un cartel del juego: el globo tiene que quedar más abajo. */
+  crowded: boolean;
+};
+
+export type CastEvent = { type: "blip"; voice: Voice } | { type: "say"; voice: Voice } | { type: "read"; id: string; x: number; y: number } | { type: "fill" | "freed" | "lost"; x: number; y: number } | { type: "leave"; x: number; y: number };
+
+export type Scene = {
+  hero: Guide;
+  story: Story;
+  /** Hay otro texto en pantalla: mejor esperar. */
+  hush: boolean;
+  /** Dónde va el derrumbe, si hay. */
+  front: number | null;
+  clock: number;
+  dt: number;
+};
+
+const HEARS: Record<Spot["kind"], { x: number; y: number }> = { d33: { x: 62, y: 60 }, folk: { x: 40, y: 34 }, note: { x: 13, y: 22 } };
+/** Alejarse esto corta la charla y deja que vuelva a empezar. */
+const LEAVES = 120;
+const LEAVES_NOTE = 24;
+const CALLS = 190;
+/** En qué aspecto D33 acompaña si está libre. */
+const ESCORTS = "forest";
+
+export const KINDS_OF_CAST = ["d33", "folk", "note", "cage"] as const;
+
+export function createCast(def: LevelDef): Cast {
+  const spots = (def.props ?? []).flatMap((p): Spot[] => {
+    if (p.kind !== "d33" && p.kind !== "folk" && p.kind !== "note") return [];
+    return [{ kind: p.kind, def: p, x: p.x * TILE + TILE / 2, y: p.kind === "d33" ? p.y * TILE + TILE / 2 : (p.y + 1) * TILE, told: false, met: false, done: false, id: `${def.id}:${p.x},${p.y}` }];
+  });
+  const cage = (def.props ?? []).find((p) => p.kind === "cage");
+  return { spots, cage: cage ? createCage(cage.x * TILE + TILE / 2, (cage.y + 1) * TILE) : null, flyer: null, talk: null, speaker: null, escort: false, freed: false, crowded: false };
+}
+
+/** Al entrar al nivel: si D33 está libre y es el bosque, ya viene con b10s. */
+export function gatherCast(c: Cast, def: LevelDef, story: Story, hero: { x: number; y: number }) {
+  c.escort = def.theme === ESCORTS && !story.rehearsal;
+  if (c.escort && story.freed) {
+    c.flyer = createFlyer(hero.x - 34, hero.y - 44, "follow");
+  }
+}
+
+const near = (s: Spot, h: Guide, r = HEARS[s.kind]) => Math.abs(s.x - h.x) < r.x && Math.abs((s.kind === "d33" ? s.y : s.y - 8) - h.y) < r.y;
+
+/** Alguien está contando algo al lado: ahí la luz no se gasta. */
+export const isChatting = (c: Cast) => c.talk !== null;
+
+function begin(c: Cast, who: Cast["speaker"], voice: Voice, lines: string[], ev: CastEvent[], stays = false) {
+  c.talk = startTalk(voice, lines, stays);
+  c.speaker = who;
+  ev.push({ type: "say", voice });
+}
+
+function hush(c: Cast) {
+  c.talk = null;
+  c.speaker = null;
+}
+
+export function stepCast(c: Cast, s: Scene): CastEvent[] {
+  const ev: CastEvent[] = [];
+  c.crowded = s.hush;
+  stepPrison(c, s, ev);
+  callFlyer(c, s);
+  if (c.talk) {
+    const { blip, over } = stepTalk(c.talk, s.dt);
+    if (blip) ev.push({ type: "blip", voice: c.talk.voice });
+    const far = typeof c.speaker === "object" && c.speaker !== null && Math.hypot(c.speaker.x - s.hero.x, c.speaker.y - s.hero.y) > (c.speaker.kind === "note" ? LEAVES_NOTE : LEAVES);
+    if (over || far) {
+      if (c.speaker === "flyer" && c.flyer && !c.escort && !c.freed) {
+        setMode(c.flyer, "leave");
+        ev.push({ type: "leave", x: c.flyer.x, y: c.flyer.y });
+      }
+      hush(c);
+    }
+  }
+  for (const spot of c.spots) {
+    if (spot.told && !near(spot, s.hero, { x: LEAVES, y: LEAVES })) spot.told = false;
+    if (spot.kind === "d33") greet(c, spot, s);
+    if (!c.talk && !s.hush) speak(c, spot, s, ev);
+  }
+  if (c.flyer) {
+    stepFlyer(c.flyer, s.hero, c.speaker === "flyer", s.clock, s.dt);
+    if (c.flyer.gone) c.flyer = null;
+  }
+  return ev;
+}
+
+/** Lo ve y se arrima, aunque todavía no sea momento de hablar. */
+function greet(c: Cast, spot: Spot, s: Scene) {
+  if (spot.met || spot.done || !c.flyer || c.flyer.mode === "leave" || !near(spot, s.hero) || !linesOf(spot.def, s.story).length) return;
+  spot.met = true;
+  setMode(c.flyer, "follow");
+}
+
+function speak(c: Cast, spot: Spot, s: Scene, ev: CastEvent[]) {
+  if (spot.told || !(spot.met || near(spot, s.hero))) return;
+  const lines = linesOf(spot.def, s.story);
+  if (!lines.length) return;
+  if (spot.kind === "d33") {
+    // solo habla si está: esperando acá o viajando con b10s
+    if (spot.done || !c.flyer || c.flyer.mode === "leave") return;
+    spot.done = true;
+    return begin(c, "flyer", "d33", lines, ev);
+  }
+  spot.told = true;
+  if (spot.kind === "folk") return begin(c, spot, spot.def.variant === 6 ? "city" : "folk", lines, ev);
+  begin(c, spot, "note", [lines.join(" ")], ev, true);
+  if (!spot.done) ev.push({ type: "read", id: spot.id, x: spot.x, y: spot.y - 12 });
+  spot.done = true;
+}
+
+/** Donde todavía no pasó, espera flotando a que b10s se acerque. */
+function callFlyer(c: Cast, s: Scene) {
+  if (c.flyer || c.escort) return;
+  const spot = c.spots.find((p) => p.kind === "d33" && !p.done && Math.hypot(p.x - s.hero.x, p.y - s.hero.y) < 420 && linesOf(p.def, s.story).length);
+  if (spot) c.flyer = createFlyer(spot.x, spot.y, "wait");
+}
+
+const CRIES = { far: "¡Luz! ¡Acá! ¡Acá adentro!", near: "¡Quedate un segundo, uno solo!", free: ["¡Uno! ¡Fue uno solo! ¡Corré, corré!"] };
+
+function stepPrison(c: Cast, s: Scene, ev: CastEvent[]) {
+  const { cage } = c;
+  if (!cage) return;
+  const was = cage.fill;
+  const core = cageCore(cage);
+  const e = stepCage(cage, s.hero, s.front, s.dt);
+  if (e === "fill" && Math.floor(was * 12) !== Math.floor(cage.fill * 12)) ev.push({ type: "fill", ...core });
+  if (e === "open") {
+    c.freed = true;
+    c.flyer = createFlyer(core.x, core.y, "follow");
+    begin(c, "flyer", "d33", CRIES.free, ev);
+    ev.push({ type: "freed", ...core });
+  } else if (e === "lost") {
+    if (c.speaker === "cage") hush(c);
+    ev.push({ type: "lost", ...core });
+  }
+  if (cage.open || cage.lost) return;
+  const dx = Math.abs(s.hero.x - cage.x);
+  if (dx > CALLS || Math.abs(s.hero.y - cage.y) > 120) {
+    if (c.speaker === "cage") hush(c);
+    return;
+  }
+  const cry = dx < 46 ? CRIES.near : CRIES.far;
+  if (c.speaker !== "cage" || (c.talk && c.talk.lines[0] !== cry)) begin(c, "cage", "d33", [cry], ev, true);
+}
+
+/** Desde dónde sale el globo. */
+export function mouthOf(c: Cast): { x: number; y: number } | null {
+  if (c.speaker === "flyer") return c.flyer && { x: c.flyer.x, y: c.flyer.y - 9 };
+  if (c.speaker === "cage") return c.cage && { x: c.cage.x, y: c.cage.y - 44 };
+  if (!c.speaker) return null;
+  return { x: c.speaker.x, y: c.speaker.y - (c.speaker.kind === "folk" ? folkTall(c.speaker.def.variant ?? 0) + 3 : 17) };
+}

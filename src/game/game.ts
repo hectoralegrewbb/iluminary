@@ -8,9 +8,13 @@ import { createInput } from "@/game/input";
 import { resetGadgets, stepGadgets, windFor } from "@/game/gadgets";
 import { gadgetFeedback } from "@/game/gadgetsPlay";
 import { actionFlash } from "@/game/actionLight";
-import { CHAPTER_NAMES, CUT_AFTER, EXTRA_CHAPTER, STAGES, type CutId } from "@/game/campaign";
+import { CHAPTER_NAMES, CUT_AFTER, type CutId } from "@/game/campaign";
+import { gatherCast, stepCast } from "@/game/cast/cast";
+import { castFeedback } from "@/game/cast/castPlay";
+import type { Story } from "@/game/cast/story";
+import { ENDINGS, ENDING_COUNT, endingFor, isEnding } from "@/game/finale/outcome";
+import { createMenus, type MenuMode } from "@/game/menus";
 import { caught, startChase } from "@/game/chase";
-import { CUTSCENES } from "@/game/cutscenes";
 import { touchesLaser } from "@/game/devices";
 import { touchesFoe } from "@/game/foes";
 import { heroFeedback, heroTrail } from "@/game/heroPlay";
@@ -24,8 +28,7 @@ import { createSentinels, touchesSentinel } from "@/game/sentinels";
 import { playStage } from "@/game/stagePlay";
 import { touchesHazard } from "@/game/hazards";
 import { SOFT, strongLightOf } from "@/game/strongLight";
-import { canInstall, installApp } from "@/pwa";
-import { DASH_LEVEL, LEVELS, TILE, staticGrid } from "@/game/levels";
+import { DASH_LEVEL, LAST_LEVEL, LEVELS, TILE, staticGrid } from "@/game/levels";
 import { createLighting, type Light } from "@/game/lighting";
 import { PAL } from "@/game/palette";
 import { HERO_H, HERO_SPEED, HERO_W, createPlayer, stepPlayer, type PhysEvent, type Player } from "@/game/player";
@@ -36,12 +39,12 @@ import { updateLife } from "@/game/life";
 import { stepNature } from "@/game/nature";
 import { createNatureFeedback } from "@/game/nature/feedback";
 import { drawScene, drawSceneFront, drawSceneGlow, sceneLights } from "@/game/scene";
-import { exitTrial, type Trial } from "@/game/trial";
+import type { Trial } from "@/game/trial";
 import { GOAL_TIME, createStage, solidPlatforms, updateCrystals, updateFireflies, updateMovers, type Stage } from "@/game/stage";
-import { drawEnding, drawIntro } from "@/game/story";
-import { drawHint, drawHud, drawMenu, drawPanel, drawTitle, drawTouch, formatTime, inRect, touchLayout, type Hit, type MenuItem, type Rect } from "@/game/ui";
+import { createTheater } from "@/game/theater";
+import { drawHint, drawHud, drawMenu, drawPanel, drawTitle, drawTouch, formatTime, inRect, touchLayout, type Hit, type Rect } from "@/game/ui";
 
-type Mode = "title" | "levels" | "options" | "wardrobe" | "play" | "pause" | "win" | "story" | "cut" | "ending";
+type Mode = "title" | "levels" | "options" | "wardrobe" | "play" | "pause" | "win" | "show";
 
 const STEP = 1 / 60;
 const BRASA_DRAIN = 1 / 3;
@@ -53,6 +56,8 @@ const HINT_TIME = 5;
 const DAWN_REACH = 54 * TILE;
 /** Cada cuántas caídas seguidas en el mismo tramo se vuelve a mostrar la ayuda. */
 const HINT_EVERY = 3;
+const ALL_FLIES = (LAST_LEVEL + 1) * 3;
+const ALL_NOTES = LEVELS.reduce((n, l) => n + (l.props ?? []).filter((p) => p.kind === "note").length, 0);
 
 /** Con `trial` juega solo ese nivel, sin guardar nada, y al salir vuelve al editor. */
 export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null) {
@@ -87,12 +92,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
   input.onFirstGesture(() => audio.unlock());
 
   let mode: Mode = "title";
-  let optionsBack: Mode = "title";
   let sel = 0;
-  /** Dónde está parado el menú de niveles: etapa y capítulo, o -1 si todavía no eligió. */
-  let menuStage = -1;
-  let levelsChapter = -1;
-  let cut: CutId = "city";
   let chapterCard = false;
   let hits: Hit[] = [];
   let pauseRect: Rect | null = null;
@@ -113,7 +113,6 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
   let deathT = 0;
   let deathMsg = "";
   let lifeFound = 0;
-  let storyT = 0;
   let iris = 1;
   let introT = 0;
   let winT = 0;
@@ -176,6 +175,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
     fx.clear();
     ghosts.length = 0;
     placeHero();
+    gatherCast(stage.cast, stage.def, storySoFar(), spawn);
     opening = !trial && index === 0 ? createAwakening(stage, player, !again) : null;
     if (opening?.running) fx.clear();
     else presentLevel();
@@ -399,6 +399,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
       slipTold = true;
       say("Esa pared brilla: es lisa y no hay de dónde agarrarse.");
     }
+    stepCharacters(dt);
     const heard = new Set<string>();
     for (const e of stepGadgets(stage.gadgets, stage.grid, player, dt, strong, true)) {
       if (heard.has(e.type) && e.type !== "spring" && e.type !== "orb") continue;
@@ -443,7 +444,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
       brasa = Math.min(1, brasa + dt * 0.5);
     } else {
       stillT += dt;
-      if (stillT > BRASA_GRACE) brasa -= dt * BRASA_DRAIN * (isPeeking(cam) ? 0.5 : 1) * (hasCompany(mood) ? COMPANY_DRAIN : 1) * Math.max(0.4, 1 - followers() * 0.2);
+      if (stillT > BRASA_GRACE) brasa -= dt * BRASA_DRAIN * (isPeeking(cam) ? 0.5 : 1) * (hasCompany(mood) || stage.cast.flyer ? COMPANY_DRAIN : 1) * Math.max(0.4, 1 - followers() * 0.2);
     }
     const idle = !moving && player.grounded && moveX === 0 && !isPeeking(cam) && !input.held("up") && !input.held("down");
     for (const s of stepMood(mood, { player, stage, crown: sprites.body.crown, resting: idle, cold: brasa < 0.3, t, dt })) audio.chirp(s);
@@ -538,11 +539,9 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
     sel = 0;
     winT = 0;
     const next = cutAfter();
-    if (next) {
-      cut = next;
-      storyT = 0;
-      mode = "cut";
-    } else mode = "win";
+    if (!next) mode = "win";
+    else if (next === "sky") watch({ kind: "finale", ending: endingFor(save.freed, allFlies()) });
+    else watch({ kind: "cut", id: next });
   }
 
   /** Escena que sigue a este nivel, si es el último de su etapa. */
@@ -559,102 +558,75 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
       if (s.taken) rec.sparks |= 1 << i;
     });
     rec.life = Math.max(rec.life, lifeFound);
+    // vale lo que pasó la última vez: volver a jugar el escape cambia lo que sigue
+    if (stage.cast.cage) save.freed = stage.cast.freed;
     save.unlocked = Math.max(save.unlocked, Math.min(LEVELS.length, stage.index + 2));
     persist();
   }
 
+  // ---------- Historia ----------
+
+  const theater = createTheater({
+    audio,
+    firstLevel: () => loadLevel(0),
+    nextLevel: () => loadLevel(stage.index + 1),
+    title: () => go("title"),
+    seen(e) {
+      if (!save.endings.includes(e)) save.endings.push(e);
+      persist();
+    },
+    stats: (e) => [`Final: ${ENDINGS[e].name} (${save.endings.length}/${ENDING_COUNT})`, `Luciérnagas ${flies()}/${ALL_FLIES}   Vida ${save.levels.reduce((n, l) => n + l.life, 0)}   Carteles ${save.notes.length}/${ALL_NOTES}`],
+  });
+
+  function watch(show: Parameters<typeof theater.open>[0]) {
+    theater.open(show);
+    mode = "show";
+  }
+
+  /** Luciérnagas de la campaña, contando las que ya tiene en este nivel. */
+  const flies = () => save.levels.slice(0, LAST_LEVEL + 1).reduce((n, l, i) => n + countBits(l.sparks | (i === stage.index && !trial ? takenBits() : 0)), 0);
+  const takenBits = () => stage.sparks.reduce((bits, s, i) => bits | (s.taken ? 1 << i : 0), 0);
+  const allFlies = () => flies() >= ALL_FLIES;
+  const storySoFar = (): Story => (trial ? { flies: followers(), allFlies: 3, notes: stage.cast.spots.filter((s) => s.kind === "note" && s.done).length, freed: false, rehearsal: true } : { flies: flies(), allFlies: ALL_FLIES, notes: save.notes.length, freed: save.freed, rehearsal: false });
+
+  /** Los personajes: qué dicen, qué oyen y qué queda anotado. */
+  function stepCharacters(dt: number) {
+    const hero = { x: player.x + HERO_W / 2, y: player.y + HERO_H / 2, facing: player.facing, calm: mood.calm };
+    for (const e of stepCast(stage.cast, { hero, story: storySoFar(), hush: introT > 0 || hintT > 0, front: stage.chase ? stage.chase.x : null, clock: t, dt })) {
+      castFeedback(e, fx, audio);
+      if (e.type === "read" && !trial && !save.notes.includes(e.id)) {
+        save.notes.push(e.id);
+        persist();
+      }
+    }
+  }
+
   // ---------- Menús ----------
+
+  const menus = createMenus({
+    save, fx, audio, persist,
+    trial: trial !== null,
+    level: () => stage.index,
+    near: () => save.near ?? isTouch(),
+    play: loadLevel,
+    intro() {
+      watch({ kind: "intro" });
+      audio.ui();
+    },
+    resume: () => (mode = "play"),
+    go,
+    wear,
+    zoom() {
+      resize();
+      if (menus.fromPause()) snapCamera();
+    },
+    top: () => (sel = 0),
+  });
 
   function openPause() {
     mode = "pause";
     sel = 0;
     audio.ui();
-  }
-
-  function onOff(v: boolean) {
-    return v ? "SÍ" : "NO";
-  }
-
-  function menuItems(): MenuItem[] {
-    switch (mode) {
-      case "title": {
-        const next = save.levels.findIndex((l) => l.bestAttempts === null);
-        return [
-          { label: next > 0 ? "Seguir" : "Jugar", run: () => (next === 0 ? startStory() : loadLevel(next < 0 ? 0 : next)) },
-          { label: "Niveles", run: () => go("levels") },
-          { label: "Vestuario", run: () => go("wardrobe") },
-          { label: "Opciones", run: () => openOptions("title") },
-          ...(canInstall() ? [{ label: "Instalar app", run: () => void installApp() }] : []),
-        ];
-      }
-      case "levels": {
-        const count = (chapters: number[]) => {
-          const ids = LEVELS.map((l, i) => (chapters.includes(l.chapter ?? 0) ? i : -1)).filter((i) => i >= 0);
-          return { ids, value: `${ids.filter((i) => save.levels[i].bestAttempts !== null).length}/${ids.length}` };
-        };
-        if (menuStage < 0) {
-          const extra = { name: "Nuevos", chapters: [EXTRA_CHAPTER] };
-          return [
-            ...[...STAGES, extra].flatMap((info, n) => {
-              const { ids, value } = count(info.chapters);
-              if (!ids.length) return [];
-              // no se cuenta a dónde lleva hasta llegar
-              const seen = n === 0 || info === extra || save.unlocked > ids[0];
-              const open = () => { menuStage = n; levelsChapter = info.chapters.length === 1 ? info.chapters[0] - 1 : -1; sel = 0; };
-              return [{ label: seen ? info.name : "???", value: seen ? value : "", disabled: !seen, run: seen ? open : () => audio.ui() }];
-            }),
-            { label: "Volver", run: () => go("title") },
-          ];
-        }
-        if (levelsChapter < 0) {
-          return [
-            ...STAGES[menuStage].chapters.map((c) => ({ label: `${c} ${CHAPTER_NAMES[c - 1]}`, value: count([c]).value, run: () => { levelsChapter = c - 1; sel = 0; } })),
-            { label: "Volver", run: () => { menuStage = -1; sel = 0; } },
-          ];
-        }
-        const list = LEVELS.map((l, i) => ({ l, i })).filter(({ l }) => l.chapter === levelsChapter + 1);
-        return [
-          ...list.map(({ l, i }) => {
-            const rec = save.levels[i];
-            const best = rec.bestAttempts === null ? "nuevo" : `vida ${rec.life}  ${countBits(rec.sparks)}/3`;
-            return { label: `${i + 1} ${l.name}`, value: best, run: () => loadLevel(i) };
-          }),
-          { label: "Volver", run: levelsBack },
-        ];
-      }
-      case "wardrobe":
-        return [
-          ...wardrobe(save).map(({ skin, open }) => ({ label: skin.name, run: () => (open ? wear(skin.id) : audio.ui()) })),
-          { label: "Volver", run: () => go("title") },
-        ];
-      case "options":
-        return [
-          { label: "Música", value: onOff(save.music), run: () => { save.music = !save.music; audio.setMusic(save.music); persist(); } },
-          { label: "Sonidos", value: onOff(save.sfx), run: () => { save.sfx = !save.sfx; audio.setSfx(save.sfx); persist(); } },
-          { label: "Vibración", value: onOff(fx.settings.haptics), run: () => { fx.settings.haptics = !fx.settings.haptics; persist(); fx.haptic(20); } },
-          { label: "Temblor", value: onOff(fx.settings.shake), run: () => { fx.settings.shake = !fx.settings.shake; persist(); fx.shake(0.3); } },
-          { label: "Cámara", value: save.near ?? isTouch() ? "Cerca" : "Lejos", run: () => { save.near = !(save.near ?? isTouch()); persist(); resize(); if (optionsBack === "pause") snapCamera(); } },
-          { label: "Volver", run: () => go(optionsBack) },
-        ];
-      case "pause":
-        return [
-          { label: "Continuar", run: () => (mode = "play") },
-          { label: "Reiniciar nivel", run: () => loadLevel(stage.index, true) },
-          { label: "Opciones", run: () => openOptions("pause") },
-          trial ? { label: "Volver al editor", run: exitTrial } : { label: "Salir al inicio", run: () => go("title") },
-        ];
-      case "win": {
-        if (trial) return [{ label: "Volver al editor", run: exitTrial }, { label: "Repetir", run: () => loadLevel(0) }];
-        const last = stage.index === LEVELS.length - 1;
-        return [
-          last ? { label: "Volver al inicio", run: () => go("title") } : { label: "Siguiente", run: () => loadLevel(stage.index + 1) },
-          { label: "Repetir", run: () => loadLevel(stage.index, true) },
-          { label: "Niveles", run: () => go("levels") },
-        ];
-      }
-      default:
-        return [];
-    }
   }
 
   function wear(id: string) {
@@ -664,55 +636,12 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
     audio.chirp("happy");
   }
 
-  /** Un paso atrás en el menú de niveles. */
-  function levelsBack() {
-    if (levelsChapter >= 0 && STAGES[menuStage]) levelsChapter = -1;
-    else menuStage = levelsChapter = -1;
-    sel = 0;
-  }
-
-  function openOptions(from: Mode) {
-    optionsBack = from;
-    go("options");
-  }
-
   function go(next: Mode) {
     if (next === "title") stage = createStage(LEVELS[0], 0, save.levels[0].sparks);
-    if (next === "levels") {
-      const chapter = mode !== "title" ? (stage.def.chapter ?? 0) : 0;
-      menuStage = chapter === EXTRA_CHAPTER ? STAGES.length : STAGES.findIndex((e) => e.chapters.includes(chapter));
-      levelsChapter = chapter - 1;
-    }
+    if (next === "levels") menus.showChapter(mode !== "title" ? (stage.def.chapter ?? 0) : 0);
     mode = next;
     sel = 0;
     audio.ui();
-  }
-
-  function startStory() {
-    storyT = 0;
-    mode = "story";
-    audio.ui();
-  }
-
-  /** Intro y final: avanzan solos y se saltean con salto, confirmar o un toque. */
-  function stepStory(dt: number) {
-    t += dt;
-    storyT += dt;
-    const skip = input.pressed("confirm") || input.pressed("jump") || input.taps.length > 0;
-    if (mode === "cut") {
-      if (storyT < CUTSCENES[cut].length && !(skip && storyT > 1)) return;
-      if (cut === "sky") {
-        storyT = 0;
-        mode = "ending";
-      } else loadLevel(stage.index + 1);
-      return;
-    }
-    if (!skip || storyT < 0.5) return;
-    if (mode === "story") {
-      if (storyT < 5.5) storyT = 5.5;
-      else loadLevel(0);
-    } else if (storyT > 6) go("title");
-    else storyT = Math.max(storyT, 6);
   }
 
   function stepMenu(dt: number) {
@@ -723,7 +652,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
       titleCamT += dt;
       updateMovers(stage, dt);
     }
-    const items = menuItems();
+    const items = menus.items(mode);
     const dy = (input.pressed("down") ? 1 : 0) - (input.pressed("up") ? 1 : 0);
     const dx = mode === "wardrobe" ? (input.pressed("right") ? 1 : 0) - (input.pressed("left") ? 1 : 0) : 0;
     if (dx || dy) {
@@ -732,10 +661,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
       fx.haptic(4);
     }
     if (input.pressed("back")) {
-      if (mode === "pause") mode = "play";
-      else if (mode === "options") go(optionsBack);
-      else if (mode === "levels" && menuStage >= 0) levelsBack();
-      else if (mode === "levels" || mode === "wardrobe") go("title");
+      menus.back(mode as MenuMode);
       return;
     }
     if (mode === "win" && winT < 0.4) return;
@@ -793,17 +719,9 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
     hits = [];
     g.clearRect(0, 0, W, H);
     const playing = mode === "play" || mode === "pause" || mode === "win";
-    if (mode === "story" || mode === "cut" || mode === "ending") {
+    if (mode === "show") {
       input.setZones([], null);
-      g.fillStyle = PAL.void;
-      g.fillRect(0, 0, W, H);
-      if (mode === "story") drawIntro(g, W, H, storyT);
-      else if (mode === "cut") CUTSCENES[cut].draw(g, W, H, storyT, sprites);
-      else {
-        const total = save.levels.reduce((n, l) => n + l.life, 0);
-        const flies = save.levels.reduce((n, l) => n + countBits(l.sparks), 0);
-        drawEnding(g, W, H, storyT, sprites, [`Vida descubierta: ${total}`, `Luciérnagas: ${flies}/${LEVELS.length * 3}`]);
-      }
+      theater.draw(g, W, H, sprites);
       present();
       return;
     }
@@ -883,7 +801,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
   }
 
   function renderMenus() {
-    const items = menuItems();
+    const items = menus.items(mode);
     if (items.length === 0) return;
     const cx = W / 2;
     if (mode === "title") {
@@ -898,8 +816,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
       hits = drawWardrobe(g, W, H, wardrobe(save), sel, wornSkin(save).id, t);
       return;
     }
-    const titles: Record<string, string> = { levels: "Niveles", options: "Opciones", pause: "Pausa", win: "Un rincón encendido" };
-    if (mode === "levels" && levelsChapter >= 0) titles.levels = `Capítulo ${levelsChapter + 1}  ${CHAPTER_NAMES[levelsChapter] ?? "Nuevos"}`;
+    const titles: Record<string, string> = { levels: menus.levelsTitle(), options: "Opciones", pause: "Pausa", win: "Un rincón encendido" };
     const width = mode === "levels" ? Math.min(W - 16, 220) : 150;
     const extra = mode === "win" ? 34 + gained.length * 8 : 0;
     const h = 26 + extra + items.length * 14 + 6;
@@ -944,7 +861,10 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
     let steps = 0;
     while (acc >= STEP && steps < 5) {
       if (mode === "play") stepPlay(STEP);
-      else if (mode === "story" || mode === "cut" || mode === "ending") stepStory(STEP);
+      else if (mode === "show") {
+        t += STEP;
+        theater.step(STEP, input.pressed("confirm") || input.pressed("jump") || input.taps.length > 0);
+      }
       else stepMenu(STEP);
       acc -= STEP;
       steps++;
@@ -952,7 +872,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
     }
     render();
     audio.scene({
-      mode: mode === "cut" ? `cut:${cut}` : mode === "play" && opening?.running ? "story" : mode,
+      mode: mode === "show" ? theater.sound() : mode === "play" && opening?.running ? "story" : mode,
       chapter: stage.def.sound ?? stage.def.chapter ?? 1,
       wind: windNow,
       light: brasa,
@@ -969,17 +889,12 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
   const direct = Number(new URLSearchParams(location.search).get("nivel"));
   if (trial) loadLevel(0);
   else if (direct >= 1 && direct <= LEVELS.length) loadLevel(direct - 1);
-  if (new URLSearchParams(location.search).has("final")) {
-    storyT = 0;
-    mode = "ending";
-  }
-  // ?escena=city muestra una escena de paso
-  const asked = new URLSearchParams(location.search).get("escena");
-  if (asked && asked in CUTSCENES) {
-    cut = asked as CutId;
-    storyT = 0;
-    mode = "cut";
-  }
+  // ?final=gift muestra un final (gift, shared, alone, fallen) y ?escena=city, una escena de paso
+  const query = new URLSearchParams(location.search);
+  const wanted = query.get("final");
+  if (wanted !== null) watch({ kind: "finale", ending: isEnding(wanted) ? wanted : endingFor(save.freed, allFlies()) });
+  const passage = query.get("escena");
+  if (passage === "city" || passage === "forest") watch({ kind: "cut", id: passage });
   snapCamera();
   window.addEventListener("resize", resize);
   document.addEventListener("visibilitychange", onVisibility);
