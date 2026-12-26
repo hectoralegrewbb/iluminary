@@ -1,6 +1,14 @@
 import type { WaveName } from "@/audio/chipSong";
 import { getEngine, setWave } from "@/audio/engine";
 
+let softness = 1;
+/** Todo lo que toque `fn` sale a este volumen, de 0 a 1. */
+export function softly(volume: number, fn: () => void) {
+  softness = volume;
+  fn();
+  softness = 1;
+}
+
 /** Piezas chicas de síntesis: un tono con envolvente y un golpe de ruido filtrado. */
 
 export type ToneOpts = {
@@ -35,7 +43,7 @@ export function tone(freq: number, dur: number, o: ToneOpts = {}) {
     lfo.start(t);
     lfo.stop(t + dur + 0.05);
   }
-  const peak = Math.max(0.0002, o.gain ?? 0.06);
+  const peak = Math.max(0.0002, (o.gain ?? 0.06) * softness);
   g.gain.setValueAtTime(0.0001, t);
   g.gain.exponentialRampToValueAtTime(peak, t + (o.attack ?? 0.008));
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
@@ -87,7 +95,7 @@ export function noise(dur: number, o: NoiseOpts = {}) {
   if (o.sweep) f.frequency.exponentialRampToValueAtTime(Math.max(40, (o.freq ?? 300) + o.sweep), t + dur);
   f.Q.value = o.q ?? 0.7;
   const g = ctx.createGain();
-  const peak = Math.max(0.0002, o.gain ?? 0.08);
+  const peak = Math.max(0.0002, (o.gain ?? 0.08) * softness);
   g.gain.setValueAtTime(0.0001, t);
   g.gain.exponentialRampToValueAtTime(peak, t + (o.attack ?? 0.005));
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);

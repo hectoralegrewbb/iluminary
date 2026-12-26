@@ -1,6 +1,6 @@
 import { drawJets, jetLights } from "@/game/structure";
 import { automataLights, drawAutomata } from "@/game/automataDraw";
-import { castLights, drawCast, drawCastFront, drawCastTalk } from "@/game/cast/castDraw";
+import { castLights, drawCast, drawCastCue, drawCastFront, drawCastTalk } from "@/game/cast/castDraw";
 import { circuitLights, drawCircuits } from "@/game/circuits";
 import { drawFireflyGlow } from "@/game/fireflyGlow";
 import { allSwitched } from "@/game/devices";
@@ -71,6 +71,7 @@ export function drawSceneGlow(v: draw.View, stage: Stage) {
   drawChase(f, stage.chase);
   drawFireflyGlow(v, stage);
   drawLaptopCue(f, stage.laptops);
+  drawCastCue(f, stage.cast);
   drawCastTalk(f, stage.cast);
 }
 

@@ -116,6 +116,7 @@ export function createMenus(host: Host) {
         return [
           toggle("Música", save.music, () => audio.setMusic((save.music = !save.music))),
           toggle("Sonidos", save.sfx, () => audio.setSfx((save.sfx = !save.sfx))),
+          toggle("Ambiente", save.ambient, () => audio.setAmbient((save.ambient = !save.ambient))),
           toggle("Vibración", fx.settings.haptics, () => { fx.settings.haptics = !fx.settings.haptics; fx.haptic(20); }),
           toggle("Temblor", fx.settings.shake, () => { fx.settings.shake = !fx.settings.shake; fx.shake(0.3); }),
           { label: "Cámara", value: host.near() ? "Cerca" : "Lejos", run: () => { save.near = !host.near(); persist(); host.zoom(); } },

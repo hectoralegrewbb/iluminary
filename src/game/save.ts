@@ -15,6 +15,8 @@ export type SaveData = {
   mute: boolean;
   music: boolean;
   sfx: boolean;
+  /** Hojas, bichos, viento: lo que suena de fondo. */
+  ambient: boolean;
   shake: boolean;
   haptics: boolean;
   /** Cámara cerca o lejos. Sin elegir: cerca en pantallas táctiles. */
@@ -40,6 +42,7 @@ export function loadSave(count: number): SaveData {
     mute: false,
     music: true,
     sfx: true,
+    ambient: true,
     shake: !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches,
     haptics: true,
     freed: false,
@@ -69,6 +72,7 @@ export function loadSave(count: number): SaveData {
     empty.music = p.music !== false && !empty.mute;
     empty.sfx = p.sfx !== false && !empty.mute;
     empty.mute = false;
+    empty.ambient = p.ambient !== false;
     empty.shake = p.shake !== false && empty.shake;
     empty.haptics = p.haptics !== false;
     if (typeof p.near === "boolean") empty.near = p.near;

@@ -156,7 +156,7 @@ export const ELEMENTS = {
     size: [1.8, 2.2],
     fields: [{ type: "select", key: "variant", label: "Quién", options: [["0", "Barrendero"], ["1", "Cartero"], ["2", "Jardinera"], ["3", "Guarda"], ["4", "Vigía"], ["5", "Músico"], ["6", "De la ciudad"], ["7", "Musgoso"], ["8", "Cuidador"]], base: "0" }, ...speech("Barro todos los días. El polvo vuelve todos los días."), flip],
   }),
-  note: el("decor", "personajes", "Cartel para leer", "Se lee al pasar y queda anotado: hay frases y finales que dependen de lo que encontraste.", { size: [1.5, 1.6], fields: [{ type: "text", key: "text", label: "Lo que dice", max: 200, long: true, base: "AVISO" }] }),
+  note: el("decor", "personajes", "Cartel para leer", "Se lee al pasar y queda anotado. Con la luz, quieto al lado, se vuelve a leer. Hay frases y finales que dependen de lo que encontraste.", { size: [1.5, 1.6], fields: [{ type: "text", key: "text", label: "Lo que dice", max: 200, long: true, base: "AVISO" }] }),
   cage: el("decor", "personajes", "D33 atrapado", "Se abre quedándose al lado casi un segundo. Si el derrumbe pasa antes, se pierde.", { size: [3.2, 5], limit: 1 }),
 
   laptop: el("decor", "personajes", "Laptop", "b10s la enciende con su luz y mira la bitácora: lo que falta en el nivel y todo lo que fue anotando.", { size: [1.7, 2] }),

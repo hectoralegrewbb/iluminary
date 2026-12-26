@@ -26,7 +26,7 @@ export const sfx = {
     if (hard) noise(0.05, { gain: 0.04, freq: 1800, at: 0.01, echo: 0.3 });
   },
   step() {
-    noise(0.03, { gain: 0.03 + Math.random() * 0.02, freq: vary(700, 200), type: "bandpass", q: 1.5 });
+    noise(0.03, { gain: 0.018 + Math.random() * 0.01, freq: vary(700, 200), type: "bandpass", q: 1.5 });
   },
   slide() {
     noise(0.06, { gain: 0.025, freq: vary(2400, 150), type: "bandpass", q: 2 });

@@ -43,6 +43,9 @@ export type Visitor = { x: number; y: number; /** Segundos que lleva tranquilo. 
 const TRUST = 1;
 const TRUST_REACH = 72;
 
+/** Las que hay de a montones: se encienden en silencio. */
+export const HUSHED: ReadonlySet<Life["kind"]> = new Set(["grass", "sprout", "fern", "vine", "flower", "coral"]);
+
 const GLOW: Partial<Record<Life["kind"], number>> = { mushroom: 16, flower: 11, fern: 9, sprout: 8, grass: 7, vine: 9, bell: 15, coral: 13, lure: 18, jelly: 17 };
 /** Las del bosque tiñen su luz de otro color. */
 const GLOW_TINT: Partial<Record<Life["kind"], Light["tint"]>> = { mushroom: "spark", bell: "rose", coral: "life", lure: "spark", jelly: "rose" };

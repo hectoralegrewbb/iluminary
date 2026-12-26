@@ -61,6 +61,11 @@ const chirp = () => {
 };
 const boom = () => noise(1.6, { gain: 0.14, freq: 160, sweep: -110, type: "lowpass", brown: true, bus: "amb", echo: 0.3 });
 
+/** Los sucesos sueltos se reparten: con tres o cuatro por zona, seguidos cansan. */
+const SPARSE = 2.2;
+/** Donde el estruendo es la escena. */
+const BUSY: Zone[] = ["collapse", "dawn"];
+
 const ZONES: Record<Zone, ZoneDef> = {
   city: {
     beds: [{ brown: true, type: "lowpass", freq: 260, gain: 0.25, lfo: 0.07, lfoDepth: 0.4 }],
@@ -120,7 +125,9 @@ const ZONES: Record<Zone, ZoneDef> = {
 
 type Running = { out: GainNode; stops: (() => void)[] };
 
-function startZone(e: Engine, def: ZoneDef): Running {
+function startZone(e: Engine, zone: Zone): Running {
+  const def = ZONES[zone];
+  const pace = BUSY.includes(zone) ? 1 : SPARSE;
   const { ctx } = e;
   const out = ctx.createGain();
   out.gain.value = 0.0001;
@@ -168,7 +175,7 @@ function startZone(e: Engine, def: ZoneDef): Running {
         if (!alive) return;
         ev.play();
         next();
-      }, (a + Math.random() * (b - a)) * 1000);
+      }, (a + Math.random() * (b - a)) * 1000 * pace);
     };
     next();
     stops.push(() => (alive = false));
@@ -195,7 +202,7 @@ export function createAmbience() {
           old.out.disconnect();
         }, 4000);
       }
-      running = startZone(e, ZONES[next]);
+      running = startZone(e, next);
     },
     /** Ráfaga cerca del jugador cuando está dentro de una corriente de aire (0 a 1). */
     wind(amount: number) {

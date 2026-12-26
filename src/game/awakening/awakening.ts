@@ -176,7 +176,7 @@ function nourish(a: Awakening, { stage, player: p, fx, audio, t }: Cast, dt: num
   const x = p.x + HERO_W / 2;
   const feet = a.home + HERO_H;
   const woke = updateLife(stage.life, fx.lights().filter((l) => l.tint === "life"), dt, t, { x, y: feet, calm: 0 }, undefined);
-  woke.forEach(() => audio.bloom());
+  if (woke.length) audio.bloom();
   const pull = a.down < WAKE.scare ? 1 : -0.35 * Math.max(0, 1 - (a.down - WAKE.scare) * 2);
   for (const l of stage.life) if (l.awake && isRooted(l) && Math.abs(l.x - x) < 110) stepBend(l, Math.sign(x - l.x - 2) * pull * 0.5 * STEM.hold, dt, STEM);
   // el pasto brota cuando le pasa la ola por abajo

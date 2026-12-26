@@ -81,13 +81,16 @@ export function drawLaptops(f: Frame, list: Laptop[], theme: ThemeId) {
   }
 }
 
-/** Por encima de la oscuridad: la misma lucecita que marca el estallido listo, para saber con qué se enciende. */
+/** La misma lucecita que marca el estallido listo: dice que ahí sirve el botón de luz. */
+export function drawLightCue(f: Frame, x: number, y: number) {
+  const cy = y + Math.round(Math.sin(f.t * 4));
+  for (const [c, r] of [[PAL.void, 3], [PAL.sparkLight, 2]] as const) for (let j = -r; j <= r; j++) dot(f.g, x - (r - Math.abs(j)), cy + j, c, (r - Math.abs(j)) * 2 + 1, 1);
+}
+
+/** Por encima de la oscuridad. */
 export function drawLaptopCue(f: Frame, list: Laptop[]) {
   for (const l of list) {
-    if (l.near < 0.5) continue;
-    const x = Math.round(l.x - f.camX);
-    const y = Math.round(l.y - f.camY) - 23 + Math.round(Math.sin(f.t * 4));
-    for (const [c, r] of [[PAL.void, 3], [PAL.sparkLight, 2]] as const) for (let j = -r; j <= r; j++) dot(f.g, x - (r - Math.abs(j)), y + j, c, (r - Math.abs(j)) * 2 + 1, 1);
+    if (l.near > 0.5) drawLightCue(f, Math.round(l.x - f.camX), Math.round(l.y - f.camY) - 23);
   }
 }
 

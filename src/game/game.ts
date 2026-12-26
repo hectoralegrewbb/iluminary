@@ -10,7 +10,7 @@ import { resetGadgets, stepGadgets, windFor } from "@/game/gadgets";
 import { gadgetFeedback } from "@/game/gadgetsPlay";
 import { actionFlash } from "@/game/actionLight";
 import { CHAPTER_NAMES, CUT_AFTER, type CutId } from "@/game/campaign";
-import { gatherCast, stepCast } from "@/game/cast/cast";
+import { gatherCast, repeat, stepCast } from "@/game/cast/cast";
 import { castFeedback } from "@/game/cast/castPlay";
 import type { Story } from "@/game/cast/story";
 import { ENDINGS, endingFor, isEnding } from "@/game/finale/outcome";
@@ -39,7 +39,7 @@ import { HERO_H, HERO_SPEED, HERO_W, createPlayer, stepPlayer, type PhysEvent, t
 import * as draw from "@/game/render";
 import { countBits, loadSave, storeSave } from "@/game/save";
 import { buildSprites, dressHero } from "@/game/sprites";
-import { updateLife } from "@/game/life";
+import { HUSHED, updateLife } from "@/game/life";
 import { stepNature } from "@/game/nature";
 import { createNatureFeedback } from "@/game/nature/feedback";
 import { drawScene, drawSceneFront, drawSceneGlow, sceneLights } from "@/game/scene";
@@ -81,6 +81,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
   audio.setMuted(save.mute);
   audio.setMusic(save.music);
   audio.setSfx(save.sfx);
+  audio.setAmbient(save.ambient);
   const natureFeedback = createNatureFeedback(fx, audio);
   let windNow = 0;
   /** Cuánto lleva resbalando en paredes lisas, y si ya se le explicó en este nivel. */
@@ -376,8 +377,9 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
     if (pulseT > 0) pulseT -= dt;
     const pressed = input.pressed("dash");
     const booting = notebook.isBooting();
-    // al lado de una laptop, la luz va para ella
-    const light = pressed && !booting && !notebook.charge(stage, player);
+    // al lado de una laptop, o quieto junto a un cartel ya leído, la luz va para ellos
+    const reads = () => player.grounded && input.moveX() === 0 && repeat(stage.cast, stage.hero, storySoFar());
+    const light = pressed && !booting && !notebook.charge(stage, player) && !reads();
     if (light && !canDash() && pulseT <= 0) pulse();
 
     const wind = windFor(stage.gadgets, stage.grid, player);
@@ -465,7 +467,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
     if (armed && brasa < 0.3 && !moving) {
       lowT -= dt;
       if (lowT <= 0) {
-        lowT = 0.45;
+        lowT = 0.7;
         audio.low();
         fx.haptic(6);
       }
@@ -515,7 +517,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
       if (s.taken) return;
       if (!s.noticed && !s.had && Math.hypot(f.x - s.x, f.y - s.y) < CALLS) {
         s.noticed = true;
-        audio.chirp("curious");
+        audio.notice();
       }
       if (Math.abs(f.x - s.x) < 8 && Math.abs(player.y + HERO_H / 2 - s.y) < 10) {
         s.taken = true;
@@ -532,7 +534,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
     for (const l of updateLife(stage.life, worldLights(), dt, t, { ...feet(), calm: mood.calm }, stage.grid)) {
       lifeFound++;
       fx.burst(l.x + 2, l.y - 3, l.kind === "mushroom" ? PAL.sparkLight : PAL.firefly, 4, 24, -10);
-      audio.bloom();
+      if (!HUSHED.has(l.kind)) audio.bloom();
       if (l.kind === "mouse" || l.kind === "snail" || l.kind === "moth") fx.haptic(5);
     }
 

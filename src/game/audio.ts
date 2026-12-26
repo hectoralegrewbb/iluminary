@@ -2,6 +2,7 @@ import { unlockEngine, onEngine, setBus, getEngine } from "@/audio/engine";
 import { sfx } from "@/audio/sfx";
 import { createAmbience, type Zone } from "@/audio/ambience";
 import { createMusic } from "@/audio/music";
+import { createManners, type Extra } from "@/audio/manners";
 import { setChordSource } from "@/audio/synth";
 import { CHAPTER_THEMES, type ThemeId } from "@/audio/themes";
 
@@ -30,10 +31,12 @@ export function createAudio() {
   setChordSource(() => music.chord());
   let musicOn = true;
   let sfxOn = true;
+  let ambOn = true;
+  const manners = createManners();
   let muted = false;
   const apply = () => {
     setBus("music", !muted && musicOn);
-    setBus("amb", !muted && sfxOn);
+    setBus("amb", !muted && sfxOn && ambOn);
     setBus("sfx", !muted && sfxOn);
   };
   onEngine(() => {
@@ -43,6 +46,10 @@ export function createAudio() {
   });
   const play = <A extends unknown[]>(fn: (...a: A) => void) => (...a: A) => {
     if (!muted && sfxOn && getEngine()) fn(...a);
+  };
+  /** Sonido que acompaña: se puede apagar con Ambiente y nunca se amontona (audio/manners.ts). */
+  const extra = <A extends unknown[]>(name: Extra, fn: (...a: A) => void) => (...a: A) => {
+    if (!muted && sfxOn && ambOn && getEngine()) manners.let(name, () => fn(...a));
   };
   // ?tema=avenida toca solo ese tema, con todas sus capas
   const solo = new URLSearchParams(location.search).get("tema") as ThemeId | null;
@@ -74,8 +81,14 @@ export function createAudio() {
       sfxOn = on;
       apply();
     },
+    /** Hojas, bichos, viento y lo demás que no hace falta para jugar. */
+    setAmbient(on: boolean) {
+      ambOn = on;
+      apply();
+    },
     /** Elige música y ambiente según el modo y el capítulo. Barato: solo actúa cuando algo cambia. */
     scene(s: SoundScene) {
+      manners.setStrict(s.mode === "play");
       const ch = Math.max(1, Math.min(ZONES.length, s.chapter || 1)) - 1;
       let theme: ThemeId = CHAPTER_THEMES[ch];
       let zone: Zone = ZONES[ch];
@@ -118,11 +131,11 @@ export function createAudio() {
     dash: play(sfx.dash),
     pulse: play(sfx.pulse),
     collect: play(sfx.collect),
-    crystal: play(sfx.crystal),
+    crystal: extra("crystal", sfx.crystal),
     low: play(sfx.low),
     ui: play(sfx.ui),
     confirm: play(sfx.confirm),
-    bloom: play(sfx.bloom),
+    bloom: extra("bloom", sfx.bloom),
     spring: play(sfx.spring),
     orb: play(sfx.orb),
     crumble: play(sfx.crumble),
@@ -136,20 +149,23 @@ export function createAudio() {
     gate: play(sfx.gate),
     wake: play(sfx.wake),
     blast: play(sfx.blast),
-    chirp: play(sfx.chirp),
+    chirp: extra("chirp", sfx.chirp),
     babble: play(sfx.babble),
-    rustle: play(sfx.rustle),
-    creak: play(sfx.creak),
-    chime: play(sfx.chime),
-    flutter: play(sfx.flutter),
-    clink: play(sfx.clink),
+    rustle: extra("rustle", sfx.rustle),
+    creak: extra("creak", sfx.creak),
+    chime: extra("chime", sfx.chime),
+    flutter: extra("flutter", sfx.flutter),
+    clink: extra("clink", sfx.clink),
     slip: play(sfx.slip),
-    zap: play(sfx.zap),
-    clang: play(sfx.clang),
+    zap: extra("zap", sfx.zap),
+    clang: extra("clang", sfx.clang),
     snap: play(sfx.snap),
     hatch: play(sfx.hatch),
     spill: play(sfx.spill),
     skitter: play(sfx.skitter),
+    /** Pistas: una luciérnaga cerca y el pitido de una memoria. No esperan turno. */
+    notice: play(() => sfx.chirp("curious")),
+    ping: play(sfx.chime),
   };
 }
 

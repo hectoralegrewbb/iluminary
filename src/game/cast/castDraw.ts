@@ -1,5 +1,5 @@
 import { cageLight, drawCage } from "@/game/cast/cage";
-import { mouthOf, type Cast, type Spot } from "@/game/cast/cast";
+import { canRepeat, mouthOf, topOf, type Cast, type Spot } from "@/game/cast/cast";
 import { COUNTS, DOINGS, isCounting, perched, type Flyer } from "@/game/cast/flyer";
 import { drawFlyer } from "@/game/cast/flyerArt";
 import { drawFolk, folkLight } from "@/game/cast/folkArt";
@@ -7,6 +7,7 @@ import { drawTalk } from "@/game/cast/talk";
 import { dot, type Frame } from "@/game/decor/kit";
 import { drawTextCentered } from "@/game/font";
 import type { Light } from "@/game/lighting";
+import { drawLightCue } from "@/game/logbook/laptop";
 import { PAL } from "@/game/palette";
 
 /** Dibujo de los personajes: detrás de b10s los que están parados, delante D33, y arriba de todo lo que dicen. */
@@ -76,6 +77,12 @@ function drawDoing(f: Frame, d: Flyer, x: number, y: number) {
 export function drawCastTalk(f: Frame, c: Cast) {
   const mouth = c.talk && mouthOf(c);
   if (c.talk && mouth) drawTalk(f.g, c.talk, mouth.x - f.camX, mouth.y - f.camY, f.w, f.h, { x: f.hero.x - f.camX, y: f.hero.y - f.camY }, c.crowded);
+}
+
+/** Lo que se puede volver a leer con la luz. */
+export function drawCastCue(f: Frame, c: Cast) {
+  const spot = canRepeat(c, f.hero);
+  if (spot) drawLightCue(f, Math.round(spot.x - f.camX), Math.round(topOf(spot) - f.camY) - 7);
 }
 
 export function castLights(c: Cast): Light[] {

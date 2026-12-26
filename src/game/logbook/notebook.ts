@@ -71,7 +71,7 @@ export function createNotebook(host: Host) {
     if (toast.length && (toast[0].left -= dt) <= 0) toast.shift();
     for (const e of stepDiscs(stage.discs, stage.hero, dt)) {
       if (e.type === "ping") {
-        audio.chime(e.near * 0.8);
+        audio.ping(e.near * 0.8);
         continue;
       }
       const { n, x, y } = e.disc;

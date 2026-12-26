@@ -12,11 +12,13 @@ export type Talk = {
   i: number;
   /** Segundos desde que empezó la frase. */
   age: number;
-  /** Los carteles se quedan mientras estés cerca. */
+  /** Se queda al terminar, mientras b10s siga ahí (carteles) o hasta que lo suelten (la jaula). */
   stays: boolean;
 };
 
 const SPEED = 42;
+/** Letras por sílaba que suena. */
+const SYLLABLE = 6;
 /** Lo que queda escrita una vez completa: un piso más lo que se tarda en leer. */
 const hold = (line: string) => 1.2 + line.length * 0.035;
 
@@ -31,20 +33,20 @@ function pages(line: string, rows: number): string[] {
 
 export const startTalk = (voice: Voice, lines: string[], stays = false): Talk => ({ voice, lines: lines.flatMap((l) => pages(l, ROWS[voice])), i: 0, age: 0, stays });
 
-/** Avanza. Devuelve si salió una sílaba nueva y si ya terminó todo. */
+/** Avanza. Devuelve si salió una sílaba nueva y si ya hubo tiempo de leer todo. */
 export function stepTalk(t: Talk, dt: number): { blip: boolean; over: boolean } {
   const line = t.lines[t.i];
-  const before = Math.floor((t.age * SPEED) / 3);
+  const before = Math.floor((t.age * SPEED) / SYLLABLE);
   t.age += dt;
   const typed = t.age * SPEED;
-  const blip = typed < line.length && Math.floor(typed / 3) !== before && line[Math.floor(typed)] !== " ";
+  const blip = typed < line.length && Math.floor(typed / SYLLABLE) !== before && line[Math.floor(typed)] !== " ";
   if (t.age < line.length / SPEED + hold(line)) return { blip, over: false };
   if (t.i < t.lines.length - 1) {
     t.i++;
     t.age = 0;
     return { blip: false, over: false };
   }
-  return { blip: false, over: !t.stays };
+  return { blip: false, over: true };
 }
 
 const STYLE: Record<Voice, { box: string; edge: string; ink: string }> = {

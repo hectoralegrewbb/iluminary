@@ -62,7 +62,11 @@ export type Scene = {
 const HEARS: Record<Spot["kind"], { x: number; y: number }> = { d33: { x: 62, y: 60 }, folk: { x: 40, y: 34 }, note: { x: 13, y: 22 }, worker: { x: 46, y: 34 } };
 /** Alejarse esto corta la charla y deja que vuelva a empezar. */
 const LEAVES = 120;
-const LEAVES_NOTE = 24;
+/** Un cartel sigue abierto lo que tarda en leerse aunque b10s se vaya; al lado, no se cierra. */
+const LEAVES_NOTE = 150;
+const READS = 24;
+/** Desde dónde se vuelve a escuchar algo con la luz. */
+const AGAIN = { x: 16, y: 24 };
 const LEAVES_FLYER = 104;
 const CALLS = 190;
 /** En qué aspecto D33 aparece solo si está libre. */
@@ -115,11 +119,12 @@ export function stepCast(c: Cast, s: Scene): CastEvent[] {
   if (c.talk) {
     const { blip, over } = stepTalk(c.talk, s.dt);
     if (blip) ev.push({ type: "blip", voice: c.talk.voice });
-    if (over || walkedOff(c, s.hero)) hush(c);
+    if ((over && !lingers(c, s.hero)) || walkedOff(c, s.hero)) hush(c);
   }
   for (const spot of c.spots) {
     if (spot.body) spot.x = mouthX(spot.body);
-    if (spot.told && !near(spot, s.hero, { x: LEAVES, y: LEAVES })) spot.told = false;
+    // un cartel se abre solo una vez por nivel: después, con la luz
+    if (spot.told && spot.kind !== "note" && !near(spot, s.hero, { x: LEAVES, y: LEAVES })) spot.told = false;
     if (spot.kind === "d33") greet(c, spot, s, ev);
     if (!c.talk && !s.hush) speak(c, spot, s, ev);
   }
@@ -129,6 +134,25 @@ export function stepCast(c: Cast, s: Scene): CastEvent[] {
     if (c.flyer.gone) c.flyer = null;
   }
   return ev;
+}
+
+/** Ya se pudo leer, pero todavía no hay que cerrarlo. */
+function lingers(c: Cast, hero: Guide): boolean {
+  if (!c.talk?.stays) return false;
+  return typeof c.speaker !== "object" || !c.speaker || near(c.speaker, hero, { x: READS, y: READS });
+}
+
+/** Lo que tiene b10s al lado y ya se dijo: se puede volver a escuchar. */
+export const canRepeat = (c: Cast, hero: Guide): Spot | null => (c.talk ? null : (c.spots.find((s) => s.kind !== "d33" && s.told && near(s, hero, AGAIN)) ?? null));
+
+/** b10s lo ilumina para leerlo de nuevo. Devuelve si había algo. */
+export function repeat(c: Cast, hero: Guide, story: Story): boolean {
+  const spot = canRepeat(c, hero);
+  const lines = spot ? linesOf(spot.def, story) : [];
+  if (!spot || !lines.length) return false;
+  const note = spot.kind === "note";
+  begin(c, spot, note ? "note" : spot.def.variant === 6 && spot.kind === "folk" ? "city" : "folk", note ? [lines.join(" ")] : lines, [], note);
+  return true;
 }
 
 /** La operadora se sienta a un costado de su consola. */
@@ -219,10 +243,12 @@ function stepPrison(c: Cast, s: Scene, ev: CastEvent[]) {
   if (c.speaker !== "cage" || (c.talk && c.talk.lines[0] !== cry)) begin(c, "cage", "d33", [cry], ev, true);
 }
 
+/** Lo más alto del que habla. */
+export const topOf = (s: Spot) => s.y - (s.kind === "worker" ? 22 : s.kind === "folk" ? folkTall(s.def.variant ?? 0) + 3 : 17);
+
 /** Desde dónde sale el globo. */
 export function mouthOf(c: Cast): { x: number; y: number } | null {
   if (c.speaker === "flyer") return c.flyer && { x: c.flyer.x, y: c.flyer.y - 9 };
   if (c.speaker === "cage") return c.cage && { x: c.cage.x, y: c.cage.y - 44 };
-  if (!c.speaker) return null;
-  return { x: c.speaker.x, y: c.speaker.y - (c.speaker.kind === "worker" ? 22 : c.speaker.kind === "folk" ? folkTall(c.speaker.def.variant ?? 0) + 3 : 17) };
+  return c.speaker && { x: c.speaker.x, y: topOf(c.speaker) };
 }
