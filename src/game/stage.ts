@@ -8,6 +8,7 @@ import { intensityAt, type Light } from "@/game/lighting";
 import { createGadgets, type Gadgets } from "@/game/gadgets";
 import { startChase, type Chase } from "@/game/chase";
 import { createDiscs, type Disc } from "@/game/logbook/discs";
+import { createTapes, type TapeSpot } from "@/game/logbook/tapes";
 import { createLaptops, type Laptop } from "@/game/logbook/laptop";
 import { applyGates, createDevices, type Devices } from "@/game/devices";
 import { createFoes, placeFoes, type Foe } from "@/game/foes";
@@ -57,6 +58,8 @@ export type Stage = {
   laptops: Laptop[];
   /** Memorias escondidas en este nivel. */
   discs: Disc[];
+  /** Cintas de música en este nivel. */
+  tapes: TapeSpot[];
   automata: Auto[];
   circuits: Circuits | null;
   chase: Chase | null;
@@ -102,8 +105,8 @@ const allProps = (def: LevelDef, still: Grid) => [...placeRemains(def, still), .
 export const GOAL_TIME = 0.5;
 const CRYSTAL_HOLD = 0.55;
 
-/** `had`: memorias que ya encontró. */
-export function createStage(def: LevelDef, index: number, takenMask: number, art: StageArt = stageArt(def), had: number[] = []): Stage {
+/** `had`: las memorias y cintas que ya encontró. */
+export function createStage(def: LevelDef, index: number, takenMask: number, art: StageArt = stageArt(def), had: { discs: number[]; tapes: number[] } = { discs: [], tapes: [] }): Stage {
   const grid = buildGrid(def);
   const still = staticGrid(def);
   const pxW = def.w * TILE;
@@ -167,7 +170,8 @@ export function createStage(def: LevelDef, index: number, takenMask: number, art
     tubes,
     cast: createCast(def, automata),
     laptops: createLaptops(def),
-    discs: createDiscs(def, had),
+    discs: createDiscs(def, had.discs),
+    tapes: createTapes(def, had.tapes),
     automata,
     circuits: createCircuits(still, themeOf(def).trace),
     chase: startChase(def.chase, def.spawn.x * TILE),

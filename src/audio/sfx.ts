@@ -146,7 +146,7 @@ export const sfx = {
     tone(880, 0.08, { type: "p25", gain: 0.03, at: 0.34 });
   },
   /** La voz de b10s: bips cortos que suben, bajan o cantan según cómo se siente. */
-  chirp(mood: "curious" | "happy" | "sleepy" | "startled" | "sad" | "hum") {
+  chirp(mood: "curious" | "happy" | "sleepy" | "startled" | "sad" | "hum" = "curious") {
     const bip = (freq: number, at: number, slide: number, len = 0.07) => tone(vary(freq, freq * 0.03), len, { type: "p25", gain: 0.02, slide, at, filter: 3200, echo: 0.3 });
     if (mood === "curious") [bip(620, 0, 40), bip(780, 0.09, 220, 0.1)];
     else if (mood === "happy") [0, 2, 3].forEach((n, i) => bip(chordTone(n, 5), i * 0.07, 30));
@@ -163,11 +163,11 @@ export const sfx = {
     else tone(vary(300, 70), 0.055, { type: "p50", gain: 0.018, slide: vary(0, 50), filter: 1500, echo: 0.15 });
   },
   /** Pasto y hojas al pasar. */
-  rustle(power: number) {
+  rustle(power = 1) {
     noise(0.09, { gain: 0.012 + power * 0.02, freq: vary(3600, 700), sweep: -900, type: "bandpass", q: 0.8, attack: 0.02 });
   },
   /** Una viga o una rama que cede. */
-  creak(metal: boolean, power: number) {
+  creak(metal = true, power = 1) {
     if (metal) {
       tone(vary(196, 30), 0.2, { type: "triangle", gain: 0.02 + power * 0.03, slide: -40, echo: 0.3 });
       noise(0.05, { gain: 0.03 * power, freq: 1500, type: "bandpass", q: 4 });
@@ -177,23 +177,23 @@ export const sfx = {
     }
   },
   /** Campanas y señuelos del bosque: una nota del acorde que suena. */
-  chime(power: number) {
+  chime(power = 1) {
     tone(chordTone(Math.floor(Math.random() * 4), 6), 0.7, { type: "sine", gain: 0.012 + power * 0.016, attack: 0.005, echo: 0.6 });
   },
   flutter() {
     for (let i = 0; i < 5; i++) noise(0.025, { gain: 0.03 - i * 0.005, freq: vary(1700, 300), type: "bandpass", q: 1.4, at: i * 0.05 });
   },
-  clink(power: number) {
+  clink(power = 1) {
     tone(vary(1500, 250), 0.09, { type: "triangle", gain: 0.012 + power * 0.016, echo: 0.35 });
     tone(vary(2300, 300), 0.06, { type: "triangle", gain: 0.01, at: 0.04, echo: 0.35 });
   },
   /** Cortocircuito: un zumbido roto con chasquidos. */
-  zap(power: number) {
+  zap(power = 1) {
     for (let i = 0; i < 2 + Math.round(power * 3); i++) noise(0.02, { gain: 0.03 + power * 0.04, freq: vary(5200, 1200), type: "highpass", at: i * 0.045 + Math.random() * 0.02 });
     tone(vary(118, 10), 0.08 + power * 0.14, { type: "p25", gain: 0.012 + power * 0.022, filter: 2400, vibrato: 0.08 });
   },
   /** Chapa golpeada. */
-  clang(power: number) {
+  clang(power = 1) {
     tone(vary(410, 50), 0.12 + power * 0.2, { type: "triangle", gain: 0.014 + power * 0.03, slide: -20, echo: 0.35 });
     tone(vary(1130, 90), 0.08 + power * 0.1, { type: "triangle", gain: 0.008 + power * 0.014, echo: 0.4 });
     noise(0.04, { gain: 0.02 + power * 0.06, freq: 900, type: "bandpass", q: 2 });

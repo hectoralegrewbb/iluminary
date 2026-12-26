@@ -1,3 +1,4 @@
+import { TAPES } from "@/audio/tapes";
 import type { Sfx } from "@/game/audio";
 import { drawText } from "@/game/font";
 import type { Fx } from "@/game/fx";
@@ -5,6 +6,7 @@ import type { Mood } from "@/game/hero/mood";
 import { discover } from "@/game/logbook/discover";
 import { stepDiscs } from "@/game/logbook/discs";
 import { DISC_NAMES, LIFE, MOMENTS, ROBOTS } from "@/game/logbook/entries";
+import { stepTapes } from "@/game/logbook/tapes";
 import { BOOTS, laptopAt, stepLaptops, type Laptop } from "@/game/logbook/laptop";
 import { PAL } from "@/game/palette";
 import { HERO_H, HERO_W, type Player } from "@/game/player";
@@ -82,6 +84,17 @@ export function createNotebook(host: Host) {
       toast.unshift({ text: DISC_NAMES[n], color: PAL.gold, left: SHOWS * 1.6 });
       if (host.trial || save.discs.includes(n)) continue;
       save.discs.push(n);
+      host.persist();
+    }
+    for (const { n, x, y } of stepTapes(stage.tapes, stage.hero)) {
+      fx.flash(x, y, 80, 1, "gold", SOFT);
+      fx.burst(x, y, PAL.gold, 16, 80, 20);
+      fx.haptic([12, 20, 30]);
+      audio.check();
+      toast.unshift({ text: `Cinta: ${TAPES[n].name}`, color: PAL.gold, left: SHOWS * 1.6 });
+      if (host.trial || save.tapes.includes(n)) continue;
+      if (!save.tapes.length) host.say("Una cinta de música. Se escucha en la laptop.");
+      save.tapes.push(n);
       host.persist();
     }
     look -= dt;

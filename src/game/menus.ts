@@ -1,3 +1,4 @@
+import { TAPES } from "@/audio/tapes";
 import type { Sfx } from "@/game/audio";
 import { CHAPTER_NAMES, EXTRA_CHAPTER, STAGES } from "@/game/campaign";
 import type { Fx } from "@/game/fx";
@@ -25,6 +26,8 @@ type Host = {
   persist: () => void;
   play: (index: number, again?: boolean) => void;
   intro: () => void;
+  /** Abre las cintas de música, sin un nivel detrás. */
+  tapes: () => void;
   resume: () => void;
   go: (mode: MenuMode) => void;
   wear: (id: string) => void;
@@ -104,6 +107,7 @@ export function createMenus(host: Host) {
           { label: next > 0 ? "Seguir" : "Jugar", run: () => (next === 0 ? host.intro() : play(Math.max(0, next))) },
           { label: "Niveles", run: () => go("levels") },
           { label: "Vestuario", run: () => go("wardrobe") },
+          ...(save.tapes.length ? [{ label: "Cintas", value: `${save.tapes.length}/${TAPES.length}`, run: host.tapes }] : []),
           { label: "Opciones", run: () => openOptions("title") },
           ...(canInstall() ? [{ label: "Instalar app", run: () => void installApp() }] : []),
         ];

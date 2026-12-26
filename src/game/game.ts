@@ -168,7 +168,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
 
   /** `again`: es el mismo nivel otra vez, sin repetir el despertar. */
   function loadLevel(index: number, again = false) {
-    stage = createStage(trial?.def ?? LEVELS[index], index, trial ? 0 : save.levels[index].sparks, undefined, trial ? [] : save.discs);
+    stage = createStage(trial?.def ?? LEVELS[index], index, trial ? 0 : save.levels[index].sparks, undefined, trial ? undefined : save);
     notebook.reset();
     if (!trial && stage.def.theme === "city") notebook.note("m:city");
     if (!trial && stage.def.theme === "forest") notebook.note("m:crash");
@@ -634,10 +634,17 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
     trial: trial !== null,
     open() {
       persist();
-      logbook.open();
-      mode = "log";
+      openLog(false);
     },
   });
+
+  /** Las cintas se pueden escuchar también desde el inicio. */
+  let logOverTitle = false;
+  function openLog(overTitle: boolean) {
+    logOverTitle = overTitle;
+    logbook.open(overTitle);
+    mode = "log";
+  }
 
   const logbook = createLogbook({
     save, sprites,
@@ -647,8 +654,9 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
       audio.ui();
       fx.haptic(4);
     },
+    deck: audio.tapes,
     close() {
-      mode = "play";
+      mode = logOverTitle ? "title" : "play";
       audio.ui();
     },
   });
@@ -663,6 +671,10 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
     play: loadLevel,
     intro() {
       watch({ kind: "intro" });
+      audio.ui();
+    },
+    tapes() {
+      openLog(true);
       audio.ui();
     },
     resume: () => (mode = "play"),
@@ -770,7 +782,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
     pauseRect = null;
     hits = [];
     g.clearRect(0, 0, W, H);
-    const playing = mode === "play" || mode === "pause" || mode === "log" || mode === "win";
+    const playing = mode === "play" || mode === "pause" || (mode === "log" && !logOverTitle) || mode === "win";
     if (mode === "show") {
       input.setZones([], null);
       theater.draw(g, W, H, sprites);
@@ -921,7 +933,10 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
     let steps = 0;
     while (acc >= STEP && steps < 5) {
       if (mode === "play") stepPlay(STEP);
-      else if (mode === "log") logbook.step(input, STEP);
+      else if (mode === "log") {
+        if (logOverTitle) titleCamT += STEP;
+        logbook.step(input, STEP);
+      }
       else if (mode === "show") {
         t += STEP;
         theater.step(STEP, input.pressed("confirm") || input.pressed("jump") || input.taps.length > 0);
@@ -933,7 +948,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
     }
     render();
     audio.scene({
-      mode: mode === "show" ? theater.sound() : mode === "play" && opening?.running ? "story" : mode === "log" ? "pause" : mode,
+      mode: mode === "show" ? theater.sound() : mode === "play" && opening?.running ? "story" : mode === "log" && logOverTitle ? "title" : mode,
       chapter: stage.def.sound ?? stage.def.chapter ?? 1,
       wind: windNow,
       light: brasa,
