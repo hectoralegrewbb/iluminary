@@ -1,4 +1,5 @@
 import { isEnding } from "@/game/finale/outcome";
+import { TAPES } from "@/audio/tapes";
 import { DISC_COUNT } from "@/game/logbook/places";
 
 /** Progreso guardado en este navegador. */
@@ -31,6 +32,8 @@ export type SaveData = {
   seen: string[];
   /** Memorias encontradas, de 0 a 9. */
   discs: number[];
+  /** Cintas de música encontradas: su lugar en audio/tapes. */
+  tapes: number[];
   /** Finales vistos. */
   endings: string[];
 };
@@ -49,6 +52,7 @@ export function loadSave(count: number): SaveData {
     notes: [],
     seen: [],
     discs: [],
+    tapes: [],
     endings: [],
   };
   try {
@@ -81,7 +85,9 @@ export function loadSave(count: number): SaveData {
     empty.freed = p.freed === true;
     empty.notes = words(p.notes);
     empty.seen = words(p.seen);
-    empty.discs = Array.isArray(p.discs) ? [...new Set(p.discs.filter((n): n is number => Number.isInteger(n) && n >= 0 && n < DISC_COUNT))] : [];
+    const picks = (v: unknown, count: number) => (Array.isArray(v) ? [...new Set(v.filter((n): n is number => Number.isInteger(n) && n >= 0 && n < count))] : []);
+    empty.discs = picks(p.discs, DISC_COUNT);
+    empty.tapes = picks(p.tapes, TAPES.length);
     empty.endings = words(p.endings).filter(isEnding);
     return empty;
   } catch {

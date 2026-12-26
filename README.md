@@ -51,6 +51,7 @@ Build estático: `npm run build` (sale en `dist/`). `npm run build:docs` deja un
 - **Sonido:** lo que ayuda a jugar suena siempre; lo que acompaña (hojas, vigas, bichos) va más bajo y espera su turno. Los descansos están en `src/audio/manners.ts`. Pasto, brotes, helechos, enredaderas, flores y corales se encienden en silencio (`HUSHED` en `life.ts`). Opciones > Ambiente apaga todo lo que acompaña.
 - **Laptop:** hay una por nivel, cerca de un farol. Se enciende con el botón de luz y muestra la bitácora: lo que falta en ese nivel, los bichos, robots y momentos que b10s fue viendo, los carteles leídos y las memorias. Un aviso chico bajo la barra de luz dice cuando se anota algo nuevo.
 - **Memorias:** diez, escondidas fuera del camino (niveles 5, 10, 15, 23, 29, 35, 38, 43, 48 y 53). No alumbran: se escuchan al acercarse. Se guardan en `save.discs`; lo que van a abrir todavía no está hecho.
+- **Cintas:** doce cintas de música escondidas (`TAPES_AT` en `places.ts`), con los temas que no quedaron en el juego. No suenan: brillan apenas. Se escuchan en la laptop, pestaña Cintas, o desde el menú de inicio cuando ya hay una. La que se deja puesta sigue sonando en los niveles; en las escenas vuelve la música de la historia. Se guardan en `save.tapes`.
 - **Personajes y carteles:** robots que siguen con lo suyo y cuentan algo al pasar, sin frenar el juego, y carteles que quedan anotados al leerlos. Lo que dicen puede depender de las luciérnagas, los carteles leídos o D33.
 - **Finales:** según si D33 está libre y si están las 159 luciérnagas. La tabla está en `finale/outcome.ts`.
 - **Descanso:** al lado de un farol encendido la luz no baja, se recarga. Con un bichito posado baja al 30 % de lo normal. Así se lo puede ver quieto en las etapas donde la luz se gasta.
@@ -112,7 +113,7 @@ El código está en `src/sim/simulador.ts`, `src/sim/dificultad.ts` (los usa tam
 
 `src/game/cast/`: los personajes. `script.ts` (**lo que dicen**, por nivel, y el hilo de la historia), `flyer.ts` (cómo se mueve D33), `cast.ts` (quién habla y cuándo), `story.ts` (de qué depende cada frase), `talk.ts` (el globo), `flyer.ts` y `flyerArt.ts` (D33), `folkArt.ts` (los robots del mundo), `cage.ts` (el rescate) y `castPlay.ts` (sonido). Para cambiar lo que dicen alcanza con `script.ts`.
 
-`src/game/logbook/`: laptop y bitácora. `entries.ts` (**todas las fichas y sus textos**), `places.ts` (dónde va cada laptop y cada memoria), `discover.ts` (qué se anota al verlo), `logbookView.ts` (la pantalla), `portrait.ts` (los retratos salen del dibujo del juego). Una ficha nueva se agrega solo en `entries.ts`.
+`src/game/logbook/`: laptop y bitácora. `entries.ts` (**todas las fichas y sus textos**), `places.ts` (dónde va cada laptop, cada memoria y cada cinta), `tapes.ts` y `tapeDeck.ts` (la cinta en el nivel y su reproductor), `discover.ts` (qué se anota al verlo), `logbookView.ts` (la pantalla), `portrait.ts` (los retratos salen del dibujo del juego). Una ficha nueva se agrega solo en `entries.ts`.
 
 `src/game/workers/`: el juntador y la operadora.
 
@@ -128,7 +129,7 @@ El código está en `src/sim/simulador.ts`, `src/sim/dificultad.ts` (los usa tam
 
 `src/editor/`: `store.ts` (nivel abierto y deshacer), `ops.ts` (pintar, pegar, cambiar tamaño), `tools.ts` (mouse), `viewport.ts` (vista), `panels.ts`, `dialogs.ts`, `report.ts`, `drafts.ts`.
 
-`src/audio/`: todo el sonido por código. `engine.ts` (buses de efectos, música y ambiente con eco y limitador), `sfx.ts` (efectos 8 bits), `ambience.ts` (ambiente de cada zona), `chipSong.ts` (formato de las partituras, explicado arriba del archivo), `chipPlayer.ts` (toca una partitura con un oscilador fijo por voz), `themes.ts` (los once temas) y `music.ts` (qué suena; si hay un archivo en `public/music` anotado en `FILES`, suena ese). Para escuchar un tema solo, con todas sus capas: `?tema=subte`.
+`src/audio/`: todo el sonido por código. `engine.ts` (buses de efectos, música y ambiente con eco y limitador), `sfx.ts` (efectos 8 bits), `ambience.ts` (ambiente de cada zona), `chipSong.ts` (formato de las partituras, explicado arriba del archivo), `chipPlayer.ts` (toca una partitura con un oscilador fijo por voz), `themes.ts` (qué tema va en cada etapa), `songs/` (nave, caída y bosque), `instruments.ts` y `classicVoices.ts` (los instrumentos), `tapes/` (las cintas: una nueva se suma en `TAPES`, al final, y se ubica en `TAPES_AT`) y `music.ts` (qué suena; si hay un archivo en `public/music` anotado en `FILES`, suena ese). Para escuchar un tema solo, con todas sus capas: `?tema=subte`.
 
 ### Música y luz
 

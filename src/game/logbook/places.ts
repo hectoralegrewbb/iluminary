@@ -2,7 +2,7 @@ import type { Thing } from "@/game/levelDoc";
 
 /**
  * Dónde va la laptop de cada nivel (cerca de un farol, fuera del recorrido) y dónde están escondidas
- * las memorias. `npm run validar` comprueba que se llegue a todas. En los niveles hechos en el editor
+ * las memorias y las cintas. `npm run validar` comprueba que se llegue a todas. En los niveles hechos en el editor
  * se ponen a mano.
  */
 
@@ -24,10 +24,17 @@ const DISCS: [level: number, x: number, y: number][] = [
 ];
 export const DISC_COUNT = DISCS.length;
 
+/** Las cintas de música, en el orden de audio/tapes: nivel y casilla. */
+const TAPES_AT: [level: number, x: number, y: number][] = [
+  [6, 88, 9], [13, 51, 3], [20, 36, 53], [26, 9, 12], [33, 44, 11], [40, 154, 18],
+  [42, 9, 16], [44, 279, 9], [47, 337, 9], [49, 152, 54], [51, 281, 9], [52, 178, 28],
+];
+
 /** Lo que este nivel suma a la bitácora. */
 export function logbookThings(level: number): Thing[] {
   const at = LAPTOPS[level - 1];
   const out: Thing[] = at ? [{ kind: "laptop", x: at[0], y: at[1] }] : [];
   DISCS.forEach(([n, x, y], i) => n === level && out.push({ kind: "disc", x, y, variant: i }));
+  TAPES_AT.forEach(([n, x, y], i) => n === level && out.push({ kind: "tape", x, y, variant: i }));
   return out;
 }

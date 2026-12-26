@@ -4,6 +4,8 @@ import { createAmbience, type Zone } from "@/audio/ambience";
 import { createMusic } from "@/audio/music";
 import { createManners, type Extra } from "@/audio/manners";
 import { setChordSource } from "@/audio/synth";
+import { songOf, type SongId } from "@/audio/songs";
+import type { TapeSong } from "@/audio/tapes";
 import { CHAPTER_THEMES, type ThemeId } from "@/audio/themes";
 
 /** Lo que el juego le cuenta al sonido en cada cuadro. */
@@ -20,10 +22,12 @@ export type SoundScene = {
 /** Con menos luz que esta, la música se va tapando con el robot. */
 const DIM_LIGHT = 0.5;
 const PAUSE_OPENNESS = 0.3;
+/** Las escenas tienen su propia música, suene lo que suene en la laptop. */
+const SCENES = /^(story|ending|cut:)/;
 
 const ZONES: Zone[] = ["city", "avenue", "subway", "greenhouse", "ascent", "sky", "lab", "forest", "forest", "collapse"];
 /** Lo que suena en cada escena de paso. */
-const CUT_SOUND: Record<string, [ThemeId, Zone]> = { "cut:city": ["titulo", "sky"], "cut:forest": ["titulo", "forest"], "cut:sky": ["final", "collapse"] };
+const CUT_SOUND: Record<string, [ThemeId, Zone]> = { "cut:city": ["titulo", "sky"], "cut:forest": ["caida", "forest"], "cut:sky": ["final", "collapse"] };
 
 export function createAudio() {
   const music = createMusic();
@@ -51,8 +55,11 @@ export function createAudio() {
   const extra = <A extends unknown[]>(name: Extra, fn: (...a: A) => void) => (...a: A) => {
     if (!muted && sfxOn && ambOn && getEngine()) manners.let(name, () => fn(...a));
   };
-  // ?tema=avenida toca solo ese tema, con todas sus capas
-  const solo = new URLSearchParams(location.search).get("tema") as ThemeId | null;
+  // ?tema=avenida toca solo ese tema, con todas sus capas; ?tema=cinta0a, una canción de una cinta
+  const asked = new URLSearchParams(location.search).get("tema");
+  const solo = asked && songOf(asked) ? (asked as SongId) : null;
+  /** Lo que se dejó sonando en la laptop: reemplaza la música de los niveles y los menús. */
+  let tape: TapeSong | null = null;
   return {
     unlock() {
       unlockEngine();
@@ -86,11 +93,16 @@ export function createAudio() {
       ambOn = on;
       apply();
     },
+    /** Las cintas de la laptop. */
+    tapes: {
+      playing: () => tape,
+      play: (id: TapeSong | null) => void (tape = id),
+    },
     /** Elige música y ambiente según el modo y el capítulo. Barato: solo actúa cuando algo cambia. */
     scene(s: SoundScene) {
       manners.setStrict(s.mode === "play");
       const ch = Math.max(1, Math.min(ZONES.length, s.chapter || 1)) - 1;
-      let theme: ThemeId = CHAPTER_THEMES[ch];
+      let theme: SongId = CHAPTER_THEMES[ch];
       let zone: Zone = ZONES[ch];
       if (s.mode === "title" || s.mode === "levels" || s.mode === "options" || s.mode === "story") {
         theme = "titulo";
@@ -99,6 +111,8 @@ export function createAudio() {
         theme = "final";
         zone = "dawn";
       } else if (CUT_SOUND[s.mode]) [theme, zone] = CUT_SOUND[s.mode];
+      const byTape = tape !== null && !solo && !SCENES.test(s.mode);
+      if (byTape) theme = tape!;
       if (solo) {
         theme = solo;
         zone = "silence";
@@ -106,9 +120,9 @@ export function createAudio() {
       music.play(theme);
       amb.set(zone);
       amb.wind(s.mode === "play" ? s.wind : 0);
-      const playing = theme !== "titulo" && theme !== "final" && !solo;
+      const playing = theme !== "titulo" && theme !== "final" && !solo && !byTape;
       music.setLevel(!playing ? 2 : s.awake >= 0.7 ? 2 : s.awake >= 0.3 ? 1 : 0);
-      if (s.mode === "pause") music.setOpenness(PAUSE_OPENNESS);
+      if (s.mode === "pause" || (s.mode === "log" && !byTape)) music.setOpenness(PAUSE_OPENNESS);
       else if (s.mode === "play" && s.light < DIM_LIGHT) music.setOpenness(0.45 + (0.55 * s.light) / DIM_LIGHT);
       else music.setOpenness(1);
     },

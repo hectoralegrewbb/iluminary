@@ -1,7 +1,8 @@
 import { ChipPlayer } from "@/audio/chipPlayer";
 import { compileSong, type CompiledSong } from "@/audio/chipSong";
 import { getEngine, type Engine } from "@/audio/engine";
-import { THEMES, type ThemeId } from "@/audio/themes";
+import { isTapeSong, songOf, type SongId } from "@/audio/songs";
+import type { ThemeId } from "@/audio/themes";
 
 /**
  * Música: elige el tema, funde uno en otro, abre capas y la tapa cuando baja la luz del robot.
@@ -19,21 +20,22 @@ const CLOSED_HZ = 420;
 type Chain = { ducker: GainNode; muffler: BiquadFilterNode };
 
 export function createMusic() {
-  let current: ThemeId | null = null;
+  let current: SongId | null = null;
   let level = 0;
   let openness = 1;
   let timer = 0;
   let player: ChipPlayer | null = null;
   let el: HTMLAudioElement | null = null;
   let chain: Chain | null = null;
-  const compiled = new Map<ThemeId, CompiledSong>();
+  const compiled = new Map<SongId, CompiledSong>();
   /** Dónde quedó cada tema, para no volver siempre al comienzo. */
-  const positions = new Map<ThemeId, number>();
+  const positions = new Map<SongId, number>();
 
-  function songFor(id: ThemeId) {
-    const ready = compiled.get(id) ?? compileSong(THEMES[id], id);
+  function songFor(id: SongId) {
+    const song = songOf(id)!;
+    const ready = compiled.get(id) ?? compileSong(song, id);
     compiled.set(id, ready);
-    return ready;
+    return { song, ready };
   }
 
   function input(e: Engine): Chain {
@@ -61,7 +63,8 @@ export function createMusic() {
   function stopAll(fade = 1.4) {
     if (timer) window.clearInterval(timer);
     timer = 0;
-    if (player && current) positions.set(current, player.chunk);
+    // una cinta, o un tema que se toca una sola vez, empieza siempre por el principio
+    if (player && current && !isTapeSong(current) && !songOf(current)?.once) positions.set(current, player.chunk);
     player?.stop(fade);
     player = null;
     if (el) fadeFile(el);
@@ -73,19 +76,19 @@ export function createMusic() {
     if (e && player && e.ctx.state !== "suspended") player.schedule(e.ctx.currentTime + LOOK_AHEAD);
   }
 
-  function playSequenced(id: ThemeId) {
+  function playSequenced(id: SongId) {
     const e = getEngine();
     if (!e) return;
-    const song = songFor(id);
-    player = new ChipPlayer(e, THEMES[id], song, input(e).ducker, level);
+    const { song, ready } = songFor(id);
+    player = new ChipPlayer(e, song, ready, input(e).ducker, level);
     const last = positions.get(id);
-    if (last !== undefined) player.chunk = song.sectionChunks.find((start) => start > last) ?? song.loopChunk;
+    if (last !== undefined) player.chunk = ready.sectionChunks.find((start) => start > last) ?? ready.loopChunk;
     player.start(e.ctx.currentTime + 0.5);
     tick();
     timer = window.setInterval(tick, TICK_MS);
   }
 
-  function playFile(id: ThemeId, url: string) {
+  function playFile(id: SongId, url: string) {
     const e = getEngine();
     if (!e) return;
     const a = new Audio(url);
@@ -108,12 +111,12 @@ export function createMusic() {
   }
 
   return {
-    play(id: ThemeId | null) {
+    play(id: SongId | null) {
       if (id === current) return;
       stopAll();
       current = id;
       if (!id || !getEngine()) return;
-      const url = FILES[id];
+      const url = (FILES as Partial<Record<SongId, string>>)[id];
       if (url) playFile(id, url);
       else playSequenced(id);
     },

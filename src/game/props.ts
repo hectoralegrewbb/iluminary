@@ -37,6 +37,7 @@ const DECOR: Record<KindOf<"decor">, Draw> = {
   // la laptop y las memorias, en logbook/
   laptop: elsewhere,
   disc: elsewhere,
+  tape: elsewhere,
   // y estos, su archivo en nature/
   tallgrass: elsewhere,
   birds: elsewhere,
