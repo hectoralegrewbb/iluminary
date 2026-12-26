@@ -10,7 +10,6 @@ export const SHELF_KEY = "iluminary-editor-v1";
 const OFF_KEY = "iluminary-niveles-originales";
 
 function saved(): LevelDoc[] {
-  if (typeof localStorage === "undefined") return [];
   try {
     const raw = JSON.parse(localStorage.getItem(SHELF_KEY) ?? "null") as { drafts?: { live?: unknown }[] } | null;
     return (raw?.drafts ?? []).flatMap((d) => {

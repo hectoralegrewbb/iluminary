@@ -97,6 +97,8 @@ export function createInput(
 
   function onPointerDown(e: PointerEvent) {
     e.preventDefault();
+    // adentro de otra página, el preventDefault evita también que el clic traiga el teclado al juego
+    window.focus();
     gesture();
     if (e.pointerType === "touch") usedTouch = true;
     const p = toLogical(e.clientX, e.clientY);
