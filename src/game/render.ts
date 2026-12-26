@@ -129,9 +129,7 @@ export function drawFireflies(v: View, stage: Stage) {
     const frame: Sprite = sprites.firefly[Math.floor(v.t * (f.taken ? 9 : 4) + f.bob) % 2];
     const x = Math.round(f.x - 1 - v.camX);
     const y = Math.round(f.y - 1 - v.camY);
-    g.globalAlpha = !f.taken && f.had ? 0.5 : 1;
     g.drawImage(frame.right, x, y);
-    g.globalAlpha = 1;
   }
 }
 

@@ -4,7 +4,8 @@ import type { View } from "@/game/render";
 import type { Firefly, Stage } from "@/game/stage";
 
 /**
- * El brillo de las luciérnagas que faltan. Va por encima de la oscuridad y es solo dibujo: no alumbra,
+ * El brillo de las luciérnagas. Las que faltan destellan y llaman; las que ya juntó en otra partida se
+ * ven igual de lejos, pero tranquilas. Va por encima de la oscuridad y es solo dibujo: no alumbra,
  * así que no despierta plantas ni enciende cristales por su cuenta.
  */
 
@@ -14,6 +15,7 @@ export const CALLS = 120;
 /** Segundos entre destello y destello, lejos y cerca. */
 const FLASHES = { far: 2.3, near: 1.1 };
 const FLASH_TIME = 0.55;
+const KNOWN_FLASH = 4.5;
 
 const halos = new Map<number, HTMLCanvasElement>();
 /** Un resplandor con trama, más cerrado hacia el centro. */
@@ -64,6 +66,20 @@ function drawOne(v: View, f: Firefly, x: number, y: number, near: number) {
   if (k < 1) flare(g, x, y, k, 7 + near * 3);
 }
 
+/** Ya la tiene de antes: sigue ahí y sigue sirviendo, así que se tiene que ver. Late despacio y no llama. */
+function drawKnown(v: View, f: Firefly, x: number, y: number) {
+  const { g, t } = v;
+  const breath = Math.sin(t * 1.8 + f.bob) * 0.5 + 0.5;
+  const img = halo(HALO - 3);
+  g.globalAlpha = 0.2 + breath * 0.1;
+  g.drawImage(img, x - (img.width >> 1), y - (img.width >> 1));
+  g.globalAlpha = 1;
+  dot(g, x - 1, y, PAL.firefly, 3, 1);
+  dot(g, x, y - 1, PAL.firefly, 1, 3);
+  const k = ((t + f.bob) % KNOWN_FLASH) / FLASH_TIME;
+  if (k < 1) flare(g, x, y, k, 4);
+}
+
 /** Chispas que salen de ella y van hacia b10s: dicen para qué lado mirar. */
 function drawCall(v: View, x: number, y: number, hx: number, hy: number, near: number) {
   const d = Math.hypot(hx - x, hy - y);
@@ -80,11 +96,14 @@ function drawCall(v: View, x: number, y: number, hx: number, hy: number, near: n
 export function drawFireflyGlow(v: View, stage: Stage) {
   const { hero } = stage;
   for (const f of stage.sparks) {
-    // las que ya juntó otra vez se ven más calladas
-    if (f.taken || f.had) continue;
+    if (f.taken) continue;
     const x = Math.round(f.x - v.camX);
     const y = Math.round(f.y - v.camY);
     if (x < -20 || y < -20 || x > v.w + 20 || y > v.h + 20) continue;
+    if (f.had) {
+      drawKnown(v, f, x, y);
+      continue;
+    }
     const near = Math.max(0, 1 - Math.hypot(f.x - hero.x, f.y - hero.y) / CALLS);
     drawOne(v, f, x, y, near);
     if (near > 0) drawCall(v, x, y, hero.x - v.camX, hero.y - v.camY, near);
