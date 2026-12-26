@@ -1,4 +1,5 @@
 import type { Item } from "@/editor/catalog";
+import { drawCastSpots } from "@/game/cast/castDraw";
 import type { Clip } from "@/editor/ops";
 import { defaultsOf, specOf, type ThingProps } from "@/game/elements";
 import { EMPTY, blankDoc, docToDef, type LevelDoc } from "@/game/levelDoc";
@@ -79,6 +80,7 @@ export function thumb(item: Item): HTMLCanvasElement {
     return c;
   }
   drawScene(view, stage);
+  drawCastSpots(view, stage.cast);
   drawSceneFront(view, stage);
   if (item.type === "thing" && item.kind === "glow") {
     const r = g.createRadialGradient(W / 2, H / 2, 1, W / 2, H / 2, 13);

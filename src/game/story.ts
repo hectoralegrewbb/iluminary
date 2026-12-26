@@ -1,5 +1,7 @@
 import { LINE_H, drawTextCentered, wrapText } from "@/game/font";
 import { PAL } from "@/game/palette";
+import { drawFarewell } from "@/game/finale/finaleDraw";
+import { ENDINGS, type Ending } from "@/game/finale/outcome";
 import type { SpriteBank } from "@/game/sprites";
 
 /** Pantallas de historia: la introducción y el final con el sol. */
@@ -78,7 +80,7 @@ function sky(w: number, h: number, step: number): HTMLCanvasElement {
 }
 
 /** Final: amanecer, sol y la ciudad rota recortada abajo. */
-export function drawEnding(g: CanvasRenderingContext2D, w: number, h: number, t: number, sprites: SpriteBank, stats: string[]): boolean {
+export function drawEnding(g: CanvasRenderingContext2D, w: number, h: number, t: number, sprites: SpriteBank, stats: string[], ending: Ending): boolean {
   const rise = Math.min(1, t / 4);
   g.drawImage(sky(w, h, Math.round(rise * 8)), 0, 0);
   const sx = Math.round(w * 0.62);
@@ -106,15 +108,16 @@ export function drawEnding(g: CanvasRenderingContext2D, w: number, h: number, t:
     px(g, gx, ground - 1, PAL.moss, 1, 1);
     px(g, gx + 1, ground - 2, PAL.leaf, 1, 2);
   }
-  const s = sprites.hero.idle;
-  g.drawImage(s.right, Math.round(w * 0.3), ground - s.h);
-  for (let i = 0; i < 3; i++) {
-    const a = t * (1.5 + i * 0.3) + i * 2;
-    const f = sprites.firefly[Math.floor(t * 8 + i) % 2];
-    g.drawImage(f.right, Math.round(w * 0.3 + 4 + Math.cos(a) * 12), Math.round(ground - 16 + Math.sin(a * 1.3) * 6));
-  }
-  const done = revealLines(g, ENDING_LINES, w, 18, Math.max(0, t - 2), PAL.bone, PAL.skyTop);
-  if (done) stats.forEach((line, i) => drawTextCentered(g, line, w / 2, 48 + i * LINE_H, PAL.night));
-  if (done && t > 6 && Math.floor(t * 2) % 2 === 0) drawTextCentered(g, "Gracias por iluminar. Tocá para volver", w / 2, h - 14, PAL.ash);
+  // de cerca: son lo más importante del cuadro
+  g.save();
+  g.translate(Math.round(w * 0.3), ground);
+  g.scale(2, 2);
+  drawFarewell(g, 0, 0, t, sprites, ending);
+  g.restore();
+  const lines = [...ENDING_LINES, ENDINGS[ending].line];
+  const done = revealLines(g, lines, w, 14, Math.max(0, t - 2), PAL.bone, PAL.skyTop);
+  // los datos van en la franja oscura de abajo, lejos del sol
+  if (done) stats.forEach((line, i) => drawTextCentered(g, line, w / 2, h - 30 + i * LINE_H, i ? PAL.ashDark : PAL.gold));
+  if (done && t > 6 && Math.floor(t * 2) % 2 === 0) drawTextCentered(g, "Gracias por iluminar. Tocá para volver", w / 2, h - 11, PAL.ash);
   return done && t > 6;
 }

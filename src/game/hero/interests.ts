@@ -18,9 +18,10 @@ const LIFE_PULL = { flower: 1.5, mushroom: 1.3, bell: 1.7, coral: 1.3, lure: 1.8
 const PROP_PULL: Partial<Record<KindOf<"decor">, [pull: number, up: number]>> = {
   glowtree: [2.4, 60], neon: [2.2, 8], brokenNeon: [2.4, -12], traffic: [2, 20], tv: [2.1, 8], hanging: [1.8, -24], billboard: [2.2, 26], teddy: [2.6, 5], helmet: [2.6, 4],
   fallen: [3.2, 8], walker: [2.8, 24], digger: [2.2, 16], generator: [1.8, 10], vending: [2, 14], screens: [2, 12], gears: [1.5, 6], car: [1.4, 8], antenna: [1.5, 18],
+  folk: [3.4, 9], note: [2.7, 10], cage: [3.6, 21],
   machine: [3, 50], reactor: [3, 24], holo: [2.8, 14], console: [1.8, 10], mural: [2.6, 14], campfire: [2.2, 5], radio: [2.2, 6], sapling: [1.2, 14], branch: [1.1, 0], cable: [0.6, -10],
 };
-const MUTE: KindOf<"decor">[] = ["tallgrass", "litter", "birds", "butterfly", "tube"];
+const MUTE: KindOf<"decor">[] = ["tallgrass", "litter", "birds", "butterfly", "tube", "d33"];
 const SAD: KindOf<"decor">[] = ["fallen", "teddy", "helmet"];
 
 export function interestsNear(stage: Stage, hero: { x: number; y: number }, facing: 1 | -1): Interest[] {
@@ -37,6 +38,8 @@ export function interestsNear(stage: Stage, hero: { x: number; y: number }, faci
     const [pull, up] = PROP_PULL[kind] ?? [0.8, 8];
     add(`d${i}`, p.px, p.py - up, pull, SAD.includes(kind));
   });
+  const { flyer } = stage.cast;
+  if (flyer) add("d33", flyer.x, flyer.y, 3.2);
   stage.sparks.forEach((s, i) => !s.taken && add(`s${i}`, s.x, s.y, 3));
   stage.checkpoints.forEach((c, i) => add(`c${i}`, c.x, c.y - 16, c.on ? 1.2 : 1.8));
   stage.tubes.forEach((c, i) => add(`t${i}`, c.x, c.y - c.h * 0.6, 2.6));

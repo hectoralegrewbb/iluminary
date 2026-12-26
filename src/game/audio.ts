@@ -137,6 +137,7 @@ export function createAudio() {
     wake: play(sfx.wake),
     blast: play(sfx.blast),
     chirp: play(sfx.chirp),
+    babble: play(sfx.babble),
     rustle: play(sfx.rustle),
     creak: play(sfx.creak),
     chime: play(sfx.chime),

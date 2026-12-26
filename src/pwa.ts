@@ -6,7 +6,8 @@ let pending: InstallPrompt | null = null;
 
 export function setupPwa() {
   const inFrame = window.self !== window.top;
-  if ("serviceWorker" in navigator && location.protocol === "https:" && !inFrame) {
+  // la versión de prueba vive adentro de la otra: no instala su propio modo sin internet
+  if (!import.meta.env.VITE_SAVE_KEY && "serviceWorker" in navigator && location.protocol === "https:" && !inFrame) {
     window.addEventListener("load", () => {
       navigator.serviceWorker.register("./sw.js").catch(() => undefined);
     });

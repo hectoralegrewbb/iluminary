@@ -6,7 +6,7 @@ import type { SpriteBank } from "@/game/sprites";
 import { BACKDROPS } from "@/game/themes/backdrops";
 import { bands } from "@/game/themes/kit";
 
-/** Escenas de paso entre etapas. Sin una palabra: lo que se ve alcanza. */
+/** Escenas de paso entre etapas. Sin una palabra: lo que se ve alcanza. El final está en finale/. */
 
 type G = CanvasRenderingContext2D;
 type Scene = { /** Segundos hasta que sigue sola. */ length: number; draw: (g: G, w: number, h: number, t: number, sprites: SpriteBank) => void };
@@ -37,7 +37,7 @@ function fade(g: G, w: number, h: number, a: number) {
   g.globalAlpha = 1;
 }
 
-const frame = (g: G, w: number, h: number, t: number, powered = false): Frame => ({ g, camX: 0, camY: 0, w, h, t, powered, hero: { x: -999, y: -999 } });
+const frame = (g: G, w: number, h: number, t: number): Frame => ({ g, camX: 0, camY: 0, w, h, t, powered: false, hero: { x: -999, y: -999 } });
 const prop = (p: Partial<Prop> & Pick<Prop, "kind">): Prop => ({ x: 0, y: 0, px: 0, py: 0, fall: 0, seed: 3, bend: 0, vel: 0, cool: 0, wear: 0, lost: 0, touched: false, zap: 0, ...p });
 
 /** Borde del banco de nubes. */
@@ -147,48 +147,7 @@ function drawForest(g: G, w: number, h: number, t: number, sprites: SpriteBank) 
   fade(g, w, h, 1 - k * 1.5);
 }
 
-/** La máquina dispara y la tapa del cielo, por fin, se abre. */
-function drawSky(g: G, w: number, h: number, t: number, sprites: SpriteBank) {
-  const open = ease(span(t, 4.2, 8.6));
-  const ground = h - 26;
-  bands(g, w, h, open > 0.35 ? [PAL.skyTop, PAL.skyMid, PAL.skyLow, PAL.skyWarm] : [PAL.skyWarm, PAL.skyWarm, PAL.skyLow]);
-  const cx = Math.round(w / 2);
-  const gap = Math.round(open * w * 0.62 + span(t, 3.2, 4.2) * 5);
-  // la tapa: placas enormes con costillas, que se corren a los costados
-  for (const s of [-1, 1]) {
-    for (let y = 0; y < ground; y += 2) {
-      const curve = Math.round(Math.sin((y / ground) * Math.PI) * 12);
-      const jag = Math.round(rand(Math.floor(y / 6) + s) * 5);
-      const edge = gap + jag - curve * open;
-      const x = s < 0 ? 0 : cx + edge;
-      const len = s < 0 ? Math.max(0, cx - edge) : Math.max(0, w - x);
-      dot(g, x, y, y % 26 < 3 ? PAL.barkDark : PAL.barkVoid, len, 2);
-      if (gap > 1) dot(g, s < 0 ? cx - edge - 2 : x, y, PAL.gold, 2, 2);
-    }
-  }
-  if (gap > 2) {
-    // el chorro de sol que entra
-    g.globalAlpha = 0.18 + open * 0.25;
-    for (let y = 0; y < ground; y += 2) dot(g, cx - gap * 0.7 - y * 0.25, y, PAL.sun, gap * 1.4 + y * 0.5, 1);
-    g.globalAlpha = 1;
-  }
-  dot(g, 0, ground, open > 0.5 ? PAL.moss : PAL.barkDark, w, 26);
-  for (let x = 0; x < w; x++) dot(g, x, ground - Math.floor(rand(x) * 4), open > 0.5 ? PAL.leaf : PAL.mossGlowDark, 1, 4);
-  const powered = t > 1.2 && t < 9;
-  const shake = powered && open < 1 ? Math.round(Math.sin(t * 50)) : 0;
-  FOREST.machine(frame(g, w, h, t, powered), prop({ kind: "machine" }), cx + shake, ground);
-  const hero = sprites.hero[Math.floor(t * 2) % 7 ? "idle" : "blink"];
-  g.drawImage(hero.right, Math.round(w * 0.24), ground - hero.h + 1);
-  fade(g, w, h, 1 - t);
-  if (t > 9.2) {
-    g.globalAlpha = span(t, 9.2, 10);
-    dot(g, 0, 0, PAL.sun, w, h);
-    g.globalAlpha = 1;
-  }
-}
-
-export const CUTSCENES: Record<CutId, Scene> = {
+export const CUTSCENES: Record<Exclude<CutId, "sky">, Scene> = {
   city: { length: 10, draw: drawCity },
   forest: { length: 11, draw: drawForest },
-  sky: { length: 10, draw: drawSky },
 };
