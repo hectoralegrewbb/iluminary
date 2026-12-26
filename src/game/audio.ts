@@ -143,6 +143,9 @@ export function createAudio() {
     flutter: play(sfx.flutter),
     clink: play(sfx.clink),
     slip: play(sfx.slip),
+    hatch: play(sfx.hatch),
+    spill: play(sfx.spill),
+    skitter: play(sfx.skitter),
   };
 }
 

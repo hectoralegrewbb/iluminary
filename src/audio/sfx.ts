@@ -184,6 +184,22 @@ export const sfx = {
   slip() {
     noise(0.07, { gain: 0.018, freq: vary(5200, 400), sweep: -1500, type: "bandpass", q: 3 });
   },
+  /** La cápsula vieja destraba las compuertas y suelta el aire. */
+  hatch() {
+    noise(0.05, { gain: 0.14, freq: 420, type: "bandpass", q: 2 });
+    tone(82, 0.2, { type: "p25", gain: 0.05, slide: -20, filter: 500, echo: 0.3 });
+    noise(0.7, { gain: 0.07, freq: 3400, sweep: -2200, type: "bandpass", q: 0.7, at: 0.05, attack: 0.03, echo: 0.3 });
+  },
+  /** La energía de b10s que se derrama: un acorde que cae en gotas. */
+  spill() {
+    [4, 3, 5, 2, 3, 1, 2, 0].forEach((n, i) => tone(chordTone(n, 5), 0.5, { type: i % 2 ? "sine" : "triangle", gain: 0.04 - i * 0.003, at: 0.05 + i * 0.075, echo: 0.6 }));
+    tone(chordTone(0, 3), 1.4, { type: "triangle", gain: 0.08, attack: 0.02, echo: 0.3 });
+    noise(0.9, { gain: 0.04, freq: 500, sweep: 2400, type: "bandpass", q: 0.8, attack: 0.08, echo: 0.4 });
+  },
+  /** Patitas en el piso. */
+  skitter() {
+    for (let i = 0; i < 9; i++) noise(0.012, { gain: 0.018 + Math.random() * 0.012, freq: vary(4200, 900), type: "bandpass", q: 3, at: i * 0.055 + Math.random() * 0.03 });
+  },
   blast(near: boolean) {
     noise(0.8, { gain: near ? 0.2 : 0.1, freq: 240, sweep: -190, type: "lowpass", brown: true, echo: 0.25 });
     noise(0.12, { gain: near ? 0.09 : 0.04, freq: 1400, type: "bandpass", q: 0.7 });

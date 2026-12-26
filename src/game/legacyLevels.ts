@@ -10,7 +10,8 @@ export const LEGACY: Record<number, LevelDef> = {
     mood: "ember",
     w: 88,
     h: 27,
-    spawn: { x: 5, y: 20 },
+    // lejos de la pared: acá cae la cápsula y tiene que haber piso a los dos lados
+    spawn: { x: 10, y: 20 },
     solids: [
       { x: 0, y: 20, w: 22, h: 7 },
       { x: 28, y: 20, w: 14, h: 7 },
@@ -29,6 +30,20 @@ export const LEGACY: Record<number, LevelDef> = {
       { x: 25, y: 15 },
       { x: 36, y: 12 },
       { x: 62, y: 14 },
+    ],
+    // alrededor de donde cae b10s: es lo primero que alimenta (awakening/)
+    plants: [
+      { kind: "fern", x: 6, y: 19 },
+      { kind: "flower", x: 7, y: 19, variant: 1 },
+      { kind: "sprout", x: 8, y: 19 },
+      { kind: "flower", x: 13, y: 19, variant: 2 },
+      { kind: "fern", x: 14, y: 19 },
+      { kind: "mushroom", x: 15, y: 19 },
+      { kind: "flower", x: 16, y: 19, variant: 0 },
+    ],
+    props: [
+      { kind: "tallgrass", x: 5, y: 19, w: 3, h: 1 },
+      { kind: "tallgrass", x: 13, y: 19, w: 3, h: 1 },
     ],
   },
   1: {

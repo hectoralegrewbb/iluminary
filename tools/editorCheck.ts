@@ -15,7 +15,8 @@ const viaFile = (doc: LevelDoc) => parseDoc(JSON.parse(JSON.stringify(doc)));
 /** El nivel sin el orden de las listas ni los datos que el editor completa. */
 function shape(def: LevelDef): string {
   const cells = (list?: { x: number; y: number; w: number; h: number }[]) => (list ?? []).flatMap((r) => Array.from({ length: r.w * r.h }, (_, i) => `${r.x + (i % r.w)},${r.y + Math.floor(i / r.w)}`)).sort();
-  const near = (v: unknown) => JSON.stringify(v, (_, n) => (typeof n === "number" ? Math.round(n * 1000) / 1000 : n));
+  const sorted = (n: unknown) => (n && typeof n === "object" && !Array.isArray(n) ? Object.fromEntries(Object.entries(n).sort(([a], [b]) => (a < b ? -1 : 1))) : n);
+  const near = (v: unknown) => JSON.stringify(v, (_, n) => (typeof n === "number" ? Math.round(n * 1000) / 1000 : sorted(n)));
   return near([
     def.w, def.h, def.spawn, def.goal, def.checkpoints, def.sparks, def.springs ?? [], def.orbs ?? [], def.theme ?? "ruins", def.chase ?? 0, !!def.dawn, !!def.bare,
     Object.values(TILES).map((t) => cells(t.get(def))),

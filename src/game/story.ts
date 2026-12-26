@@ -7,7 +7,7 @@ import type { SpriteBank } from "@/game/sprites";
 export const INTRO_LINES = [
   "La guerra terminó hace tanto que nadie recuerda quién ganó.",
   "La ciudad quedó tapada por sus propios escombros y la luz dejó de entrar.",
-  "Abajo, en el silencio, un pequeño robot se enciende.",
+  "Abajo, en el silencio, algo quedó esperando.",
 ];
 
 export const ENDING_LINES = [
@@ -41,23 +41,9 @@ function revealLines(g: CanvasRenderingContext2D, lines: string[], w: number, y0
   return shown === lines.length;
 }
 
-export function drawIntro(g: CanvasRenderingContext2D, w: number, h: number, t: number, sprites: SpriteBank): boolean {
+export function drawIntro(g: CanvasRenderingContext2D, w: number, h: number, t: number): boolean {
   px(g, 0, 0, PAL.void, w, h);
   const done = revealLines(g, INTRO_LINES, w, Math.round(h * 0.28), t, PAL.ash);
-  const boot = Math.max(0, t - INTRO_LINES.length * 1.6);
-  const s = sprites.hero[boot > 0.6 && Math.floor(t * 2) % 5 !== 0 ? "idle" : "blink"];
-  const rx = Math.round(w / 2 - s.w / 2);
-  const ry = Math.round(h * 0.28 + 64);
-  if (boot > 0) {
-    g.globalAlpha = Math.min(1, boot * 2);
-    g.drawImage(s.right, rx, ry);
-    g.globalAlpha = 1;
-    const r = Math.min(18, boot * 30);
-    for (let a = 0; a < 24; a++) {
-      const ang = (a / 24) * Math.PI * 2 + t;
-      if ((a + Math.floor(t * 8)) % 3 === 0) px(g, rx + 4 + Math.cos(ang) * r, ry + 9 + Math.sin(ang) * r * 0.6, PAL.emberLight);
-    }
-  }
   if (done && Math.floor(t * 2) % 2 === 0) drawTextCentered(g, "Tocá o apretá salto para empezar", w / 2, h - 18, PAL.ashDark);
   return done;
 }
