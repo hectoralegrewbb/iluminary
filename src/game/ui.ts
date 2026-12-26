@@ -164,16 +164,22 @@ function circle(g: CanvasRenderingContext2D, cx: number, cy: number, r: number, 
 
 export type TouchLayout = { zones: TouchZone[]; stickArea: Rect; jump: Rect; dash: Rect };
 
-/** Diámetro de los botones en píxeles reales del teléfono, sin importar a qué escala se dibuje el juego. */
-const JUMP_SIZE = 80;
-const DASH_SIZE = 68;
+/**
+ * Diámetro de los botones, como parte del lado corto del teléfono. No se usa la densidad que informa el
+ * navegador: con el zoom de Android o el modo escritorio da la mitad y los botones quedan chiquitos.
+ */
+const JUMP_PART = 0.235;
+const DASH_PART = 0.2;
+/** Lado corto de un teléfono acostado, según el largo: las barras del navegador le comen alto a la pantalla. */
+const PHONE_ASPECT = 0.45;
 
-/** Zonas táctiles en coordenadas lógicas; `unit` es cuánto mide un píxel lógico en el teléfono. La zona de toque es más grande que el botón. */
-export function touchLayout(w: number, h: number, safeBottom: number, unit: number): TouchLayout {
+/** Zonas táctiles en coordenadas lógicas. La zona de toque es más grande que el botón. */
+export function touchLayout(w: number, h: number, safeBottom: number, screenW = w): TouchLayout {
+  const short = h > w ? w : Math.max(h, screenW * PHONE_ASPECT);
   // en pantallas muy bajas mandan los topes, para no tapar el juego
-  const fit = (px: number, part: number) => Math.round(Math.min(px / unit, h * part, w * 0.24));
-  const big = fit(JUMP_SIZE, 0.36);
-  const small = fit(DASH_SIZE, 0.31);
+  const fit = (part: number, top: number) => Math.round(Math.min(short * part, h * top));
+  const big = fit(JUMP_PART, 0.36);
+  const small = fit(DASH_PART, 0.31);
   const by = h - safeBottom - big - (h > 300 ? 18 : 4);
   const jump = { x: w - big - 6, y: by, w: big, h: big };
   const dash = { x: jump.x - small - 5, y: by + big - small - Math.round(big * 0.28), w: small, h: small };

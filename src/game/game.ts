@@ -798,7 +798,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
     if (mode === "log") logbook.draw(g, W, H);
     const touch = isTouch();
     if (mode === "play" && touch && !opening?.running) {
-      const lay = touchLayout(W, H, 4, fit.scale / dpr);
+      const lay = touchLayout(W, H, 4, screen.width / fit.scale);
       input.setZones(lay.zones, lay.stickArea);
       drawTouch(g, lay, input.stick, input.held("jump"), input.held("dash"), lightReady());
     } else input.setZones([], null);
