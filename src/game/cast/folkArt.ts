@@ -168,8 +168,8 @@ const FOLK: Art[] = [
     colors: { ...STEEL, Y: PAL.gold, y: PAL.goldDark },
     eye: { x: 5, y: 4, w: 3, roam: 2, color: PAL.emberLight },
     light: { tint: "ember", r: 30, dy: -7 },
-    work: (g, x, y, t, dir) => {
-      const rock = Math.sin(t * 1.5);
+    work: (g, x, y, t, dir, busy) => {
+      const rock = Math.sin(t * 1.5) * (busy ? 0.4 : 1);
       const cx = x + dir * 13;
       const tilt = Math.round(rock);
       line(g, x + dir * 6, y - 7, cx - dir * 4, y - 6 + (rock > 0 ? 0 : 1), PAL.metal);
@@ -179,8 +179,19 @@ const FOLK: Art[] = [
         dot(g, cx + i, y - 6 + lift, PAL.void, 1, deep + 2);
         dot(g, cx + i, y - 5 + lift, i === -5 || i === 5 ? PAL.rust : PAL.rustLight, 1, deep);
       }
+      if (busy) {
+        // con visitas se asoma a mirar, y saluda
+        const up = 10 + Math.round(Math.abs(Math.sin(t * 3)));
+        dot(g, cx - 3, y - up - 1, PAL.void, 7, 7);
+        dot(g, cx - 2, y - up, PAL.metalLight, 5, 4);
+        dot(g, cx - 1, y - up + 1, PAL.night, 4, 2);
+        if (Math.floor(t * 2) % 5) dot(g, cx + (dir > 0 ? -1 : 1), y - up + 1, PAL.sparkLight, 2, 1);
+        dot(g, cx + 4, y - 9 - (Math.floor(t * 6) % 2), PAL.metalLight, 1, 3);
+        dot(g, cx - 4, y - 6, PAL.bone, 9, 1);
+        return;
+      }
       // quien duerme: una lucecita que respira, tapada hasta la nariz
-      dot(g, cx - 3, y - 8 - tilt * 0, PAL.metalLight, 4, 2);
+      dot(g, cx - 3, y - 8, PAL.metalLight, 4, 2);
       dot(g, cx - 2, y - 7, Math.sin(t * 1.5) > 0 ? PAL.sparkLight : PAL.spark, 2, 1);
       dot(g, cx, y - 6, PAL.bone, 5, 1);
       const z = (t * 0.45) % 1;

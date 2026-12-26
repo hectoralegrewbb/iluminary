@@ -95,3 +95,8 @@ kbd { font: 11px ui-monospace, monospace; background: var(--void); border: 1px s
   .items { grid-template-columns: 1fr; }
   .props { position: fixed; right: 0; bottom: 26px; width: 236px; max-height: 45%; border: 1px solid var(--edge); }
 }
+
+/* el nivel abierto ya está guardado en el juego */
+.bar button.done {
+  color: #7fc46a;
+}

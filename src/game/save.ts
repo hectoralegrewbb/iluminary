@@ -1,4 +1,5 @@
 import { isEnding } from "@/game/finale/outcome";
+import { DISC_COUNT } from "@/game/logbook/places";
 
 /** Progreso guardado en este navegador. */
 
@@ -24,6 +25,10 @@ export type SaveData = {
   freed: boolean;
   /** Carteles leídos. */
   notes: string[];
+  /** Lo anotado en la bitácora (logbook/entries.ts). */
+  seen: string[];
+  /** Memorias encontradas, de 0 a 9. */
+  discs: number[];
   /** Finales vistos. */
   endings: string[];
 };
@@ -39,6 +44,8 @@ export function loadSave(count: number): SaveData {
     haptics: true,
     freed: false,
     notes: [],
+    seen: [],
+    discs: [],
     endings: [],
   };
   try {
@@ -69,6 +76,8 @@ export function loadSave(count: number): SaveData {
     const words = (v: unknown) => (Array.isArray(v) ? [...new Set(v.filter((x): x is string => typeof x === "string"))] : []);
     empty.freed = p.freed === true;
     empty.notes = words(p.notes);
+    empty.seen = words(p.seen);
+    empty.discs = Array.isArray(p.discs) ? [...new Set(p.discs.filter((n): n is number => Number.isInteger(n) && n >= 0 && n < DISC_COUNT))] : [];
     empty.endings = words(p.endings).filter(isEnding);
     return empty;
   } catch {

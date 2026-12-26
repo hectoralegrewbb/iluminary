@@ -19,6 +19,8 @@ function show(title: string, ...content: HTMLElement[]) {
 
 const slotText = (d: LevelDoc) => (d.slot === undefined ? "No va al juego" : d.slot ? `Reemplaza al ${d.slot}` : "Nivel nuevo");
 
+const STATES = { new: "Borrador", changed: "Con cambios sin guardar", saved: "Guardado en el juego" };
+
 /** Un nivel del juego como borrador propio. */
 function fromGame(i: number): LevelDoc {
   const edited = EDITED.find((d) => d.slot === i + 1);
@@ -57,7 +59,7 @@ export function createDialogs(host: Host) {
   }
 
   function levels() {
-    const mine = host.drafts.list().map(({ doc }) => {
+    const mine = host.drafts.list().map(({ doc, live }) => {
       const del = button("Borrar", () => {
         if (del.dataset.sure) {
           host.drafts.remove(doc.key);
@@ -73,12 +75,21 @@ export function createDialogs(host: Host) {
         { class: "card" },
         miniMap(doc),
         el("b", { text: doc.name }),
-        el("small", { text: `${doc.map[0].length} × ${doc.map.length} · ${slotText(doc)}` }),
-        el("div", { class: "row" }, button("Abrir", () => start(doc), { class: "primary" }), button("Copiar", () => start({ ...doc, key: newKey(), name: `${doc.name} (copia)`.slice(0, 40), slot: undefined })), del),
+        el("small", { text: `${doc.map[0].length} × ${doc.map.length} · ${slotText(doc)} · ${STATES[host.drafts.state(doc)]}` }),
+        el("div", { class: "row" }, button("Abrir", () => start(doc), { class: "primary" }), ...(live ? [button("Sacar del juego", () => { host.drafts.withdraw(doc.key); levels(); })] : []), button("Copiar", () => {
+          const twin = { ...doc, key: newKey(), name: `${doc.name} (copia)`.slice(0, 40), slot: undefined };
+          host.drafts.save(twin);
+          start(twin);
+        }), del),
       );
     });
+    // si ya lo venía editando, se sigue desde ahí: empezar del original es otra cosa
+    const own = (i: number) => {
+      const draft = host.drafts.forSlot(i + 1);
+      return draft ? [button("Seguir editando", () => start(draft), { class: "primary" }), button("Desde el original", () => start(fromGame(i)))] : [button("Editar", () => start(fromGame(i)))];
+    };
     const game = LEVELS.slice(0, LAST_LEVEL + 1).map((def, i) =>
-      el("div", { class: "card" }, miniMap(fromGame(i)), el("b", { text: `${i + 1}. ${def.name}` }), el("div", { class: "row" }, button("Editar una copia", () => start(fromGame(i))))),
+      el("div", { class: "card" }, miniMap(fromGame(i)), el("b", { text: `${i + 1}. ${def.name}` }), el("div", { class: "row" }, ...own(i))),
     );
     show(
       "Niveles",
@@ -93,10 +104,10 @@ export function createDialogs(host: Host) {
   function exportar() {
     const doc = host.current();
     const pack = host.drafts.gameLevels();
-    const list = pack.length ? el("ul", {}, ...pack.map((d) => el("li", { text: `${d.name}: ${slotText(d).toLowerCase()}` }))) : el("p", { text: "Ningún nivel tiene lugar en el juego. Elegilo en el panel Nivel, en \"Lugar en el juego\"." });
+    const list = pack.length ? el("ul", {}, ...pack.map((d) => el("li", { text: `${d.name}: ${slotText(d).toLowerCase()}` }))) : el("p", { text: "Todavía no guardaste ningún nivel. Usá el botón Guardar." });
     show(
-      "Guardar y exportar",
-      el("p", { text: "Los borradores se guardan solos en este navegador. Si borrás los datos del sitio se pierden: bajá una copia de lo que te importe." }),
+      "Exportar",
+      el("p", { text: "Con Guardar, el nivel se juega en este navegador. Si borrás los datos del sitio, o si es una ventana privada, se pierde: bajá una copia de lo que te importe." }),
       el("h3", { text: "Este nivel" }),
       el(
         "div",
@@ -112,7 +123,7 @@ export function createDialogs(host: Host) {
           box().close();
         }),
       ),
-      el("h3", { text: "Paquete para el juego" }),
+      el("h3", { text: "Para que lo jueguen todos" }),
       list,
       el(
         "div",
@@ -126,7 +137,7 @@ export function createDialogs(host: Host) {
             }, { class: "primary" })]
           : []),
       ),
-      el("p", { text: "Reemplaza a src/game/customLevels.json en el repositorio. Con el editor abierto desde npm run dev se guarda ahí directo." }),
+      el("p", { text: "Este archivo reemplaza a src/game/customLevels.json en el repositorio, y al publicar lo ve todo el mundo. Con el editor abierto desde npm run dev se guarda ahí directo." }),
     );
   }
 
@@ -143,6 +154,7 @@ export function createDialogs(host: Host) {
       ["Ctrl + Z / Ctrl + Y", "Deshacer y rehacer"],
       ["Ctrl + C / X / V", "Copiar, cortar y pegar la zona o el elemento"],
       ["Supr", "Borra lo seleccionado"],
+      ["Ctrl + S", "Guardar en el juego"],
       ["P", "Probar desde el inicio"],
       ["O", "Probar desde una casilla"],
       ["Esc", "Suelta lo que tengas en la mano"],

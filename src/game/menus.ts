@@ -1,6 +1,7 @@
 import type { Sfx } from "@/game/audio";
 import { CHAPTER_NAMES, EXTRA_CHAPTER, STAGES } from "@/game/campaign";
 import type { Fx } from "@/game/fx";
+import { hasLocal, playsLocal, toggleLocal } from "@/game/localLevels";
 import { wardrobe } from "@/game/hero/wardrobe";
 import { LEVELS } from "@/game/levels";
 import { countBits, type SaveData } from "@/game/save";
@@ -118,6 +119,7 @@ export function createMenus(host: Host) {
           toggle("Vibración", fx.settings.haptics, () => { fx.settings.haptics = !fx.settings.haptics; fx.haptic(20); }),
           toggle("Temblor", fx.settings.shake, () => { fx.settings.shake = !fx.settings.shake; fx.shake(0.3); }),
           { label: "Cámara", value: host.near() ? "Cerca" : "Lejos", run: () => { save.near = !host.near(); persist(); host.zoom(); } },
+          ...(hasLocal && optionsBack === "title" ? [{ label: "Mis niveles", value: onOff(playsLocal), run: toggleLocal }] : []),
           { label: "Volver", run: () => go(optionsBack) },
         ];
       case "pause":

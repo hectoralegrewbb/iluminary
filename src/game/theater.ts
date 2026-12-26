@@ -20,6 +20,8 @@ type Host = {
   /** Vio este final. */
   seen: (e: Ending) => void;
   stats: (e: Ending) => string[];
+  /** D33 está libre. */
+  freed: () => boolean;
 };
 
 export type Theater = ReturnType<typeof createTheater>;
@@ -45,6 +47,7 @@ export function createTheater(host: Host) {
       return open({ kind: "credits", ending: show.ending });
     }
     if (show.kind === "cut") {
+      for (const c of CUTSCENES[show.id].cues(host.freed())) if (was < c.at && t >= c.at) (host.audio[c.sound] as () => void)();
       if (t >= CUTSCENES[show.id].length || (skip && t > 1)) host.nextLevel();
       return;
     }
@@ -58,7 +61,7 @@ export function createTheater(host: Host) {
 
   function draw(g: CanvasRenderingContext2D, w: number, h: number, sprites: SpriteBank) {
     if (show.kind === "intro") drawIntro(g, w, h, t);
-    else if (show.kind === "cut") CUTSCENES[show.id].draw(g, w, h, t, sprites);
+    else if (show.kind === "cut") CUTSCENES[show.id].draw(g, w, h, t, sprites, host.freed());
     else if (show.kind === "finale") drawFinale(g, w, h, t, sprites, show.ending);
     else drawEnding(g, w, h, t, sprites, host.stats(show.ending), show.ending);
   }

@@ -3,6 +3,7 @@ import { dot, rand, type Frame } from "@/game/decor/kit";
 import type { Light } from "@/game/lighting";
 import { NEON, PAL, type Tint } from "@/game/palette";
 import { bake, type Sprite } from "@/game/pixelArt";
+import { drawCollector, drawOperator } from "@/game/workers/workersDraw";
 
 /** Dibujo de la vida artificial. Mismo molde que B10S en chiquito: contorno, caja, pantalla, antena. */
 
@@ -180,6 +181,8 @@ const DRAW: Record<AutoKind, DrawAuto> = {
     dot(g, x - 2, y + 5 + bob + (Math.floor(t * 3) % 2), n[1], 5, 4);
     dot(g, x - 2, y + 3 + bob, n[2], 1, 6);
   },
+  collector: drawCollector,
+  operator: drawOperator,
   phantom: ({ g, t }, a, x, y) => {
     const n = NEON[(["life", "spark", "gold", "ember", "spark"] as const)[a.variant % 5]];
     dot(g, x - 5, y - 2, PAL.void, 11, 2);
@@ -197,7 +200,7 @@ const DRAW: Record<AutoKind, DrawAuto> = {
 
 export function drawAutomata(f: Frame, list: Auto[]) {
   for (const a of list) {
-    const x = Math.round(a.x + (a.kind === "sweeper" || a.kind === "courier" ? a.ox : 0) - f.camX);
+    const x = Math.round(a.x + (a.kind === "sweeper" || a.kind === "courier" || a.kind === "collector" ? a.ox : 0) - f.camX);
     const y = Math.round(a.y + (a.kind === "courier" ? a.oy : 0) - f.camY);
     if (x < -30 || x > f.w + 30 || y < -60 || y > f.h + 50) continue;
     DRAW[a.kind](f, a, x, y);
@@ -208,6 +211,8 @@ export function automataLights(list: Auto[]): Light[] {
   return list.flatMap((a): Light[] => {
     if (a.kind === "phantom") return [{ x: a.x, y: a.y - 14, r: 24 + a.on * 14, a: 0.35 + a.on * 0.3, tint: (["life", "spark", "gold", "ember", "spark"] as const)[a.variant % 5] }];
     if (a.kind === "courier") return [{ x: a.x + a.ox, y: a.y + a.oy + 4, r: 17, a: 0.45, tint: tintOf(a) }];
+    if (a.kind === "operator") return [{ x: a.x + a.variant * 10, y: a.y - 18, r: 30, a: 0.6, tint: "spark" }];
+    if (a.kind === "collector") return [{ x: a.x + a.ox, y: a.y - 10, r: 17, a: 0.4, tint: "gold" }];
     if (a.on < 0.25 || a.kind === "sweeper" || a.kind === "mender") return [];
     return [{ x: a.x, y: a.y - 4, r: 13 * a.on, a: 0.4, tint: a.kind === "lens" ? "spark" : tintOf(a) }];
   });

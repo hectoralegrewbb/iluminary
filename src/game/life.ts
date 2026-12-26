@@ -73,7 +73,15 @@ function plant(p: PlantDef): Life {
 
 export function spawnLife(def: LevelDef, grid: Grid): Life[] {
   const planted = (def.plants ?? []).map(plant);
-  return def.bare ? planted : [...growWild(def, grid), ...planted];
+  const all = def.bare ? planted : [...growWild(def, grid), ...planted];
+  for (const l of all) if (BODY[l.kind]) settle(l, grid);
+  return all;
+}
+
+/** Si nació asomado a un borde, se corre hasta quedar entero sobre el piso. */
+function settle(l: Life, grid: Grid) {
+  const step = [0, 1, 2, 3, 4, 5, 6].flatMap((k) => [k, -k]).find((k) => fits(l, grid, k));
+  if (step) l.x += step;
 }
 
 /** La vida que crece sola sobre los pisos y bajo los techos. */
@@ -123,7 +131,26 @@ function growWild(def: LevelDef, grid: Grid): Life[] {
   return list;
 }
 
-/** Despierta lo que toca la luz. Devuelve cuántas cosas despertaron este cuadro y dónde. */
+/** Lo que ocupan los que caminan, en píxeles desde su `x`. */
+const BODY: Partial<Record<Life["kind"], number>> = { mouse: 7, snail: 6 };
+
+/** Hay piso bajo todo el cuerpo y nada adelante. */
+function fits(l: Life, grid: Grid, ox: number): boolean {
+  const row = Math.round(l.y / TILE);
+  const w = (BODY[l.kind] ?? 4) - 1;
+  return [0, w].every((k) => {
+    const tx = Math.floor((l.x + ox + k) / TILE);
+    return cellAt(grid, tx, row) === T_SOLID && isOpen(grid, tx, row - 1);
+  });
+}
+
+/** Da un paso si no se queda sin piso. Devuelve si pudo. */
+function tread(l: Life, grid: Grid | undefined, by: number): boolean {
+  if (grid && !fits(l, grid, l.ox + by) && fits(l, grid, l.ox)) return false;
+  l.ox += by;
+  return true;
+}
+
 /** Camina hacia el robot tranquilo mientras haya piso. Devuelve si le hizo caso. */
 function befriend(l: Life, hero: Visitor, grid: Grid | undefined, speed: number, dt: number): boolean {
   const x = l.x + l.ox + 2;
@@ -132,20 +159,19 @@ function befriend(l: Life, hero: Visitor, grid: Grid | undefined, speed: number,
   l.dir = gap > 0 ? 1 : -1;
   // cada uno se queda a su distancia, para que no se encimen
   if (Math.abs(gap) < 11 + (l.phase % 3) * 4) return true;
-  const ahead = Math.floor((x + l.dir * 4) / TILE);
-  const row = Math.round(l.y / TILE);
-  if (cellAt(grid, ahead, row) === T_SOLID && isOpen(grid, ahead, row - 1)) l.ox += l.dir * speed * dt;
+  tread(l, grid, l.dir * speed * dt);
   return true;
 }
 
 /** Vuelve caminando a su lugar si se había alejado con el robot. */
-function goHome(l: Life, reach: number, speed: number, dt: number): boolean {
+function goHome(l: Life, grid: Grid | undefined, reach: number, speed: number, dt: number): boolean {
   if (Math.abs(l.ox) <= reach) return false;
   l.dir = l.ox > 0 ? -1 : 1;
-  l.ox += l.dir * speed * dt;
+  tread(l, grid, l.dir * speed * dt);
   return true;
 }
 
+/** Despierta lo que toca la luz y mueve a los que caminan. Devuelve lo que despertó en este cuadro. */
 export function updateLife(list: Life[], lights: Light[], dt: number, t: number, hero: Visitor, grid?: Grid): Life[] {
   const woke: Life[] = [];
   for (const l of list) {
@@ -159,16 +185,18 @@ export function updateLife(list: Life[], lights: Light[], dt: number, t: number,
     }
     l.grow = Math.min(1, l.grow + dt * 1.8);
     if (l.kind === "mouse") {
-      if (befriend(l, hero, grid, 26, dt) || goHome(l, 14, 40, dt)) continue;
+      if (befriend(l, hero, grid, 26, dt) || goHome(l, grid, 14, 40, dt)) continue;
       const flee = Math.abs(hero.x - (l.x + l.ox)) < 18;
       if (flee) l.dir = hero.x < l.x + l.ox ? 1 : -1;
       const speed = flee ? 40 : Math.sin(t * 0.7 + l.phase) > 0.8 ? 10 : 0;
-      l.ox = Math.max(-14, Math.min(14, l.ox + l.dir * speed * dt));
-      if (Math.abs(l.ox) >= 14) l.dir = l.ox > 0 ? -1 : 1;
+      // en el borde de una cornisa se da vuelta; si lo corren, se queda ahí
+      const step = Math.max(-14, Math.min(14, l.ox + l.dir * speed * dt)) - l.ox;
+      if (!tread(l, grid, step)) l.dir = l.dir === 1 ? -1 : 1;
+      else if (Math.abs(l.ox) >= 14) l.dir = l.ox > 0 ? -1 : 1;
     } else if (l.kind === "snail" && l.hide <= 0) {
-      if (befriend(l, hero, grid, 5, dt) || goHome(l, 6, 4, dt)) continue;
-      l.ox += l.dir * 1.5 * dt;
-      if (Math.abs(l.ox) > 6) l.dir = l.ox > 0 ? -1 : 1;
+      if (befriend(l, hero, grid, 5, dt) || goHome(l, grid, 6, 4, dt)) continue;
+      if (!tread(l, grid, l.dir * 1.5 * dt)) l.dir = l.dir === 1 ? -1 : 1;
+      else if (Math.abs(l.ox) > 6) l.dir = l.ox > 0 ? -1 : 1;
     }
   }
   return woke;

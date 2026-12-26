@@ -1,6 +1,7 @@
 import type { KindOf } from "@/game/elements";
 import { T_EMPTY, T_SOLID, TILE, cellAt, type AutoDef, type Grid, type LevelDef } from "@/game/levelTypes";
 import { walkSpan } from "@/game/foes";
+import { newJob, stepCollector, stepOperator, type Job } from "@/game/workers/workers";
 import { themeOf } from "@/game/themes";
 import { hash } from "@/game/themes/kit";
 
@@ -32,6 +33,8 @@ export type Auto = {
   len: number;
   variant: number;
   seed: number;
+  /** En qué anda, si tiene un trabajo (workers/). */
+  job: Job;
 };
 
 const NEAR = 62;
@@ -39,14 +42,16 @@ const CLOSE = 26;
 
 function make(d: AutoDef, grid: Grid): Auto {
   const px = d.x * TILE + TILE / 2;
-  const span = d.kind === "sweeper" ? walkSpan(d, 7, grid) : { from: d.x - 5, to: d.x + 5 };
+  const span = d.kind === "sweeper" || d.kind === "collector" ? walkSpan(d, 7, grid) : { from: d.x - 5, to: d.x + 5 };
+  // el juntador es ancho: frena antes del borde para que no asome medio cuerpo
+  if (d.kind === "collector" && span.to > span.from) Object.assign(span, { from: Math.min(d.x, span.from + 1), to: Math.max(d.x, span.to - 1) });
   let drop = 0;
   while (drop < (d.len ?? 5) + 1 && cellAt(grid, d.x, d.y + drop + 1) === T_EMPTY) drop++;
   const hangs = d.kind === "mender" || d.kind === "lens";
   return {
     kind: d.kind, x: px, y: hangs ? d.y * TILE : d.kind === "courier" ? d.y * TILE + TILE / 2 : (d.y + 1) * TILE,
     ox: 0, oy: 0, from: span.from * TILE + 4 - px, to: span.to * TILE + 4 - px, dir: hash(d.x, d.y) > 0.5 ? 1 : -1,
-    on: 0, heed: 0, busy: hash(d.y, d.x) * 3, len: Math.max(1, drop) * TILE, variant: d.variant ?? Math.floor(hash(d.x + 3, d.y) * 5), seed: hash(d.x, d.y + 5) * 20,
+    on: 0, heed: 0, busy: hash(d.y, d.x) * 3, len: Math.max(1, drop) * TILE, variant: d.kind === "operator" ? (d.flip ? -1 : 1) : (d.variant ?? Math.floor(hash(d.x + 3, d.y) * 5)), seed: hash(d.x, d.y + 5) * 20, job: newJob(hash(d.x, d.y) * 9),
   };
 }
 
@@ -57,7 +62,7 @@ function grow(def: LevelDef, grid: Grid): AutoDef[] {
   const out: AutoDef[] = [];
   const seed = def.id * 53;
   const taken = [def.spawn, def.goal, ...def.checkpoints];
-  const busy = (x: number, y: number) => taken.some((r) => Math.abs(r.x - x) < 2 && Math.abs(r.y - y) < 2) || (def.props ?? []).some((q) => Math.abs(q.x - x) < 2 && Math.abs(q.y - y) < 2);
+  const busy = (x: number, y: number) => taken.some((r) => Math.abs(r.x - x) < 2 && Math.abs(r.y - y) < 2) || (def.props ?? []).some((q) => Math.abs(q.x - x) < 2 && Math.abs(q.y - y) < 2) || (def.autos ?? []).some((q) => Math.abs(q.x - x) < 4 && Math.abs(q.y - y) < 3);
   const onBelt = (x: number, y: number) => (def.belts ?? []).some((b) => y >= b.y && y < b.y + b.h && x >= b.x && x < b.x + b.w);
   const open = (x: number, y: number) => cellAt(grid, x, y) === T_EMPTY;
   for (let y = 2; y < grid.h; y++) {
@@ -113,7 +118,9 @@ export function stepAutomata(list: Auto[], hero: { x: number; y: number }, dt: n
       if (a.ox > a.to) a.dir = -1;
       if (a.ox < a.from) a.dir = 1;
       a.oy = ease(a.oy, d < NEAR ? (dy > 0 ? -12 : 12) : 0, dt * 3);
-    } else if (a.kind === "lens" && d < NEAR * 2.4) a.dir = side;
+    } else if (a.kind === "collector") stepCollector(a, hero, dt);
+    else if (a.kind === "operator") stepOperator(a, dt);
+    else if (a.kind === "lens" && d < NEAR * 2.4) a.dir = side;
   }
 }
 

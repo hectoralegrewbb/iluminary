@@ -39,6 +39,32 @@ function saveNow() {
   if (!drafts.save(store.doc())) say("El navegador no deja guardar borradores: bajá el archivo antes de cerrar.", true);
 }
 
+/** Guarda de verdad: queda en el juego de este navegador. */
+function saveToGame() {
+  const missing = docProblems(store.doc());
+  if (missing.length) {
+    saveNow();
+    return say(`Quedó como borrador. Para que se juegue: ${missing.join(" ")}`, true);
+  }
+  // sin lugar elegido, entra como nivel nuevo al final
+  if (store.doc().slot === undefined) store.change((d) => (d.slot = 0));
+  clearTimeout(saveTimer);
+  saveTimer = 0;
+  const doc = store.doc();
+  if (!drafts.publish(doc)) return say("El navegador no deja guardar. Bajá el archivo desde Exportar para no perderlo.", true);
+  void navigator.storage?.persist?.();
+  syncSave();
+  say(doc.slot ? `Guardado. En este navegador ya reemplaza al nivel ${doc.slot}.` : "Guardado. En este navegador ya está en el juego: Niveles, Nuevos.");
+}
+
+const saveButton = button("Guardar", saveToGame, { title: "Guarda el nivel y lo pasa al juego en este navegador (Ctrl+S)" });
+
+function syncSave() {
+  const done = drafts.state(store.doc()) === "saved";
+  saveButton.textContent = done ? "Guardado" : "Guardar";
+  saveButton.classList.toggle("done", done);
+}
+
 // ---------- Prueba ----------
 
 const trial = byId("trial");
@@ -109,6 +135,7 @@ byId("bar").append(
   ...toggleButtons,
   el("span", { class: "gap" }),
   button("?", dialogs.help, { label: "Atajos", title: "Atajos" }),
+  saveButton,
   button("Exportar", dialogs.exportar),
   button("Comprobar", () => report.run(store.doc()), { title: "Juega el nivel solo y avisa si algo no se alcanza" }),
   button("Probar", () => tryLevel(), { class: "primary", title: "Jugar el nivel (P)" }),
@@ -133,6 +160,7 @@ function syncBar() {
   toggleButtons.forEach((b, i) => b.setAttribute("aria-pressed", String(view.options[TOGGLES[i][0]])));
   undoButton.disabled = !store.canUndo();
   redoButton.disabled = !store.canRedo();
+  syncSave();
   title.textContent = store.doc().name;
   title.title = store.doc().name;
   zoom.textContent = view.zoomLabel();
@@ -146,6 +174,8 @@ store.onChange((what) => {
   if (what === "open") {
     tools.cancel();
     view.home();
+    // mirar un nivel sin tocarlo no deja un borrador
+    if (drafts.has(store.doc().key)) saveNow();
     saveNow();
     say("");
   } else {
@@ -177,11 +207,10 @@ window.addEventListener("keydown", (e) => {
   if (typing || byId<HTMLDialogElement>("dialog").open || !trial.hidden) return;
   const key = e.key.toLowerCase();
   if (e.ctrlKey || e.metaKey) {
-    const run: Record<string, () => void> = { z: e.shiftKey ? store.redo : store.undo, y: store.redo, c: () => tools.copy(), x: () => tools.copy(true), v: () => tools.paste(), d: () => tools.duplicate(), s: saveNow };
+    const run: Record<string, () => void> = { z: e.shiftKey ? store.redo : store.undo, y: store.redo, c: () => tools.copy(), x: () => tools.copy(true), v: () => tools.paste(), d: () => tools.duplicate(), s: saveToGame };
     if (!run[key]) return;
     e.preventDefault();
     run[key]();
-    if (key === "s") say("Guardado en este navegador.");
     return;
   }
   if (ARROWS[e.key]) {

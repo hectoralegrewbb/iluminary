@@ -43,7 +43,10 @@ Build estático: `npm run build` (sale en `dist/`). `npm run build:docs` deja un
 - **Ramas que ceden:** las que salen de las paredes se pisan, pero aguantan menos de un segundo; después vuelven (`nature/branches.ts`). Donde la pared es lisa, no crece ninguna que regale un atajo.
 - **Lo rígido no se dobla:** semáforos, autos, carteles y máquinas quedan firmes. Pasar corriendo les saca chispas u óxido; tres pasadas, un estallido o una caída encima les arrancan una parte, que queda en el piso y se puede patear. De qué está hecha cada cosa y qué pierde está en `TOUGH` (`decor/damage.ts`); los golpes, en `nature/knocks.ts`.
 - **b10s tiene carácter:** quieto un rato, mira lo que tiene cerca (árboles, luces, escombros, flores, animales), estira el brazo para que se pose una mariposa o una polilla, deja que otra le suba a la cabeza, tararea, se sienta y se duerme. Los animales se le acercan si no los asusta. Todo se corta apenas se aprieta una tecla.
-- **D33:** un robot volador que cuenta cosas. Se arrima, habla y se queda todo el nivel: comenta lo que pasa, señala luciérnagas, se distrae con lo que creció y presta luz cuando b10s se está por apagar. Contesta al botón de luz. Su forma de hablar cambia con la confianza. En el nivel 45 está atrapado: se lo suelta quedándose al lado casi un segundo, con el derrumbe atrás. Si está libre, va con b10s por todo el bosque. Vale lo que pasó la última vez que se terminó el 45.
+- **D33:** un robot volador que cuenta cosas. No sigue a b10s: se lo encuentra casi en cada nivel haciendo algo distinto (contando, sentado, dormido), saluda, dice una frase o ninguna y sigue viaje. En el nivel 45 está atrapado: se lo suelta quedándose al lado casi un segundo, con el derrumbe atrás. En el bosque aparece solo si está libre. Vale lo que pasó la última vez que se terminó el 45.
+- **Otros robots:** el juntador ordena los escombros y no le presta atención a nadie (si b10s se le cruza, lo limpia y sigue). La operadora vigila la ciudad desde su consola: ve a b10s por la pantalla y decide no avisar.
+- **Laptop:** hay una por nivel, cerca de un farol. Se enciende con el botón de luz y muestra la bitácora: lo que falta en ese nivel, los bichos, robots y momentos que b10s fue viendo, los carteles leídos y las memorias. Un aviso chico bajo la barra de luz dice cuando se anota algo nuevo.
+- **Memorias:** diez, escondidas fuera del camino (niveles 5, 10, 15, 23, 29, 35, 38, 43, 48 y 53). No alumbran: se escuchan al acercarse. Se guardan en `save.discs`; lo que van a abrir todavía no está hecho.
 - **Personajes y carteles:** robots que siguen con lo suyo y cuentan algo al pasar, sin frenar el juego, y carteles que quedan anotados al leerlos. Lo que dicen puede depender de las luciérnagas, los carteles leídos o D33.
 - **Finales:** según si D33 está libre y si están las 159 luciérnagas. La tabla está en `finale/outcome.ts`.
 - **Descanso:** al lado de un farol encendido la luz no baja, se recarga. Con un bichito posado baja al 30 % de lo normal. Así se lo puede ver quieto en las etapas donde la luz se gasta.
@@ -62,6 +65,8 @@ Para probar: `?nivel=N` abre un nivel, `?escena=city` o `forest` muestra una esc
 ## Editor de niveles
 
 Está en `editor.html` (con `npm run dev`: http://localhost:8080/editor.html). Se maneja con mouse y teclado; el botón `?` muestra los atajos.
+
+**Guardar** (Ctrl+S) deja el nivel en el juego de ese navegador: si tiene lugar asignado reemplaza a ese nivel, y si no, entra al final en Niveles > Nuevos. Lo que se edita después es un borrador hasta volver a guardar. En el juego, Opciones > Mis niveles alterna entre los propios y los originales. Para que lo jueguen todos, Exportar baja `customLevels.json`, que va en `src/game/`. Lo lee `src/game/localLevels.ts`.
 
 - **Qué se puede poner:** todo lo que tiene el juego: bloques, mecánicas, enemigos, cápsulas, vida, decoración de las tres etapas, efectos y las salas ya dibujadas del juego para pegarlas enteras.
 - **Probar** abre el juego de verdad con ese nivel, desde el inicio, desde un farol o desde una casilla (tecla `O`). **Comprobar** lo juega solo y marca los tramos y luciérnagas que no se alcanzan.
@@ -101,7 +106,13 @@ El código está en `src/sim/simulador.ts`, `src/sim/dificultad.ts` (los usa tam
 
 `src/game/nature/`: el entorno que responde. `bend.ts` (resortes y ráfagas), `gusts.ts` (el aire que mueven el robot y las máquinas), `meadow.ts` (pasto), `plants.ts` (plantas y bichitos), `hanging.ts` (lo que cuelga, ramas y arbolitos), `beams.ts` (vigas que ceden), `litter.ts` (hojas sueltas), `birds.ts`, `butterflies.ts`, `pull.ts` (cómo se acercan los que vuelan), `wild.ts` (lo que crece solo) y `feedback.ts` (partículas y sonido). Para sumar algo que se mueva alcanza con darle un `bend` y pasarle las ráfagas.
 
-`src/game/cast/`: los personajes. `script.ts` (**lo que dicen**, por nivel, y el hilo de la historia), `barks.ts` (lo que D33 comenta solo y las reglas de su voz), `buddy.ts` (cómo acompaña), `cast.ts` (quién habla y cuándo), `story.ts` (de qué depende cada frase), `talk.ts` (el globo), `flyer.ts` y `flyerArt.ts` (D33), `folkArt.ts` (los robots del mundo), `cage.ts` (el rescate) y `castPlay.ts` (sonido). Para cambiar lo que dicen alcanza con `script.ts` y `barks.ts`.
+`src/game/cast/`: los personajes. `script.ts` (**lo que dicen**, por nivel, y el hilo de la historia), `flyer.ts` (cómo se mueve D33), `cast.ts` (quién habla y cuándo), `story.ts` (de qué depende cada frase), `talk.ts` (el globo), `flyer.ts` y `flyerArt.ts` (D33), `folkArt.ts` (los robots del mundo), `cage.ts` (el rescate) y `castPlay.ts` (sonido). Para cambiar lo que dicen alcanza con `script.ts`.
+
+`src/game/logbook/`: laptop y bitácora. `entries.ts` (**todas las fichas y sus textos**), `places.ts` (dónde va cada laptop y cada memoria), `discover.ts` (qué se anota al verlo), `logbookView.ts` (la pantalla), `portrait.ts` (los retratos salen del dibujo del juego). Una ficha nueva se agrega solo en `entries.ts`.
+
+`src/game/workers/`: el juntador y la operadora.
+
+`src/game/crash/`: la caída de la nave. `crash.ts` (tiempos y sonidos), `sky.ts` (la nave se parte y la caída), `landing.ts` (b10s clavado y cómo sale) y `wreck.ts` (los pedazos y las explosiones). Para verla: `?escena=forest&libre=1` o `&libre=0`.
 
 `src/game/finale/`: los finales. `outcome.ts` (cuál toca), `acts.ts` (qué pasa en cada segundo y con qué plano) y `finaleDraw.ts`. `theater.ts` pasa las escenas y `menus.ts` tiene los menús.
 

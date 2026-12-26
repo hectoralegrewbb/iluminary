@@ -11,9 +11,11 @@ import { actionFlash } from "@/game/actionLight";
 import { CHAPTER_NAMES, CUT_AFTER, type CutId } from "@/game/campaign";
 import { gatherCast, stepCast } from "@/game/cast/cast";
 import { castFeedback } from "@/game/cast/castPlay";
-import type { Moment } from "@/game/cast/barks";
 import type { Story } from "@/game/cast/story";
 import { ENDINGS, endingFor, isEnding } from "@/game/finale/outcome";
+import { rowsHere } from "@/game/logbook/book";
+import { createLogbook } from "@/game/logbook/logbookView";
+import { createNotebook } from "@/game/logbook/notebook";
 import { createMenus, type MenuMode } from "@/game/menus";
 import { caught, startChase } from "@/game/chase";
 import { touchesLaser } from "@/game/devices";
@@ -45,7 +47,7 @@ import { GOAL_TIME, createStage, solidPlatforms, stageArt, updateCrystals, updat
 import { createTheater } from "@/game/theater";
 import { drawHint, drawHud, drawMenu, drawPanel, drawTitle, drawTouch, formatTime, inRect, touchLayout, type Hit, type Rect } from "@/game/ui";
 
-type Mode = "title" | "levels" | "options" | "wardrobe" | "play" | "pause" | "win" | "show";
+type Mode = "title" | "levels" | "options" | "wardrobe" | "play" | "pause" | "log" | "win" | "show";
 
 const STEP = 1 / 60;
 const BRASA_DRAIN = 1 / 3;
@@ -130,7 +132,8 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
   const look: HeroLook = { sx: 1, sy: 1, blink: false, dashing: false, flicker: false, gaze: 0 };
   const cam = createCamera();
   let titleCamT = 0;
-  const forceTouch = new URLSearchParams(location.search).has("tactil");
+  const query = new URLSearchParams(location.search);
+  const forceTouch = query.has("tactil");
   const coarse = window.matchMedia?.("(pointer: coarse)").matches ?? false;
   const isTouch = () => forceTouch || coarse || input.touchUsed();
 
@@ -163,7 +166,10 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
 
   /** `again`: es el mismo nivel otra vez, sin repetir el despertar. */
   function loadLevel(index: number, again = false) {
-    stage = createStage(trial?.def ?? LEVELS[index], index, trial ? 0 : save.levels[index].sparks);
+    stage = createStage(trial?.def ?? LEVELS[index], index, trial ? 0 : save.levels[index].sparks, undefined, trial ? [] : save.discs);
+    notebook.reset();
+    if (!trial && stage.def.theme === "city") notebook.note("m:city");
+    if (!trial && stage.def.theme === "forest") notebook.note("m:crash");
     const start = trial?.start ?? stage.def.spawn;
     spawn = { x: start.x * TILE + TILE / 2, y: start.y * TILE };
     attempts = 1;
@@ -176,7 +182,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
     fx.clear();
     ghosts.length = 0;
     placeHero();
-    gatherCast(stage.cast, stage.def, storySoFar(), spawn);
+    gatherCast(stage.cast, stage.def, storySoFar());
     opening = !trial && index === 0 ? createAwakening(stage, player, !again) : null;
     if (opening?.running) fx.clear();
     else presentLevel();
@@ -197,6 +203,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
     const skip = a.t > 0.5 && (input.pressed("confirm") || input.pressed("jump") || input.taps.length > 0);
     if (skip && a.running) endAwakening(a, player);
     if (a.running) return;
+    notebook.note("m:wake");
     mood = createMood();
     look.sx = look.sy = 1;
     presentLevel();
@@ -358,7 +365,6 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
         attempts += 1;
         falls += 1;
         if (falls % HINT_EVERY === 0) say(hintText);
-        hears(falls % HINT_EVERY === 0 ? "stuck" : "fall");
         placeHero();
         audio.respawn();
       }
@@ -367,13 +373,15 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
     levelTime += dt;
 
     if (pulseT > 0) pulseT -= dt;
-    const light = input.pressed("dash");
+    const pressed = input.pressed("dash");
+    const booting = notebook.isBooting();
+    // al lado de una laptop, la luz va para ella
+    const light = pressed && !booting && !notebook.charge(stage, player);
     if (light && !canDash() && pulseT <= 0) pulse();
-    if (light) hears("answer");
 
     const wind = windFor(stage.gadgets, stage.grid, player);
     windNow = wind.windUp || wind.windX ? 1 : 0;
-    const moveX = input.moveX();
+    const moveX = booting ? 0 : input.moveX();
     const events = stepPlayer(
       player,
       {
@@ -382,7 +390,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
         up: input.held("up"),
         down: input.held("down"),
         jump: input.held("jump"),
-        jumpPressed: input.pressed("jump"),
+        jumpPressed: input.pressed("jump") && !booting,
         dashPressed: light && canDash(),
       },
       stage.grid,
@@ -397,13 +405,14 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
     for (const e of stepNature(stage, player, events, moveX, mood.calm, dt)) {
       natureFeedback(e, stage.theme, t);
       if (e.type === "slip") slipT += dt;
-      if (e.type === "yield") hears("branch");
+      if (e.type === "yield") notebook.note("m:branch");
     }
     if (slipT > 0.5 && !slipTold) {
       slipTold = true;
       say("Esa pared brilla: es lisa y no hay de dónde agarrarse.");
     }
     stepCharacters(dt);
+    notebook.step(stage, player, mood, dt);
     const heard = new Set<string>();
     for (const e of stepGadgets(stage.gadgets, stage.grid, player, dt, strong, true)) {
       if (heard.has(e.type) && e.type !== "spring" && e.type !== "orb") continue;
@@ -448,7 +457,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
       brasa = Math.min(1, brasa + dt * 0.5);
     } else {
       stillT += dt;
-      if (stillT > BRASA_GRACE) brasa -= dt * BRASA_DRAIN * (isPeeking(cam) ? 0.5 : 1) * (hasCompany(mood) || stage.cast.flyer ? COMPANY_DRAIN : 1) * Math.max(0.4, 1 - followers() * 0.2);
+      if (stillT > BRASA_GRACE) brasa -= dt * BRASA_DRAIN * (isPeeking(cam) ? 0.5 : 1) * (hasCompany(mood) ? COMPANY_DRAIN : 1) * Math.max(0.4, 1 - followers() * 0.2);
     }
     const idle = !moving && player.grounded && moveX === 0 && !isPeeking(cam) && !input.held("up") && !input.held("down");
     for (const s of stepMood(mood, { player, stage, crown: sprites.body.crown, resting: idle, cold: brasa < 0.3, t, dt })) audio.chirp(s);
@@ -495,7 +504,6 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
         fx.flash(c.x, c.y - 8, 90, 1.1, "gold", SOFT);
         fx.burst(c.x, c.y - 10, PAL.gold, 14, 70, 30);
         audio.check();
-        hears("lamp");
         fx.haptic(16);
         falls = 0;
         const words = stage.def.lamps?.[i];
@@ -511,7 +519,6 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
         fx.flash(s.x, s.y, 70, 0.9, "life", SOFT);
         fx.burst(s.x, s.y, PAL.firefly, 12, 60, 10);
         audio.collect(got - 1);
-        hears("firefly");
         fx.haptic(12);
       }
     });
@@ -580,6 +587,8 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
     firstLevel: () => loadLevel(0),
     nextLevel: () => loadLevel(stage.index + 1),
     title: () => go("title"),
+    // ?libre=1 o 0 muestra una u otra caída sin tocar la partida
+    freed: () => (query.has("libre") ? query.get("libre") === "1" : save.freed),
     seen(e) {
       if (!save.endings.includes(e)) save.endings.push(e);
       persist();
@@ -598,23 +607,44 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
   const allFlies = () => flies() >= ALL_FLIES;
   const storySoFar = (): Story => (trial ? { flies: followers(), allFlies: 3, notes: stage.cast.spots.filter((s) => s.kind === "note" && s.done).length, freed: false, rehearsal: true } : { flies: flies(), allFlies: ALL_FLIES, notes: save.notes.length, freed: save.freed, rehearsal: false });
 
-  /** Le cuenta a D33 lo que acaba de pasar. */
-  const hears = (what: Moment) => {
-    if (stage.cast.flyer) stage.cast.buddy.heard.push(what);
-  };
-
   /** Los personajes: qué dicen, qué oyen y qué queda anotado. */
   function stepCharacters(dt: number) {
-    const hero = { x: player.x + HERO_W / 2, y: player.y + HERO_H / 2, facing: player.facing, calm: mood.calm };
-    for (const e of stepCast(stage.cast, { hero, story: storySoFar(), stage, light: brasa, hush: introT > 0 || hintT > 0, front: stage.chase ? stage.chase.x : null, clock: t, dt })) {
+    const hero = { x: player.x + HERO_W / 2, y: player.y + HERO_H / 2 };
+    for (const e of stepCast(stage.cast, { hero, story: storySoFar(), hush: introT > 0 || hintT > 0, front: stage.chase ? stage.chase.x : null, clock: t, dt })) {
       castFeedback(e, fx, audio);
-      if (e.type === "lend") brasa = Math.min(1, brasa + 0.45);
+      if (e.type === "freed") notebook.note("m:rescue");
       if (e.type === "read" && !trial && !save.notes.includes(e.id)) {
         save.notes.push(e.id);
         persist();
       }
     }
   }
+
+  // ---------- Bitácora ----------
+
+  const notebook = createNotebook({
+    save, fx, audio, persist, say,
+    trial: trial !== null,
+    open() {
+      persist();
+      logbook.open();
+      mode = "log";
+    },
+  });
+
+  const logbook = createLogbook({
+    save, sprites,
+    touch: isTouch,
+    here: () => ({ title: stage.def.name, rows: rowsHere(stage, lifeFound) }),
+    tick() {
+      audio.ui();
+      fx.haptic(4);
+    },
+    close() {
+      mode = "play";
+      audio.ui();
+    },
+  });
 
   // ---------- Menús ----------
 
@@ -733,7 +763,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
     pauseRect = null;
     hits = [];
     g.clearRect(0, 0, W, H);
-    const playing = mode === "play" || mode === "pause" || mode === "win";
+    const playing = mode === "play" || mode === "pause" || mode === "log" || mode === "win";
     if (mode === "show") {
       input.setZones([], null);
       theater.draw(g, W, H, sprites);
@@ -758,6 +788,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
       drawBand(g, W, fit);
     }
     renderMenus();
+    if (mode === "log") logbook.draw(g, W, H);
     const touch = isTouch();
     if (mode === "play" && touch && !opening?.running) {
       const lay = touchLayout(W, H, 4);
@@ -799,6 +830,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
       time: levelTime,
     }, t);
     pauseRect = { ...pr, y: pr.y + fit.bandY };
+    notebook.draw(g);
     if (introT > 0) {
       const y = Math.round(fit.bandH * 0.36);
       if (introT > 0.15 || Math.floor(introT * 40) % 2) {
@@ -882,6 +914,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
     let steps = 0;
     while (acc >= STEP && steps < 5) {
       if (mode === "play") stepPlay(STEP);
+      else if (mode === "log") logbook.step(input, STEP);
       else if (mode === "show") {
         t += STEP;
         theater.step(STEP, input.pressed("confirm") || input.pressed("jump") || input.taps.length > 0);
@@ -893,7 +926,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
     }
     render();
     audio.scene({
-      mode: mode === "show" ? theater.sound() : mode === "play" && opening?.running ? "story" : mode,
+      mode: mode === "show" ? theater.sound() : mode === "play" && opening?.running ? "story" : mode === "log" ? "pause" : mode,
       chapter: stage.def.sound ?? stage.def.chapter ?? 1,
       wind: windNow,
       light: brasa,
@@ -907,11 +940,10 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
   }
 
   resize();
-  const direct = Number(new URLSearchParams(location.search).get("nivel"));
+  const direct = Number(query.get("nivel"));
   if (trial) loadLevel(0);
   else if (direct >= 1 && direct <= LEVELS.length) loadLevel(direct - 1);
   // ?final=gift muestra un final (gift, shared, alone, fallen) y ?escena=city, una escena de paso
-  const query = new URLSearchParams(location.search);
   const wanted = query.get("final");
   if (wanted !== null) watch({ kind: "finale", ending: isEnding(wanted) ? wanted : endingFor(save.freed, allFlies()) });
   const passage = query.get("escena");

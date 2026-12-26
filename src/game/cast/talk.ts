@@ -16,11 +16,20 @@ export type Talk = {
   stays: boolean;
 };
 
-const SPEED = 34;
+const SPEED = 42;
 /** Lo que queda escrita una vez completa: un piso más lo que se tarda en leer. */
 const hold = (line: string) => 1.2 + line.length * 0.035;
 
-export const startTalk = (voice: Voice, lines: string[], stays = false): Talk => ({ voice, lines, i: 0, age: 0, stays });
+/** Renglones por globo: lo que sobra pasa al siguiente. Los carteles se leen quietos y pueden ser más altos. */
+const ROWS: Record<Voice, number> = { d33: 2, folk: 2, city: 2, note: 4 };
+
+/** Parte una frase larga en globos chicos. */
+function pages(line: string, rows: number): string[] {
+  const all = wrapText(line, MAX_W);
+  return Array.from({ length: Math.ceil(all.length / rows) }, (_, i) => all.slice(i * rows, (i + 1) * rows).join(" "));
+}
+
+export const startTalk = (voice: Voice, lines: string[], stays = false): Talk => ({ voice, lines: lines.flatMap((l) => pages(l, ROWS[voice])), i: 0, age: 0, stays });
 
 /** Avanza. Devuelve si salió una sílaba nueva y si ya terminó todo. */
 export function stepTalk(t: Talk, dt: number): { blip: boolean; over: boolean } {
@@ -44,22 +53,28 @@ const STYLE: Record<Voice, { box: string; edge: string; ink: string }> = {
   city: { box: PAL.bone, edge: PAL.hullEdge, ink: PAL.hullDark },
   note: { box: "#d8cba8", edge: PAL.goldDark, ink: PAL.brick },
 };
-const MAX_W = 136;
+const MAX_W = 122;
 const MARGIN = 5;
 /** Lo que ocupan los datos de arriba de la pantalla. */
 const HUD = 26;
 /** Y hasta dónde llega el consejo del nivel, cuando está. */
 const HINT = 58;
 
-/** `x`, `y`: la boca del que habla, en la pantalla. El globo se acomoda para no salirse. */
-export function drawTalk(g: CanvasRenderingContext2D, t: Talk, x: number, y: number, viewW: number, viewH: number, crowded = false) {
+/** Espacio libre alrededor de b10s. */
+const CLEAR = { x: 12, y: 16 };
+
+/** `x`, `y`: la boca del que habla, en la pantalla. El globo se acomoda para no salirse ni tapar a b10s. */
+export function drawTalk(g: CanvasRenderingContext2D, t: Talk, x: number, y: number, viewW: number, viewH: number, hero: { x: number; y: number }, crowded = false) {
   const style = STYLE[t.voice];
   const line = t.lines[t.i];
   const rows = wrapText(line, Math.min(MAX_W, viewW - MARGIN * 4));
   const w = Math.max(...rows.map((r) => textWidth(r))) + MARGIN * 2;
   const h = rows.length * LINE_H + MARGIN + 1;
   const left = Math.round(Math.max(4, Math.min(viewW - w - 4, x - w / 2)));
-  const top = Math.round(Math.max(crowded ? HINT : HUD, Math.min(viewH - h - 6, y - h - 6)));
+  const roof = crowded ? HINT : HUD;
+  let top = Math.round(Math.max(roof, Math.min(viewH - h - 6, y - h - 6)));
+  const covers = hero.x > left - CLEAR.x && hero.x < left + w + CLEAR.x && hero.y > top - CLEAR.y && hero.y < top + h + CLEAR.y;
+  if (covers) top = hero.y - CLEAR.y - h >= roof ? Math.round(hero.y - CLEAR.y - h) : Math.round(Math.min(viewH - h - 6, hero.y + CLEAR.y));
   // aparece creciendo de alto en vez de encenderse de golpe
   const open = Math.min(1, t.age * 9 + (t.i ? 0.6 : 0));
   const shown = Math.max(3, Math.round(h * open));

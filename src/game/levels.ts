@@ -5,6 +5,8 @@ import { composeLevel, type LevelSpec } from "@/game/compose";
 import custom from "@/game/customLevels.json";
 import { LEGACY } from "@/game/legacyLevels";
 import { SCRIPT } from "@/game/cast/script";
+import { logbookThings } from "@/game/logbook/places";
+import { LOCAL } from "@/game/localLevels";
 import { docToDef, parseDoc, placeThings } from "@/game/levelDoc";
 import type { LevelDef } from "@/game/levelTypes";
 
@@ -20,6 +22,8 @@ export * from "@/game/levelTypes";
 
 /** Niveles hechos en el editor (`customLevels.json`): reemplazan a uno del juego o se suman al final. */
 export const EDITED = (custom.levels as unknown[]).map(parseDoc);
+/** Con los guardados en este navegador, que van primero. */
+const IN_PLAY = [...LOCAL, ...EDITED.filter((d) => !LOCAL.some((l) => l.key === d.key || (!!d.slot && l.slot === d.slot)))];
 
 
 /** Índice del nivel donde el robot recuerda el estallido. Antes, el botón de luz solo late. */
@@ -179,10 +183,10 @@ const LEGACY_CHAPTER: Record<number, number> = { 0: 1, 1: 1, 2: 1, 3: 2, 4: 2, 6
 /** Salas de cada nivel armado con piezas (vacío si se hizo en el editor), para que el validador revise que no se repitan. */
 export const LEVEL_ROOMS: string[][] = PLAN.map((entry) => (typeof entry === "number" ? [] : entry.chunks.filter((c) => !["start", "rest", "end"].includes(c))));
 
-/** Suma los personajes del guion (cast/script.ts) sin tocar el nivel original. */
+/** Suma los personajes del guion (cast/script.ts), la laptop y la memoria sin tocar el nivel original. */
 function withCast(def: LevelDef): LevelDef {
-  const cast = SCRIPT[def.id];
-  if (!cast) return def;
+  const cast = [...(SCRIPT[def.id] ?? []), ...logbookThings(def.id)];
+  if (!cast.length) return def;
   const out = { ...def, props: [...(def.props ?? [])] };
   placeThings(out, cast);
   return out;
@@ -198,10 +202,10 @@ export const LAST_LEVEL = CAMPAIGN.length - 1;
 
 export const LEVELS: LevelDef[] = [
   ...CAMPAIGN.map((def, i) => {
-    const doc = EDITED.find((d) => d.slot === i + 1);
+    const doc = IN_PLAY.find((d) => d.slot === i + 1);
     if (!doc) return def;
     LEVEL_ROOMS[i] = [];
     return { ...docToDef(doc), chapter: def.chapter, sound: doc.chapter };
   }),
-  ...EDITED.filter((d) => !d.slot).map((doc) => ({ ...docToDef(doc), chapter: EXTRA_CHAPTER, sound: doc.chapter })),
+  ...IN_PLAY.filter((d) => !d.slot).map((doc) => ({ ...docToDef(doc), chapter: EXTRA_CHAPTER, sound: doc.chapter })),
 ];

@@ -22,8 +22,6 @@ export type ThingProps = {
   other?: string;
   need?: Need;
   count?: number;
-  /** D33 se queda todo el nivel después de hablar. */
-  stays?: boolean;
   w?: number;
   h?: number;
   axis?: "x" | "y";
@@ -153,13 +151,16 @@ export const ELEMENTS = {
   sentinel: el("foe", "enemigos", "Dormido", "Duerme en la oscuridad y no lastima. La luz de un salto o un estallido lo despierta y te corre unos segundos.", { size: [1.6, 1.6], fields: [reach(8, 30)] }),
 
   // Personajes
-  d33: el("decor", "personajes", "D33", "Espera en el aire. Al verte se arrima, habla y te acompaña: comenta, señala luciérnagas y te presta luz. En el bosque, si lo rescataste, ya viene con vos y acá dice esta frase.", { anchor: "float", size: [1.7, 1.6], fields: [...speech("¡Una luz que camina!"), { type: "check", key: "stays", label: "Se queda todo el nivel", base: true }] }),
+  d33: el("decor", "personajes", "D33", "Lo encontrás haciendo algo. Al verte se arrima, dice lo suyo y sigue viaje. Sin texto, solo saluda. En el bosque aparece si lo rescataste.", { anchor: "float", size: [1.7, 1.6], fields: [{ type: "select", key: "variant", label: "Está", options: [["0", "Volando"], ["1", "Sentado"], ["2", "Dormido"], ["3", "Contando"]], base: "0" }, ...speech("¡Una luz que camina!")] }),
   folk: el("decor", "personajes", "Robot que cuenta algo", "Sigue con lo suyo y habla cuando te acercás. No frena el juego. Al lado, la luz no se gasta.", {
     size: [1.8, 2.2],
     fields: [{ type: "select", key: "variant", label: "Quién", options: [["0", "Barrendero"], ["1", "Cartero"], ["2", "Jardinera"], ["3", "Guarda"], ["4", "Vigía"], ["5", "Músico"], ["6", "De la ciudad"], ["7", "Musgoso"], ["8", "Cuidador"]], base: "0" }, ...speech("Barro todos los días. El polvo vuelve todos los días."), flip],
   }),
   note: el("decor", "personajes", "Cartel para leer", "Se lee al pasar y queda anotado: hay frases y finales que dependen de lo que encontraste.", { size: [1.5, 1.6], fields: [{ type: "text", key: "text", label: "Lo que dice", max: 200, long: true, base: "AVISO" }] }),
   cage: el("decor", "personajes", "D33 atrapado", "Se abre quedándose al lado casi un segundo. Si el derrumbe pasa antes, se pierde.", { size: [3.2, 5], limit: 1 }),
+
+  laptop: el("decor", "personajes", "Laptop", "b10s la enciende con su luz y mira la bitácora: lo que falta en el nivel y todo lo que fue anotando.", { size: [1.7, 2] }),
+  disc: el("decor", "personajes", "Memoria escondida", "Son diez en todo el juego. No alumbra: se escucha al acercarse. Va fuera del camino.", { anchor: "float", size: [1.2, 1.2], limit: 1, fields: [{ type: "select", key: "variant", label: "Cuál", options: Array.from({ length: 10 }, (_, i): [string, string] => [String(i), `Memoria ${i + 1}`]), base: "0" }] }),
 
   // Cápsulas
   tube: el("decor", "capsulas", "Cápsula", "Tubo con líquido. Puede encenderse o romperse cuando te acercás. Con algo adentro, cuenta como vida.", {
@@ -202,6 +203,8 @@ export const ELEMENTS = {
   mender: el("bot", "artificial", "Reparador", "Baja del techo a soldar y se esconde si te ve.", { anchor: "hang", size: [1, 2], fields: [range("len", "Cable", [1, 10, 1], 4)] }),
   lens: el("bot", "artificial", "Cámara", "Cuelga del techo y te sigue con la mirada.", { anchor: "hang", size: [1.2, 1.4] }),
   courier: el("bot", "artificial", "Mensajero", "Lleva una cápsula chiquita de un lado a otro.", { anchor: "float", size: [1.2, 2] }),
+  collector: el("bot", "artificial", "Juntador", "Junta escombros y los guarda en su canasto. No le presta atención a nadie: si b10s se le cruza, lo limpia y sigue.", { size: [2.2, 2.6] }),
+  operator: el("bot", "artificial", "Operadora", "Trabaja en su consola con cuatro brazos. Si b10s se acerca, lo ve por una de las pantallas.", { size: [4, 3], fields: [flip] }),
   phantom: el("bot", "artificial", "Recuerdo", "Holograma de algo que ya no está.", { size: [3, 3.5], fields: [{ type: "select", key: "variant", label: "Qué muestra", options: [["0", "Un árbol"], ["1", "Peces"], ["2", "Un pájaro"], ["3", "Una flor"], ["4", "Mariposas"]], base: "0" }] }),
 
   // Decoración: escombros

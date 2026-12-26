@@ -1,9 +1,11 @@
 import { cageLight, drawCage } from "@/game/cast/cage";
 import { mouthOf, type Cast, type Spot } from "@/game/cast/cast";
+import { COUNTS, DOINGS, isCounting, perched, type Flyer } from "@/game/cast/flyer";
 import { drawFlyer } from "@/game/cast/flyerArt";
 import { drawFolk, folkLight } from "@/game/cast/folkArt";
 import { drawTalk } from "@/game/cast/talk";
 import { dot, type Frame } from "@/game/decor/kit";
+import { drawTextCentered } from "@/game/font";
 import type { Light } from "@/game/lighting";
 import { PAL } from "@/game/palette";
 
@@ -42,18 +44,38 @@ export function drawCast(f: Frame, c: Cast) {
 
 /** Lo que muestra el editor: D33 quieto en cada lugar donde va a aparecer. */
 export function drawCastSpots(f: Pick<Frame, "g" | "camX" | "camY" | "w" | "h" | "t">, c: Cast) {
-  for (const s of c.spots) if (s.kind === "d33" && inView(f, s.x, s.y)) drawFlyer(f.g, { x: s.x - f.camX, y: s.y - f.camY, lookX: 0.5, lookY: 0, eye: "open", light: 1, drag: 0, rotors: true }, f.t);
+  for (const s of c.spots) {
+    if (s.kind !== "d33" || !inView(f, s.x, s.y)) continue;
+    const doing = DOINGS[s.def.variant ?? 0];
+    const rests = doing === "sit" || doing === "sleep";
+    drawFlyer(f.g, { x: s.x - f.camX, y: s.y - f.camY - (rests ? 1 : 0), lookX: 0.5, lookY: 0, eye: doing === "sleep" ? "closed" : "open", light: 1, drag: 0, rotors: !rests }, f.t);
+  }
 }
 
 /** Delante de b10s. */
 export function drawCastFront(f: Frame, c: Cast) {
-  if (c.flyer) drawFlyer(f.g, { ...c.flyer.look, x: c.flyer.x - f.camX, y: c.flyer.y - f.camY }, f.t);
+  if (!c.flyer) return;
+  const x = c.flyer.x - f.camX;
+  const y = c.flyer.y - f.camY;
+  drawFlyer(f.g, { ...c.flyer.look, x, y }, f.t);
+  if (c.flyer.mode === "wait") drawDoing(f, c.flyer, x, y);
+}
+
+/** Lo que delata en qué anda: el número que acaba de contar o el sueño. */
+function drawDoing(f: Frame, d: Flyer, x: number, y: number) {
+  if (isCounting(d)) {
+    const k = (d.t % COUNTS) / COUNTS;
+    if (k < 0.75) drawTextCentered(f.g, String(1 + (Math.floor(d.t / COUNTS) % 99)), x, Math.round(y - 15 - k * 5), k < 0.5 ? PAL.sparkLight : PAL.spark);
+  } else if (perched(d) && d.doing === "sleep") {
+    const k = (f.t * 0.5) % 1;
+    if (k < 0.8) drawTextCentered(f.g, "z", Math.round(x + 6 + k * 5), Math.round(y - 10 - k * 9), PAL.stoneEdge);
+  }
 }
 
 /** Por encima de la oscuridad: el globo se lee siempre. */
 export function drawCastTalk(f: Frame, c: Cast) {
   const mouth = c.talk && mouthOf(c);
-  if (c.talk && mouth) drawTalk(f.g, c.talk, mouth.x - f.camX, mouth.y - f.camY, f.w, f.h, c.crowded);
+  if (c.talk && mouth) drawTalk(f.g, c.talk, mouth.x - f.camX, mouth.y - f.camY, f.w, f.h, { x: f.hero.x - f.camX, y: f.hero.y - f.camY }, c.crowded);
 }
 
 export function castLights(c: Cast): Light[] {

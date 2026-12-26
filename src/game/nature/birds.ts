@@ -39,7 +39,7 @@ export function createBirds(def: LevelDef, grid: Grid): Bird[] {
     flock++;
     for (let i = 0; i < n; i++) {
       const x = tx * TILE + i * 7 + Math.floor(hash(tx + i, ty) * 4);
-      if (!perch(Math.floor(x / TILE), ty)) continue;
+      if (![-2, 2].every((k) => perch(Math.floor((x + k) / TILE), ty))) continue;
       const seed = hash(tx * 5 + i, ty * 3) * 20;
       out.push({ hx: x, hy: ty * TILE, x, y: ty * TILE, vx: 0, vy: 0, dir: seed > 10 ? 1 : -1, state: "perched", t: 0, fright: -1, flock, seed, glow: theme.id === "forest" });
     }

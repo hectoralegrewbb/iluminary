@@ -1,19 +1,19 @@
 import { parseDoc, type LevelDoc } from "@/game/levelDoc";
 import { EDITED } from "@/game/levels";
+import { SHELF_KEY as KEY } from "@/game/localLevels";
 
 /** Borradores guardados en este navegador, y los archivos que salen del editor. */
 
-const KEY = "iluminary-editor-v1";
-
-type Draft = { doc: LevelDoc; updated: number };
+/** `live`: la versión que se guardó con "Guardar", la que se juega. Lo que se edita después no la toca. */
+type Draft = { doc: LevelDoc; live?: LevelDoc; updated: number };
 type Shelf = { drafts: Draft[]; last: string | null };
 
 function load(): Shelf {
   try {
-    const raw = JSON.parse(localStorage.getItem(KEY) ?? "null") as { drafts?: { doc: unknown; updated?: unknown }[]; last?: unknown } | null;
+    const raw = JSON.parse(localStorage.getItem(KEY) ?? "null") as { drafts?: { doc: unknown; live?: unknown; updated?: unknown }[]; last?: unknown } | null;
     const drafts = (raw?.drafts ?? []).flatMap((d) => {
       try {
-        return [{ doc: parseDoc(d.doc), updated: Number(d.updated) || 0 }];
+        return [{ doc: parseDoc(d.doc), ...(d.live ? { live: parseDoc(d.live) } : {}), updated: Number(d.updated) || 0 }];
       } catch {
         return [];
       }
@@ -38,6 +38,7 @@ export function createDrafts() {
 
   return {
     list: () => [...shelf.drafts].sort((a, b) => b.updated - a.updated),
+    has: (key: string) => shelf.drafts.some((d) => d.doc.key === key),
     last: () => shelf.drafts.find((d) => d.doc.key === shelf.last)?.doc ?? null,
     /** Devuelve false si el navegador no deja guardar. */
     save(doc: LevelDoc): boolean {
@@ -48,14 +49,36 @@ export function createDrafts() {
       shelf.last = doc.key;
       return store();
     },
+    /** Pasa el nivel al juego de este navegador. Si otro ocupaba ese lugar, lo reemplaza. */
+    publish(doc: LevelDoc): boolean {
+      if (!this.save(doc)) return false;
+      if (doc.slot) for (const d of shelf.drafts) if (d.live?.slot === doc.slot) delete d.live;
+      shelf.drafts.find((d) => d.doc.key === doc.key)!.live = doc;
+      return store();
+    },
+    /** Deja de jugarse; el borrador queda. */
+    withdraw(key: string) {
+      delete shelf.drafts.find((d) => d.doc.key === key)?.live;
+      store();
+    },
+    /** `new`: nunca se guardó. `changed`: hay cambios desde la última vez. */
+    state(doc: LevelDoc): "new" | "changed" | "saved" {
+      const live = shelf.drafts.find((d) => d.doc.key === doc.key)?.live;
+      return !live ? "new" : JSON.stringify(live) === JSON.stringify(doc) ? "saved" : "changed";
+    },
+    /** El borrador más nuevo que ocupa ese lugar del juego. */
+    forSlot(slot: number): LevelDoc | null {
+      const own = this.list().filter((d) => d.doc.slot === slot);
+      return (own.find((d) => d.live) ?? own[0])?.doc ?? null;
+    },
     remove(key: string) {
       shelf.drafts = shelf.drafts.filter((d) => d.doc.key !== key);
       store();
     },
-    /** Los niveles que van al juego: los borradores con lugar asignado y los que ya estaban. */
+    /** Los niveles que van al juego de todos: los guardados y los que ya estaban. */
     gameLevels(): LevelDoc[] {
-      const keys = new Set(shelf.drafts.map((d) => d.doc.key));
-      const mine = this.list().map((d) => d.doc);
+      const keys = new Set(shelf.drafts.flatMap((d) => (d.live ? [d.live.key] : [])));
+      const mine = this.list().flatMap((d) => d.live ?? []);
       const all = [...mine, ...EDITED.filter((d) => !keys.has(d.key))].filter((d) => d.slot !== undefined);
       const seen = new Set<number>();
       return all

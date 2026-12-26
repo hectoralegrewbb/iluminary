@@ -90,12 +90,20 @@ function level(i: number): boolean {
     }
     parts.push(r ? `${r.mark}:${(r.s.frames / 60).toFixed(0)}s` : "NO LLEGA");
   });
-  const flies = def.sparks.map((sp) => {
+  const flies: string[] = def.sparks.map((sp) => {
     const near = stops.map((s) => ({ s, d: Math.hypot(s.x - sp.x, s.y - sp.y) })).sort((a, b) => a.d - b.d);
     const r = near.some(({ s }) => sim.solve(s, sparkTarget(sp), { hold: 9, grow: 1, dash, maxNodes: 60000 }) ?? sim.solve(s, sparkTarget(sp), { hold: 5, dash, maxNodes: 90000 }));
     if (!r) ok = false;
     return r ? "*" : "x";
   });
+  // las memorias escondidas también: se busca con más paciencia porque están lejos del camino
+  for (const d of (def.props ?? []).filter((p) => p.kind === "disc")) {
+    const from = [...stops].sort((a, b) => Math.hypot(a.x - d.x, a.y - d.y) - Math.hypot(b.x - d.x, b.y - d.y));
+    const got = from.some((s) => sim.solve(s, sparkTarget(d), { hold: 9, grow: 1, dash, maxNodes: 90000 }));
+    if (!got) ok = false;
+    notes.push(...(got ? [] : ["no se llega a la memoria"]));
+    if (got) flies.push("D");
+  }
   if (def.sparks.length !== 3) notes.push(`${def.sparks.length} luciérnagas`);
   if ((def.lamps ?? []).length !== def.checkpoints.length && def.checkpoints.length > 0 && i > 0) notes.push("faroles sin texto");
   const idea = def.idea;
@@ -124,6 +132,6 @@ else {
   const to = Number(args[1] ?? args[0] ?? LEVELS.length);
   let bad = 0;
   for (let i = from - 1; i < to; i++) if (!level(i)) bad++;
-  console.log(bad ? `${bad} niveles con problemas` : "Todos los tramos y luciérnagas se alcanzan");
+  console.log(bad ? `${bad} niveles con problemas` : "Todos los tramos, luciérnagas y memorias se alcanzan");
   process.exitCode = bad ? 1 : 0;
 }
