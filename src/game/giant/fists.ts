@@ -20,8 +20,17 @@ export type FistEvent = { type: "aim" | "hit"; x: number; y: number };
 
 /** Avisa, cae, queda apoyado y se va. */
 export const FIST = { warn: 0.6, land: 0.7, lift: 1.15, end: 1.7 };
-/** Lastima desde un poco antes de tocar el piso hasta que deja de temblar. */
-const HURTS = [0.65, 0.92];
+/** Desde qué altura cae. */
+export const FIST_DROP = 190;
+/** Medio ancho de lo que pega: un poco menos que el dibujo. La marca, el polvo y la luz no lastiman. */
+const HALF = 15;
+/** Un cuadro más que la caída, para que el último tramo también cuente. */
+const HURTS_UNTIL = FIST.land + 0.03;
+/** Cuánto le falta para llegar al piso, en píxeles. */
+export function fistHeight(t: number): number {
+  const down = t < FIST.warn ? 0 : t < FIST.land ? ((t - FIST.warn) / (FIST.land - FIST.warn)) ** 2 : t < FIST.lift ? 1 : 1 - (t - FIST.lift) / (FIST.end - FIST.lift);
+  return (1 - down) * FIST_DROP;
+}
 export const FIST_TALL = 30;
 const REACH_Y = 90;
 
@@ -44,6 +53,12 @@ export function stepFists(list: Fist[], hero: { x: number; y: number }, dt: numb
   return ev;
 }
 
+/** Solo mientras cae, y solo donde está el puño. Apoyado o subiendo ya no lastima. */
 export function touchesFist(list: Fist[], p: { x: number; y: number }, grow = 0): boolean {
-  return list.some((f) => f.t >= HURTS[0] && f.t <= HURTS[1] && p.x + 1 - grow < f.x + f.w / 2 && p.x + HERO_W - 1 + grow > f.x - f.w / 2 && p.y + HERO_H > f.y - FIST_TALL - grow && p.y < f.y);
+  return list.some((f) => {
+    if (f.t < FIST.warn || f.t > HURTS_UNTIL) return false;
+    const low = f.y - fistHeight(f.t);
+    const half = Math.min(HALF, f.w / 2) + grow;
+    return p.x + 1 < f.x + half && p.x + HERO_W - 1 > f.x - half && p.y + HERO_H > low - FIST_TALL - grow && p.y + 2 < low + grow;
+  });
 }

@@ -124,7 +124,7 @@ El código está en `src/sim/simulador.ts`, `src/sim/dificultad.ts` (los usa tam
 
 `src/game/crash/`: la caída de la nave. `crash.ts` (tiempos y sonidos), `sky.ts` (la nave se parte y la caída), `landing.ts` (b10s clavado y cómo sale) y `wreck.ts` (los pedazos y las explosiones). Para verla: `?escena=forest&libre=1` o `&libre=0`.
 
-`src/game/giant/`: el guardián, dos manos unidas por extensores a una cabeza que se asoma de a ratos. `giant.ts` (cómo se turnan las manos para correr, trepar y agarrarse, y qué dice), `fists.ts` (los puñetazos, misma lógica en el juego y el validador), `handArt.ts` y `headArt.ts` (los dibujos, hechos con `decor/forge.ts` como toda la chatarra), `giantDraw.ts` y `giantPlay.ts` (temblor y sonido).
+`src/game/giant/`: el guardián, dos manos unidas por extensores a una cabeza que se asoma de a ratos. `giant.ts` (cómo se turnan las manos para correr, trepar y agarrarse, y qué dice), `fists.ts` (los puñetazos, misma lógica en el juego y el validador), `touch.ts` (cuándo te agarra: solo si te toca una mano o la cabeza), `handArt.ts` y `headArt.ts` (los dibujos, hechos con `decor/forge.ts` como toda la chatarra), `giantDraw.ts` y `giantPlay.ts` (temblor y sonido).
 
 `src/game/machine/`: la máquina del cielo. `machineArt.ts` (el dibujo, en el nivel y en el final), `repair.ts` (qué falta y a dónde va) y `repairDraw.ts`.
 

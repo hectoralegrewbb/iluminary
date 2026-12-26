@@ -34,6 +34,7 @@ import { createSentinels, touchesSentinel } from "@/game/sentinels";
 import { playStage } from "@/game/stagePlay";
 import { createFists, touchesFist } from "@/game/giant/fists";
 import { createGiant, lookBack } from "@/game/giant/giant";
+import { touchesGiant } from "@/game/giant/touch";
 import { drawTally } from "@/game/machine/repairDraw";
 import { touchesHazard } from "@/game/hazards";
 import { SOFT, strongLightOf } from "@/game/strongLight";
@@ -514,7 +515,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
       die(sunk);
       return;
     }
-    if (caught(stage.chase, player) || touchesFist(stage.fists, player)) {
+    if (stage.giant ? touchesGiant(stage.giant, stage.chase, player) || touchesFist(stage.fists, player) : caught(stage.chase, player)) {
       die(stage.giant ? "El gigante te alcanzó" : "El derrumbe te alcanzó");
       return;
     }

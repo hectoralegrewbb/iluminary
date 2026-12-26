@@ -1,7 +1,7 @@
 import type { Chase } from "@/game/chase";
 import { dot, rand, type Frame } from "@/game/decor/kit";
 import { drawTextCentered, textWidth } from "@/game/font";
-import { FIST, FIST_TALL, type Fist } from "@/game/giant/fists";
+import { FIST, FIST_DROP, FIST_TALL, fistHeight, type Fist } from "@/game/giant/fists";
 import { FALL, giantLight, type Giant } from "@/game/giant/giant";
 import { coreOf, drawCore, drawHand, drawReach, wristOf } from "@/game/giant/handArt";
 import { drawEye, drawHead } from "@/game/giant/headArt";
@@ -32,15 +32,13 @@ export function drawGiantFront(f: Frame, q: Giant | null, c: Chase | null, fists
   drawFists(f, fists);
 }
 
-/** Cuánto bajó el puño, de 0 (arriba) a 1 (en el piso). */
-const dropOf = (t: number) => (t < FIST.warn ? 0 : t < FIST.land ? ((t - FIST.warn) / (FIST.land - FIST.warn)) ** 2 : t < FIST.lift ? 1 : 1 - (t - FIST.lift) / (FIST.end - FIST.lift));
-const topOf = (f: Frame, k: Fist) => k.y - f.camY - (1 - dropOf(k.t)) * 190;
+const topOf = (f: Frame, k: Fist) => k.y - f.camY - fistHeight(k.t);
 
 function drawFists(f: Frame, list: Fist[]) {
   for (const k of list) {
     if (k.t < 0 || k.t >= FIST.end) continue;
     const x = Math.round(k.x - f.camX);
-    if (dropOf(k.t) > 0) {
+    if (fistHeight(k.t) < FIST_DROP) {
       const y = topOf(f, k);
       const jolt = k.t > FIST.land && k.t < FIST.land + 0.2 ? Math.round(Math.sin(f.t * 90) * 2) : 0;
       drawReach(f.g, { x, y: Math.min(-20, y - 160) }, { x, y: y + wristOf("fist").y });

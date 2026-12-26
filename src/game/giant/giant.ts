@@ -120,7 +120,7 @@ export function stepGiant(q: Giant, c: Chase, fists: Fist[], solid: Solid, hero:
   if (c.gone) return fall(q, c, ev, dt);
   const hitting = lendHands(q, fists);
   if (q.intro && was < HEAD_AT && q.t >= HEAD_AT) ev.push({ type: "roar", x: q.root.x, y: q.root.y });
-  const showing = q.intro && q.t < HEAD_AT ? false : (q.intro && q.t < RISE_TIME + 1.4) || q.t % PEEK.every < PEEK.lasts || hitting;
+  const showing = q.intro && q.t < HEAD_AT ? false : (q.intro && q.t < RISE_TIME + 1.4) || q.t % PEEK.every < PEEK.lasts || hitting || (c.y !== null && hero.y + 40 > c.y);
   q.peek = near(q.peek, showing ? 1 : 0, dt * 3.4);
   q.say = q.intro && q.t > HEAD_AT + 0.3 && q.t < RISE_TIME + 1 ? WORDS.first : null;
   if (c.y !== null) climb(q, c, c.y, solid, ev, dt);
