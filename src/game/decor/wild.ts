@@ -2,7 +2,7 @@ import { dot, rand, sway, type Draw } from "@/game/decor/kit";
 import { TILE } from "@/game/levelTypes";
 import { NEON, PAL } from "@/game/palette";
 
-/** Ramas y cables sueltos. Se doblan con lo que calcula nature/hanging.ts. */
+/** Ramas y cables sueltos. Se doblan con lo que calcula nature/hanging.ts; sin contacto, las ramas quedan quietas. */
 
 const BARK = [
   { wood: PAL.rust, shade: PAL.stoneDark, leaf: PAL.moss, bright: PAL.mossLight },
@@ -11,16 +11,15 @@ const BARK = [
 
 export const WILD = {
   branch: ((f, p, x, y) => {
-    const { g, t } = f;
+    const { g } = f;
     const c = BARK[(p.variant ?? 1) % 2];
     const s = p.flip ? -1 : 1;
     const len = (p.len ?? 3) * TILE;
     const base = x - s * (TILE / 2);
-    const idle = Math.sin(t * 1.2 + p.seed) * 0.05;
     // sale hacia arriba y la punta cae con el peso y con los golpes
     const at = (i: number) => {
       const k = i / len;
-      return y - 2 - Math.sin(k * 2.2) * 5 + (p.bend + idle) * 15 * k * k + k * k * 3;
+      return y - 2 - Math.sin(k * 2.2) * 5 + p.bend * 15 * k * k + k * k * 3;
     };
     for (let i = 0; i < len; i++) {
       const thick = i < len * 0.35 ? 2 : 1;
@@ -30,7 +29,7 @@ export const WILD = {
     for (let i = 5; i <= len; i += 4) {
       const v = rand(i + p.seed);
       // las hojas siguen a la rama con un poco de atraso
-      const lag = Math.sin(t * 2.3 + i) * 0.6 - p.vel * 0.18 * (i / len);
+      const lag = -p.vel * 0.18 * (i / len);
       const up = v > 0.45 ? -2 : 1;
       dot(g, base + s * i - 1 + lag, at(i) + up, c.leaf, 3, 1);
       dot(g, base + s * i + lag, at(i) + up + (up < 0 ? -1 : 1), v > 0.84 ? c.bright : c.leaf, 2, 1);
@@ -40,7 +39,7 @@ export const WILD = {
     const { g, t } = f;
     const c = BARK[(p.variant ?? 1) % 2];
     const h = (p.len ?? 3) * TILE - 2;
-    const lean = p.bend + Math.sin(t * 1.1 + p.seed) * 0.04;
+    const lean = p.bend;
     const at = (j: number) => x + lean * h * 0.75 * (j / h) ** 2 + Math.sin(j * 0.28 + p.seed) * 0.9;
     const up = (j: number) => y - 1 - j * (1 - Math.abs(lean) * 0.3 * (j / h));
     for (let j = 0; j < h; j++) dot(g, at(j), up(j), j % 5 ? c.wood : c.shade, j < h * 0.3 ? 2 : 1, 1);

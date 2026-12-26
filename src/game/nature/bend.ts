@@ -67,6 +67,8 @@ export function hangForce(gusts: Gust[], x: number, y0: number, y1: number): num
 export function stepBend(b: Bend, force: number, dt: number, s: Stiff) {
   b.vel += (force - b.bend * s.hold - b.vel * s.damp) * dt;
   b.bend += b.vel * dt;
+  // al final se queda quieto del todo, sin temblar de a un píxel
+  if (force === 0 && Math.abs(b.bend) < 0.01 && Math.abs(b.vel) < 0.08) b.bend = b.vel = 0;
   if (Math.abs(b.bend) > 1) {
     b.bend = Math.sign(b.bend);
     b.vel *= -0.2;

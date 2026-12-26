@@ -110,7 +110,8 @@ export const FOREST = {
       for (let i = 0; i < 3; i++) {
         const fx = tx + ox + (i - 1) * r * 0.7;
         const len = 6 + Math.round(rand(i + ox + p.seed) * 10);
-        const sw = Math.sin(t * 1.2 + i + ox) * 1.5 + p.bend * 7;
+        // cada fruto cuelga un poco torcido y solo se mueve si tocan la copa
+        const sw = Math.sin(i + ox) * 1.5 + p.bend * 7;
         for (let j = 0; j < len; j++) dot(g, fx + (sw * j) / len, ty + oy + r * 0.4 + j, PAL.barkLight);
         const beat = Math.sin(t * 1.6 + i * 2 + ox) > 0;
         dot(g, fx + sw - 1, ty + oy + r * 0.4 + len, base, 3, 4);

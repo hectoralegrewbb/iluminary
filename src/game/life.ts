@@ -1,6 +1,7 @@
 import { T_EMPTY, T_SOLID, TILE, cellAt, type Grid, type LevelDef, type PlantDef } from "@/game/levelTypes";
 import { intensityAt, type Light } from "@/game/lighting";
 import { PAL } from "@/game/palette";
+import { isRooted } from "@/game/nature/plants";
 import { still, type Bend } from "@/game/nature/bend";
 import type { KindOf } from "@/game/elements";
 import type { SpriteBank } from "@/game/sprites";
@@ -189,7 +190,9 @@ export function drawLife(g: CanvasRenderingContext2D, list: Life[], sprites: Spr
     const frames = l.kind === "flower" ? 2 : bank.awake.length;
     const base = l.kind === "flower" ? (l.variant % 3) * 2 : 0;
     const speed = l.kind === "moth" ? 14 : l.kind === "jelly" ? 2 : l.kind === "mouse" ? (Math.abs(l.ox) > 0 ? 10 : 2) : 1.2;
-    const s = bank.awake[base + (Math.floor(t * speed + l.phase) % frames)];
+    // las plantas quietas no cambian de cuadro: se animan solo mientras se sacuden
+    const beat = isRooted(l) && Math.abs(l.vel) < 0.4 ? l.phase : t * speed + l.phase;
+    const s = bank.awake[base + (Math.floor(beat) % frames)];
     const k = l.grow;
     if (l.kind === "moth" || l.kind === "jelly") {
       const mx = sx + Math.sin(t * 1.7 + l.phase) * 10 + l.bend * 30;
