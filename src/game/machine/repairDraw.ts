@@ -33,7 +33,7 @@ export function drawSleepingCrystal(f: Frame, s: Switch) {
   dot(f.g, x - 6, y - 3, PAL.void, 13, 3);
   dot(f.g, x - 5, y - 3, PAL.barkLight, 11, 2);
   dot(f.g, x - 5, y - 1, PAL.bark, 11, 1);
-  drawGem(f.g, x, y - 11, s.on, f.t, 1.2);
+  drawGem(f.g, x, y - 10, s.on, f.t);
 }
 
 export function drawLoosePart(f: Frame, s: Switch) {

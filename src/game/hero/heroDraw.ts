@@ -47,17 +47,22 @@ export function drawGhosts(v: View, ghosts: Ghost[]) {
 function drawArm(v: View, cx: number, feetY: number, mood: Mood) {
   const reach = Math.round(mood.arm * 5);
   if (reach < 1) return;
-  const [arm, hand] = v.sprites.body.suit.arm;
   // ofrece la mano en diagonal; para saludar la levanta y la mueve
-  const angle = mood.waving ? 1.25 + Math.sin(v.t * 11) * 0.4 : 0.8;
-  const at = (i: number) => ({ x: cx + mood.armSide * (4 + Math.cos(angle) * i), y: feetY - 5 - Math.sin(angle) * i });
+  stretchArm(v, cx, feetY, mood.armSide, reach, mood.waving ? 1.25 + Math.sin(v.t * 11) * 0.4 : 0.8);
+}
+
+/** Un brazo de `reach` píxeles hacia `side`. `angle`: 0 al costado, 1.57 para arriba. Devuelve dónde quedó la mano. */
+export function stretchArm(v: View, cx: number, feetY: number, side: number, reach: number, angle: number) {
+  const [arm, hand] = v.sprites.body.suit.arm;
+  const at = (i: number) => ({ x: cx + side * (4 + Math.cos(angle) * i), y: feetY - 5 - Math.sin(angle) * i });
   for (let i = 0; i <= reach; i++) dot(v.g, at(i).x, at(i).y + 1, PAL.void);
   for (let i = 0; i < reach; i++) dot(v.g, at(i).x, at(i).y, arm);
   const tip = at(reach);
-  dot(v.g, tip.x - (mood.armSide < 0 ? 1 : 0), tip.y, hand, 2, 1);
+  dot(v.g, tip.x - (side < 0 ? 1 : 0), tip.y, hand, 2, 1);
+  return tip;
 }
 
-function drawEmote(v: View, x: number, y: number, { kind, age }: NonNullable<Mood["emote"]>) {
+export function drawEmote(v: View, x: number, y: number, { kind, age }: NonNullable<Mood["emote"]>) {
   // al final titila en vez de cortarse
   if (age > EMOTE_TIME - 0.25 && Math.floor(age * 24) % 2) return;
   const { rows, color } = GLYPHS[kind];

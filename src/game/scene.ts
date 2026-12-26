@@ -3,7 +3,7 @@ import { automataLights, drawAutomata } from "@/game/automataDraw";
 import { castLights, drawCast, drawCastCue, drawCastFront, drawCastTalk } from "@/game/cast/castDraw";
 import { circuitLights, drawCircuits } from "@/game/circuits";
 import { drawFireflyGlow } from "@/game/fireflyGlow";
-import { drawFists, drawGiant, drawGiantGlow, giantLights } from "@/game/giant/giantDraw";
+import { drawGiant, drawGiantFront, drawGiantGlow, giantLights } from "@/game/giant/giantDraw";
 import { drawCargo, repairLights } from "@/game/machine/repairDraw";
 import { discLights, drawDiscs } from "@/game/logbook/discs";
 import { drawTapes, tapeLights } from "@/game/logbook/tapes";
@@ -56,7 +56,7 @@ export function drawScene(v: draw.View, stage: Stage) {
   draw.drawFireflies(v, stage);
   drawFoes(f, stage.foes, stage.theme.id);
   drawSentinels(f, stage.sentinels);
-  drawFists(f, stage.fists);
+  drawGiantFront(f, stage.giant, stage.chase, stage.fists);
 }
 
 /** Lo que tapa al robot. Va después de dibujarlo y antes de la oscuridad. */

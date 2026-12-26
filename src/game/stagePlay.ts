@@ -1,3 +1,4 @@
+import { T_SOLID, TILE, cellAt } from "@/game/levelTypes";
 import { stepAutomata, wakeAt } from "@/game/automata";
 import { stepCircuits } from "@/game/circuits";
 import type { Sfx } from "@/game/audio";
@@ -66,7 +67,7 @@ export function playStage(stage: Stage, p: Player, dt: number, lit: (x: number, 
   if (stage.chase) {
     stepChase(stage.chase, p, dt);
     const gap = p.x - stage.chase.x;
-    if (stage.giant) playGiant(stage.giant, stage.chase, stage.fists, { x, y, floor: p.grounded ? p.y + HERO_H : null }, dt, fx, audio);
+    if (stage.giant) playGiant(stage.giant, stage.chase, stage.fists, { x, y, floor: p.grounded ? p.y + HERO_H : null }, (px, py) => cellAt(stage.grid, Math.floor(px / TILE), Math.floor(py / TILE)) === T_SOLID, dt, fx, audio);
     else if (Math.random() < 0.05) {
       fx.shake(0.1 + Math.max(0, 0.25 - gap / 800));
       audio.blast(gap < 90);

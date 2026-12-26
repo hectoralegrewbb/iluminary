@@ -15,7 +15,7 @@ export const ROOMS12: Record<string, Chunk> = {
     p.on("tent", 34, 12);
     p.on("campfire", 38, 12);
     p.on("backpack", 41, 12);
-    p.on("glowtree", 8, 12, { h: 13, tint: "spark" });
+    p.on("glowtree", 21, 12, { h: 13, tint: "spark" });
     p.at("embers", 0, 12, { w: 24, h: 10 });
     p.at("spores", 20, 11, { w: 26, h: 9 });
   }),

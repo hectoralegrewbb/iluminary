@@ -1,6 +1,7 @@
 import type { Sfx } from "@/game/audio";
-import type { Look, Mood } from "@/game/finale/closeArt";
+import { ease, mix, span } from "@/game/cutKit";
 import type { Ending } from "@/game/finale/outcome";
+import { EMOTE_TIME, type Emote } from "@/game/hero/mood";
 
 /**
  * El guion de cada final. Los cuatro comparten el tiempo (la música es una sola pieza de una vez) y
@@ -12,8 +13,11 @@ import type { Ending } from "@/game/finale/outcome";
 export const TIMES = { arrive: 1, look: 5, give: 8.6, lack: 13.6, last: 19.6, dark: 29.8, fire: 32.4, opens: 33.8, opened: 40.4, down: 41, dawn: 53, wide: 59.4, end: 64 };
 const T = TIMES;
 
+/** `half`: abatido, con la cabeza baja. */
+export type Mood = "open" | "half" | "wide" | "happy" | "closed";
+export type Look = { x: number; y: number };
 export type Stand = "stand" | "run" | "sit" | "off";
-export type HeroBeat = { x: number; stand: Stand; mood: Mood; look: Look; light: number; reach: Look | null; gives: number };
+export type HeroBeat = { x: number; stand: Stand; mood: Mood; look: Look; light: number; reach: Look | null; gives: number; emote: { kind: Emote; age: number } | null };
 export type MateBeat = { x: number; up: number; mood: Mood; look: Look; light: number; gives: number; smoke: boolean };
 export type Beat = {
   /** Cuánta energía juntó la máquina, 0 a 1. */
@@ -41,17 +45,20 @@ export type Beat = {
 type Cue = { at: number; sound: keyof Sfx };
 type Spot = { x: number; up: number };
 /** Un plano: desde cuándo, cuánto se acerca, y a dónde mira al empezar y al terminar. `memory`: un lugar por donde pasó. */
-export type Shot = { from: number; zoom: 1 | 3 | 6; a: Spot; b: Spot; memory?: number };
+export type Shot = { from: number; zoom: 1 | 2 | 3; a: Spot; b: Spot; memory?: number };
 export type Act = { cues: Cue[]; shots: Shot[]; beat: (t: number) => Beat };
 
-export const span = (t: number, a: number, b: number) => Math.max(0, Math.min(1, (t - a) / (b - a)));
-export const ease = (k: number) => k * k * (3 - 2 * k);
-export const mix = (a: number, b: number, k: number) => a + (b - a) * k;
 const during = (t: number, a: number, b: number) => (t >= a && t < b ? Math.min(1, (t - a) * 3, (b - t) * 3) : 0);
 const at = <V>(t: number, base: V, list: [number, V][]): V => list.filter(([from]) => t >= from).pop()?.[1] ?? base;
+const feels = (t: number, list: [number, Emote][]): HeroBeat["emote"] => {
+  const on = list.find(([from]) => t >= from && t < from + EMOTE_TIME);
+  return on ? { kind: on[1], age: t - on[0] } : null;
+};
 const saying = (t: number, lines: [number, number, string][]) => lines.find(([a, b]) => t >= a && t < b)?.[2] ?? null;
 const look = (x: number, y: number): Look => ({ x, y });
 
+/** La penumbra del bosque, la misma del nivel. */
+const DIM = 0.46;
 /** Donde se planta: justo debajo del corazón. */
 const START = -170;
 const POST = -3;
@@ -63,17 +70,19 @@ const walking = (t: number) => t > T.arrive + 0.1 && t < T.look - 0.5;
 const stutter = (t: number) => Math.sin(t * 23) * 0.014;
 
 // ---------- lo que pasa en todos ----------
-const shotAt = (from: number, zoom: 3 | 6, x: number, up: number, tx = x, tup = up): Shot => ({ from, zoom, a: { x, up }, b: { x: tx, up: tup } });
+/** Lo más bajo que mira: el piso queda siempre a la vista, con un poco de tierra. */
+const LOW = { 2: 32, 3: 20 };
+const shotAt = (from: number, zoom: 2 | 3, x: number, up: number, tx = x, tup = up): Shot => ({ from, zoom, a: { x, up: Math.max(LOW[zoom], up) }, b: { x: tx, up: Math.max(LOW[zoom], tup) } });
 const wide = (from: number): Shot => ({ from, zoom: 1, a: { x: 0, up: 0 }, b: { x: 0, up: 0 } });
 
 /** Llega, y la cámara sube por la máquina hasta el pimpollo. */
-const OPENING = [wide(0), shotAt(T.look, 3, 0, 25, 0, 108), shotAt(T.give, 3, 0, 26, 0, 29)];
+const OPENING = [wide(0), shotAt(T.look, 2, 0, 25, 0, 108), shotAt(T.give, 2, 0, 26, 0, 29)];
 const MEMORIES = 5;
 const EACH_MEMORY = (T.dawn - T.down) / MEMORIES;
 const CLOSING: Shot[] = [
   wide(T.fire),
   ...Array.from({ length: MEMORIES }, (_, memory): Shot => ({ ...wide(T.down + memory * EACH_MEMORY), memory })),
-  shotAt(T.dawn, 6, -2, 12, -5, 13), wide(T.wide),
+  shotAt(T.dawn, 3, -2, 12, -5, 13), wide(T.wide),
 ];
 
 const every = (from: number, to: number, sound: keyof Sfx, gap: number): Cue[] => Array.from({ length: Math.floor((to - from) / gap) }, (_, i) => ({ at: from + i * gap, sound }));
@@ -84,10 +93,11 @@ const COMMON: Cue[] = [
   { at: T.fire, sound: "gate" }, { at: T.fire + 0.08, sound: "blast" }, { at: T.opens, sound: "roar" },
 ];
 
-type Part = Partial<Omit<Beat, "hero" | "d33">> & { hero: Partial<HeroBeat>; d33: MateBeat | null };
+type Part = Partial<Omit<Beat, "hero" | "d33">> & { feels?: [number, Emote][]; hero: Partial<HeroBeat>; d33: MateBeat | null };
 
 /** Arma el estado completo con lo que cada final cambia. */
 function beatOf(t: number, all: boolean, part: Part): Beat {
+  const { feels: _, ...rest } = part;
   const first = ease(span(t, T.give + 0.4, T.lack - 0.6));
   const lit = t > T.fire;
   const reach0 = during(t, T.give, T.lack - 0.2);
@@ -100,6 +110,7 @@ function beatOf(t: number, all: boolean, part: Part): Beat {
     reach: reach0 > 0 ? look(1.4, -4.6 * reach0) : null,
     gives: during(t, T.give + 0.4, T.lack - 0.5),
     ...part.hero,
+    emote: feels(t, [[T.look + 0.5, "ask"], ...(part.feels ?? [])]),
   };
   return {
     charge: first * (all ? 0.76 : 0.5),
@@ -108,13 +119,13 @@ function beatOf(t: number, all: boolean, part: Part): Beat {
     bloom: ease(span(t, T.fire - 0.1, T.fire + 1.1)),
     open: ease(span(t, T.opens, T.opened)),
     sweep: ease(span(t, T.opens + 1.4, T.opened + 0.4)),
-    ambient: t < T.dark ? 0.4 : t < T.fire ? mix(0.4, 0.1, span(t, T.dark, T.dark + 0.8)) : mix(0.4, 1, span(t, T.opens, T.opened - 1)),
+    ambient: t < T.dark ? DIM : t < T.fire ? mix(DIM, 0.1, span(t, T.dark, T.dark + 0.8)) : mix(DIM, 1, span(t, T.opens, T.opened - 1)),
     flies: Math.round((all ? 12 : 5) * (1 - first)),
     sent: first > 0 && first < 1 ? (all ? 10 : 4) : 0,
     say: null,
     flowers: span(t, T.dawn + 0.6, T.dawn + 7),
     white: Math.max(1 - span(t, T.fire + 0.02, T.fire + 0.5) - (t < T.fire ? 1 : 0), span(t, T.end - 1.3, T.end - 0.2)),
-    ...part,
+    ...rest,
     hero,
     d33: part.d33,
   };
@@ -128,7 +139,7 @@ const mateAt = (t: number, more: Partial<MateBeat> = {}): MateBeat => ({
 export const ACTS: Record<Ending, Act> = {
   // Rescatado y con todas: falta un poco, y ese poco lo pone D33.
   gift: {
-    shots: [...OPENING, shotAt(T.lack, 6, -11, 14), shotAt(17.4, 6, -14, 15, -12, 16), shotAt(T.last, 3, 0, 28, 0, 58), shotAt(23, 6, -1, 65), shotAt(25.4, 6, -2, 13), shotAt(27.4, 6, -3, 64), shotAt(29.6, 3, -4, 25), ...CLOSING],
+    shots: [...OPENING, shotAt(T.lack, 3, -11, 14), shotAt(17.4, 3, -14, 15, -12, 16), shotAt(T.last, 2, 0, 28, 0, 58), shotAt(23, 3, -1, 65), shotAt(25.4, 3, -2, 13), shotAt(27.4, 3, -3, 64), shotAt(29.6, 2, -4, 25), ...CLOSING],
     cues: [...COMMON, { at: 14, sound: "low" }, { at: T.last, sound: "flutter" }, ...every(23, 29, "crystal", 0.75), { at: 30.5, sound: "land" }],
     beat: (t) => {
       const lift = ease(span(t, T.last, 22.4));
@@ -136,6 +147,7 @@ export const ACTS: Record<Ending, Act> = {
       const drop = span(t, 29.7, 30.5) ** 2;
       const held = t > 30.5;
       return beatOf(t, true, {
+        feels: [[18.1, "ask"], [25.6, "wow"], [31.2, "sad"], [T.dawn + 4.8, "heart"]],
         ...(t > T.lack ? { charge: t < 22.8 ? 0.76 + stutter(t) : t < T.dark ? mix(0.76, 1, ease(last)) : t < T.fire ? 1 - span(t, T.dark, T.dark + 0.7) : 1 } : {}),
         hero: {
           ...(t > T.lack ? { light: mix(0.6, 0.72, span(t, T.dawn, T.wide)) } : {}),
@@ -159,12 +171,13 @@ export const ACTS: Record<Ending, Act> = {
 
   // Rescatado, pero faltan luciérnagas: la mitad cada uno.
   shared: {
-    shots: [...OPENING, shotAt(T.lack, 6, -11, 14), shotAt(T.last, 3, -4, 27, -4, 29), shotAt(24, 6, -11, 14, -9, 14), shotAt(27.6, 3, 0, 46), shotAt(29.6, 3, -4, 25), ...CLOSING],
+    shots: [...OPENING, shotAt(T.lack, 3, -11, 14), shotAt(T.last, 2, -4, 27, -4, 29), shotAt(24, 3, -11, 14, -9, 14), shotAt(27.6, 2, 0, 46), shotAt(29.6, 2, -4, 25), ...CLOSING],
     cues: [...COMMON, { at: 14, sound: "low" }, { at: 14.4, sound: "flutter" }, ...every(20.4, 29, "crystal", 0.75)],
     beat: (t) => {
       const both = ease(span(t, 20.4, 29.2));
       const sit = span(t, 30.2, 30.8);
       return beatOf(t, false, {
+        feels: [[17.6, "heart"], [T.dawn + 3.4, "heart"]],
         ...(t > T.lack ? { charge: t < 20.4 ? 0.5 + stutter(t) : t < T.dark ? mix(0.5, 1, both) : t < T.fire ? 1 - span(t, T.dark, T.dark + 0.7) : 1 } : {}),
         hero: {
           light: t < T.give ? 1 : mix(mix(1, 0.75, span(t, T.give, T.lack)), 0.4, both) + (t > T.dawn ? 0.35 * span(t, T.dawn, T.wide) : 0),
@@ -189,12 +202,13 @@ export const ACTS: Record<Ending, Act> = {
 
   // Sin D33, pero con todas: b10s pone lo que falta, que es todo.
   alone: {
-    shots: [...OPENING, shotAt(T.lack, 6, -3, 13), shotAt(16.6, 3, -14, 26, -6, 26), shotAt(T.last, 3, 0, 26, 0, 29), shotAt(23.4, 6, -2, 13, -2, 14), shotAt(26.6, 3, 0, 60, 0, 28), shotAt(29.6, 6, -3, 11), ...CLOSING],
+    shots: [...OPENING, shotAt(T.lack, 3, -3, 13), shotAt(16.6, 2, -14, 26, -6, 26), shotAt(T.last, 2, 0, 26, 0, 29), shotAt(23.4, 3, -2, 13, -2, 14), shotAt(26.6, 2, 0, 60, 0, 28), shotAt(29.6, 3, -3, 11), ...CLOSING],
     cues: [...COMMON, { at: 14, sound: "low" }, { at: 16.8, sound: "low" }, ...every(20.4, 29, "crystal", 0.75), { at: 30.3, sound: "land" }],
     beat: (t) => {
       const last = span(t, 20.4, 29.4);
       const down = t > 30.2;
       return beatOf(t, true, {
+        feels: [[15.3, "ask"], [17.2, "sad"]],
         ...(t > T.lack ? { charge: t < 20.4 ? 0.76 + stutter(t) : t < T.dark ? mix(0.76, 1, ease(last)) : t < T.fire ? 1 - span(t, T.dark, T.dark + 0.7) : 1 } : {}),
         hero: {
           light: t < T.lack ? mix(1, 0.7, span(t, T.give, T.lack)) : mix(0.7, 0, last),
@@ -214,7 +228,7 @@ export const ACTS: Record<Ending, Act> = {
 
   // Sin D33 y sin todas: la máquina falla y se lleva a b10s. D33 llega igual.
   fallen: {
-    shots: [...OPENING, shotAt(T.lack, 3, 0, 44, 0, 26), shotAt(15.6, 6, -3, 12), shotAt(18.6, 3, -26, 24, -14, 22), shotAt(21.2, 6, -11, 11, -10, 12), shotAt(24.6, 3, -4, 28, 0, 56), shotAt(26.4, 6, -2, 64), shotAt(29.6, 3, -4, 25), ...CLOSING],
+    shots: [...OPENING, shotAt(T.lack, 2, 0, 44, 0, 26), shotAt(15.6, 3, -3, 12), shotAt(18.6, 2, -26, 24, -14, 22), shotAt(21.2, 3, -11, 11, -10, 12), shotAt(24.6, 2, -4, 28, 0, 56), shotAt(26.4, 3, -2, 64), shotAt(29.6, 2, -4, 25), ...CLOSING],
     cues: [...COMMON, { at: 13.7, sound: "zap" }, { at: 14.3, sound: "zap" }, { at: 15.2, sound: "low" }, { at: 17.2, sound: "die" }, { at: 18.8, sound: "flutter" }, { at: 20, sound: "zap" }, { at: 24.7, sound: "flutter" }, ...every(26, 29.3, "crystal", 0.6), { at: 30.5, sound: "land" }],
     beat: (t) => {
       const come = ease(span(t, 18.6, 21));
@@ -222,6 +236,7 @@ export const ACTS: Record<Ending, Act> = {
       const last = span(t, 26, 29.3);
       const drop = span(t, 29.7, 30.5) ** 2;
       return beatOf(t, false, {
+        feels: [[T.lack + 0.2, "wow"]],
         ...(t > T.lack ? { charge: t < 26 ? mix(0.5, 0.68, span(t, T.lack, 17)) + stutter(t) * 3 : t < T.dark ? mix(0.68, 1, ease(last)) : t < T.fire ? 1 - span(t, T.dark, T.dark + 0.7) : 1 } : {}),
         failing: t > T.lack && t < 26,
         hero: {

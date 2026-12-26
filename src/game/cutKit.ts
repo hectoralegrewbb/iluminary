@@ -47,6 +47,18 @@ export function closeUp(g: G, w: number, h: number, zoom: number, x: number, y: 
   g.drawImage(lens, Math.round(Math.max(0, Math.min(w - vw, x - vw / 2))), Math.round(Math.max(0, Math.min(h - vh, y - vh / 2))), vw, vh, 0, 0, w, h);
 }
 
+let near: HTMLCanvasElement | null = null;
+/** Un plano cercano que dibuja solo el pedazo que se ve: `paint` recibe la medida achicada. */
+export function zoomed(g: G, w: number, h: number, zoom: number, paint: (g: G, w: number, h: number) => void) {
+  if (zoom === 1) return paint(g, w, h);
+  near ??= document.createElement("canvas");
+  const [vw, vh] = [Math.ceil(w / zoom), Math.ceil(h / zoom)];
+  if (near.width !== vw || near.height !== vh) Object.assign(near, { width: vw, height: vh });
+  paint(near.getContext("2d")!, vw, vh);
+  g.imageSmoothingEnabled = false;
+  g.drawImage(near, 0, 0, vw * zoom, vh * zoom);
+}
+
 /** Para usar la decoración de los niveles afuera de un nivel. */
 export const frameAt = (g: G, w: number, h: number, t: number): Frame => ({ g, camX: 0, camY: 0, w, h, t, hero: { x: -999, y: -999 } });
 export const loose = (p: Partial<Prop> & Pick<Prop, "kind">): Prop => ({ x: 0, y: 0, px: 0, py: 0, fall: 0, seed: 3, bend: 0, vel: 0, cool: 0, wear: 0, lost: 0, touched: false, zap: 0, load: 0, limp: 0, ...p });

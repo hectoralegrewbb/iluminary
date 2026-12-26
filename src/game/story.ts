@@ -54,7 +54,7 @@ export function drawEnding(g: CanvasRenderingContext2D, w: number, h: number, t:
   drawFarewell(g, w, h, t, sprites, ending);
   const lines = [...ENDING_LINES, ENDINGS[ending].line];
   // acostado va a la izquierda: en el medio está la flor
-  const done = revealLines(g, lines, w, 8, Math.max(0, t - 1.4), PAL.bone, PAL.skyTop, h > w ? undefined : { cx: w * 0.23, maxW: w * 0.36 });
+  const done = revealLines(g, lines, w, 8, Math.max(0, t - 1.4), PAL.bone, PAL.night, h > w ? undefined : { cx: w * 0.23, maxW: w * 0.36 });
   // los datos van sobre la tierra, lejos del sol
   const low = h > w ? Math.round(h * 0.82) : h - 19;
   if (done) stats.forEach((line, i) => drawTextCentered(g, line, w / 2, low + i * LINE_H, i ? PAL.bone : PAL.gold, 1, PAL.void));

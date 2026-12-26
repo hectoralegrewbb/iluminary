@@ -235,21 +235,26 @@ const canopy: Backdrop = {
   },
 };
 
+/** Las chapas de la tapa: también se abren en el final. */
+export function paintPlates(g: G, w: number, h: number, seed: number) {
+  // placas remachadas, corridas fila por medio
+  for (let y = 0; y < h; y += 40) {
+    for (let x = -((y / 40) % 2) * 45; x < w; x += 90) {
+      px(g, x, y, hash(x, y + seed) > 0.5 ? "#151a22" : "#11151c", 89, 39);
+      px(g, x, y, "#252c38", 89, 1);
+      for (const [a, b] of [[4, 4], [82, 4], [4, 33], [82, 33]]) px(g, x + a, y + b, "#2f3846", 2, 2);
+      if (hash(x, y) > 0.7) for (let i = 0; i < 26; i++) px(g, x + 14 + i * 2, y + 12 + Math.floor(hash(x, i) * 9), "#1d3a34", 2, 1);
+    }
+  }
+}
+
 const lid: Backdrop = {
   label: "La tapa del cielo",
   theme: "forest",
   paint: (g, w, h, seed, layer) => {
     if (layer === "far") {
       bands(g, w, h, ["#0b0d14", "#0d1218", "#0a1a1e", "#0c2426", "#07161a"]);
-      // placas remachadas, corridas fila por medio
-      for (let y = 0; y < h * 0.62; y += 40) {
-        for (let x = -((y / 40) % 2) * 45; x < w; x += 90) {
-          px(g, x, y, hash(x, y + seed) > 0.5 ? "#151a22" : "#11151c", 89, 39);
-          px(g, x, y, "#252c38", 89, 1);
-          for (const [a, b] of [[4, 4], [82, 4], [4, 33], [82, 33]]) px(g, x + a, y + b, "#2f3846", 2, 2);
-          if (hash(x, y) > 0.7) for (let i = 0; i < 26; i++) px(g, x + 14 + i * 2, y + 12 + Math.floor(hash(x, i) * 9), "#1d3a34", 2, 1);
-        }
-      }
+      paintPlates(g, w, h * 0.62, seed);
       for (let x = 0; x < w; x += 40 + Math.floor(hash(x, seed) * 40)) trunk(g, x, h, 10, "#081316", x, false);
       return;
     }

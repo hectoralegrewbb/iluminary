@@ -2,16 +2,16 @@ import type { Sfx } from "@/game/audio";
 import type { Chase } from "@/game/chase";
 import type { Fx } from "@/game/fx";
 import { stepFists, type Fist } from "@/game/giant/fists";
-import { stepGiant, type Giant } from "@/game/giant/giant";
+import { stepGiant, type Giant, type Prey, type Solid } from "@/game/giant/giant";
 import { PAL } from "@/game/palette";
 
 /** Pasos, golpes y caída del gigante, con su temblor y su sonido. Con b10s más lejos, tiembla menos. */
 
-export function playGiant(q: Giant, c: Chase, fists: Fist[], hero: { x: number; y: number; /** El piso que pisa, o null en el aire. */ floor: number | null }, dt: number, fx: Fx, audio: Sfx) {
-  for (const e of stepGiant(q, c, hero.floor, dt)) {
+export function playGiant(q: Giant, c: Chase, fists: Fist[], hero: Prey, solid: Solid, dt: number, fx: Fx, audio: Sfx) {
+  for (const e of stepGiant(q, c, fists, solid, hero, dt)) {
     const close = Math.max(0.3, 1 - Math.hypot(e.x - hero.x, e.y - hero.y) / 420);
     if (e.type === "stomp") {
-      fx.shake(0.16 * close);
+      fx.shake(0.12 * close);
       fx.puff(e.x, e.y, PAL.barkLight, 6, 60, 12);
       audio.stomp(close);
     } else if (e.type === "roar") {
@@ -20,7 +20,7 @@ export function playGiant(q: Giant, c: Chase, fists: Fist[], hero: { x: number; 
       audio.roar();
     } else if (e.type === "grab") {
       fx.shake(0.3);
-      fx.burst(e.x, e.y - 40, PAL.barkLight, 16, 90, 200);
+      fx.burst(e.x, e.y, PAL.barkLight, 16, 90, 200);
       audio.stomp(1);
     } else {
       fx.shake(0.6);
