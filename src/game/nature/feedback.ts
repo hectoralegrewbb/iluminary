@@ -7,7 +7,7 @@ import type { Theme } from "@/game/themes";
 /** Partículas, sonido y vibración de lo que se mueve al pasar. */
 
 /** Lo mínimo entre dos sonidos iguales, en segundos. */
-const PAUSE: Record<NatureEvent["type"], number> = { rustle: 0.13, petals: 0.1, spores: 0.1, chime: 0.12, leaves: 0.12, beam: 0.05, flutter: 0.07, clink: 0.15, slip: 0.09 };
+const PAUSE: Record<NatureEvent["type"], number> = { rustle: 0.13, petals: 0.1, spores: 0.1, chime: 0.12, leaves: 0.12, beam: 0.05, flutter: 0.07, clink: 0.15, slip: 0.09, zap: 0.08, clang: 0.1, splinter: 0.1, dust: 0.1, snap: 0.05 };
 
 /** Lo que sueltan las vigas al recibir un golpe. */
 const SHED: Record<Theme["id"], string[]> = { ruins: [PAL.rust, PAL.ashDark], city: [PAL.sparkLight, PAL.hullEdge], forest: [PAL.mossGlowDark, PAL.mossGlow, PAL.barkLight] };
@@ -52,7 +52,8 @@ export function createNatureFeedback(fx: Fx, audio: Sfx) {
         break;
       case "beam":
         drift(e.x, e.y + 5, SHED[theme.id], 2 + Math.round(e.power * 5), 22, theme.id === "forest" ? 26 : 110);
-        audio.creak(theme.id !== "forest", e.power);
+        if (theme.id === "forest") audio.creak(false, e.power);
+        else audio.clang(e.power * 0.7);
         break;
       case "flutter":
         audio.flutter();
@@ -60,6 +61,30 @@ export function createNatureFeedback(fx: Fx, audio: Sfx) {
       case "clink":
         if (theme.id === "city") fx.burst(e.x, e.y, PAL.sparkLight, 2, 30, 90);
         audio.clink(e.power);
+        break;
+      case "zap":
+        fx.burst(e.x, e.y, PAL.sparkLight, 4 + Math.round(e.power * 10), 50 + e.power * 70, 190);
+        fx.burst(e.x, e.y, PAL.bone, 2 + Math.round(e.power * 4), 40 + e.power * 50, 160);
+        audio.zap(e.power);
+        if (e.power > 0.8) fx.haptic(8);
+        break;
+      case "clang":
+        drift(e.x, e.y, [PAL.rust, PAL.rustLight, PAL.ashDark], 2 + Math.round(e.power * 6), 8, 150);
+        if (e.power > 0.8) fx.burst(e.x, e.y, PAL.emberLight, 4, 70, 180);
+        audio.clang(e.power);
+        break;
+      case "splinter":
+        drift(e.x, e.y, [PAL.brickLight, PAL.brick, PAL.ash], 2 + Math.round(e.power * 5), 8, 120);
+        audio.creak(false, e.power);
+        break;
+      case "dust":
+        fx.puff(e.x, e.y, PAL.ash, 2 + Math.round(e.power * 5), 30, 14);
+        audio.rustle(e.power);
+        break;
+      case "snap":
+        fx.burst(e.x, e.y, PAL.metalLight, 4, 60, 160);
+        fx.shake(0.12);
+        audio.snap();
         break;
       case "slip":
         fx.puff(e.x, e.y + 5, PAL.sparkLight, 1, 8, -10);

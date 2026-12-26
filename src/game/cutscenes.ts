@@ -38,7 +38,7 @@ function fade(g: G, w: number, h: number, a: number) {
 }
 
 const frame = (g: G, w: number, h: number, t: number, powered = false): Frame => ({ g, camX: 0, camY: 0, w, h, t, powered, hero: { x: -999, y: -999 } });
-const prop = (p: Partial<Prop> & Pick<Prop, "kind">): Prop => ({ x: 0, y: 0, px: 0, py: 0, fall: 0, seed: 3, bend: 0, vel: 0, cool: 0, ...p });
+const prop = (p: Partial<Prop> & Pick<Prop, "kind">): Prop => ({ x: 0, y: 0, px: 0, py: 0, fall: 0, seed: 3, bend: 0, vel: 0, cool: 0, wear: 0, lost: 0, touched: false, zap: 0, ...p });
 
 /** Borde del banco de nubes. */
 const cloud = (x: number) => Math.round(Math.sin(x * 0.07) * 5 + Math.sin(x * 0.023 + 2) * 7);

@@ -1,5 +1,6 @@
 import { bar, box, type Metal } from "@/game/decor/forge";
-import { dot, rand, type Draw, type Frame, type Prop } from "@/game/decor/kit";
+import { torn } from "@/game/decor/damage";
+import { dot, rand, shorted, stutter, type Draw, type Frame, type Prop } from "@/game/decor/kit";
 import { remainArt, type RemainArt } from "@/game/decor/remainsArt";
 import { LINE_H, drawText, textWidth, wrapText } from "@/game/font";
 import { NEON, PAL, TINT_COLOR } from "@/game/palette";
@@ -7,7 +8,7 @@ import { NEON, PAL, TINT_COLOR } from "@/game/palette";
 /** Restos de la guerra: el dibujo quieto sale de remainsArt.ts y acá se le suma lo que todavía se mueve. */
 
 const still = (id: RemainArt, extra?: (f: Frame, p: Prop, left: number, top: number) => void): Draw => (f, p, x, y) => {
-  const s = remainArt(id);
+  const s = torn(p, remainArt(id));
   const left = x - Math.floor(s.w / 2);
   f.g.drawImage(p.flip ? s.left : s.right, left, y - s.h + 1);
   extra?.(f, p, left, y - s.h + 1);
@@ -31,11 +32,27 @@ function lastLight(f: Frame, p: Prop, id: "sitting" | "buried", left: number, to
 
 /** Corriente que va y viene: casi siempre cortada, con ráfagas. */
 export function dying(p: Prop, t: number): boolean {
+  if (shorted(p)) return stutter(t);
   const slow = Math.sin(t * 0.5 + p.seed) + Math.sin(t * 0.23 + p.seed * 2);
   return slow > -0.5 && rand(Math.floor(t * 11) + Math.floor(p.seed * 10)) > 0.3;
 }
 
 const POST: Metal = [PAL.metalDark, PAL.stoneDark, PAL.night];
+
+/** Las letras se caen de a una, desde el lado que quedó más bajo. */
+const letterGone = (p: Prop, text: string, i: number) => i >= text.length - p.lost;
+
+/** La próxima letra que se desprende del neón roto, como pedazo suelto. */
+export function fallenLetter(p: Prop, n: number): HTMLCanvasElement | null {
+  const text = (p.text || "HOTEL").toUpperCase();
+  const c = text[text.length - 1 - n];
+  if (!c || c === " ") return null;
+  const img = document.createElement("canvas");
+  img.width = textWidth(c);
+  img.height = 6;
+  drawText(img.getContext("2d")!, c, 0, 0, PAL.stoneEdge);
+  return img;
+}
 
 export const REMAINS = {
   fallen: ((f, p, x, y) => {
@@ -72,7 +89,7 @@ export const REMAINS = {
     dot(g, left + 2, top + 2, PAL.bark, w - 4, h - 4);
     lines.forEach((l, i) => drawText(g, l, left + 7, top + 5 + i * LINE_H, i % 2 ? PAL.emberLight : PAL.bone));
     // jirones: tapan letras y dejan ver la chapa
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < 5 + p.lost * 3; i++) {
       const at = rand(i + p.seed) * (w - 14);
       const len = 3 + rand(i * 3 + p.seed) * 5;
       for (let j = 0; j < len; j++) dot(g, left + 3 + at + j * 0.4, top + 2 + j + rand(i * 7) * (h - 12), PAL.barkDark, 4 - Math.floor(j / 3), 1);
@@ -87,7 +104,7 @@ export const REMAINS = {
     const on = dying(p, t);
     const lit = TINT_COLOR[p.tint ?? "rose"];
     // una cadena cedió: el cartel cuelga torcido
-    const slant = 5 + Math.sin(t * 0.9 + p.seed) * 0.8 + p.bend * 6;
+    const slant = 5;
     const at = (i: number) => y + drop + (i / w) * slant;
     for (let j = 0; j < drop; j += 2) dot(g, left + 3, y + j, PAL.metalDark, 1, 1);
     for (let j = 0; j < drop + slant; j += 2) dot(g, left + w - 4 + Math.sin(j * 0.4), y + j, PAL.metalDark);
@@ -103,7 +120,7 @@ export const REMAINS = {
       // hay letras quemadas y una que se está por caer
       const loose = v > 0.82 ? 3 : 0;
       const works = v < 0.62 && on && rand(Math.floor(t * 7) + i) > 0.12;
-      if (c !== " ") drawText(g, c, Math.round(cx), Math.round(at(cx - left) + 4 + loose), works ? lit : PAL.stoneLight);
+      if (c !== " " && !letterGone(p, text, i)) drawText(g, c, Math.round(cx), Math.round(at(cx - left) + 4 + loose), works ? lit : PAL.stoneLight);
       cx += cw + 1;
     });
     const beat = (t + p.seed) % 3.1;

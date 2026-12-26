@@ -9,6 +9,7 @@ import type { Life } from "@/game/life";
 import type { NatureEvent } from "@/game/nature/events";
 import { foeGusts, heroGusts } from "@/game/nature/gusts";
 import { stepProps } from "@/game/nature/hanging";
+import { drawPieces, stepKnocks, type Piece } from "@/game/nature/knocks";
 import { createLitter, drawLitter, stepLitter, type Flake } from "@/game/nature/litter";
 import { createMeadow, drawMeadow, stepMeadow, type Tuft } from "@/game/nature/meadow";
 import { stepPlants } from "@/game/nature/plants";
@@ -29,6 +30,8 @@ export type Nature = {
   litter: Flake[];
   birds: Bird[];
   butterflies: Butterfly[];
+  /** Partes que se les cayeron a las cosas. */
+  pieces: Piece[];
   gusts: Gust[];
   seen: Map<Foe, { x: number; y: number }>;
   /** Cuánto baja el robot por estar parado en una viga que cede, en píxeles. */
@@ -36,7 +39,7 @@ export type Nature = {
 };
 
 export function createNature(def: LevelDef, still: Grid, life: Life[]): Nature {
-  return { meadow: createMeadow(def, still), beams: createBeams(still, themeOf(def)), litter: createLitter(def, still), birds: createBirds(def, still), butterflies: createButterflies(def, life), gusts: [], seen: new Map(), sink: 0 };
+  return { meadow: createMeadow(def, still), beams: createBeams(still, themeOf(def)), litter: createLitter(def, still), birds: createBirds(def, still), butterflies: createButterflies(def, life), pieces: [], gusts: [], seen: new Map(), sink: 0 };
 }
 
 /** Todo crecido, como lo muestra el editor. */
@@ -66,11 +69,12 @@ export function stepNature(stage: Stage, p: Player, events: PhysEvent[], moveX: 
   stepMeadow(n.meadow, n.gusts, { x: hero.x, y: p.y + HERO_H }, steady, dt, ev);
   const touch = heroTouch(p, events);
   stepPlants(stage.life, n.gusts, touch, hero, steady, dt, ev);
-  stepProps(stage.props, n.gusts, touch, hero, steady, dt, ev);
+  stepProps(stage.props, touch, hero, steady, dt, ev);
+  stepKnocks(stage.props, n.pieces, p, touch, events, stage.grid, dt, ev);
   stepLitter(n.litter, n.gusts, hero, steady, stage.t, dt);
   stepBirds(n.birds, n.gusts, hero, stage.grid, dt, ev);
   stepButterflies(n.butterflies, hero, Math.hypot(p.vx, p.vy), stage.t, dt);
-  n.sink = stepBeams(n.beams, p, events, dt, ev);
+  n.sink = stepBeams(n.beams, p, events, stage.theme.id === "forest", dt, ev);
   if (slipsOn(p, stage.grid, moveX)) ev.push({ type: "slip", x: moveX > 0 ? p.x + HERO_W : p.x, y: hero.y, power: 1 });
   return ev;
 }
@@ -78,6 +82,7 @@ export function stepNature(stage: Stage, p: Player, events: PhysEvent[], moveX: 
 /** Detrás del robot. */
 export function drawNature(f: Frame, n: Nature) {
   drawBeams(f, n.beams);
+  drawPieces(f, n.pieces);
   drawLitter(f, n.litter);
   drawBirds(f, n.birds);
   drawMeadow(f, n.meadow, false);

@@ -1,4 +1,5 @@
-import { dot, flickers, rand, sway, type Draw, type Prop } from "@/game/decor/kit";
+import { torn } from "@/game/decor/damage";
+import { dot, flickers, rand, shorted, stutter, sway, type Draw, type Prop } from "@/game/decor/kit";
 import { drawText, textWidth } from "@/game/font";
 import { TILE } from "@/game/levelTypes";
 import { PAL, TINT_COLOR } from "@/game/palette";
@@ -7,6 +8,7 @@ import { propSprites, type PropSprite } from "@/game/propSprites";
 /** Restos de la ciudad vieja. */
 
 export function trafficLight(p: Prop, t: number): { row: number; color: string } | null {
+  if (shorted(p) && !stutter(t)) return null;
   const k = (t + p.seed) % 7;
   if (k < 2.6) return { row: 0, color: PAL.rose };
   if (k < 3.4) return Math.floor(k * 5) % 2 ? { row: 1, color: PAL.gold } : null;
@@ -14,8 +16,8 @@ export function trafficLight(p: Prop, t: number): { row: number; color: string }
 }
 
 const sprite = (id: PropSprite, extra?: (f: Parameters<Draw>[0], p: Prop, left: number, top: number, w: number) => void): Draw => (f, p, x, y) => {
-  const s = propSprites()[id];
-  const left = x - Math.floor(s.w / 2) + Math.round(p.bend * 5);
+  const s = torn(p, propSprites()[id]);
+  const left = x - Math.floor(s.w / 2);
   f.g.drawImage(p.flip ? s.left : s.right, left, y - s.h);
   extra?.(f, p, left, y - s.h, s.w);
 };
@@ -49,7 +51,13 @@ export const RUINS = {
     const color = flickers(p, t) ? TINT_COLOR[p.tint ?? "rose"] : PAL.stoneLight;
     dot(g, left + 1, y - 12, color, w - 2, 1);
     dot(g, left + 1, y - 2, color, w - 2, 1);
-    drawText(g, text, left + 4, y - 10, color);
+    // las letras que se quemaron con los golpes
+    let cx = left + 4;
+    [...text].forEach((c, i) => {
+      const burnt = p.lost > 0 && (i * 5 + Math.floor(p.seed)) % text.length < p.lost;
+      if (c !== " ") drawText(g, c, cx, y - 10, burnt ? PAL.stone : color);
+      cx += textWidth(c) + 1;
+    });
   }) as Draw,
   chain: ((f, p, x, y) => {
     const len = (p.len ?? 4) * TILE;

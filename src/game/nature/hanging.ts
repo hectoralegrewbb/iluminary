@@ -1,13 +1,13 @@
 import type { Prop } from "@/game/decor/kit";
-import { ROPE, TWIG, hangForce, sideForce, stepBend, type Gust, type Stiff } from "@/game/nature/bend";
+import { ROPE, TWIG, stepBend, type Stiff } from "@/game/nature/bend";
 import type { NatureEvent } from "@/game/nature/events";
 import { NEAR_X, NEAR_Y } from "@/game/nature/gusts";
 import { touchSide, type Touch } from "@/game/nature/touch";
 import { TILE } from "@/game/levelTypes";
 
 /**
- * Decoración que se mueve al tocarla: lo que cuelga se hamaca con el aire, lo apoyado
- * tiembla, y las ramas y los árboles solo ceden si el robot los toca.
+ * Decoración que se mueve, y solo si el robot la toca: lo que cuelga de una cuerda se hamaca, y las
+ * ramas y los árboles ceden. Lo rígido no se dobla: recibe golpes (knocks.ts).
  */
 
 /** Un tronquito: vuelve despacio y se pasa de largo. */
@@ -16,15 +16,15 @@ const SAPLING: Stiff = { hold: 60, damp: 3 };
 const CROWN = 30;
 const COOL = 0.6;
 const SHOVE = 90;
-const CORDS: Prop["kind"][] = ["chain", "hanging", "cable", "brokenNeon"];
+const CORDS: Prop["kind"][] = ["chain", "hanging", "cable"];
 
-export function stepProps(list: Prop[], gusts: Gust[], touch: Touch, hero: { x: number; y: number }, wind: (x: number, y: number) => number, dt: number, ev: NatureEvent[]) {
+export function stepProps(list: Prop[], touch: Touch, hero: { x: number; y: number }, wind: (x: number, y: number) => number, dt: number, ev: NatureEvent[]) {
   for (const p of list) {
     if (Math.abs(p.px - hero.x) > NEAR_X || Math.abs(p.py - hero.y) > NEAR_Y) continue;
     p.cool = Math.max(0, p.cool - dt);
     const len = (p.len ?? 3) * TILE;
     if (CORDS.includes(p.kind)) {
-      const f = hangForce(gusts, p.px, p.py, p.py + len);
+      const f = touchSide(touch, { x0: p.px - 3, x1: p.px + 3, y0: p.py, y1: p.py + len + 6 });
       stepBend(p, f * 0.45 + wind(p.px, p.py + len / 2), dt, ROPE);
       if (Math.abs(f) > SHOVE && p.cool === 0) {
         p.cool = COOL;
@@ -53,6 +53,6 @@ export function stepProps(list: Prop[], gusts: Gust[], touch: Touch, hero: { x: 
       // la copa y sus frutos; pasar por delante del tronco no la mueve
       const top = p.py - (p.h ?? 10) * TILE;
       stepBend(p, touchSide(touch, { x0: p.px - CROWN, x1: p.px + CROWN, y0: top - 22, y1: top + 28 }) * 0.6, dt, SAPLING);
-    } else stepBend(p, sideForce(gusts, p.px, p.py - 4), dt, TWIG);
+    }
   }
 }

@@ -180,6 +180,22 @@ export const sfx = {
     tone(vary(1500, 250), 0.09, { type: "triangle", gain: 0.012 + power * 0.016, echo: 0.35 });
     tone(vary(2300, 300), 0.06, { type: "triangle", gain: 0.01, at: 0.04, echo: 0.35 });
   },
+  /** Cortocircuito: un zumbido roto con chasquidos. */
+  zap(power: number) {
+    for (let i = 0; i < 2 + Math.round(power * 3); i++) noise(0.02, { gain: 0.03 + power * 0.04, freq: vary(5200, 1200), type: "highpass", at: i * 0.045 + Math.random() * 0.02 });
+    tone(vary(118, 10), 0.08 + power * 0.14, { type: "p25", gain: 0.012 + power * 0.022, filter: 2400, vibrato: 0.08 });
+  },
+  /** Chapa golpeada. */
+  clang(power: number) {
+    tone(vary(410, 50), 0.12 + power * 0.2, { type: "triangle", gain: 0.014 + power * 0.03, slide: -20, echo: 0.35 });
+    tone(vary(1130, 90), 0.08 + power * 0.1, { type: "triangle", gain: 0.008 + power * 0.014, echo: 0.4 });
+    noise(0.04, { gain: 0.02 + power * 0.06, freq: 900, type: "bandpass", q: 2 });
+  },
+  /** Una parte que se arranca. */
+  snap() {
+    noise(0.05, { gain: 0.12, freq: 1700, type: "bandpass", q: 1.4 });
+    tone(vary(260, 30), 0.1, { type: "p25", gain: 0.03, slide: -120, filter: 1800, echo: 0.2 });
+  },
   /** Resbalar por una pared lisa. */
   slip() {
     noise(0.07, { gain: 0.018, freq: vary(5200, 400), sweep: -1500, type: "bandpass", q: 3 });

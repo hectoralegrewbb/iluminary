@@ -6,8 +6,9 @@ import { HERO_H, HERO_W, type PhysEvent, type Player } from "@/game/player";
 import type { Theme } from "@/game/themes";
 
 /**
- * Vigas, pasarelas y ramas finas: ceden cuando el robot cae encima y rebotan cuando salta. Es solo
- * dibujo; el choque sigue recto, así que no cambia ningún salto.
+ * Vigas, pasarelas y ramas finas. Las ramas del bosque ceden cuando el robot cae encima y rebotan
+ * cuando salta; las de acero no se mueven, solo sueltan óxido o chispas. Es dibujo: el choque sigue
+ * recto, así que no cambia ningún salto.
  */
 
 export type Beam = {
@@ -56,7 +57,7 @@ function shape(b: Beam, at: number) {
 }
 
 /** Devuelve cuánto baja el dibujo del robot por estar parado en una. */
-export function stepBeams(list: Beam[], p: Player, events: PhysEvent[], dt: number, ev: NatureEvent[]): number {
+export function stepBeams(list: Beam[], p: Player, events: PhysEvent[], bends: boolean, dt: number, ev: NatureEvent[]): number {
   const x = p.x + HERO_W / 2;
   const feet = p.y + HERO_H;
   const impact = events.reduce((n, e) => (e.type === "land" ? e.impact : n), 0);
@@ -67,10 +68,12 @@ export function stepBeams(list: Beam[], p: Player, events: PhysEvent[], dt: numb
     if (on) {
       b.at = Math.max(0, Math.min(b.w, x - b.x));
       if (impact > 40) {
-        b.vel += Math.min(75, impact * 0.24);
+        if (bends) b.vel += Math.min(75, impact * 0.24);
         ev.push({ type: "beam", x, y: b.y, power: Math.min(1, impact / 280) });
       }
-    } else if (!on && Math.abs(b.dip) < 0.05 && Math.abs(b.vel) < 0.5) {
+    }
+    if (!bends) continue;
+    if (!on && Math.abs(b.dip) < 0.05 && Math.abs(b.vel) < 0.5) {
       b.dip = b.vel = 0;
       continue;
     }

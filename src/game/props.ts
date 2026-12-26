@@ -3,11 +3,14 @@ import { FOREST } from "@/game/decor/forest";
 import { dot, flickers, rand, sway, type Draw, type Frame, type Prop } from "@/game/decor/kit";
 import { WILD } from "@/game/decor/wild";
 import { REMAINS, dying } from "@/game/decor/remains";
+import { REMAIN_ART, remainArt, type RemainArt } from "@/game/decor/remainsArt";
 import { RUINS, trafficLight } from "@/game/decor/ruins";
 import { isRole, specOf, type KindOf } from "@/game/elements";
 import { T_ONEWAY, T_SOLID, TILE, cellAt, type Grid, type PropDef } from "@/game/levelTypes";
 import type { Light } from "@/game/lighting";
 import { NEON, PAL } from "@/game/palette";
+import type { Sprite } from "@/game/pixelArt";
+import { propSprites } from "@/game/propSprites";
 
 export type { Frame, Prop } from "@/game/decor/kit";
 
@@ -44,11 +47,18 @@ export function createProps(defs: (PropDef & { dim?: boolean })[] | undefined, g
       while (drop < MAX_FALL && d.y + drop + 1 < grid.h && ![T_SOLID, T_ONEWAY].includes(cellAt(grid, d.x, d.y + drop + 1)) && cellAt(grid, d.x, d.y + drop) !== T_SOLID) drop++;
     }
     const hangs = specOf(d.kind).anchor === "hang";
-    return { ...d, px: d.x * TILE + TILE / 2, py: hangs ? d.y * TILE : (d.y + 1) * TILE, fall: (drop + 1) * TILE - 1, seed: rand(d.x * 3.7 + d.y * 9.1) * 10, bend: 0, vel: 0, cool: 0 };
+    return { ...d, px: d.x * TILE + TILE / 2, py: hangs ? d.y * TILE : (d.y + 1) * TILE, fall: (drop + 1) * TILE - 1, seed: rand(d.x * 3.7 + d.y * 9.1) * 10, bend: 0, vel: 0, cool: 0, wear: 0, lost: 0, touched: false, zap: 0 };
   });
 }
 
 const inView = (f: Frame, p: Prop, pad = 70) => p.px > f.camX - pad - (p.w ?? 0) * TILE && p.px < f.camX + f.w + pad + (p.w ?? 0) * TILE && p.py > f.camY - 90 - (p.h ?? 0) * TILE && p.py < f.camY + f.h + 340;
+
+/** Dibujo quieto de lo que puede perder partes. */
+export function spriteOf(p: Prop): Sprite | null {
+  if (Object.hasOwn(REMAIN_ART, p.kind)) return remainArt(p.kind as RemainArt);
+  const art = propSprites() as Partial<Record<Prop["kind"], Sprite>>;
+  return art[p.kind] ?? null;
+}
 
 /** Detrás del robot. */
 export function drawProps(f: Frame, props: Prop[]) {
@@ -164,6 +174,7 @@ export function propLights(props: Prop[], t: number, powered: boolean): Light[] 
   const out: Light[] = [];
   for (const p of props) {
     const at = (r: number, a: number, tint: Light["tint"], dy = 0, dx = 0) => out.push({ x: p.px + dx, y: p.py + dy, r, a: p.dim ? Math.min(DIM, a) : a, tint });
+    if (p.zap > 0 && rand(Math.floor(t * 30)) > 0.35) at(24, p.zap * 0.7, "spark", specOf(p.kind).anchor === "hang" ? (p.len ?? 1) * TILE + 8 : -10);
     switch (p.kind) {
       case "traffic": {
         const on = trafficLight(p, t);
