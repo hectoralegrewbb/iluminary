@@ -203,8 +203,8 @@ export const ELEMENTS = {
   mender: el("bot", "artificial", "Reparador", "Baja del techo a soldar y se esconde si te ve.", { anchor: "hang", size: [1, 2], fields: [range("len", "Cable", [1, 10, 1], 4)] }),
   lens: el("bot", "artificial", "Cámara", "Cuelga del techo y te sigue con la mirada.", { anchor: "hang", size: [1.2, 1.4] }),
   courier: el("bot", "artificial", "Mensajero", "Lleva una cápsula chiquita de un lado a otro.", { anchor: "float", size: [1.2, 2] }),
-  collector: el("bot", "artificial", "Juntador", "Junta escombros y los guarda en su canasto. No le presta atención a nadie: si b10s se le cruza, lo limpia y sigue.", { size: [2.2, 2.6] }),
-  operator: el("bot", "artificial", "Operadora", "Trabaja en su consola con cuatro brazos. Si b10s se acerca, lo ve por una de las pantallas.", { size: [4, 3], fields: [flip] }),
+  collector: el("bot", "artificial", "Juntador", "Junta escombros y los guarda en su canasto. No le presta atención a nadie: si b10s se le cruza, lo limpia y sigue. Habla solo.", { size: [2.2, 2.6], fields: speech("Extraño a mi amada.|No sé qué significa eso.") }),
+  operator: el("bot", "artificial", "Operadora", "Trabaja en su consola. Si b10s se acerca, lo ve por la pantalla y no avisa. Habla sola.", { size: [4, 3.4], fields: [...speech("El informe pide un motivo. Puse: extraño.|No sé qué significa eso."), flip] }),
   phantom: el("bot", "artificial", "Recuerdo", "Holograma de algo que ya no está.", { size: [3, 3.5], fields: [{ type: "select", key: "variant", label: "Qué muestra", options: [["0", "Un árbol"], ["1", "Peces"], ["2", "Un pájaro"], ["3", "Una flor"], ["4", "Mariposas"]], base: "0" }] }),
 
   // Decoración: escombros

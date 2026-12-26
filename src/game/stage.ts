@@ -112,6 +112,7 @@ export function createStage(def: LevelDef, index: number, takenMask: number, art
   applyGates(devices, grid);
   const tubes = createTubes(def.props, still);
   const life = spawnLife(def, still);
+  const automata = createAutomata(def, still);
   const movers: Mover[] = def.movers.map((m, i) => ({
     id: `m${i}`,
     x: m.x * TILE,
@@ -163,10 +164,10 @@ export function createStage(def: LevelDef, index: number, takenMask: number, art
     sentinels: createSentinels(def.foes, still),
     devices,
     tubes,
-    cast: createCast(def),
+    cast: createCast(def, automata),
     laptops: createLaptops(def),
     discs: createDiscs(def, had),
-    automata: createAutomata(def, still),
+    automata,
     circuits: createCircuits(still, themeOf(def).trace),
     chase: startChase(def.chase, def.spawn.x * TILE),
     theme: themeOf(def),

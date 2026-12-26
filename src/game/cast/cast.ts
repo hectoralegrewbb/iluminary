@@ -3,7 +3,8 @@ import { DOINGS, createFlyer, setMode, stepFlyer, type Flyer, type Guide } from 
 import { folkTall } from "@/game/cast/folkArt";
 import { linesOf, type Story } from "@/game/cast/story";
 import { startTalk, stepTalk, type Talk, type Voice } from "@/game/cast/talk";
-import { TILE, type LevelDef, type PropDef } from "@/game/levelTypes";
+import type { Auto } from "@/game/automata";
+import { TILE, type AutoDef, type LevelDef, type PropDef } from "@/game/levelTypes";
 
 /**
  * Los personajes de un nivel. Hablan de a uno, sin frenar el juego, y lo que dicen depende de lo que
@@ -11,8 +12,10 @@ import { TILE, type LevelDef, type PropDef } from "@/game/levelTypes";
  */
 
 export type Spot = {
-  kind: "d33" | "folk" | "note";
-  def: PropDef;
+  kind: "d33" | "folk" | "note" | "worker";
+  def: PropDef | AutoDef;
+  /** El que habla mientras trabaja: el lugar se mueve con él. */
+  body: Auto | null;
   /** Apoyo en el piso (o centro, si vuela), en píxeles. */
   x: number;
   y: number;
@@ -56,7 +59,7 @@ export type Scene = {
   dt: number;
 };
 
-const HEARS: Record<Spot["kind"], { x: number; y: number }> = { d33: { x: 62, y: 60 }, folk: { x: 40, y: 34 }, note: { x: 13, y: 22 } };
+const HEARS: Record<Spot["kind"], { x: number; y: number }> = { d33: { x: 62, y: 60 }, folk: { x: 40, y: 34 }, note: { x: 13, y: 22 }, worker: { x: 46, y: 34 } };
 /** Alejarse esto corta la charla y deja que vuelva a empezar. */
 const LEAVES = 120;
 const LEAVES_NOTE = 24;
@@ -69,11 +72,16 @@ const GREETS = 1.5;
 
 export const KINDS_OF_CAST = ["d33", "folk", "note", "cage"] as const;
 
-export function createCast(def: LevelDef): Cast {
+export function createCast(def: LevelDef, automata: Auto[] = []): Cast {
   const spots = (def.props ?? []).flatMap((p): Spot[] => {
     if (p.kind !== "d33" && p.kind !== "folk" && p.kind !== "note") return [];
-    return [{ kind: p.kind, def: p, x: p.x * TILE + TILE / 2, y: p.kind === "d33" ? p.y * TILE + TILE / 2 : (p.y + 1) * TILE, told: false, met: false, done: false, id: `${def.id}:${p.x},${p.y}` }];
+    return [{ kind: p.kind, def: p, body: null, x: p.x * TILE + TILE / 2, y: p.kind === "d33" ? p.y * TILE + TILE / 2 : (p.y + 1) * TILE, told: false, met: false, done: false, id: `${def.id}:${p.x},${p.y}` }];
   });
+  for (const d of def.autos ?? []) {
+    if (!d.text) continue;
+    const [x, y] = [d.x * TILE + TILE / 2, (d.y + 1) * TILE];
+    spots.push({ kind: "worker", def: d, body: automata.find((a) => a.kind === d.kind && a.x === x && a.y === y) ?? null, x, y, told: false, met: false, done: false, id: `${def.id}:${d.x},${d.y}` });
+  }
   const cage = (def.props ?? []).find((p) => p.kind === "cage");
   return { spots, cage: cage ? createCage(cage.x * TILE + TILE / 2, (cage.y + 1) * TILE) : null, flyer: null, talk: null, speaker: null, ahead: def.goal.x < def.spawn.x ? -1 : 1, around: true, freed: false, crowded: false };
 }
@@ -110,6 +118,7 @@ export function stepCast(c: Cast, s: Scene): CastEvent[] {
     if (over || walkedOff(c, s.hero)) hush(c);
   }
   for (const spot of c.spots) {
+    if (spot.body) spot.x = mouthX(spot.body);
     if (spot.told && !near(spot, s.hero, { x: LEAVES, y: LEAVES })) spot.told = false;
     if (spot.kind === "d33") greet(c, spot, s, ev);
     if (!c.talk && !s.hush) speak(c, spot, s, ev);
@@ -121,6 +130,9 @@ export function stepCast(c: Cast, s: Scene): CastEvent[] {
   }
   return ev;
 }
+
+/** La operadora se sienta a un costado de su consola. */
+const mouthX = (a: Auto) => a.x + (a.kind === "operator" ? -a.variant * 7 : a.ox);
 
 /** b10s siguió de largo: nadie habla solo. */
 function walkedOff(c: Cast, hero: Guide): boolean {
@@ -159,6 +171,7 @@ function speak(c: Cast, spot: Spot, s: Scene, ev: CastEvent[]) {
     return begin(c, "flyer", "d33", lines, ev);
   }
   spot.told = true;
+  if (spot.kind === "worker") return begin(c, spot, "folk", lines, ev);
   if (spot.kind === "folk") return begin(c, spot, spot.def.variant === 6 ? "city" : "folk", lines, ev);
   begin(c, spot, "note", [lines.join(" ")], ev, true);
   if (!spot.done) ev.push({ type: "read", id: spot.id, x: spot.x, y: spot.y - 12 });
@@ -211,5 +224,5 @@ export function mouthOf(c: Cast): { x: number; y: number } | null {
   if (c.speaker === "flyer") return c.flyer && { x: c.flyer.x, y: c.flyer.y - 9 };
   if (c.speaker === "cage") return c.cage && { x: c.cage.x, y: c.cage.y - 44 };
   if (!c.speaker) return null;
-  return { x: c.speaker.x, y: c.speaker.y - (c.speaker.kind === "folk" ? folkTall(c.speaker.def.variant ?? 0) + 3 : 17) };
+  return { x: c.speaker.x, y: c.speaker.y - (c.speaker.kind === "worker" ? 22 : c.speaker.kind === "folk" ? folkTall(c.speaker.def.variant ?? 0) + 3 : 17) };
 }

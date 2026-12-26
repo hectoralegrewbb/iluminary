@@ -26,9 +26,12 @@ const sleep = (x: number, y: number, text = "") => d33(x, y, text, { variant: 2 
 const count = (x: number, y: number, text = "") => d33(x, y, text, { variant: 3 });
 const note = (x: number, y: number, text: string): Thing => ({ kind: "note", x, y, text });
 
-/** Los que trabajan y no hablan. */
-const collector = (x: number, y: number): Thing => ({ kind: "collector", x, y });
-const operator = (x: number, y: number, flip = false): Thing => ({ kind: "operator", x, y, flip });
+/**
+ * El juntador (abajo) y la operadora (arriba) hablan solos y nunca se cruzan. Lo que dice uno contesta
+ * al otro: él mira para arriba en el 28 y ella lo cuenta en el 41; el 6 y el 44 terminan igual.
+ */
+const collector = (x: number, y: number, text: string): Thing => ({ kind: "collector", x, y, text });
+const operator = (x: number, y: number, text: string): Thing => ({ kind: "operator", x, y, text });
 
 const SWEEPER = 0, POSTMAN = 1, GARDENER = 2, GUARD = 3, LOOKOUT = 4, MUSICIAN = 5, CITY = 6, MOSSY = 7, KEEPER = 8;
 
@@ -38,12 +41,12 @@ export const SCRIPT: Record<number, Thing[]> = {
   3: [d33(10, 40, "¡Uno! Acá hay uno. Hacía mucho que no me daba uno.|Soy D33. Cuento cosas. Es un trabajo. O era.|Yo voy por arriba. Si me ves, saludá.")],
   4: [d33(9, 3, "¡Otra vez uno! ¿Sos el mismo?")],
   5: [count(10, 19, "Shh. Ladrillos. Voy por la mitad."), note(58, 27, "AVISO: baje al refugio. Volverá a ver el sol en 3 días.")],
-  6: [collector(8, 23), folk(MUSICIAN, 56, 15, "Antes la bailaba todo el edificio.|Ahora la toco bajito, por si alguno duerme.")],
+  6: [collector(8, 23, "Extraño a mi amada.|No sé qué significa eso."), folk(MUSICIAN, 56, 15, "Antes la bailaba todo el edificio.|Ahora la toco bajito, por si alguno duerme.")],
   7: [sleep(160, 21, "¡No dormía! Contaba para adentro.")],
   8: [note(51, 23, "Volverá a ver el sol en 3 días. (Alguien tachó el 3 y escribió 30. Después, 300.)")],
   9: [d33(13, 17, "Te siguen {luces} luciérnagas. A mí me sigue una hélice que hace ruido.|Cuidalas. La última luz es siempre la que falta.", { need: "flies", count: 12, other: "Hay tres luciérnagas por lugar. Las vi escondidas.|Juntalas. La última luz es siempre la que falta." })],
   10: [folk(POSTMAN, 83, 25, "Carta para el cuarto B. Ya no hay cuarto. Ya no hay B.|La llevo igual. Una carta se entrega.")],
-  11: [collector(44, 30), sit(136, 19, "Trescientos cuatro resortes. Ninguno me devolvió el saludo.")],
+  11: [collector(44, 30, "Esta tuerca brilla. La guardo para ella.|No sé quién es ella."), sit(136, 19, "Trescientos cuatro resortes. Ninguno me devolvió el saludo.")],
   12: [count(8, 28), note(87, 30, "SE BUSCAN VOLUNTARIOS para la ciudad de arriba. Hay luz. Hay agua. No hay preguntas.")],
   13: [folk(LOOKOUT, 106, 27, "Acá se veían las estrellas. Después pusieron la tapa.|Igual subo todas las noches. Por las dudas.")],
   14: [d33(192, 15, "¿Sabés cuántas luces había en esta avenida? Yo sí.|Ahora hay una. Me gusta más.")],
@@ -60,7 +63,7 @@ export const SCRIPT: Record<number, Thing[]> = {
   25: [d33(74, 7, "Las raíces van todas para el mismo lado.|Están buscando algo. Como yo.")],
   26: [note(83, 16, "SEMILLA. Unidades 1 a 9: apagadas. Unidad 10: no despertar todavía.")],
   27: [d33(10, 47, "Fui a mirar atrás. Lo que hiciste crecer sigue prendido.")],
-  28: [collector(175, 25), sit(129, 40, "Te esperé un ratito. Treinta y dos minutos. Un ratito.")],
+  28: [collector(175, 25, "Cuando termino, miro para arriba.|No está en mis instrucciones."), sit(129, 40, "Te esperé un ratito. Treinta y dos minutos. Un ratito.")],
   29: [folk(SWEEPER, 67, 22, "¿Sentís el viento? Si entra aire, hay un agujero.|Y si hay un agujero, capaz que entra el sol.")],
   30: [note(116, 12, "La tapa se cierra hoy. Dicen que es por el humo.")],
   31: [sleep(17, 83, "Soñé que éramos dos. Qué número raro.")],
@@ -72,12 +75,12 @@ export const SCRIPT: Record<number, Thing[]> = {
   // ---------- La ciudad aérea ----------
   36: [folk(CITY, 160, 36, "BIENVENIDO. SU LUGAR YA ESTÁ ASIGNADO.|QUÉDESE QUIETO Y SONRÍA.")],
   37: [d33(160, 41, "No mires adentro de los tubos. Yo miré. Buscaba a alguien.|Me voy. Vos tampoco te quedes.")],
-  38: [operator(253, 42), d33(152, 38, "Hablá bajito. Acá hasta el techo mira.")],
+  38: [operator(253, 42, "Cámara 6. Uno con sombrero junta cosas.|La miro más que a las otras. No sé por qué."), d33(152, 38, "Hablá bajito. Acá hasta el techo mira.")],
   39: [folk(CITY, 170, 49, "NO MIRE ADENTRO.|GRACIAS POR NO PREGUNTAR.")],
   40: [d33(70, 34, "Me vieron. A vos no. Vos seguí.|Contá hasta cien. Después te busco.")],
-  41: [operator(101, 45), note(89, 45, "LÍNEA 4. Ocupación: completa. Novedades: ninguna. Ninguna. Ninguna.")],
+  41: [operator(101, 45, "Hoy miró para arriba. Justo a la cámara.|Se me saltó un fusible. No lo reporté."), note(89, 45, "LÍNEA 4. Ocupación: completa. Novedades: ninguna. Ninguna. Ninguna.")],
   42: [folk(CITY, 90, 33, "YO CUIDO. YO CUIDO. ¿A QUIÉN CUIDO?|SI LO SABE, NO ME LO DIGA.")],
-  44: [operator(97, 46), note(278, 41, "UNIDAD D33. Cuenta lo que no debe. Retenida en la nave, pasando la segunda batería.")],
+  44: [operator(97, 46, "El informe pide un motivo. Puse: extraño.|No sé qué significa eso."), note(278, 41, "UNIDAD D33. Cuenta lo que no debe. Retenida en la nave, pasando la segunda batería.")],
   45: [{ kind: "cage", x: 256, y: 48 }],
 
   // ---------- El bosque ----------
