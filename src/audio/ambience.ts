@@ -5,7 +5,7 @@ import { tone, noise, vary } from "@/audio/synth";
  * Ambiente de cada zona, hecho por código: una o dos capas de ruido que respiran y sucesos sueltos
  * (gotas, chispas, metal, pájaros) que aparecen de a ratos. Cambiar de zona funde una en la otra.
  */
-export type Zone = "city" | "avenue" | "subway" | "greenhouse" | "ascent" | "sky" | "lab" | "forest" | "collapse" | "dawn" | "silence";
+export type Zone = "city" | "avenue" | "subway" | "greenhouse" | "ascent" | "sky" | "lab" | "forest" | "collapse" | "dawn" | "sewer" | "silence";
 
 type Bed = { brown?: boolean; type: BiquadFilterType; freq: number; q?: number; gain: number; lfo?: number; lfoDepth?: number; sweep?: number };
 type Event = { every: [number, number]; play: () => void };
@@ -84,6 +84,10 @@ const ZONES: Record<Zone, ZoneDef> = {
       { type: "bandpass", freq: 120, q: 18, gain: 0.03 },
     ],
     events: [{ every: [1.5, 5], play: drip }, { every: [30, 55], play: train }, { every: [10, 20], play: spark }],
+  },
+  sewer: {
+    beds: [{ brown: true, type: "lowpass", freq: 130, gain: 0.26, lfo: 0.05, lfoDepth: 0.3 }, { type: "bandpass", freq: 480, q: 0.7, gain: 0.016, lfo: 0.09, lfoDepth: 0.6 }],
+    events: [{ every: [2, 6], play: drip }, { every: [16, 32], play: clank }],
   },
   greenhouse: {
     beds: [{ type: "bandpass", freq: 2600, q: 0.5, gain: 0.07, lfo: 0.09, lfoDepth: 0.6 }, { brown: true, type: "lowpass", freq: 300, gain: 0.12 }],
@@ -187,6 +191,8 @@ export function createAmbience() {
   let zone: Zone = "silence";
   let running: Running | null = null;
   let windBed: { g: GainNode } | null = null;
+  let fallBed: { g: GainNode } | null = null;
+  let pouring = -1;
   return {
     /** Cambia de zona con un fundido. */
     set(next: Zone) {
@@ -225,6 +231,29 @@ export function createAmbience() {
         windBed = { g };
       }
       windBed.g.gain.setTargetAtTime(amount * 0.18, e.ctx.currentTime, 0.25);
+    },
+    /** Una cascada cerca (0 a 1). Baja y pareja: es lugar, no aviso. */
+    pour(amount: number) {
+      const e = getEngine();
+      if (!e || (!fallBed && amount <= 0) || Math.abs(amount - pouring) < 0.03) return;
+      pouring = amount;
+      if (!fallBed) {
+        const src = e.ctx.createBufferSource();
+        src.buffer = e.noiseBrown;
+        src.loop = true;
+        const f = e.ctx.createBiquadFilter();
+        f.type = "bandpass";
+        f.frequency.value = 620;
+        f.Q.value = 0.4;
+        const g = e.ctx.createGain();
+        g.gain.value = 0;
+        src.connect(f);
+        f.connect(g);
+        g.connect(e.amb);
+        src.start();
+        fallBed = { g };
+      }
+      fallBed.g.gain.setTargetAtTime(amount * amount * 0.3, e.ctx.currentTime, 0.3);
     },
     restart() {
       const z = zone;

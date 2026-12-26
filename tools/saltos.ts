@@ -1,3 +1,4 @@
+import { indexOfLevel } from "@/game/campaign";
 import { composeLevel } from "@/game/compose";
 import { CHUNKS } from "@/game/chunks";
 import { LEVELS } from "@/game/levels";
@@ -69,7 +70,7 @@ export function checkJumps(): boolean {
   }
   let top = 0;
   for (const [id, legs] of Object.entries(TORRE)) {
-    show(id, legs.map((l) => legRate(LEVELS[34], l, 0, top)));
+    show(id, legs.map((l) => legRate(LEVELS[indexOfLevel(35)], l, 0, top)));
     top += CHUNKS[id].rows.length;
   }
   return ok;

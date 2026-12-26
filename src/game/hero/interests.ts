@@ -12,7 +12,7 @@ const REACH_Y = 62;
 /** Segundos antes de que algo ya visto vuelva a interesarle. */
 const BORED = 14;
 
-const LIFE_PULL = { flower: 1.5, mushroom: 1.3, bell: 1.7, coral: 1.3, lure: 1.8, mouse: 2.4, snail: 2.2, moth: 2, jelly: 2.4, grass: 0.4, sprout: 0.7, fern: 0.8, vine: 0.4 };
+const LIFE_PULL = { flower: 1.5, mushroom: 1.3, bell: 1.7, coral: 1.3, lure: 1.8, mouse: 2.4, snail: 2.2, moth: 2, jelly: 2.4, fish: 2.3, grass: 0.4, sprout: 0.7, fern: 0.8, vine: 0.4 };
 
 /** Decoración que se destaca, y a qué altura se la mira, en píxeles desde su apoyo. Lo que no está vale 0,8. */
 const PROP_PULL: Partial<Record<KindOf<"decor">, [pull: number, up: number]>> = {

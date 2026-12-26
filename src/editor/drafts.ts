@@ -1,3 +1,4 @@
+import { levelNumber } from "@/game/campaign";
 import { parseDoc, type LevelDoc } from "@/game/levelDoc";
 import { EDITED } from "@/game/levels";
 import { SHELF_KEY as KEY } from "@/game/localLevels";
@@ -88,7 +89,7 @@ export function createDrafts() {
           seen.add(d.slot);
           return true;
         })
-        .sort((a, b) => (a.slot || 1000) - (b.slot || 1000));
+        .sort((a, b) => (levelNumber(a.slot || 0) || 1000) - (levelNumber(b.slot || 0) || 1000));
     },
   };
 }

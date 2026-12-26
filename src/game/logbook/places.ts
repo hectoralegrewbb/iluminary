@@ -17,6 +17,11 @@ const LAPTOPS: At[] = [
   [98, 30], [188, 51], [217, 73],
 ];
 
+/** Las de los niveles que se sumaron después, por id. */
+const MORE_LAPTOPS: Record<number, At> = {
+  101: [141, 19], 102: [82, 23], 103: [88, 38], 104: [74, 43], 105: [86, 27], 106: [25, 87], 107: [92, 47],
+};
+
 /** Las diez memorias: nivel y casilla. Lo que abren todavía no está en el juego. */
 const DISCS: [level: number, x: number, y: number][] = [
   [5, 153, 39], [10, 32, 38], [15, 46, 24], [23, 95, 25], [29, 34, 54],
@@ -30,9 +35,9 @@ const TAPES_AT: [level: number, x: number, y: number][] = [
   [42, 9, 16], [44, 279, 9], [47, 337, 9], [49, 152, 54], [51, 281, 9], [52, 178, 28],
 ];
 
-/** Lo que este nivel suma a la bitácora. */
+/** Lo que este nivel suma a la bitácora. Los niveles van por id. */
 export function logbookThings(level: number): Thing[] {
-  const at = LAPTOPS[level - 1];
+  const at = LAPTOPS[level - 1] ?? MORE_LAPTOPS[level];
   const out: Thing[] = at ? [{ kind: "laptop", x: at[0], y: at[1] }] : [];
   DISCS.forEach(([n, x, y], i) => n === level && out.push({ kind: "disc", x, y, variant: i }));
   TAPES_AT.forEach(([n, x, y], i) => n === level && out.push({ kind: "tape", x, y, variant: i }));

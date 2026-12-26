@@ -9,7 +9,7 @@
 
 import { TAPES } from "@/audio/tapes";
 
-export type Role = "core" | "device" | "foe" | "plant" | "bot" | "decor" | "effect";
+export type Role = "core" | "device" | "water" | "foe" | "plant" | "bot" | "decor" | "effect";
 export type Tint = "ember" | "spark" | "gold" | "rose" | "life";
 export type Dir = "up" | "down" | "left" | "right";
 export type TubeMode = "lit" | "wake" | "dark" | "breaks" | "broken";
@@ -43,6 +43,10 @@ export type ThingProps = {
   channel?: number;
   mode?: TubeMode;
   inside?: TubeInside;
+  /** Agua: alto que toma con los interruptores, casillas por segundo, y si sube al entrar el robot. */
+  to?: number;
+  speed?: number;
+  flood?: boolean;
 };
 
 type KeysOf<T> = { [K in keyof ThingProps]-?: NonNullable<ThingProps[K]> extends T ? K : never }[keyof ThingProps];
@@ -74,6 +78,7 @@ export const GROUPS = {
   bloques: "Bloques",
   recorrido: "Recorrido",
   mecanicas: "Mecánicas",
+  agua: "Agua",
   enemigos: "Enemigos",
   personajes: "Personajes",
   capsulas: "Cápsulas",
@@ -97,6 +102,9 @@ const cycle = (base: number) => range("period", "Ida y vuelta", [1, 16, 0.1], ba
 const axis: Field = { type: "select", key: "axis", label: "Se mueve", options: [["x", "De lado a lado"], ["y", "De arriba abajo"]], base: "x" };
 const tint = (base: Tint): Field => ({ type: "select", key: "tint", label: "Color", options: [["life", "Verde"], ["spark", "Azul"], ["gold", "Amarillo"], ["rose", "Rosa"], ["ember", "Naranja"]], base });
 const channel: Field = { type: "select", key: "channel", label: "Circuito", options: [["1", "1"], ["2", "2"], ["3", "3"], ["4", "4"]], base: "1" };
+
+const valve = (label: string): Field => ({ type: "select", key: "channel", label, options: [["0", "Ninguno"], ["1", "1"], ["2", "2"], ["3", "3"], ["4", "4"]], base: "0" });
+const pulse = (on: number, off: number): Field[] => [range("on", "Encendido", [0.3, 6, 0.1], on, "segundos"), range("off", "Apagado (0 = nunca)", [0, 8, 0.1], off, "segundos"), phase];
 
 /** Lo que habla: frases separadas con |, y otra cosa para decir si todavía no se cumple la condición. */
 const speech = (base: string): Field[] => [
@@ -139,6 +147,29 @@ export const ELEMENTS = {
   gate: el("device", "mecanicas", "Compuerta", "Cierra el paso hasta que se tocan los interruptores de su circuito. La casilla es la de abajo.", {
     fields: [range("w", "Ancho", [1, 8, 1], 1), range("h", "Alto", [1, 14, 1], 4), channel],
   }),
+
+  // Agua
+  water: el("water", "agua", "Agua", "Hasta la rodilla se camina; hasta el pecho frena; si lo tapa, b10s aguanta dos segundos. La casilla es la esquina de abajo a la izquierda. Los puntitos rosas de la superficie avisan dónde tapa.", {
+    size: [10, 2],
+    fields: [
+      range("w", "Ancho", [1, 200, 1], 10),
+      range("h", "Profundidad", [0, 120, 0.25], 2),
+      valve("Interruptores que la mueven"),
+      range("to", "Con los interruptores, o al inundarse, queda en", [0, 120, 0.25], 0),
+      range("speed", "Cuánto cambia por segundo", [0.5, 12, 0.5], 4),
+      { type: "check", key: "flood", label: "Se inunda cuando entra el robot", base: false },
+      range("amp", "Sube y baja sola", [0, 6, 0.25], 0),
+      range("period", "Una subida y bajada", [2, 16, 0.1], 6, "segundos"),
+      phase,
+    ],
+  }),
+  fall: el("water", "agua", "Cascada", "Cae hasta el primer piso o hasta el agua. Empuja hacia abajo y no deja agarrarse de la pared. El estallido la cruza.", {
+    anchor: "hang",
+    size: [2, 3],
+    fields: [range("w", "Ancho", [1, 10, 1], 2), range("on", "Cae durante", [0.3, 6, 0.1], 2, "segundos"), range("off", "Se corta durante (0 = nunca)", [0, 8, 0.1], 0, "segundos"), phase, valve("Interruptores que la cortan")],
+  }),
+  raft: el("water", "agua", "Tabla que flota", "Se pisa. Sube y baja con el agua que tiene abajo.", { anchor: "area", size: [4, 0.7], fields: [range("w", "Ancho", [2, 10, 1], 4)] }),
+  wire: el("water", "agua", "Cable en el agua", "Da corriente al agua que toca. Avisa con chispas rosas antes de encenderse. Colgalo encima del agua.", { anchor: "hang", size: [1, 3], fields: [range("len", "Largo", [1, 40, 1], 3), ...pulse(1.2, 2.2)] }),
 
   // Enemigos
   drone: el("foe", "enemigos", "Dron", "Vuela de un lado al otro, o de arriba abajo. Tocarlo te apaga.", { anchor: "float", size: [1.6, 1], fields: [axis, reach(4), cycle(4), phase] }),
@@ -198,6 +229,8 @@ export const ELEMENTS = {
   litter: el("decor", "vida", "Hojas sueltas", "Vuelan cuando pasás corriendo. En la ciudad son virutas.", { size: [1.5, 0.6], fields: [range("w", "Ancho", [1, 16, 1], 4)] }),
   jelly: plant("Medusa", "Flota en el aire del bosque.", { anchor: "float", size: [1.2, 1.5] }),
 
+  fish: plant("Pececito", "Nada en el agua donde lo pongas y se enciende con la luz.", { anchor: "float", size: [1.2, 0.8] }),
+
   // Vida artificial
   fiber: el("bot", "artificial", "Fibra óptica", "Pasto de la ciudad: se abre y se enciende al paso del robot."),
   port: el("bot", "artificial", "Conector", "Suelta chispas cuando le llega un pulso del piso."),
@@ -236,6 +269,10 @@ export const ELEMENTS = {
   billboard: el("decor", "escombros", "Cartelera", "Propaganda vieja, hecha jirones.", { size: [7, 5.4], fields: [{ type: "text", key: "text", label: "Texto", max: 28, base: "EL FUTURO ES HOY" }] }),
   brokenNeon: el("decor", "escombros", "Neón roto", "Cuelga torcido, con letras quemadas y chispas.", { anchor: "hang", size: [4.5, 3], fields: [{ type: "text", key: "text", label: "Texto", max: 12, base: "HOTEL" }, range("len", "Cadena", [1, 6, 1], 1), tint("rose")] }),
 
+  pipe: el("decor", "escombros", "Caño roto", "Sale de una pared. Adentro todavía gotea.", { anchor: "float", size: [3, 2.2], fields: [flip] }),
+  grating: el("decor", "escombros", "Reja vencida", "Una reja de desagüe que algo dobló.", { size: [3, 3.5], fields: [flip] }),
+  rungs: el("decor", "escombros", "Escalera de pozo", "Le faltan escalones. Solo se ve.", { anchor: "hang", size: [1.4, 5], fields: [range("len", "Largo", [2, 16, 1], 5)] }),
+
   // Decoración: ciudad aérea
   console: el("decor", "ciudad", "Consola", "Una terminal encendida.", { size: [2, 1.6], fields: [tint("spark"), flip] }),
   arm: el("decor", "ciudad", "Brazo", "Brazo de montaje que sigue trabajando.", { size: [2.5, 3.5], fields: [flip] }),
@@ -257,6 +294,7 @@ export const ELEMENTS = {
   glow: el("effect", "efectos", "Luz", "Una luz suelta. No abre hollín ni enciende cristales.", { anchor: "float", fields: [tint("gold"), range("r", "Radio", [1, 12, 0.5], 4), blink("Late", false)] }),
   sparks: el("effect", "efectos", "Chispazos", "Un cortocircuito cada tanto. No lastima."),
   drip: el("effect", "efectos", "Gotera", "Cae desde el techo hasta el primer piso.", { anchor: "hang" }),
+  trickle: el("effect", "efectos", "Filtración", "Un hilo de agua que baja del techo hasta el primer piso. No empuja ni suena.", { anchor: "hang" }),
   steam: el("effect", "efectos", "Vapor", "Sube desde el piso."),
   embers: el("effect", "efectos", "Brasas", "Zona donde suben chispas de fuego.", { fields: [range("w", "Ancho", [2, 60, 1], 10), range("h", "Alto", [2, 40, 1], 8)] }),
   ash: el("effect", "efectos", "Ceniza", "Zona donde cae polvo.", { fields: [range("w", "Ancho", [2, 60, 1], 16), range("h", "Alto", [2, 40, 1], 10)] }),

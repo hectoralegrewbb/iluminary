@@ -47,6 +47,23 @@ export function drawBelts(f: Frame, gd: Gadgets) {
   }
 }
 
+/** Válvula: una rueda sobre un caño. Al tocarla gira y queda con la luz prendida. */
+function drawValve(g: CanvasRenderingContext2D, x: number, y: number, on: boolean, t: number, [off, mid, glow, white]: readonly string[]) {
+  dot(g, x - 5, y - 2, PAL.metalDark, 11, 2);
+  dot(g, x - 1, y - 7, PAL.metalDark, 3, 6);
+  dot(g, x - 1, y - 7, PAL.metal, 1, 6);
+  const cy = y - 9;
+  const spin = on ? 0.6 : 0;
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * Math.PI * 2;
+    dot(g, x + Math.cos(a) * 5, cy + Math.sin(a) * 5, i < 9 ? PAL.rust : PAL.rustLight);
+  }
+  for (let i = 0; i < 4; i++) for (let k = 2; k < 5; k++) dot(g, x + Math.cos((i * Math.PI) / 2 + spin) * k, cy + Math.sin((i * Math.PI) / 2 + spin) * k, PAL.rustLight);
+  dot(g, x - 1, cy - 1, off, 3, 3);
+  dot(g, x, cy, on ? white : Math.floor(t * 3) % 2 ? glow : mid);
+  if (on) dot(g, x - 1, cy, glow), dot(g, x + 1, cy, glow);
+}
+
 export function drawDevices(f: Frame, d: Devices, theme: Theme) {
   const { g, t } = f;
   const [light, base, dark] = theme.skin.gate;
@@ -77,6 +94,10 @@ export function drawDevices(f: Frame, d: Devices, theme: Theme) {
     const x = Math.round(s.x - f.camX);
     const y = Math.round(s.y - f.camY);
     const [off, mid, glow, white] = circuit(s.channel);
+    if (s.valve) {
+      drawValve(g, x, y, s.on, t, [off, mid, glow, white]);
+      continue;
+    }
     if (theme.id === "forest") {
       // bulbo que se abre
       dot(g, x, y - 6, PAL.mossGlowDark, 1, 6);

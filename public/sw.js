@@ -15,6 +15,8 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   const req = event.request;
+  // la versión de prueba vive en su carpeta y no se guarda: pisaría a la publicada
+  if (new URL(req.url).pathname.includes("/prueba/")) return;
   if (req.method !== "GET" || new URL(req.url).origin !== self.location.origin) return;
   if (req.mode === "navigate") {
     // el editor es otra página: cada una guarda su copia

@@ -9,7 +9,7 @@ import type { ToolApi } from "@/editor/tools";
 import { defaultsOf, isRole, specOf, type Unit } from "@/game/elements";
 import { LIMITS, lampsInOrder, type LevelDoc, type Thing } from "@/game/levelDoc";
 import type { ThemeId } from "@/game/levelTypes";
-import { SOUNDS } from "@/game/campaign";
+import { LEVEL_IDS, SOUNDS } from "@/game/campaign";
 import { LAST_LEVEL, LEVELS } from "@/game/levels";
 import type { Life } from "@/game/life";
 
@@ -107,7 +107,7 @@ export function buildProps(store: Store, act: Actions) {
 
   function slotField(d: LevelDoc): HTMLElement {
     const options: [string, string][] = [["", "Todavía no va al juego"], ["0", "Nivel nuevo, después del final"]];
-    LEVELS.slice(0, LAST_LEVEL + 1).forEach((l, i) => options.push([String(i + 1), `Reemplaza al ${i + 1}: ${l.name}`]));
+    LEVELS.slice(0, LAST_LEVEL + 1).forEach((l, i) => options.push([String(LEVEL_IDS[i]), `Reemplaza al ${i + 1}: ${l.name}`]));
     return field("Lugar en el juego", selectInput(options, d.slot === undefined ? "" : String(d.slot), (v) => store.change((k) => {
       if (v === "") delete k.slot;
       else k.slot = Number(v);
@@ -152,7 +152,7 @@ export function buildProps(store: Store, act: Actions) {
       for (const l of wild) {
         if (d.things.length >= LIMITS.things) break;
         const x = Math.floor(l.x / 8);
-        const y = l.kind === "vine" || l.kind === "moth" ? Math.floor(l.y / 8) : Math.floor(l.y / 8) - 1;
+        const y = l.kind === "vine" || l.kind === "moth" || l.kind === "fish" ? Math.floor(l.y / 8) : Math.floor(l.y / 8) - 1;
         if (y < 0 || d.things.some((t) => t.x === x && t.y === y && isRole(t.kind, "plant"))) continue;
         d.things.push({ kind: l.kind, x, y, variant: l.variant, ...(l.kind === "vine" ? { len: 1 } : {}) });
       }

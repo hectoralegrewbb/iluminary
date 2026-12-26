@@ -1,4 +1,5 @@
 import { cameraTarget, createCamera, isPeeking, stepPeek } from "@/game/camera";
+import { STEP, evenStep } from "@/game/clock";
 import { fitScreen } from "@/game/screenFit";
 import { createAudio } from "@/game/audio";
 import { awakeningLights, createAwakening, drawAwakeningBack, drawAwakeningFront, endAwakening, stepAwakening, type Awakening } from "@/game/awakening/awakening";
@@ -9,7 +10,7 @@ import { createInput } from "@/game/input";
 import { resetGadgets, stepGadgets, windFor } from "@/game/gadgets";
 import { gadgetFeedback } from "@/game/gadgetsPlay";
 import { actionFlash } from "@/game/actionLight";
-import { CHAPTER_NAMES, CUT_AFTER, type CutId } from "@/game/campaign";
+import { CUT_AFTER, SEWER, chapterName, chapterTitle, type CutId } from "@/game/campaign";
 import { gatherCast, repeat, stepCast } from "@/game/cast/cast";
 import { castFeedback } from "@/game/cast/castPlay";
 import type { Story } from "@/game/cast/story";
@@ -37,20 +38,21 @@ import { createLighting, type Light } from "@/game/lighting";
 import { PAL } from "@/game/palette";
 import { HERO_H, HERO_SPEED, HERO_W, createPlayer, stepPlayer, type PhysEvent, type Player } from "@/game/player";
 import * as draw from "@/game/render";
-import { countBits, loadSave, storeSave } from "@/game/save";
+import { IS_TEST, countBits, loadSave, storeSave } from "@/game/save";
 import { buildSprites, dressHero } from "@/game/sprites";
 import { HUSHED, updateLife } from "@/game/life";
 import { stepNature } from "@/game/nature";
 import { createNatureFeedback } from "@/game/nature/feedback";
 import { drawScene, drawSceneFront, drawSceneGlow, sceneLights } from "@/game/scene";
 import type { Trial } from "@/game/trial";
+import { resetWater, soakOf } from "@/game/water/water";
+import { createWaterPlay } from "@/game/water/waterPlay";
 import { GOAL_TIME, createStage, solidPlatforms, stageArt, updateCrystals, updateFireflies, updateMovers, type Stage } from "@/game/stage";
 import { createTheater } from "@/game/theater";
 import { drawHint, drawHud, drawMenu, drawPanel, drawTitle, drawTouch, formatTime, inRect, touchLayout, type Hit, type Rect } from "@/game/ui";
 
 type Mode = "title" | "levels" | "options" | "wardrobe" | "play" | "pause" | "log" | "win" | "show";
 
-const STEP = 1 / 60;
 const BRASA_DRAIN = 1 / 3;
 const BRASA_GRACE = 0.35;
 /** Antes de recordar el estallido, el botón de luz solo late: alumbra y vuelve en este tiempo. */
@@ -83,6 +85,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
   audio.setSfx(save.sfx);
   audio.setAmbient(save.ambient);
   const natureFeedback = createNatureFeedback(fx, audio);
+  const waterPlay = createWaterPlay(fx, audio);
   let windNow = 0;
   /** Cuánto lleva resbalando en paredes lisas, y si ya se le explicó en este nivel. */
   let slipT = 0;
@@ -170,6 +173,8 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
   function loadLevel(index: number, again = false) {
     stage = createStage(trial?.def ?? LEVELS[index], index, trial ? 0 : save.levels[index].sparks, undefined, trial ? undefined : save);
     notebook.reset();
+    waterPlay.reset();
+    if (!trial && stage.def.chapter === SEWER) notebook.note("m:sewer");
     if (!trial && stage.def.theme === "city") notebook.note("m:city");
     if (!trial && stage.def.theme === "forest") notebook.note("m:crash");
     const start = trial?.start ?? stage.def.spawn;
@@ -250,6 +255,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
     armed = false;
     iris = 0;
     resetGadgets(stage.gadgets, stage.grid);
+    resetWater(stage.water, spawn.y, stage.t);
     if (stage.sentinels.length) stage.sentinels = createSentinels(stage.def.foes, staticGrid(stage.def));
     stage.chase = startChase(stage.def.chase, spawn.x);
     fx.flash(spawn.x, spawn.y - 8, 70, 0.9, "gold");
@@ -267,15 +273,18 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
 
   // ---------- Juego ----------
 
+  /** La luz que se ve: bajo el agua se le va, y afuera vuelve. */
+  const glow = () => brasa * stage.water.breath;
+
   function heroLight(): Light {
     const motion = Math.min(1, Math.abs(player.vx) / HERO_SPEED);
     const flick = Math.sin(t * 23) * 1.2 + Math.sin(t * 7.3) * 1.5;
     return {
       x: player.x + HERO_W / 2,
       y: player.y + HERO_H * 0.55,
-      r: 28 + brasa * 40 + motion * 8 + flick + followers() * 5,
-      a: 0.5 + brasa * 0.5,
-      tint: brasa < 0.3 ? "rose" : "ember",
+      r: (28 + brasa * 40 + motion * 8 + flick + followers() * 5) * (0.4 + 0.6 * stage.water.breath),
+      a: 0.5 + glow() * 0.5,
+      tint: glow() < 0.3 ? "rose" : "ember",
     };
   }
 
@@ -333,7 +342,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
       return;
     }
     t += dt;
-    updateMovers(stage, dt);
+    updateMovers(stage, dt, player);
     fx.update(dt);
     if (introT > 0) introT -= dt;
     if (hintT > 0) hintT -= dt;
@@ -383,12 +392,15 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
     if (light && !canDash() && pulseT <= 0) pulse();
 
     const wind = windFor(stage.gadgets, stage.grid, player);
+    const soak = soakOf(stage.water, player);
     windNow = wind.windUp || wind.windX ? 1 : 0;
     const moveX = booting ? 0 : input.moveX();
     const events = stepPlayer(
       player,
       {
         ...wind,
+        wet: soak.wet,
+        pour: soak.pour,
         moveX,
         up: input.held("up"),
         down: input.held("down"),
@@ -486,6 +498,11 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
 
     if (touchesHazard(stage.grid, player) || touchesFoe(stage.foes, player) || touchesLaser(stage.devices.lasers, stage.t, player) || touchesSentinel(stage.sentinels, player)) {
       die("Cortocircuito");
+      return;
+    }
+    const sunk = waterPlay.step(stage, player, dt);
+    if (sunk) {
+      die(sunk);
       return;
     }
     if (caught(stage.chase, player.x)) {
@@ -843,7 +860,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
       name: stage.def.name,
       life: lifeFound,
       lifeTotal: stage.lifeTotal,
-      brasa,
+      brasa: glow(),
       dashReady: lightReady(),
       sparks: stage.sparks.map((s) => s.taken || s.had),
       time: levelTime,
@@ -854,8 +871,8 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
       const y = Math.round(fit.bandH * 0.36);
       if (introT > 0.15 || Math.floor(introT * 40) % 2) {
         if (chapterCard && stage.def.chapter) {
-          drawTextCentered(g, `Capítulo ${stage.def.chapter}`, W / 2, y - 26, PAL.ash, 1, PAL.void);
-          drawTextCentered(g, CHAPTER_NAMES[stage.def.chapter - 1] ?? "Nuevos", W / 2, y - 18, PAL.gold, 1, PAL.void);
+          drawTextCentered(g, chapterTitle(stage.def.chapter), W / 2, y - 26, PAL.ash, 1, PAL.void);
+          drawTextCentered(g, chapterName(stage.def.chapter), W / 2, y - 18, PAL.gold, 1, PAL.void);
         }
         drawTextCentered(g, trial ? "Prueba (E vuelve al editor)" : `Nivel ${stage.index + 1}`, W / 2, y, PAL.ember, 1, PAL.void);
         drawTextCentered(g, stage.def.name, W / 2, y + 10, PAL.emberHot, 2, PAL.void);
@@ -872,7 +889,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
     const cx = W / 2;
     if (mode === "title") {
       drawTitle(g, cx, Math.round(H * 0.16), t);
-      drawTextCentered(g, "La luz nace de cada paso", cx, Math.round(H * 0.16) + 22, PAL.ash, 1, PAL.void);
+      drawTextCentered(g, IS_TEST ? "Versión de prueba" : "La luz nace de cada paso", cx, Math.round(H * 0.16) + 22, PAL.ash, 1, PAL.void);
       hits = drawMenu(g, items, sel, cx, Math.min(Math.round(H * 0.5), H - 18 - items.length * 14), t);
       const help = isTouch() ? "Stick a la izquierda. Salto y luz a la derecha" : "Flechas: mover  Z: salto  X: luz  Esc: pausa";
       drawTextCentered(g, help, cx, H - 12, PAL.ashDark);
@@ -915,12 +932,6 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
 
   // ---------- Bucle ----------
 
-  /** Los relojes de pantalla tiemblan unas décimas: emparejarlos evita que cada tanto un cuadro se repita o se saltee. */
-  function evenStep(sec: number) {
-    const part = [1, 2, 0.5].find((k) => Math.abs(sec - STEP * k) < 0.0018);
-    return part ? STEP * part : sec;
-  }
-
   let acc = 0;
   let last = performance.now();
   let raf = 0;
@@ -951,7 +962,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
       mode: mode === "show" ? theater.sound() : mode === "play" && opening?.running ? "story" : mode === "log" && logOverTitle ? "title" : mode,
       chapter: stage.def.sound ?? stage.def.chapter ?? 1,
       wind: windNow,
-      light: brasa,
+      light: glow(),
       awake: lifeFound / Math.max(1, stage.lifeTotal),
     });
   }

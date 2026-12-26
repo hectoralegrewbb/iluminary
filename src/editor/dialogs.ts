@@ -2,6 +2,7 @@ import { button, byId, el } from "@/editor/dom";
 import { download, fileName, saveToProject, type Drafts } from "@/editor/drafts";
 import { miniMap } from "@/editor/thumbs";
 import { blankDoc, defToDoc, newKey, parseDoc, type LevelDoc } from "@/game/levelDoc";
+import { LEVEL_IDS, levelNumber } from "@/game/campaign";
 import { DASH_LEVEL, EDITED, LAST_LEVEL, LEVELS } from "@/game/levels";
 
 /** Ventanas del editor: elegir nivel, exportar y ayuda. */
@@ -17,14 +18,14 @@ function show(title: string, ...content: HTMLElement[]) {
   if (!d.open) d.showModal();
 }
 
-const slotText = (d: LevelDoc) => (d.slot === undefined ? "No va al juego" : d.slot ? `Reemplaza al ${d.slot}` : "Nivel nuevo");
+const slotText = (d: LevelDoc) => (d.slot === undefined ? "No va al juego" : d.slot ? `Reemplaza al ${levelNumber(d.slot)}` : "Nivel nuevo");
 
 const STATES = { new: "Borrador", changed: "Con cambios sin guardar", saved: "Guardado en el juego" };
 
 /** Un nivel del juego como borrador propio. */
 function fromGame(i: number): LevelDoc {
-  const edited = EDITED.find((d) => d.slot === i + 1);
-  return edited ? { ...edited } : { ...defToDoc(LEVELS[i], i >= DASH_LEVEL), slot: i + 1 };
+  const edited = EDITED.find((d) => d.slot === LEVELS[i].id);
+  return edited ? { ...edited } : { ...defToDoc(LEVELS[i], i >= DASH_LEVEL), slot: LEVEL_IDS[i] };
 }
 
 export function createDialogs(host: Host) {
@@ -85,7 +86,7 @@ export function createDialogs(host: Host) {
     });
     // si ya lo venía editando, se sigue desde ahí: empezar del original es otra cosa
     const own = (i: number) => {
-      const draft = host.drafts.forSlot(i + 1);
+      const draft = host.drafts.forSlot(LEVEL_IDS[i]);
       return draft ? [button("Seguir editando", () => start(draft), { class: "primary" }), button("Desde el original", () => start(fromGame(i)))] : [button("Editar", () => start(fromGame(i)))];
     };
     const game = LEVELS.slice(0, LAST_LEVEL + 1).map((def, i) =>

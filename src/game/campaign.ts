@@ -1,24 +1,56 @@
-/** Cómo se reparte el juego: etapas, capítulos, músicas y escenas de paso. */
+/** Cómo se reparte el juego: etapas, capítulos, orden de los niveles, músicas y escenas de paso. */
 
-/** El número de capítulo es su lugar en la lista más uno. */
-export const CHAPTER_NAMES = ["Despertar", "Avenida", "Subte", "Invernadero", "Ascenso", "Ciudad aérea", "Las cápsulas", "Bosque adentro", "Destapar el cielo"];
+/**
+ * Cada capítulo tiene un `id` que no cambia nunca: de él salen su música, su ambiente y sus restos, y es
+ * lo que guardan los niveles del editor. El número que ve el jugador es su lugar en el recorrido, así que
+ * se puede sumar uno en el medio sin correr a los demás.
+ */
+export const SEWER = 11;
+const NAMES: Record<number, string> = {
+  1: "Despertar", 2: "Avenida", 3: "Subte", [SEWER]: "Las cloacas", 4: "Invernadero", 5: "Ascenso",
+  6: "Ciudad aérea", 7: "Las cápsulas",
+  8: "Bosque adentro", 9: "Destapar el cielo",
+};
 
+/** `chapters` lleva los id, en orden. */
 export type StageInfo = { name: string; chapters: number[] };
 
 /** Las etapas 4 y 5 todavía no existen: se agregan acá, con sus capítulos. */
 export const STAGES: StageInfo[] = [
-  { name: "Los escombros", chapters: [1, 2, 3, 4, 5] },
+  { name: "Los escombros", chapters: [1, 2, 3, SEWER, 4, 5] },
   { name: "La ciudad aérea", chapters: [6, 7] },
   { name: "El bosque", chapters: [8, 9] },
 ];
 
 /** Capítulo de los niveles nuevos hechos en el editor. */
-export const EXTRA_CHAPTER = CHAPTER_NAMES.length + 1;
+export const EXTRA_CHAPTER = 10;
+/** Como música, el 10 es la del escape. */
+export const ESCAPE_SOUND = 10;
 
-/** Músicas que se pueden elegir. La 10 es la del escape. */
-export const SOUNDS = [...CHAPTER_NAMES, "Escape"];
-export const ESCAPE_SOUND = SOUNDS.length;
+const ORDER = STAGES.flatMap((s) => s.chapters);
+/** El número que ve el jugador, o 0 si no es de la historia. */
+export const chapterNumber = (id: number) => ORDER.indexOf(id) + 1;
+export const chapterName = (id: number) => NAMES[id] ?? "Nuevos";
+export const chapterTitle = (id: number) => (chapterNumber(id) ? `Capítulo ${chapterNumber(id)}` : "Capítulo extra");
+
+/** Músicas y ambientes que se pueden elegir: el lugar en la lista más uno es el id del capítulo. */
+export const SOUNDS = Array.from({ length: SEWER }, (_, i) => (i + 1 === ESCAPE_SOUND ? "Escape" : NAMES[i + 1]));
 
 export type CutId = "city" | "forest" | "sky";
 /** Escena que se ve al terminar cada capítulo final. */
 export const CUT_AFTER: Record<number, CutId> = { 5: "city", 7: "forest", 9: "sky" };
+
+// ---------- Orden de los niveles ----------
+
+const run = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
+/** Los niveles de las cloacas se sumaron después de publicar el juego: sus id arrancan en 101. */
+export const SEWER_FROM = 101;
+const SEWER_LEVELS = 7;
+
+/**
+ * Los niveles de la historia, en orden. El `id` no cambia: con él se guardan las partidas y se ubican
+ * personajes, laptops, memorias y cintas. El número que se ve es el lugar en esta lista.
+ */
+export const LEVEL_IDS = [...run(1, 21), ...run(SEWER_FROM, SEWER_FROM + SEWER_LEVELS - 1), ...run(22, 53)];
+export const indexOfLevel = (id: number) => LEVEL_IDS.indexOf(id);
+export const levelNumber = (id: number) => indexOfLevel(id) + 1;

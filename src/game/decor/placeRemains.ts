@@ -1,3 +1,4 @@
+import { SEWER } from "@/game/campaign";
 import { specOf, type KindOf } from "@/game/elements";
 import { T_EMPTY, T_SOLID, cellAt, type Grid, type LevelDef, type PropDef } from "@/game/levelTypes";
 import { themeOf } from "@/game/themes";
@@ -18,6 +19,7 @@ const HEAD: Remain = { kind: "fallen", variant: 1 };
 const HAND: Remain = { kind: "fallen", variant: 2 };
 const poster = (text: string): Remain => ({ kind: "billboard", text });
 
+/** Por capítulo. Los que no tienen, usan los del ascenso. */
 const KITS: Kit[] = [
   { big: [poster("EL FUTURO ES HOY"), HEAD, { kind: "digger" }], mid: [SEATED, { kind: "car" }, { kind: "sign" }, { kind: "tv" }, { kind: "gears" }], small: [{ kind: "teddy" }, { kind: "mailbox" }, SEATED, { kind: "rubble" }, { kind: "helmet" }] },
   { big: [{ kind: "digger" }, poster("MAS LUZ PARA TODOS"), HEAD], mid: [{ kind: "car" }, { kind: "vending" }, { kind: "traffic" }, SEATED, { kind: "bench" }, { kind: "neon", text: "BAR", tint: "ember" }], small: [{ kind: "barrel" }, { kind: "traffic" }, { kind: "sign" }, SEATED, { kind: "mailbox" }] },
@@ -25,6 +27,12 @@ const KITS: Kit[] = [
   { big: [HEAD, { kind: "digger" }, { kind: "walker" }], mid: [{ kind: "generator" }, HAND, { kind: "screens" }, { kind: "gears" }], small: [{ kind: "helmet" }, SEATED, { kind: "barrel" }, { kind: "rubble" }] },
   { big: [{ kind: "walker" }, poster("CONSTRUIMOS LA PAZ"), { kind: "digger" }], mid: [HAND, { kind: "antenna" }, HEAD, { kind: "generator" }, { kind: "screens" }], small: [SEATED, { kind: "helmet" }, { kind: "rubble" }, { kind: "gears" }] },
 ];
+/** Las cloacas: lo que arrastró el agua. */
+const DRAINED: Kit = {
+  big: [poster("AGUA PARA ARRIBA"), HEAD, { kind: "digger" }],
+  mid: [{ kind: "car" }, { kind: "generator" }, HAND, { kind: "grating" }, { kind: "vending" }],
+  small: [{ kind: "barrel" }, SEATED, { kind: "grating" }, { kind: "teddy" }, { kind: "tv" }, { kind: "rubble" }],
+};
 const SIGNS: Remain[] = [
   { kind: "brokenNeon", text: "HOTEL", tint: "rose" }, { kind: "brokenNeon", text: "CINE", tint: "gold" }, { kind: "brokenNeon", text: "ABIERTO", tint: "life" },
   { kind: "brokenNeon", text: "FARMACIA", tint: "life" }, { kind: "brokenNeon", text: "PIZZA", tint: "ember" }, { kind: "brokenNeon", text: "BAILE", tint: "rose" },
@@ -56,7 +64,7 @@ export function placeRemains(def: LevelDef, grid: Grid): Leftover[] {
     busy.every((b) => Math.abs(b.x - x) > half + 1.5 || b.y > y + 1 || b.y < y - h) &&
     out.every((o) => Math.abs(o.y - y) > 8 || Math.abs(o.x - x) > Math.max(half + halfOf(o as Remain) + APART, like(o) ? gap : 0));
   const seed = def.id * 53;
-  const kit = KITS[Math.min(KITS.length, Math.max(1, def.chapter ?? 1)) - 1];
+  const kit = def.chapter === SEWER ? DRAINED : KITS[Math.min(KITS.length, Math.max(1, def.chapter ?? 1)) - 1];
 
   const used = (r: Remain) => out.filter((o) => alike(o, r)).length;
 

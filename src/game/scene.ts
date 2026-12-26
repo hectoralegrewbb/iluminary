@@ -16,6 +16,7 @@ import { drawEffects, drawProps, propLights, type Frame } from "@/game/props";
 import { drawFoes, foeLights } from "@/game/foeDraw";
 import * as draw from "@/game/render";
 import { GOAL_TIME, type Stage } from "@/game/stage";
+import { drawWater, drawWaterGlow, drawWaterThings, waterLights } from "@/game/water/waterDraw";
 import { drawTubes, tubeLights } from "@/game/tubesDraw";
 
 /** Dibujo completo de un nivel, sin robot ni menús. Lo comparten el juego y el editor. */
@@ -40,6 +41,7 @@ export function drawScene(v: draw.View, stage: Stage) {
   drawDiscs(f, stage.discs);
   drawTapes(f, stage.tapes);
   drawDevices(f, stage.devices, stage.theme);
+  drawWaterThings(f, stage.water);
   draw.drawMovers(v, stage);
   draw.drawCrystals(v, stage);
   drawCrumbles(v.g, stage.gadgets, v.camX, v.camY, v.w, v.h, v.t, stage.theme);
@@ -58,6 +60,7 @@ export function drawScene(v: draw.View, stage: Stage) {
 export function drawSceneFront(v: draw.View, stage: Stage) {
   const f = frameOf(v, stage);
   drawNatureFront(f, stage.nature);
+  drawWater(f, stage.water);
   drawCastFront(f, stage.cast);
 }
 
@@ -65,6 +68,7 @@ export function drawSceneFront(v: draw.View, stage: Stage) {
 export function drawSceneGlow(v: draw.View, stage: Stage) {
   const f = frameOf(v, stage);
   drawCurtains(v.g, stage.gadgets, v.camX, v.camY, v.w, v.h, v.t, stage.theme);
+  drawWaterGlow(f, stage.water);
   drawWind(v.g, stage.gadgets, v.camX, v.camY, v.w, v.h, v.t);
   draw.drawCrystalGhosts(v, stage);
   draw.drawCableSparks(v, stage);
@@ -94,6 +98,7 @@ export function sceneLights(stage: Stage, t: number, camX: number, camY: number,
   for (const b of stage.beacons) lights.push({ x: b.x + 1, y: b.y - 1, r: 15 + Math.sin(t * 1.8 + b.x) * 1.5, a: 0.55, tint: "gold" });
   lights.push(...lifeLights(stage.life, t), ...gadgetLights(stage.gadgets, t), ...propLights(stage.props, stage.t, allSwitched(stage.devices)), ...foeLights(stage.foes, t));
   lights.push(...tubeLights(stage.tubes, stage.t), ...deviceLights(stage.devices, stage.sentinels, stage.t), ...chaseLights(stage.chase, camY, h), ...jetLights(stage.jets), ...castLights(stage.cast), ...laptopLights(stage.laptops), ...discLights(stage.discs), ...tapeLights(stage.tapes, stage.t), ...automataLights(stage.automata), ...circuitLights(stage.circuits));
+  lights.push(...waterLights(stage.water, stage.hero, stage.t));
   lights.push(...draw.cableLights(stage, t, camX, camY, w, h));
   for (const c of stage.crystals) if (c.energy > 0) lights.push({ x: c.x + c.w / 2, y: c.y + 2, r: 24, a: Math.min(1, c.energy * 2) * 0.6, tint: "spark" });
   return lights;

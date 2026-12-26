@@ -18,6 +18,7 @@ const REST = {
   zap: 0.8,
   crystal: 0.5,
   chirp: 7,
+  wade: 0.9,
 } as const;
 export type Extra = keyof typeof REST;
 

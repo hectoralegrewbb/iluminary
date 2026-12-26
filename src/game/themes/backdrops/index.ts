@@ -1,6 +1,7 @@
 import type { LevelDef, ThemeId } from "@/game/levelTypes";
 import { CITY_BACKDROPS } from "@/game/themes/backdrops/city";
 import { FOREST_BACKDROPS } from "@/game/themes/backdrops/forest";
+import { SEWER_BACKDROPS } from "@/game/themes/backdrops/sewer";
 import type { Backdrop } from "@/game/themes/backdrops/kit";
 import { drawRuinsBack } from "@/game/themes/ruins";
 
@@ -9,6 +10,7 @@ export type { Backdrop, Live } from "@/game/themes/backdrops/kit";
 /** Todos los fondos. Los que se agregan acá aparecen solos en el editor. */
 export const BACKDROPS = {
   ruins: { label: "Ciudad caída", theme: "ruins", paint: drawRuinsBack } as Backdrop,
+  ...SEWER_BACKDROPS,
   ...CITY_BACKDROPS,
   ...FOREST_BACKDROPS,
 };

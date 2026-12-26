@@ -5,7 +5,7 @@ import { HERO_H, HERO_W } from "@/game/player";
 /** Aparatos: láseres, interruptores y compuertas. Lógica pura, la misma para el juego y el validador. */
 
 export type Laser = { x: number; y: number; dir: Dir; /** Largo del rayo en píxeles. */ len: number; on: number; off: number; phase: number };
-export type Switch = { x: number; y: number; channel: number; on: boolean };
+export type Switch = { x: number; y: number; channel: number; on: boolean; /** Mueve agua: se dibuja como una válvula. */ valve?: boolean };
 /** `slide` va de 0 (cerrada) a 1 (abierta) y solo sirve para el dibujo. */
 export type Gate = { tx: number; ty: number; w: number; h: number; channel: number; open: boolean; slide: number };
 export type Devices = { lasers: Laser[]; switches: Switch[]; gates: Gate[] };

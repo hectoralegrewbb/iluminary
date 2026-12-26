@@ -57,6 +57,16 @@ export const SCRIPT: Record<number, Thing[]> = {
   19: [note(120, 15, "D33: no vale espiar. Contá bien. (Está escrito con crayón.)")],
   20: [sit(57, 58, "Se cayó todo. Lo anoté así: todo.")],
   21: [d33(121, 34, "Ella subió acá. Me dijo: vos contá, y después buscame.|Voy por mil cuatrocientos millones. Más o menos.")],
+
+  // las cloacas: a dónde va a parar lo que tira la ciudad de arriba
+  101: [count(34, 14, "Shh. Gotas. Una. Una. Una.|Son todas la misma, ¿no?"), note(222, 19, "DESAGÜE 7. Agua de la ciudad de arriba. No beber. No preguntar.")],
+  102: [folk(SWEEPER, 92, 23, "Un día la calle se hizo río. Bajé con ella.|Acá abajo también hay polvo. Pero flota."), note(232, 18, "Cuanto más se bañan arriba, más llueve acá abajo.")],
+  103: [sit(171, 33, "Pasó un barquito de papel. Lo seguí tres cuadras.|Adentro decía: contá conmigo.")],
+  104: [folk(MUSICIAN, 166, 42, "La cascada toca mejor que yo.|Eso sí: siempre la misma.")],
+  105: [note(247, 26, "PELIGRO: AGUA CON CORRIENTE. Se repara el lunes. (Nadie anotó de qué año.)")],
+  106: [note(12, 117, "MARCA DE CRECIDA: hasta acá. (Hay otra más arriba. Y otra. Y otra.)")],
+  107: [d33(184, 38, "¿Olés eso? Es verde.|No sé contar olores. Voy a intentar."), note(316, 16, "Las raíces bajaron a buscar agua. No las corten.")],
+
   22: [count(9, 19)],
   23: [note(53, 25, "PROYECTO SEMILLA. Si algo vivo responde a la luz, no la apaguen.")],
   24: [folk(GARDENER, 86, 13, "Seiscientas semillas. Hoy salió una. Justo cuando pasaste vos.|¿Te quedás un ratito? No es por mí. Es por ella.")],

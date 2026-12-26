@@ -144,4 +144,4 @@ export const THEMES: Record<ThemeId, Song> = {
 };
 
 /** Musica de cada capitulo; la ultima es la del escape. */
-export const CHAPTER_THEMES: ThemeId[] = ["despertar", "avenida", "subte", "invernadero", "ascenso", "ciudad", "capsulas", "bosque", "cielo", "escape"];
+export const CHAPTER_THEMES: ThemeId[] = ["despertar", "avenida", "subte", "invernadero", "ascenso", "ciudad", "capsulas", "bosque", "cielo", "escape", "subte"];

@@ -10,6 +10,7 @@ import { ROOMS7 } from "@/game/rooms7";
 import { ROOMS8 } from "@/game/rooms8";
 import { ROOMS9 } from "@/game/rooms9";
 import { ROOMS10 } from "@/game/rooms10";
+import { ROOMS11 } from "@/game/rooms11";
 
 /**
  * Piezas compartidas (inicio, salida, faroles) y piezas sueltas que usan varios niveles.
@@ -306,4 +307,4 @@ const BASE: Record<string, Chunk> = {
 
 };
 
-export const CHUNKS: Record<string, Chunk> = { ...BASE, ...ROOMS1, ...ROOMS2, ...ROOMS3, ...ROOMS4, ...ROOMS5, ...ROOMS6, ...ROOMS7, ...ROOMS8, ...ROOMS9, ...ROOMS10 };
+export const CHUNKS: Record<string, Chunk> = { ...BASE, ...ROOMS1, ...ROOMS2, ...ROOMS3, ...ROOMS4, ...ROOMS5, ...ROOMS6, ...ROOMS7, ...ROOMS8, ...ROOMS9, ...ROOMS10, ...ROOMS11 };

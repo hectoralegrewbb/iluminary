@@ -1,4 +1,5 @@
 import { DOINGS, type Doing } from "@/game/cast/flyer";
+import { levelNumber } from "@/game/campaign";
 import { SCRIPT } from "@/game/cast/script";
 import { logbookThings } from "@/game/logbook/places";
 import { createFoes, placeFoes } from "@/game/foes";
@@ -22,12 +23,12 @@ export function checkCast(): boolean {
   for (const def of LEVELS.slice(0, LAST_LEVEL + 1)) {
     const { id } = def;
     const cast = [...(SCRIPT[id] ?? []), ...logbookThings(id)];
-    if (!cast.some((t) => t.kind === "laptop")) bad.push(`Nivel ${id}: falta la laptop`);
+    if (!cast.some((t) => t.kind === "laptop")) bad.push(`Nivel ${levelNumber(id)}: falta la laptop`);
     const grid = staticGrid(def);
     const foes = createFoes(def.foes, grid);
     for (const t of cast) {
       count++;
-      const say = (why: string) => bad.push(`Nivel ${id}, ${t.kind} en ${t.x},${t.y}: ${why}`);
+      const say = (why: string) => bad.push(`Nivel ${levelNumber(id)} (id ${id}), ${t.kind} en ${t.x},${t.y}: ${why}`);
       // lo escondido va en rincones: alcanza con su casilla
       const around = (HIDDEN.includes(t.kind) ? [0] : [-1, 0, 1]).map((k) => t.x + k);
       if (around.some((x) => cellAt(grid, x, t.y) !== T_EMPTY)) say("está adentro de algo");

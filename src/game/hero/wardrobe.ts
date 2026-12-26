@@ -1,3 +1,4 @@
+import { indexOfLevel, levelNumber } from "@/game/campaign";
 import { SKINS, skinOf, type Need, type Skin } from "@/game/hero/skins";
 import { countBits, type SaveData } from "@/game/save";
 
@@ -10,7 +11,7 @@ const WORDS: Record<Need["kind"], (n: number) => string> = {
   fireflies: () => "Luciérnagas",
   life: () => "Vida descubierta",
   perfect: () => "Niveles con las 3 luciérnagas",
-  level: (n) => `Terminá el nivel ${n}`,
+  level: (id) => `Terminá el nivel ${levelNumber(id)}`,
 };
 
 function measure(need: Need, save: SaveData): [have: number, goal: number] {
@@ -19,7 +20,7 @@ function measure(need: Need, save: SaveData): [have: number, goal: number] {
     case "fireflies": return [save.levels.reduce((n, l) => n + countBits(l.sparks), 0), need.n];
     case "life": return [save.levels.reduce((n, l) => n + l.life, 0), need.n];
     case "perfect": return [save.levels.filter((l) => l.sparks === 7).length, need.n];
-    case "level": return [save.levels[need.n - 1]?.bestAttempts != null ? 1 : 0, 1];
+    case "level": return [save.levels[indexOfLevel(need.n)]?.bestAttempts != null ? 1 : 0, 1];
   }
 }
 
