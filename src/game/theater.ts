@@ -1,7 +1,7 @@
 import type { Sfx } from "@/game/audio";
 import type { CutId } from "@/game/campaign";
 import { CUTSCENES } from "@/game/cutscenes";
-import { ACTS } from "@/game/finale/acts";
+import { ACTS, TIMES } from "@/game/finale/acts";
 import { drawFinale } from "@/game/finale/finaleDraw";
 import type { Ending } from "@/game/finale/outcome";
 import type { SpriteBank } from "@/game/sprites";
@@ -42,7 +42,7 @@ export function createTheater(host: Host) {
       const act = ACTS[show.ending];
       for (const c of act.cues) if (was < c.at && t >= c.at) (host.audio[c.sound] as () => void)();
       // un toque suelto no puede tirar abajo el final: hay que esperar un momento
-      if (t < act.length && !(skip && t > 2)) return;
+      if (t < TIMES.end && !(skip && t > 2)) return;
       host.seen(show.ending);
       return open({ kind: "credits", ending: show.ending });
     }

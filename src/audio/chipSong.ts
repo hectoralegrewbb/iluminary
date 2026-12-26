@@ -48,6 +48,8 @@ export type VoiceSpec = {
   dirt?: number;
   /** lo que tarda en deslizarse a una nota con >, en segundos */
   glide?: number;
+  /** la nota nace corrida, en semitonos, y llega en un instante: una gota (-9) o una burbuja */
+  bend?: number;
   /** cuanto manda a la sala de la cancion (song.hall) */
   hall?: number;
   /** capa desde la que se escucha */

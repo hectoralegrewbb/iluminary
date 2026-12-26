@@ -247,6 +247,18 @@ export const sfx = {
     noise(0.8, { gain: near ? 0.2 : 0.1, freq: 240, sweep: -190, type: "lowpass", brown: true, echo: 0.25 });
     noise(0.12, { gain: near ? 0.09 : 0.04, freq: 1400, type: "bandpass", q: 0.7 });
   },
+  /** Un pie de toneladas. */
+  stomp(power: number) {
+    tone(62, 0.24, { type: "sine", gain: 0.2 * power, slide: -34 });
+    noise(0.22, { gain: 0.12 * power, freq: 190, sweep: -120, type: "lowpass", brown: true });
+    tone(vary(118, 40), 0.1, { type: "p25", gain: 0.018 * power, slide: -50, filter: 500 });
+  },
+  /** El gigante, al levantarse. */
+  roar() {
+    tone(92, 1.3, { type: "sawtooth", gain: 0.11, slide: -44, filter: 620, attack: 0.12, echo: 0.35 });
+    tone(97, 1.2, { type: "p25", gain: 0.06, slide: -50, filter: 900, attack: 0.1 });
+    noise(1.2, { gain: 0.1, freq: 420, sweep: -260, type: "bandpass", q: 0.8, echo: 0.3 });
+  },
   chapter() {
     [196, 294, 392, 587].forEach((f, i) => tone(f, 1.1 - i * 0.15, { type: "triangle", gain: 0.05, at: i * 0.18, attack: 0.04, echo: 0.55 }));
   },

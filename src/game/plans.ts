@@ -1,4 +1,4 @@
-import { ESCAPE_SOUND } from "@/game/campaign";
+import { ESCAPE_SOUND, GIANT_SOUND } from "@/game/campaign";
 import type { LevelSpec } from "@/game/compose";
 import type { ThemeId } from "@/game/levelTypes";
 
@@ -7,7 +7,7 @@ import type { ThemeId } from "@/game/levelTypes";
  * Los textos explican los controles y las trampas; de lo que pasó en estos lugares no se dice nada.
  */
 
-type Extra = Partial<Pick<LevelSpec, "fresh" | "idea" | "lamps" | "tower" | "dawn" | "sound" | "chase" | "open" | "backdrop">>;
+type Extra = Partial<Pick<LevelSpec, "fresh" | "idea" | "lamps" | "tower" | "dawn" | "sound" | "chase" | "chaser" | "open" | "backdrop">>;
 
 const plan = (theme: ThemeId) => (name: string, chapter: number, mood: LevelSpec["mood"], hint: string, chunks: string[], extra: Extra = {}): LevelSpec => ({ name, chapter, mood, hint, chunks, theme, ...extra });
 const C = plan("city");
@@ -107,8 +107,18 @@ export const FOREST_PLAN: LevelSpec[] = [
     backdrop: "lid",
     lamps: ["Dos bulbos. El de abajo está detrás de lo oscuro.", "Hoja, hoja, y arriba hay uno durmiendo.", "De pared en pared."],
   }),
-  F("El cielo", 9, "spark", "Falta poco.", ["start", "cieloSendero", "rest", "cieloMaquina", "rest", "cieloAscenso", "end"], {
+  F("El cielo", 9, "spark", "Falta poco.", ["start", "cieloSendero", "rest", "cieloAscenso", "rest", "cieloTaller"], {
     backdrop: "lid",
-    lamps: ["Tres bulbos: abajo, en el andamio y entre las copas. En el orden que quieras.", "Está andando. Subí.", "La mitad. El aire de arriba ya no es de acá."],
+    fresh: "a reparar",
+    lamps: ["El aire de arriba empuja. Dejate llevar.", "La mitad. El aire de arriba ya no es de acá.", "Ahí está. Rota, pero ahí está.", "Tres piezas, tres cristales, tres pulsadores. En el orden que quieras."],
+  }),
+  // id 54: se juega antes que El cielo (campaign.ts)
+  F("El guardián", 9, "rose", "", ["giganteCampo", "giganteRaices", "rest", "gigantePunos", "rest", "giganteTronco", "rest", "giganteCopas", "rest", "giganteCaida", "rest", "giganteUltimo", "end"], {
+    open: true,
+    backdrop: "canopy",
+    sound: GIANT_SOUND,
+    chase: 60,
+    chaser: "giant",
+    lamps: ["Cuando la tierra se marca, no estés ahí.", "Trepa. Trepá vos también.", "", "", "Un poco más."],
   }),
 ];

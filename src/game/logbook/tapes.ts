@@ -10,7 +10,7 @@ export type TapeSpot = { n: number; x: number; y: number; /** Ya la tiene, de ah
 
 const GRAB = 11;
 /** Color de la etiqueta de cada una, para reconocerlas de lejos. */
-const LABELS = [PAL.emberLight, PAL.gold, PAL.mossGlow, PAL.sparkLight, PAL.violet, PAL.hullEdge, PAL.ember, PAL.leaf, PAL.ash, PAL.firefly, PAL.mossLight, PAL.emberHot];
+const LABELS = [PAL.emberLight, PAL.gold, PAL.mossGlow, PAL.sparkLight, PAL.violet, PAL.hullEdge, PAL.ember, PAL.leaf, PAL.ash, PAL.firefly, PAL.mossLight, PAL.emberHot, PAL.waterLight, PAL.rustLight, PAL.spark];
 
 export const createTapes = (def: LevelDef, had: number[]): TapeSpot[] =>
   (def.props ?? []).flatMap((p) => {

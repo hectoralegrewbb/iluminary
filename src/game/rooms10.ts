@@ -3,8 +3,8 @@ import { sketch, type Pen } from "@/game/sketch";
 
 /**
  * Capítulo 9, Destapar el cielo: Copas (una torre entre ramas), Ciénaga (hojas que se hunden),
- * Andamios (el examen, alrededor de lo que quedó a medio hacer) y El cielo: tres bulbos encienden la
- * máquina, y con la máquina en marcha hay que subirla hasta la punta.
+ * Andamios (el examen, alrededor de lo que quedó a medio hacer) y la subida de El cielo. El
+ * gigante y el taller de la máquina están en rooms12.ts.
  */
 
 const ANCHO = 30;
@@ -244,42 +244,7 @@ export const ROOMS10: Record<string, Chunk> = {
     p.on("campfire", 71, 12);
     p.fly(48, 7);
   }),
-  cieloMaquina: sketch(112, 44, (p) => {
-    p.ground(0, 111, 32);
-    // abajo: la cámara de los dormidos
-    p.fill(12, 32, 14, 40, ".");
-    p.fill(15, 35, 46, 40, ".");
-    p.row(24, 28, 40, "^");
-    p.on("sentinel", 20, 41, { amp: 3 });
-    p.fill(33, 35, 34, 40, "H");
-    p.on("sentinel", 38, 41, { amp: 3 });
-    p.on("switch", 44, 41);
-    // en el medio: lo que quedó del andamio
-    p.on("machine", 58, 32);
-    p.row(40, 42, 26, "=");
-    p.at("mover", 34, 19, { w: 3, axis: "y", amp: 4, period: 3.2 });
-    p.fill(38, 11, 39, 16, "%");
-    p.row(44, 46, 13, "C");
-    p.at("press", 55, 0, { w: 5, amp: 9, period: 2.1 });
-    p.slab(55, 61, 10, 1);
-    p.on("switch", 60, 10);
-    // a la derecha: entre las copas
-    p.on("spring", 74, 32);
-    p.row(79, 81, 22, "L");
-    p.fill(75, 13, 76, 19, "%");
-    p.at("orb", 88, 15);
-    p.slab(79, 82, 9, 1);
-    p.on("switch", 80, 9);
-    p.fill(102, 0, 105, 25);
-    p.on("gate", 103, 32, { w: 2, h: 6 });
-    p.at("spores", 0, 8, { w: 60, h: 22 });
-    p.at("spores", 46, 8, { w: 52, h: 22, tint: "gold" });
-    p.on("glowtree", 22, 32, { h: 15, tint: "spark" });
-    p.on("glowtree", 94, 32, { h: 17, tint: "rose" });
-    p.fly(68, 7);
-    p.fly(30, 37);
-  }),
-  // la máquina en marcha: aire caliente, chapas que se sueltan y la punta allá arriba
+  // el aire de arriba empuja: chapas que se sueltan y la tapa allá en lo alto
   cieloAscenso: sketch(58, 72, (p) => {
     p.ground(0, 13, 68);
     p.pit(14, 40, 70);

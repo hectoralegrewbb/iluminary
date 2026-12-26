@@ -1,8 +1,9 @@
 import { actionFlash } from "@/game/actionLight";
 import { caught, startChase, stepChase, type Chase } from "@/game/chase";
-import { applyGates, createDevices, resetDevices, stepDevices, touchesLaser, type Devices } from "@/game/devices";
+import { allSwitched, applyGates, createDevices, resetDevices, stepDevices, touchesLaser, type Devices } from "@/game/devices";
 import { createFoes, touchesFoe, type Foe } from "@/game/foes";
 import { createGadgets, stepGadgets, windFor, type Gadgets } from "@/game/gadgets";
+import { createFists, stepFists, touchesFist, type Fist } from "@/game/giant/fists";
 import { touchesHazard } from "@/game/hazards";
 import { T_EMPTY, T_ONEWAY, T_SOLID, T_THORN, TILE, buildGrid, staticGrid, cellAt, type Grid, type LevelDef } from "@/game/levelTypes";
 import type { Light } from "@/game/lighting";
@@ -36,6 +37,8 @@ export type World = {
   used: boolean[];
   sentinels: Sentinel[];
   chase: Chase | null;
+  /** En qué momento está cada puñetazo. */
+  fists: number[];
   pools: { level: number; rising: boolean }[];
   breath: number;
   loads: number[];
@@ -58,7 +61,8 @@ export type SolveOptions = {
 /** `reach` es el tramo más largo sin pisar suelo firme, en segundos. */
 export type Solution = { frames: number; reach: number; presses: number; uses: Set<Use>; nodes: number; path: { x: number; y: number }[]; moves: { move: Move; frames: number }[]; end: World };
 
-export type Target = { x: number; y: number; r: number };
+/** `sw`: en vez de llegar a un punto, tocar ese interruptor. `whole`: no cuenta hasta haber activado todo. */
+export type Target = { x: number; y: number; r: number; sw?: number; whole?: boolean };
 
 export type Move = { moveX: -1 | 0 | 1; up: boolean; down: boolean; jump: boolean; press: boolean; dash: boolean };
 
@@ -76,6 +80,7 @@ export class LevelSim {
   private readonly devices: Devices;
   private readonly sleepers: Sentinel[];
   private readonly water: Water;
+  private readonly fists: Fist[];
   private readonly valves: Set<number>;
   private readonly stage: Stage;
 
@@ -93,6 +98,7 @@ export class LevelSim {
     this.sleepers = createSentinels(def.foes, still);
     this.water = createWater(def.waters, still);
     this.valves = valveChannels(def);
+    this.fists = createFists(def.giants);
     this.stage = { movers: this.movers, crystals: this.crystals, foes: this.foes, water: this.water, devices: this.devices, t: 0 } as unknown as Stage;
   }
 
@@ -113,7 +119,8 @@ export class LevelSim {
       left: this.devices.switches.map(() => 0),
       used: this.devices.switches.map(() => false),
       sentinels: this.sleepers,
-      chase: startChase(this.def.chase, feetX * TILE),
+      chase: startChase(this.def, feetX * TILE, feetX === this.def.spawn.x),
+      fists: this.fists.map(() => -1),
       pools: this.water.pools.map((p) => ({ level: p.level, rising: false })),
       breath: 1,
       loads: this.water.rafts.map(() => 0),
@@ -126,6 +133,7 @@ export class LevelSim {
     this.devices.switches.forEach((s, i) => Object.assign(s, { on: w.switches[i], left: w.left[i], used: w.used[i] }));
     this.water.pools.forEach((p, i) => Object.assign(p, w.pools[i]));
     this.water.breath = w.breath;
+    this.fists.forEach((f, i) => (f.t = w.fists[i]));
     this.water.rafts.forEach((r, i) => (r.load = w.loads[i]));
     updateMovers(this.stage, 0);
     this.crystals.forEach((c, i) => (c.energy = w.crystals[i]));
@@ -179,12 +187,13 @@ export class LevelSim {
       if (p.rideId) uses |= bit(p.rideId[0] === "c" ? "cristal" : p.rideId[0] === "r" ? "flotador" : "chapa");
       const strong = strongLightOf(flashes);
       const on = this.valves.size ? this.devices.switches.map((s) => s.on) : [];
-      stepDevices(this.devices, this.grid, p, DT);
+      stepDevices(this.devices, this.grid, p, DT, strong);
       if (on.length && this.devices.switches.some((s, i) => s.on && !on[i] && this.valves.has(s.channel))) uses |= bit("valvula");
       const wet = soakOf(this.water, p);
       if (breathe(this.water, wet, DT) || shocked(this.water, wet, this.stage.t)) return null;
       stepSentinels(sentinels, p.x + HERO_W / 2, DT, strong);
-      if (chase) stepChase(chase, p.x, DT);
+      if (chase) stepChase(chase, p, DT);
+      if (this.fists.length) stepFists(this.fists, { x: p.x + HERO_W / 2, y: p.y + HERO_H }, DT);
       for (const e of stepGadgets(this.gadgets, this.grid, p, DT, strong, true)) {
         if (e.type === "spring") uses |= bit("resorte");
         if (e.type === "orb") {
@@ -201,8 +210,9 @@ export class LevelSim {
       });
       if (this.crystals.length) updateCrystals(this.stage, live, DT);
       if (uses & ban) return null;
-      if (touchesHazard(this.grid, p, grow) || touchesFoe(this.foes, p, grow) || touchesLaser(this.devices.lasers, this.stage.t, p, grow) || touchesSentinel(sentinels, p, grow) || caught(chase, p.x) || p.y > this.grid.h * TILE + 16) return null;
-      if (Math.hypot(p.x + HERO_W / 2 - target.x, p.y + HERO_H / 2 - target.y) < target.r) {
+      if (touchesHazard(this.grid, p, grow) || touchesFoe(this.foes, p, grow) || touchesLaser(this.devices.lasers, this.stage.t, p, grow) || touchesSentinel(sentinels, p, grow) || caught(chase, p) || touchesFist(this.fists, p, grow) || p.y > this.grid.h * TILE + 16) return null;
+      const there = target.sw !== undefined ? this.devices.switches[target.sw].on : Math.hypot(p.x + HERO_W / 2 - target.x, p.y + HERO_H / 2 - target.y) < target.r && (!target.whole || allSwitched(this.devices));
+      if (there) {
         hit = true;
         n++;
         break;
@@ -226,6 +236,7 @@ export class LevelSim {
         used: this.devices.switches.map((s) => s.used),
         sentinels,
         chase,
+        fists: this.fists.map((f) => f.t),
         pools: this.water.pools.map((p) => ({ level: p.level, rising: p.rising })),
         breath: this.water.breath,
         loads: this.water.rafts.map((r) => r.load),
@@ -327,6 +338,7 @@ export class LevelSim {
     for (const l of this.devices.lasers) if (l.off > 0 && close(l.x, l.y, l.len)) extra += `|${Math.floor((((w.t / (l.on + l.off)) % 1) * 10))}`;
     w.switches.forEach((on, i) => (extra += on ? `s${Math.ceil(w.left[i] * 5)}` : w.used[i] ? "u" : "-"));
     for (const s of w.sentinels) if (s.state) extra += `|${s.state}${(s.x / 12) | 0},${(s.t * 3) | 0}`;
+    w.fists.forEach((t, i) => t >= 0 && t < 1 && close(this.fists[i].x, this.fists[i].y, 0) && (extra += `|p${i}${(t * 6) | 0}`));
     for (const m of this.movers) if (close(m.ox, m.oy, m.amp + m.w)) extra += `|${Math.floor((((w.t % m.period) + m.period) % m.period) / (m.period / 10))}`;
     for (const m of this.foes) if (close(m.x, m.y, m.amp)) extra += `|${Math.floor((((w.t % m.period) + m.period) % m.period) / (m.period / 10))}`;
     for (const k of this.water.pools) {

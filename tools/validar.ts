@@ -4,7 +4,7 @@ import { composeLevel } from "@/game/compose";
 import { DASH_LEVEL, LEVELS, LEVEL_ROOMS } from "@/game/levels";
 import { staticGrid, type LevelDef } from "@/game/levelTypes";
 import { createWater, leaks } from "@/game/water/water";
-import { goalTarget, grade, lampTarget, sparkTarget } from "@/sim/dificultad";
+import { goalTarget, grade, gradeGoal, lampTarget, sparkTarget } from "@/sim/dificultad";
 import { checkClimbs } from "./trepar";
 import { showCurve } from "./curva";
 import { checkEditor } from "./editorCheck";
@@ -86,8 +86,7 @@ function level(i: number): boolean {
   const parts: string[] = [];
   let ok = true;
   stops.forEach((from, k) => {
-    const to = k + 1 < stops.length ? lampTarget(stops[k + 1]) : goalTarget(def);
-    const r = grade(sim, from, to, dash);
+    const r = k + 1 < stops.length ? grade(sim, from, lampTarget(stops[k + 1]), dash) : gradeGoal(sim, from, dash);
     if (!r) ok = false;
     else {
       r.s.uses.forEach((u) => uses.add(u));

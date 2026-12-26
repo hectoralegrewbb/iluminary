@@ -7,6 +7,9 @@ import { findBeacons } from "@/game/beacons";
 import { intensityAt, type Light } from "@/game/lighting";
 import { createGadgets, type Gadgets } from "@/game/gadgets";
 import { startChase, type Chase } from "@/game/chase";
+import { createFists, type Fist } from "@/game/giant/fists";
+import { createGiant, type Giant } from "@/game/giant/giant";
+import { createRepair, type Repair } from "@/game/machine/repair";
 import { createDiscs, type Disc } from "@/game/logbook/discs";
 import { createTapes, type TapeSpot } from "@/game/logbook/tapes";
 import { createLaptops, type Laptop } from "@/game/logbook/laptop";
@@ -67,6 +70,11 @@ export type Stage = {
   /** Piletas, cascadas y lo que flota. */
   water: Water;
   chase: Chase | null;
+  /** El robot gigante, si es él quien persigue, y sus puñetazos. */
+  giant: Giant | null;
+  fists: Fist[];
+  /** La máquina del cielo, si acá hay que repararla. */
+  repair: Repair | null;
   theme: Theme;
   /** Cuánta vida hay para descubrir. */
   lifeTotal: number;
@@ -183,7 +191,10 @@ export function createStage(def: LevelDef, index: number, takenMask: number, art
     automata,
     circuits: createCircuits(still, themeOf(def).trace),
     water,
-    chase: startChase(def.chase, def.spawn.x * TILE),
+    chase: startChase(def, def.spawn.x * TILE, true),
+    giant: createGiant(def),
+    fists: createFists(def.giants),
+    repair: createRepair(def, devices),
     theme: themeOf(def),
     props: createProps(allProps(def, still), still, water),
     nature: createNature(def, still, life),
@@ -193,6 +204,9 @@ export function createStage(def: LevelDef, index: number, takenMask: number, art
     hero: { x: def.spawn.x * TILE + TILE / 2, y: def.spawn.y * TILE - 7 },
   };
 }
+
+/** La salida duerme mientras la máquina que tiene encima esté rota. */
+export const goalAwake = (stage: Stage) => !stage.repair || stage.repair.whole;
 
 const AWAY = { x: -9999, y: -9999 };
 

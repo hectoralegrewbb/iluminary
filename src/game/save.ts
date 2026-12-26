@@ -1,6 +1,6 @@
 import { LEVEL_IDS } from "@/game/campaign";
 import { isEnding } from "@/game/finale/outcome";
-import { TAPES } from "@/audio/tapes";
+import { TAPES, sideOf, tapeOf, type TapeSong } from "@/audio/tapes";
 import { DISC_COUNT } from "@/game/logbook/places";
 
 /** Progreso guardado en este navegador. */
@@ -36,6 +36,8 @@ export type SaveData = {
   discs: number[];
   /** Cintas de música encontradas: su lugar en audio/tapes. */
   tapes: number[];
+  /** La canción de una cinta que dejó puesta en vez de la música de los niveles. */
+  tape: TapeSong | null;
   /** Finales vistos. */
   endings: string[];
 };
@@ -71,6 +73,7 @@ export function loadSave(count: number): SaveData {
     seen: [],
     discs: [],
     tapes: [],
+    tape: null,
     endings: [],
   };
   try {
@@ -109,6 +112,7 @@ export function loadSave(count: number): SaveData {
     const picks = (v: unknown, count: number) => (Array.isArray(v) ? [...new Set(v.filter((n): n is number => Number.isInteger(n) && n >= 0 && n < count))] : []);
     empty.discs = picks(p.discs, DISC_COUNT);
     empty.tapes = picks(p.tapes, TAPES.length);
+    if (typeof p.tape === "string" && sideOf(p.tape) && empty.tapes.includes(tapeOf(p.tape))) empty.tape = p.tape;
     empty.endings = words(p.endings).filter(isEnding);
     return empty;
   } catch {

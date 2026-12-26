@@ -40,8 +40,9 @@ export type LevelSpec = {
   backdrop?: LevelDef["backdrop"];
   /** Música, si no es la del capítulo. */
   sound?: number;
-  /** Velocidad del derrumbe que persigue. */
+  /** Velocidad de lo que persigue, y qué es. */
   chase?: number;
+  chaser?: LevelDef["chaser"];
   /** A cielo abierto: las salas no llevan techo. */
   open?: boolean;
 };
@@ -234,6 +235,7 @@ export function composeLevel(id: number, spec: LevelSpec, chunks: Record<string,
     backdrop: spec.backdrop,
     sound: spec.sound,
     chase: spec.chase,
+    chaser: spec.chaser,
   };
   placeThings(def, things);
   // en los escombros se enseña a trepar una pared sola; de ahí en más, solo entre dos

@@ -3,7 +3,7 @@ import { STEP, evenStep } from "@/game/clock";
 import { fitScreen } from "@/game/screenFit";
 import { createAudio } from "@/game/audio";
 import { awakeningLights, createAwakening, drawAwakeningBack, drawAwakeningFront, endAwakening, stepAwakening, type Awakening } from "@/game/awakening/awakening";
-import { drawTextCentered, textWidth, drawText } from "@/game/font";
+import { drawTextCentered } from "@/game/font";
 import { CALLS } from "@/game/fireflyGlow";
 import { createFx } from "@/game/fx";
 import { createInput } from "@/game/input";
@@ -18,6 +18,7 @@ import { ENDINGS, endingFor, isEnding } from "@/game/finale/outcome";
 import { rowsHere } from "@/game/logbook/book";
 import { createLogbook } from "@/game/logbook/logbookView";
 import { createNotebook } from "@/game/logbook/notebook";
+import { drawMenuScreen } from "@/game/menuScreen";
 import { createMenus, type MenuMode } from "@/game/menus";
 import { caught, startChase } from "@/game/chase";
 import { resetDevices, touchesLaser } from "@/game/devices";
@@ -27,10 +28,13 @@ import { drawGhosts, drawHero, type Ghost, type HeroLook } from "@/game/hero/her
 import { createMood, hasCompany, stepMood } from "@/game/hero/mood";
 import { COMPANY_DRAIN, restsAtLamp } from "@/game/hero/rest";
 import { newSkins, wardrobe, wornSkin } from "@/game/hero/wardrobe";
-import { drawWardrobe, moveInGrid } from "@/game/hero/wardrobeView";
+import { moveInGrid } from "@/game/hero/wardrobeView";
 import { drawBand, drawIris } from "@/game/veil";
 import { createSentinels, touchesSentinel } from "@/game/sentinels";
 import { playStage } from "@/game/stagePlay";
+import { createFists, touchesFist } from "@/game/giant/fists";
+import { createGiant, lookBack } from "@/game/giant/giant";
+import { drawTally } from "@/game/machine/repairDraw";
 import { touchesHazard } from "@/game/hazards";
 import { SOFT, strongLightOf } from "@/game/strongLight";
 import { DASH_LEVEL, LAST_LEVEL, LEVELS, TILE, staticGrid } from "@/game/levels";
@@ -38,7 +42,7 @@ import { createLighting, type Light } from "@/game/lighting";
 import { PAL } from "@/game/palette";
 import { HERO_H, HERO_SPEED, HERO_W, createPlayer, stepPlayer, type PhysEvent, type Player } from "@/game/player";
 import * as draw from "@/game/render";
-import { IS_TEST, countBits, loadSave, storeSave } from "@/game/save";
+import { countBits, loadSave, storeSave } from "@/game/save";
 import { buildSprites, dressHero } from "@/game/sprites";
 import { HUSHED, updateLife } from "@/game/life";
 import { stepNature } from "@/game/nature";
@@ -47,9 +51,9 @@ import { drawScene, drawSceneFront, drawSceneGlow, sceneLights } from "@/game/sc
 import type { Trial } from "@/game/trial";
 import { resetWater, soakOf } from "@/game/water/water";
 import { createWaterPlay } from "@/game/water/waterPlay";
-import { GOAL_TIME, createStage, solidPlatforms, stageArt, updateCrystals, updateFireflies, updateMovers, type Stage } from "@/game/stage";
+import { GOAL_TIME, createStage, goalAwake, solidPlatforms, stageArt, updateCrystals, updateFireflies, updateMovers, type Stage } from "@/game/stage";
 import { createTheater } from "@/game/theater";
-import { drawHint, drawHud, drawMenu, drawPanel, drawTitle, drawTouch, formatTime, inRect, touchLayout, type Hit, type Rect } from "@/game/ui";
+import { drawHint, drawHud, drawTouch, formatTime, inRect, touchLayout, type Hit, type Rect } from "@/game/ui";
 
 type Mode = "title" | "levels" | "options" | "wardrobe" | "play" | "pause" | "log" | "win" | "show";
 
@@ -84,6 +88,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
   audio.setMusic(save.music);
   audio.setSfx(save.sfx);
   audio.setAmbient(save.ambient);
+  if (!trial) audio.tapes.play(save.tape);
   const natureFeedback = createNatureFeedback(fx, audio);
   const waterPlay = createWaterPlay(fx, audio);
   let windNow = 0;
@@ -258,7 +263,9 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
     resetDevices(stage.devices, stage.grid);
     resetWater(stage.water, stage.devices, spawn, stage.t);
     if (stage.sentinels.length) stage.sentinels = createSentinels(stage.def.foes, staticGrid(stage.def));
-    stage.chase = startChase(stage.def.chase, spawn.x);
+    stage.chase = startChase(stage.def, spawn.x, spawn.x < stage.def.checkpoints[0]?.x * TILE && attempts === 1);
+    stage.fists = createFists(stage.def.giants);
+    if (stage.giant) stage.giant = createGiant(stage.def);
     fx.flash(spawn.x, spawn.y - 8, 70, 0.9, "gold");
     fx.burst(spawn.x, spawn.y - 6, PAL.gold, 10, 50, 40);
   }
@@ -270,7 +277,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
     cam.y = tgt.y;
   }
 
-  const aim = () => cameraTarget(cam, player, { w: fit.viewW, h: fit.viewH }, { w: stage.pxW, h: stage.pxH });
+  const aim = () => cameraTarget(cam, player, { w: fit.viewW, h: fit.viewH }, { w: stage.pxW, h: stage.pxH }, lookBack(stage.giant, stage.chase));
 
   // ---------- Juego ----------
 
@@ -417,7 +424,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
     stepPeek(cam, player, (input.held("down") ? 1 : 0) - (input.held("up") ? 1 : 0), moveX !== 0, dt);
     look.gaze = isPeeking(cam) ? Math.sign(cam.peek) : 0;
     const strong = strongLightOf(fx.flashes);
-    lifeFound += playStage(stage, player, dt, strong, fx, audio);
+    lifeFound += playStage(stage, player, dt, strong, fx, audio, say);
     for (const e of stepNature(stage, player, events, moveX, mood.calm, dt)) {
       natureFeedback(e, stage.theme, t);
       if (e.type === "slip") slipT += dt;
@@ -429,6 +436,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
     }
     stepCharacters(dt);
     notebook.step(stage, player, mood, dt);
+    if (stage.giant && stage.chase?.gone) notebook.note("m:giant");
     const heard = new Set<string>();
     for (const e of stepGadgets(stage.gadgets, stage.grid, player, dt, strong, true)) {
       if (heard.has(e.type) && e.type !== "spring" && e.type !== "orb") continue;
@@ -506,8 +514,8 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
       die(sunk);
       return;
     }
-    if (caught(stage.chase, player.x)) {
-      die("El derrumbe te alcanzó");
+    if (caught(stage.chase, player) || touchesFist(stage.fists, player)) {
+      die(stage.giant ? "El gigante te alcanzó" : "El derrumbe te alcanzó");
       return;
     }
     if (player.y > stage.pxH + 16) {
@@ -558,7 +566,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
 
     const gx = player.x + HERO_W / 2 - stage.goal.x;
     const gy = player.y + HERO_H / 2 - stage.goal.y;
-    if (gx * gx + gy * gy < 12 * 12) {
+    if (goalAwake(stage) && gx * gx + gy * gy < 12 * 12) {
       stage.charge += dt;
       if (Math.random() < 0.4) audio.portal();
       if (stage.charge >= GOAL_TIME) win();
@@ -635,7 +643,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
   /** Los personajes: qué dicen, qué oyen y qué queda anotado. */
   function stepCharacters(dt: number) {
     const hero = { x: player.x + HERO_W / 2, y: player.y + HERO_H / 2 };
-    for (const e of stepCast(stage.cast, { hero, story: storySoFar(), hush: introT > 0 || hintT > 0, front: stage.chase ? stage.chase.x : null, clock: t, dt })) {
+    for (const e of stepCast(stage.cast, { hero, story: storySoFar(), hush: introT > 0 || hintT > 0, front: stage.chase && !stage.giant ? stage.chase.x : null, clock: t, dt })) {
       castFeedback(e, fx, audio);
       if (e.type === "freed") notebook.note("m:rescue");
       if (e.type === "read" && !trial && !save.notes.includes(e.id)) {
@@ -658,8 +666,10 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
 
   /** Las cintas se pueden escuchar también desde el inicio. */
   let logOverTitle = false;
+  let logBack: Mode = "play";
   function openLog(overTitle: boolean) {
     logOverTitle = overTitle;
+    logBack = overTitle ? mode : "play";
     logbook.open(overTitle);
     mode = "log";
   }
@@ -672,9 +682,16 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
       audio.ui();
       fx.haptic(4);
     },
-    deck: audio.tapes,
+    deck: {
+      playing: audio.tapes.playing,
+      play(id) {
+        audio.tapes.play(id);
+        save.tape = id;
+        persist();
+      },
+    },
     close() {
-      mode = logOverTitle ? "title" : "play";
+      mode = logBack;
       audio.ui();
     },
   });
@@ -868,6 +885,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
     }, t);
     pauseRect = { ...pr, y: pr.y + fit.bandY };
     notebook.draw(g);
+    if (hintT <= 0 && introT <= 0) drawTally(g, W / 2, 9, stage.repair, stage.hero, t);
     if (introT > 0) {
       const y = Math.round(fit.bandH * 0.36);
       if (introT > 0.15 || Math.floor(introT * 40) % 2) {
@@ -886,49 +904,15 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
 
   function renderMenus() {
     const items = menus.items(mode);
-    if (items.length === 0) return;
-    const cx = W / 2;
-    if (mode === "title") {
-      drawTitle(g, cx, Math.round(H * 0.16), t);
-      drawTextCentered(g, IS_TEST ? "Versión de prueba" : "La luz nace de cada paso", cx, Math.round(H * 0.16) + 22, PAL.ash, 1, PAL.void);
-      hits = drawMenu(g, items, sel, cx, Math.min(Math.round(H * 0.5), H - 18 - items.length * 14), t);
-      const help = isTouch() ? "Stick a la izquierda. Salto y luz a la derecha" : "Flechas: mover  Z: salto  X: luz  Esc: pausa";
-      drawTextCentered(g, help, cx, H - 12, PAL.ashDark);
-      return;
-    }
-    if (mode === "wardrobe") {
-      hits = drawWardrobe(g, W, H, wardrobe(save), sel, wornSkin(save).id, t);
-      return;
-    }
-    const titles: Record<string, string> = { levels: menus.levelsTitle(), options: "Opciones", pause: "Pausa", win: "Un rincón encendido" };
-    const width = mode === "levels" ? Math.min(W - 16, 220) : 150;
-    const extra = mode === "win" ? 34 + gained.length * 8 : 0;
-    const h = 26 + extra + items.length * 14 + 6;
-    const panel = { x: Math.round(cx - width / 2 - 8), y: Math.max(4, Math.round(H / 2 - h / 2)), w: width + 16, h };
-    if (mode === "pause" || mode === "win") {
-      g.globalAlpha = 0.55;
-      g.fillStyle = PAL.void;
-      g.fillRect(0, 0, W, H);
-      g.globalAlpha = 1;
-    }
-    drawPanel(g, panel, mode === "win" ? PAL.gold : PAL.ember);
-    drawTextCentered(g, titles[mode] ?? "", cx, panel.y + 7, mode === "win" ? PAL.gold : PAL.emberLight, 1);
-    if (mode === "win") {
-      const got = stage.sparks.filter((s) => s.taken).length;
-      const rows = [
-        ["Nivel", stage.def.name],
-        ["Vida descubierta", `${lifeFound}/${stage.lifeTotal}`],
-        ["Luciérnagas", `${got}/3`],
-        ["Tiempo", formatTime(levelTime)],
-        ...gained.map((name) => ["Apariencia nueva", name]),
-      ];
-      rows.forEach(([k, v], i) => {
-        const y = panel.y + 18 + i * 8;
-        drawText(g, k, panel.x + 12, y, PAL.ash);
-        drawText(g, v, panel.x + panel.w - 12 - textWidth(v), y, i > 3 ? PAL.gold : PAL.bone);
-      });
-    }
-    hits = drawMenu(g, items, sel, cx, panel.y + 20 + extra, t, width);
+    if (!items.length) return;
+    hits = drawMenuScreen(g, {
+      w: W, h: H, t, sel, mode: mode as MenuMode, items, touch: isTouch(), title: menus.levelsTitle(),
+      skins: () => wardrobe(save),
+      worn: () => wornSkin(save).id,
+      result: () => ({
+        level: stage.def.name, life: `${lifeFound}/${stage.lifeTotal}`, flies: `${stage.sparks.filter((s) => s.taken).length}/3`, time: formatTime(levelTime), gained,
+      }),
+    });
   }
 
   // ---------- Bucle ----------

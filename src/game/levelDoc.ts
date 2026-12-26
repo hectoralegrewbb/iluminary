@@ -1,4 +1,5 @@
 import { SOUNDS } from "@/game/campaign";
+import type { Chaser } from "@/game/chase";
 import { isBackdrop, type BackdropId } from "@/game/themes/backdrops";
 import { ELEMENTS, defaultsOf, isKind, isRole, readProps, specOf, type ThingKind, type ThingProps } from "@/game/elements";
 import type { Feet, Idea, LevelDef, TRect, ThemeId } from "@/game/levelTypes";
@@ -32,6 +33,8 @@ export type LevelDoc = {
   dawn: boolean;
   /** Velocidad del derrumbe que persigue, en píxeles por segundo. 0 = no hay. */
   chase: number;
+  /** Qué persigue. */
+  chaser: Chaser;
   /** El robot ya tiene el estallido. */
   dash: boolean;
   /** Las plantas y bichitos crecen solos sobre los pisos. */
@@ -44,7 +47,7 @@ export type LevelDoc = {
   things: Thing[];
 };
 
-export const LIMITS = { minW: 20, maxW: 600, minH: 14, maxH: 260, things: 2000, chase: 90, sounds: SOUNDS.length };
+export const LIMITS = { minW: 20, maxW: 640, minH: 14, maxH: 260, things: 2000, chase: 90, sounds: SOUNDS.length };
 
 const TURN = Math.PI * 2;
 
@@ -89,6 +92,7 @@ export function placeThings(def: LevelDef, things: Thing[]) {
   def.props ??= [];
   def.devices ??= [];
   def.waters ??= [];
+  def.giants ??= [];
   def.autos ??= [];
   def.springs ??= [];
   def.orbs ??= [];
@@ -101,6 +105,7 @@ export function placeThings(def: LevelDef, things: Thing[]) {
     else if (isRole(kind, "bot")) def.autos.push({ ...t, kind });
     else if (isRole(kind, "device")) def.devices.push({ ...t, kind });
     else if (isRole(kind, "water")) def.waters.push({ ...t, kind });
+    else if (isRole(kind, "giant")) def.giants.push({ ...t, kind });
     else if (kind === "spring") def.springs.push({ x: t.x, y: t.y });
     else if (kind === "orb") def.orbs.push({ x: t.x, y: t.y });
     else if (kind === "firefly") def.sparks.push({ x: t.x, y: t.y });
@@ -127,6 +132,7 @@ export function docToDef(doc: LevelDoc): LevelDef {
     backdrop: doc.backdrop,
     chapter: doc.chapter,
     chase: doc.chase || undefined,
+    chaser: doc.chaser === "giant" ? "giant" : undefined,
     w: map[0].length,
     h: map.length,
     spawn: one("start", { x: 2, y: 2 }),
@@ -162,7 +168,7 @@ export function defToDoc(def: LevelDef, dash: boolean): LevelDoc {
     ...at("spring", def.springs),
     ...at("orb", def.orbs),
     ...def.movers.map((m) => ({ kind: "mover" as const, x: m.x, y: m.y, w: m.w, axis: m.axis, amp: m.amp, period: m.period, phase: ((((m.phase ?? 0) / TURN) % 1) + 1) % 1 })),
-    ...[...(def.devices ?? []), ...(def.waters ?? []), ...(def.foes ?? []), ...(def.plants ?? []), ...(def.autos ?? []), ...(def.props ?? [])].map((t) => ({ ...t })),
+    ...[...(def.devices ?? []), ...(def.waters ?? []), ...(def.giants ?? []), ...(def.foes ?? []), ...(def.plants ?? []), ...(def.autos ?? []), ...(def.props ?? [])].map((t) => ({ ...t })),
   ];
   return {
     version: 2,
@@ -177,6 +183,7 @@ export function defToDoc(def: LevelDef, dash: boolean): LevelDoc {
     chapter: Math.min(LIMITS.sounds, def.sound ?? def.chapter ?? 1),
     dawn: !!def.dawn,
     chase: def.chase ?? 0,
+    chaser: def.chaser ?? "fire",
     dash,
     autoLife: !def.bare,
     seed: def.id,
@@ -198,6 +205,7 @@ export function blankDoc(w = 60, h = 26): LevelDoc {
     chapter: 1,
     dawn: false,
     chase: 0,
+    chaser: "fire",
     dash: true,
     autoLife: true,
     seed: 100 + Math.floor(Math.random() * 900),
@@ -251,6 +259,7 @@ export function parseDoc(raw: unknown): LevelDoc {
     chapter: int(r.chapter, 1, LIMITS.sounds) ?? 1,
     dawn: r.dawn === true,
     chase: int(r.chase, 0, LIMITS.chase) ?? 0,
+    chaser: r.chaser === "giant" ? "giant" : "fire",
     dash: r.dash !== false,
     autoLife: r.autoLife !== false,
     seed: int(r.seed, 0, 99999) ?? 1,

@@ -30,11 +30,11 @@ Build estático: `npm run build` (sale en `dist/`). `npm run build:docs` deja un
 - **Luciérnagas:** tres por nivel. Cuando las encontrás te siguen, suman luz y mantienen encendidos los cristales.
 - **Cristales de luz:** solo son sólidos mientras luz viva (pasos, saltos, estallidos, luciérnagas) los toca.
 - **Cables pelados:** chispean y te reinician en el último farol.
-- **61 niveles en 3 etapas.** Las etapas 4 y 5 todavía no existen; se suman en `campaign.ts`.
+- **62 niveles en 3 etapas.** Las etapas 4 y 5 todavía no existen; se suman en `campaign.ts`.
 - **Etapa 1, Los escombros (1 a 43):** Despertar, Avenida, Subte, Las cloacas, Invernadero y Ascenso. Cada capítulo suma un elemento (resortes, recargas de luz, losas, hollín y viento) y cada nivel tiene una idea propia: subir, bajar, techos bajos, ritmo, caída. El último, Superficie, es una torre de siete pisos que junta todo lo aprendido y sube hacia la luz del sol.
 
 - **Etapa 2, La ciudad aérea (44 a 53):** Ciudad aérea y Las cápsulas. La luz no se gasta y las baterías guardan el lugar. Arranca con la dificultad del final de la etapa 1. Suma trepadores, cintas, prensas, láseres, vigías, guardias, interruptores con compuertas y, al final, un escape en cuatro corridas con el derrumbe detrás. De lo que hay en las cápsulas no se dice nada.
-- **Etapa 3, El bosque (54 a 61):** Bosque adentro y Destapar el cielo. La luz vuelve a gastarse. Suma hongos que rebotan y máquinas dormidas que se despiertan con la luz fuerte. Termina en la máquina que destapa el cielo: tres bulbos la encienden y hay que subirla andando.
+- **Etapa 3, El bosque (54 a 62):** Bosque adentro y Destapar el cielo. La luz vuelve a gastarse. Suma hongos que rebotan y máquinas dormidas que se despiertan con la luz fuerte. En el 61 el guardián de la nave persigue a b10s: corre, trepa detrás y pega por adelante, hasta que un abismo lo frena. El 62 termina en la máquina que destapa el cielo, rota: hay que encontrar tres piezas, tres cristales y tres pulsadores. La salida está debajo y no anda hasta que queda entera.
 - **Agua (22 a 29):** hasta la rodilla se camina normal; hasta el pecho frena y se salta menos; con la cabeza tapada la luz de b10s se va en dos segundos (`HOLDS`) y vuelve al salir. La superficie se ve siempre, y donde tapa lleva puntitos rosas. Mojado, todo pesa un poco más y cuesta trepar. Las válvulas llenan o vacían piletas y cortan cascadas por unos segundos (`hold` en el interruptor; los puntos sobre b10s muestran cuánto falta) y vuelven a cero si b10s se apaga. El agua de color está contaminada: con solo tocarla se va la luz (`TAINTED`), y tapado se suman las dos cosas; viene de las cápsulas que descarta la ciudad de arriba. Las cascadas empujan para abajo y no dejan agarrarse: se cruzan con el estallido o cuando se cortan. Las tablas suben y bajan con el agua y se hunden con b10s arriba: medio segundo en seco, y al segundo y medio lo tapa (`dipOf`); libres, vuelven a flotar. `npm run validar` avisa si alguna pileta, en su punto más alto, no tiene paredes que la contengan. Un cable en el agua le da corriente por momentos, con aviso rosa. En una inundación el agua sube sola y se apura si b10s le saca mucha ventaja; al volver a un farol le deja aire. En la Ciénaga (59) el fondo sigue siendo de pinches.
 - **Vida artificial:** la ciudad no crece, trabaja. Barredores, reparadores, cámaras, fibra óptica y hologramas de lo que ya no está aparecen solos según el tema y reaccionan al robot. No cuentan como vida, porque no lo son.
 - **Circuitos y raíces:** el piso guarda el calor de cada paso y cada salto manda un pulso que despierta a las máquinas que toca.
@@ -51,10 +51,10 @@ Build estático: `npm run build` (sale en `dist/`). `npm run build:docs` deja un
 - **Carteles:** se abren solos la primera vez y quedan lo que se tarda en leerlos, aunque b10s se mueva. Después, quieto al lado y con el botón de luz, se releen (también lo que dijo un robot). La lucecita celeste avisa dónde sirve.
 - **Sonido:** lo que ayuda a jugar suena siempre; lo que acompaña (hojas, vigas, bichos) va más bajo y espera su turno. Los descansos están en `src/audio/manners.ts`. Pasto, brotes, helechos, enredaderas, flores y corales se encienden en silencio (`HUSHED` en `life.ts`). Opciones > Ambiente apaga todo lo que acompaña.
 - **Laptop:** hay una por nivel, cerca de un farol. Se enciende con el botón de luz y muestra la bitácora: lo que falta en ese nivel, los bichos, robots y momentos que b10s fue viendo, los carteles leídos y las memorias. Un aviso chico bajo la barra de luz dice cuando se anota algo nuevo.
-- **Memorias:** diez, escondidas fuera del camino (niveles 5, 10, 15, 31, 37, 43, 46, 51, 56 y 61). No alumbran: se escuchan al acercarse. Se guardan en `save.discs`; lo que van a abrir todavía no está hecho.
-- **Cintas:** doce cintas de música escondidas (`TAPES_AT` en `places.ts`), con los temas que no quedaron en el juego. No suenan: brillan apenas. Se escuchan en la laptop, pestaña Cintas, o desde el menú de inicio cuando ya hay una. La que se deja puesta sigue sonando en los niveles; en las escenas vuelve la música de la historia. Se guardan en `save.tapes`.
+- **Memorias:** diez, escondidas fuera del camino (niveles 5, 10, 15, 31, 37, 43, 46, 51, 56 y 62). No alumbran: se escuchan al acercarse. Se guardan en `save.discs`; lo que van a abrir todavía no está hecho.
+- **Cintas:** quince cintas de música escondidas (`TAPES_AT` en `places.ts`), con los temas que no quedaron en el juego. No suenan: brillan apenas. Se escuchan en la laptop, pestaña Cintas, desde el menú de inicio o desde Opciones > Cinta. La que se deja puesta sigue sonando en los niveles; en las escenas vuelve la música de la historia. Se guardan en `save.tapes`, y la que quedó puesta en `save.tape`.
 - **Personajes y carteles:** robots que siguen con lo suyo y cuentan algo al pasar, sin frenar el juego, y carteles que quedan anotados al leerlos. Lo que dicen puede depender de las luciérnagas, los carteles leídos o D33.
-- **Finales:** según si D33 está libre y si están las 183 luciérnagas. La tabla está en `finale/outcome.ts`.
+- **Finales:** según si D33 está libre y si están las 186 luciérnagas. La tabla está en `finale/outcome.ts`.
 - **Descanso:** al lado de un farol encendido la luz no baja, se recarga. Con un bichito posado baja al 30 % de lo normal. Así se lo puede ver quieto en las etapas donde la luz se gasta.
 - **Vestuario:** doce apariencias que se abren con luciérnagas, vida descubierta, niveles perfectos y finales de etapa. No cambian la física. Se calculan desde la partida guardada, así que lo ya jugado cuenta.
 - **Restos del mundo anterior:** excavadoras, robots caídos, generadores, expendedoras, pantallas y neones rotos en los niveles 1 a 43. Los pone solo `placeRemains.ts`, detrás de todo: no se pisan, no tapan y su luz no despierta vida.
@@ -77,7 +77,7 @@ Está en `editor.html` (con `npm run dev`: http://localhost:8080/editor.html). S
 - **Qué se puede poner:** todo lo que tiene el juego: bloques, mecánicas, enemigos, cápsulas, vida, decoración de las tres etapas, efectos y las salas ya dibujadas del juego para pegarlas enteras.
 - **Probar** abre el juego de verdad con ese nivel, desde el inicio, desde un farol o desde una casilla (tecla `O`). **Comprobar** lo juega solo y marca los tramos y luciérnagas que no se alcanzan.
 - **Borradores:** se guardan solos en el navegador. En Niveles se abre una copia de cualquiera del juego.
-- **Aspecto:** en el panel Nivel se elige escombros, ciudad o bosque, uno de los doce fondos, la música y, si se quiere, la velocidad de un derrumbe que persigue.
+- **Aspecto:** en el panel Nivel se elige escombros, ciudad o bosque, uno de los doce fondos, la música y, si se quiere, la velocidad de algo que persigue: un derrumbe o el robot gigante, con sus puñetazos y las zonas donde trepa o se cae.
 - **Llevarlo al juego:** en el panel Nivel se elige el lugar (reemplazar a uno o ir al final como nuevo) y en Exportar sale `customLevels.json`, que va en `src/game/`. Con `npm run dev` hay un botón que lo guarda ahí directo. Después: `npm run validar` y `npm run build:docs`.
 
 Los niveles nuevos aparecen en un capítulo aparte, "Nuevos", después del final. Los enemigos dependen solo del reloj del nivel, como las chapas: siempre se les puede aprender el ritmo.
@@ -88,7 +88,7 @@ La única lista es `src/game/elements.ts` (cosas) y `src/game/tiles.ts` (casilla
 
 1. Una línea en `ELEMENTS` con su nombre, grupo y datos (rangos, opciones, textos).
 2. Su dibujo o su lógica. Si falta, el proyecto no compila y dice cuál es.
-3. `npm run validar -- editor` pone cada elemento en un nivel, lo guarda, lo abre, lo juega y comprueba que los 61 niveles pasen por el editor sin cambiar.
+3. `npm run validar -- editor` pone cada elemento en un nivel, lo guarda, lo abre, lo juega y comprueba que los 62 niveles pasen por el editor sin cambiar.
 
 Un archivo de nivel viejo o con algo que ya no existe se abre igual, sin eso.
 
@@ -106,9 +106,9 @@ El código está en `src/sim/simulador.ts`, `src/sim/dificultad.ts` (los usa tam
 
 ## Código
 
-`src/game/`: `game.ts` (estados y bucle), `life.ts` (vida que despierta), `story.ts` (intro y final), `player.ts` (física), `stage.ts` (nivel vivo), `levels.ts` y `plans.ts` (plan de los niveles), `campaign.ts` (etapas, capítulos, músicas y escenas), `compose.ts` (une salas dibujadas en texto), `chunks.ts` y `rooms1.ts` a `rooms5.ts` (salas por capítulo) y `rooms6.ts` (la torre), `sketch.ts` y `rooms7.ts` a `rooms10.ts` (salas de la ciudad y el bosque, dibujadas con trazos), `gadgets.ts` (lógica de los elementos), `actionLight.ts` y `strongLight.ts` (cuánta luz suelta cada acción), `hazards.ts`, `beacons.ts`, `lighting.ts` (luz en bandas con tramado), `render.ts`, `terrain.ts`, `sprites.ts`, `font.ts`, `ui.ts`, `input.ts`, `fx.ts`, `audio.ts`, `save.ts`, `palette.ts`.
+`src/game/`: `game.ts` (estados y bucle), `life.ts` (vida que despierta), `story.ts` (intro y final), `player.ts` (física), `stage.ts` (nivel vivo), `levels.ts` y `plans.ts` (plan de los niveles), `campaign.ts` (etapas, capítulos, músicas y escenas), `compose.ts` (une salas dibujadas en texto), `chunks.ts` y `rooms1.ts` a `rooms5.ts` (salas por capítulo) y `rooms6.ts` (la torre), `sketch.ts` y `rooms7.ts` a `rooms12.ts` (salas de la ciudad, el bosque, las cloacas y el final, dibujadas con trazos), `gadgets.ts` (lógica de los elementos), `actionLight.ts` y `strongLight.ts` (cuánta luz suelta cada acción), `hazards.ts`, `beacons.ts`, `lighting.ts` (luz en bandas con tramado), `render.ts`, `terrain.ts`, `sprites.ts`, `font.ts`, `ui.ts`, `input.ts`, `fx.ts`, `audio.ts`, `save.ts`, `palette.ts`.
 
-`src/game/levelDoc.ts` es el formato de los niveles del editor; `scene.ts`, el dibujo del nivel que comparten juego y editor; `foes.ts`, los enemigos; `props.ts`, decoración y efectos; `trial.ts`, la prueba desde el editor; `themes/` y `decor/`, el aspecto y la decoración de cada etapa; `tubes.ts`, las cápsulas; `devices.ts`, láseres, interruptores y compuertas; `sentinels.ts`, los Dormidos; `chase.ts`, el derrumbe; `camera.ts` y `screenFit.ts`, la cámara y las dos escalas (mundo y menús); `foeArt.ts` y `foeDraw.ts`, los robots; `automata.ts` y `circuits.ts`, la vida artificial y los circuitos; `structure.ts`, lo que sostiene las plataformas; `themes/backdrops/`, los fondos; `cutscenes.ts`, las escenas de paso.
+`src/game/levelDoc.ts` es el formato de los niveles del editor; `scene.ts`, el dibujo del nivel que comparten juego y editor; `foes.ts`, los enemigos; `props.ts`, decoración y efectos; `trial.ts`, la prueba desde el editor; `themes/` y `decor/`, el aspecto y la decoración de cada etapa; `tubes.ts`, las cápsulas; `devices.ts`, láseres, interruptores y compuertas; `sentinels.ts`, los Dormidos; `chase.ts`, lo que persigue; `forge.ts`, piezas de metal sombreadas píxel por píxel; `camera.ts` y `screenFit.ts`, la cámara y las dos escalas (mundo y menús); `foeArt.ts` y `foeDraw.ts`, los robots; `automata.ts` y `circuits.ts`, la vida artificial y los circuitos; `structure.ts`, lo que sostiene las plataformas; `themes/backdrops/`, los fondos; `cutscenes.ts`, las escenas de paso.
 
 `src/game/water/`: el agua. `water.ts` (lógica, la misma para el juego y el validador), `waterDraw.ts`, `waterPlay.ts` (salpicones, burbujas y sonido) y `fauna.ts` (los peces). Cuánto pesa está en `player.ts`. Las salas de las cloacas van en `rooms11.ts` y su plan en `plansSewer.ts`.
 
@@ -124,7 +124,11 @@ El código está en `src/sim/simulador.ts`, `src/sim/dificultad.ts` (los usa tam
 
 `src/game/crash/`: la caída de la nave. `crash.ts` (tiempos y sonidos), `sky.ts` (la nave se parte y la caída), `landing.ts` (b10s clavado y cómo sale) y `wreck.ts` (los pedazos y las explosiones). Para verla: `?escena=forest&libre=1` o `&libre=0`.
 
-`src/game/finale/`: los finales. `outcome.ts` (cuál toca), `acts.ts` (qué pasa en cada segundo y con qué plano) y `finaleDraw.ts`. `theater.ts` pasa las escenas y `menus.ts` tiene los menús.
+`src/game/giant/`: el guardián. `giant.ts` (dónde va y qué dice), `fists.ts` (los puñetazos, misma lógica en el juego y el validador), `giantArt.ts` y `giantDraw.ts` (el cuerpo por partes) y `giantPlay.ts` (temblor y sonido).
+
+`src/game/machine/`: la máquina del cielo. `machineArt.ts` (el dibujo, en el nivel y en el final), `repair.ts` (qué falta y a dónde va) y `repairDraw.ts`.
+
+`src/game/finale/`: los finales. `outcome.ts` (cuál toca), `acts.ts` (qué pasa en cada segundo y con qué plano; los tiempos coinciden con `audio/songs/lastLight.ts`), `finaleDraw.ts`, `valley.ts` (el valle de noche y de día), `closeArt.ts` y `enlarge.ts` (primeros planos sin píxeles agrandados) y `memories.ts` (los lugares por donde baja la luz). `theater.ts` pasa las escenas y `menus.ts` y `menuScreen.ts` tienen los menús.
 
 `src/game/awakening/`: el comienzo. `awakening.ts` (los tiempos y quién hace qué), `pod.ts` (la cápsula), `spill.ts` (la energía que se derrama) y `bugs.ts` (los bichitos). Los tiempos están juntos en `HATCH` y `WAKE`.
 
@@ -134,7 +138,7 @@ El código está en `src/sim/simulador.ts`, `src/sim/dificultad.ts` (los usa tam
 
 `src/editor/`: `store.ts` (nivel abierto y deshacer), `ops.ts` (pintar, pegar, cambiar tamaño), `tools.ts` (mouse), `viewport.ts` (vista), `panels.ts`, `dialogs.ts`, `report.ts`, `drafts.ts`.
 
-`src/audio/`: todo el sonido por código. `engine.ts` (buses de efectos, música y ambiente con eco y limitador), `sfx.ts` (efectos 8 bits), `ambience.ts` (ambiente de cada zona), `chipSong.ts` (formato de las partituras, explicado arriba del archivo), `chipPlayer.ts` (toca una partitura con un oscilador fijo por voz), `themes.ts` (qué tema va en cada etapa), `songs/` (nave, caída y bosque), `instruments.ts` y `classicVoices.ts` (los instrumentos), `tapes/` (las cintas: una nueva se suma en `TAPES`, al final, y se ubica en `TAPES_AT`) y `music.ts` (qué suena; si hay un archivo en `public/music` anotado en `FILES`, suena ese). Para escuchar un tema solo, con todas sus capas: `?tema=subte`.
+`src/audio/`: todo el sonido por código. `engine.ts` (buses de efectos, música y ambiente con eco y limitador), `sfx.ts` (efectos 8 bits), `ambience.ts` (ambiente de cada zona), `chipSong.ts` (formato de las partituras, explicado arriba del archivo), `chipPlayer.ts` (toca una partitura con un oscilador fijo por voz), `themes.ts` (qué tema va en cada etapa), `songs/` (cloacas, nave, caída, bosque, gigante y final), `instruments.ts` y `classicVoices.ts` (los instrumentos), `tapes/` (las cintas: una nueva se suma en `TAPES`, al final, y se ubica en `TAPES_AT`) y `music.ts` (qué suena; si hay un archivo en `public/music` anotado en `FILES`, suena ese). Para escuchar un tema solo, con todas sus capas: `?tema=subte`.
 
 ### Música y luz
 

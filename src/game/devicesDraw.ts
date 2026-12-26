@@ -8,6 +8,7 @@ import type { Frame } from "@/game/props";
 import { ASLEEP, WAKING, type Sentinel } from "@/game/sentinels";
 import type { Theme } from "@/game/themes";
 import type { Chase } from "@/game/chase";
+import { drawLoosePart, drawSleepingCrystal } from "@/game/machine/repairDraw";
 
 /** Dibujo y luz de láseres, compuertas, interruptores, cintas, Dormidos y el derrumbe. */
 
@@ -94,6 +95,11 @@ export function drawDevices(f: Frame, d: Devices, theme: Theme) {
     const x = Math.round(s.x - f.camX);
     const y = Math.round(s.y - f.camY);
     const [off, mid, glow, white] = circuit(s.channel);
+    if (s.kind !== "switch") {
+      if (s.kind === "part") drawLoosePart(f, s);
+      else drawSleepingCrystal(f, s);
+      continue;
+    }
     if (s.valve) {
       drawValve(g, x, y, s.on, s.hold > 0 && s.on ? s.left / s.hold : 0, t, [off, mid, glow, white]);
       continue;
@@ -200,7 +206,7 @@ export function drawSentinels(f: Frame, list: Sentinel[]) {
 
 export function deviceLights(d: Devices, sentinels: Sentinel[], t: number): Light[] {
   const out: Light[] = [];
-  for (const s of d.switches) out.push({ x: s.x, y: s.y - 8, r: s.on ? 40 : 18 + Math.sin(t * 4) * 2, a: s.on ? 0.75 : 0.5, tint: TINT_OF[(s.channel - 1) % 4] });
+  for (const s of d.switches) if (!(s.kind === "part" && s.on)) out.push({ x: s.x, y: s.y - 8, r: s.on ? 40 : 18 + Math.sin(t * 4) * 2, a: s.on ? 0.75 : 0.5, tint: s.kind === "part" ? "gold" : s.kind === "crystal" ? "spark" : TINT_OF[(s.channel - 1) % 4] });
   for (const k of d.gates) if (!k.open) out.push({ x: (k.tx + k.w / 2) * TILE, y: (k.ty + k.h) * TILE - 4, r: 18, a: 0.4, tint: TINT_OF[(k.channel - 1) % 4] });
   for (const l of d.lasers) {
     if (laserState(l, t) !== "on") continue;

@@ -9,7 +9,7 @@
 
 import { TAPES } from "@/audio/tapes";
 
-export type Role = "core" | "device" | "water" | "foe" | "plant" | "bot" | "decor" | "effect";
+export type Role = "core" | "device" | "giant" | "water" | "foe" | "plant" | "bot" | "decor" | "effect";
 export type Tint = "ember" | "spark" | "gold" | "rose" | "life";
 export type Dir = "up" | "down" | "left" | "right";
 export type TubeMode = "lit" | "wake" | "dark" | "breaks" | "broken";
@@ -82,6 +82,7 @@ export const GROUPS = {
   mecanicas: "Mecánicas",
   agua: "Agua",
   enemigos: "Enemigos",
+  gigante: "Robot gigante",
   personajes: "Personajes",
   capsulas: "Cápsulas",
   vida: "Vida",
@@ -148,6 +149,8 @@ export const ELEMENTS = {
     ],
   }),
   switch: el("device", "mecanicas", "Interruptor", "Al tocarlo abre las compuertas de su circuito. Si hay varios, hacen falta todos.", { size: [1, 1.5], fields: [channel, range("hold", "Se suelta solo (0 = nunca)", [0, 30, 0.5], 0, "segundos")] }),
+  crystal: el("device", "mecanicas", "Cristal dormido", "Se enciende con la luz de un salto o un estallido cerca, y queda encendido. Abre las compuertas de su circuito y, si hay una máquina del cielo, la repara.", { size: [1.2, 2], fields: [channel] }),
+  part: el("device", "mecanicas", "Pieza de la máquina", "Se junta al tocarla y viaja con b10s. Al acercarse a la máquina del cielo, va a su lugar.", { size: [2, 2], fields: [{ type: "select", key: "variant", label: "Cuál", options: [["0", "Engranaje"], ["1", "Bobina"], ["2", "Corona"]], base: "0" }, channel] }),
   gate: el("device", "mecanicas", "Compuerta", "Cierra el paso hasta que se tocan los interruptores de su circuito. La casilla es la de abajo.", {
     fields: [range("w", "Ancho", [1, 8, 1], 1), range("h", "Alto", [1, 14, 1], 4), channel],
   }),
@@ -187,6 +190,11 @@ export const ELEMENTS = {
   }),
   debris: el("foe", "enemigos", "Carga que cae", "En la ciudad la suelta un cargador; en el bosque, una vaina que cuelga; en los escombros, un bloque flojo. Cae hasta el primer piso.", { anchor: "float", size: [1.8, 1.8], fields: [range("period", "Un ciclo", [1.4, 8, 0.1], 2.4, "segundos"), phase] }),
   sentinel: el("foe", "enemigos", "Dormido", "Duerme en la oscuridad y no lastima. La luz de un salto o un estallido lo despierta y te corre unos segundos.", { size: [1.6, 1.6], fields: [reach(8, 30)] }),
+
+  // Robot gigante: solo con "Quién persigue" en gigante
+  fist: el("giant", "gigante", "Puñetazo", "El brazo del gigante se estira y pega acá cuando b10s se acerca. Avisa con polvo y una sombra.", { size: [4, 3], fields: [range("w", "Ancho", [2, 8, 1], 4), range("amp", "Arranca cuando b10s está a", [4, 20, 0.5], 9)] }),
+  rise: el("giant", "gigante", "Acá trepa", "Zona donde el gigante sube detrás de b10s en vez de correr. La casilla es la esquina de abajo a la izquierda.", { size: [6, 6], fields: [range("w", "Ancho", [4, 60, 1], 14), range("h", "Alto", [6, 120, 1], 30)] }),
+  abyss: el("giant", "gigante", "Acá se cae", "Al llegar a esta columna el gigante no puede seguir y se cae. Ponelo en el borde de un pozo.", { size: [2, 3], limit: 1 }),
 
   // Personajes
   d33: el("decor", "personajes", "D33", "Lo encontrás haciendo algo. Al verte se arrima, dice lo suyo y sigue viaje. Sin texto, solo saluda. En el bosque aparece si lo rescataste.", { anchor: "float", size: [1.7, 1.6], fields: [{ type: "select", key: "variant", label: "Está", options: [["0", "Volando"], ["1", "Sentado"], ["2", "Dormido"], ["3", "Contando"]], base: "0" }, ...speech("¡Una luz que camina!")] }),
@@ -293,7 +301,7 @@ export const ELEMENTS = {
   radio: el("decor", "bosque", "Radio", "Todavía busca una señal.", { size: [1.2, 1.4], fields: [flip] }),
   backpack: el("decor", "bosque", "Mochila", looks, { size: [1.2, 1.3], fields: [flip] }),
   mural: el("decor", "bosque", "Mural", "Dibujos sobre la piedra.", { size: [5, 3], fields: [{ type: "select", key: "variant", label: "Dibujo", options: [["0", "La fuga"], ["1", "El cielo tapado"], ["2", "La máquina"], ["3", "El sol"]], base: "0" }] }),
-  machine: el("decor", "bosque", "Máquina del cielo", "La que nunca se terminó. Se enciende al tocar todos los interruptores.", { size: [12, 12] }),
+  machine: el("decor", "bosque", "Máquina del cielo", "La que nunca se terminó. Si el nivel tiene interruptores, cristales o piezas, hay que activarlos todos para repararla. Hasta entonces la salida no anda: conviene ponerla debajo.", { size: [15, 18] }),
 
   // Efectos
   glow: el("effect", "efectos", "Luz", "Una luz suelta. No abre hollín ni enciende cristales.", { anchor: "float", fields: [tint("gold"), range("r", "Radio", [1, 12, 0.5], 4), blink("Late", false)] }),

@@ -3,6 +3,9 @@ import { stepCircuits } from "@/game/circuits";
 import type { Sfx } from "@/game/audio";
 import { stepChase } from "@/game/chase";
 import { stepDevices } from "@/game/devices";
+import { playGiant } from "@/game/giant/giantPlay";
+import { stepRepair } from "@/game/machine/repair";
+import { repairFeedback } from "@/game/machine/repairPlay";
 import type { Fx } from "@/game/fx";
 import { NEON, PAL } from "@/game/palette";
 import { HERO_H, HERO_W, type Player } from "@/game/player";
@@ -14,7 +17,7 @@ import { isInhabited, stepTubes } from "@/game/tubes";
  * Lo que pasa en el nivel mientras el robot juega: interruptores, Dormidos, cápsulas y derrumbe, con
  * su luz y su sonido. Devuelve cuánta vida nueva se descubrió.
  */
-export function playStage(stage: Stage, p: Player, dt: number, lit: (x: number, y: number) => number, fx: Fx, audio: Sfx): number {
+export function playStage(stage: Stage, p: Player, dt: number, lit: (x: number, y: number) => number, fx: Fx, audio: Sfx, say: (text: string) => void): number {
   const x = p.x + HERO_W / 2;
   const y = p.y + HERO_H / 2;
   let found = 0;
@@ -27,7 +30,8 @@ export function playStage(stage: Stage, p: Player, dt: number, lit: (x: number, 
   // el golpe de lo que cae, si es cerca
   for (const f of stage.foes) if (f.kind === "debris" && f.k * f.period < dt && Math.hypot(f.ox - x, f.oy + f.amp - y) < 130) audio.land(true);
 
-  for (const e of stepDevices(stage.devices, stage.grid, p, dt)) {
+  if (stage.repair) for (const e of stepRepair(stage.repair, stage.devices, stage.hero, dt)) repairFeedback(stage.repair, e, fx, audio, say);
+  for (const e of stepDevices(stage.devices, stage.grid, p, dt, lit)) {
     if (e.type === "tick") {
       audio.tick();
       continue;
@@ -36,6 +40,8 @@ export function playStage(stage: Stage, p: Player, dt: number, lit: (x: number, 
       fx.puff(e.x, e.y, PAL.rustLight, 5, 30, 10);
       continue;
     }
+    // las piezas tienen lo suyo en repairPlay.ts
+    if (e.kind === "part") continue;
     if (e.type === "switch") {
       fx.flash(e.x, e.y, 90, 0.9, "gold", 0.8);
       fx.burst(e.x, e.y, PAL.bone, 12, 70, 20);
@@ -58,15 +64,16 @@ export function playStage(stage: Stage, p: Player, dt: number, lit: (x: number, 
   }
 
   if (stage.chase) {
-    stepChase(stage.chase, p.x, dt);
+    stepChase(stage.chase, p, dt);
     const gap = p.x - stage.chase.x;
-    if (Math.random() < 0.05) {
+    if (stage.giant) playGiant(stage.giant, stage.chase, stage.fists, { x, y, floor: p.grounded ? p.y + HERO_H : null }, dt, fx, audio);
+    else if (Math.random() < 0.05) {
       fx.shake(0.1 + Math.max(0, 0.25 - gap / 800));
       audio.blast(gap < 90);
     }
   }
 
-  for (const e of stepTubes(stage.tubes, { x, y }, dt, stage.chase ? stage.chase.x : null)) {
+  for (const e of stepTubes(stage.tubes, { x, y }, dt, stage.chase && !stage.giant ? stage.chase.x : null)) {
     const { tube: k } = e;
     const cy = k.y - k.h / 2;
     if (e.type === "on") {

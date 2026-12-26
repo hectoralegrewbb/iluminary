@@ -74,7 +74,8 @@ export const MOMENTS: Entry[] = [
   moment("crash", "De cabeza", "Del aterrizaje recuerdo el cielo, las ramas y tierra.", "fallen", { variant: 1 }),
   of("tent", "Una carpa", "Alguien durmió acá. Dejó la entrada abierta."),
   of("mural", "Un dibujo", "Contaron todo en una piedra. Se entiende."),
-  of("machine", "La máquina", "Mira para arriba. Le falta algo."),
+  moment("giant", "El guardián", "Vino por su nave. Le grité perdón. No sé si escuchó.", "walker", { flip: true }),
+  of("machine", "La máquina", "Mira para arriba. Le faltaban cosas. Las encontré todas menos una."),
 ];
 
 /** Lo que alcanza con ver de cerca para anotarlo. */

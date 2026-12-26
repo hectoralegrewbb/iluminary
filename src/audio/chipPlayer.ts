@@ -340,6 +340,10 @@ export class ChipPlayer {
     for (const { frequency, ratio } of voice.followers) {
       if (note.slide) frequency.setTargetAtTime(hz * ratio, time, spec.glide ?? 0.03);
       else frequency.setValueAtTime(hz * ratio, time);
+      if (spec.bend) {
+        frequency.setValueAtTime(hz * ratio * 2 ** (spec.bend / 12), time);
+        frequency.setTargetAtTime(hz * ratio, time + 0.004, 0.018);
+      }
     }
     if (voice.sweep && spec.sweep) {
       voice.sweep.setValueAtTime(spec.sweep.from * Math.min(1.4, 0.5 + note.vel * 0.55), time);

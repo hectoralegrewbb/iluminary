@@ -1,5 +1,6 @@
 import { dot, rand, tintOf, type Draw, type Frame } from "@/game/decor/kit";
 import { TILE } from "@/game/levelTypes";
+import { drawMachine, wholeMachine } from "@/game/machine/machineArt";
 import { NEON, PAL } from "@/game/palette";
 import { bake, type Sprite } from "@/game/pixelArt";
 
@@ -26,6 +27,7 @@ const ART = {
   radio: ["........k.", ".......k..", "......k...", ".kkkkkkkk.", "kRRRRRRRrk", "kRkkkRgkrk", "kRkkkRkgrk", "kRkkkRRRrk", "krrrrrrrrk", ".kkkkkkkk."],
   backpack: ["...kkkk...", "..kkVVkk..", ".kvvvvvVk.", "kvvvvvvVVk", "kvkkkkkkVk", "kvvvggvvVk", "kvVVVVVVVk", "kvVkkkkVVk", "kvVkvvkVVk", ".kkkkkkkk."],
 };
+const WHOLE = wholeMachine();
 let art: Record<keyof typeof ART, Sprite> | null = null;
 const sprites = () => (art ??= Object.fromEntries(Object.entries(ART).map(([k, rows]) => [k, bake(rows, { k: PAL.void, v: "#4f7f6e", V: "#36594f", d: "#263f39", w: PAL.gold, R: PAL.rustLight, r: PAL.rust, g: PAL.gold })])) as Record<keyof typeof ART, Sprite>);
 
@@ -120,40 +122,5 @@ export const FOREST = {
     }
   }) as Draw,
 
-  /** Una torre a medio terminar que apunta a la tapa del cielo. */
-  machine: ((f, _p, x, y) => {
-    const { g, t, powered } = f;
-    const n = powered ? NEON.gold : NEON.life;
-    const leg = (s: number) => {
-      for (let i = 0; i < 40; i++) {
-        dot(g, x + s * (40 - i * 0.62) - 3, y - 1 - i, PAL.void, 6, 1);
-        dot(g, x + s * (40 - i * 0.62) - 2, y - 1 - i, i % 9 === 0 ? PAL.metalLight : PAL.metal, 4, 1);
-      }
-      dot(g, x + s * 40 - 7, y - 3, PAL.metalDark, 14, 3);
-    };
-    leg(-1);
-    leg(1);
-    dot(g, x - 20, y - 46, PAL.void, 40, 12);
-    dot(g, x - 19, y - 45, PAL.metalDark, 38, 10);
-    dot(g, x - 19, y - 45, PAL.metalLight, 38, 1);
-    for (let i = 0; i < 6; i++) dot(g, x - 16 + i * 6, y - 42, powered || Math.floor(t + i) % 6 === 0 ? n[2] : PAL.metal, 4, 4);
-    // cañón
-    for (let j = 0; j < 44; j++) {
-      const half = 12 - j * 0.12;
-      dot(g, x - half - 1, y - 46 - j, PAL.void, half * 2 + 2, 1);
-      dot(g, x - half, y - 46 - j, j % 11 < 2 ? PAL.metalLight : PAL.metalDark, half * 2, 1);
-      dot(g, x - half + 1, y - 46 - j, PAL.metal, 2, 1);
-      dot(g, x - 2, y - 46 - j, powered ? (Math.sin(j * 0.6 - t * 12) > 0 ? n[3] : n[2]) : PAL.void, 4, 1);
-    }
-    dot(g, x - 9, y - 92, PAL.metalLight, 18, 3);
-    // cables y musgo: hace mucho que nadie viene
-    for (let i = 0; i < 9; i++) dot(g, x - 18 + i * 4 + rand(i) * 2, y - 35, PAL.mossGlowDark, 1, 3 + Math.floor(rand(i + 3) * 9));
-    if (!powered) return;
-    for (let yy = y - 92; yy > -4; yy -= 2) {
-      const w = 5 + Math.sin(yy * 0.2 + t * 18) * 1.5;
-      dot(g, x - w - 3, yy, n[0], (w + 3) * 2, 2);
-      dot(g, x - w, yy, n[2], w * 2, 2);
-      dot(g, x - 2, yy, n[3], 4, 2);
-    }
-  }) as Draw,
+  machine: ((f, _p, x, y) => drawMachine(f.g, x, y, f.t, f.machine ?? WHOLE)) as Draw,
 };

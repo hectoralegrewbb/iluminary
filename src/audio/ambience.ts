@@ -87,7 +87,8 @@ const ZONES: Record<Zone, ZoneDef> = {
   },
   sewer: {
     beds: [{ brown: true, type: "lowpass", freq: 130, gain: 0.26, lfo: 0.05, lfoDepth: 0.3 }, { type: "bandpass", freq: 480, q: 0.7, gain: 0.016, lfo: 0.09, lfoDepth: 0.6 }],
-    events: [{ every: [2, 6], play: drip }, { every: [16, 32], play: clank }],
+    // pocas: la música de las cloacas ya trae sus propias gotas
+    events: [{ every: [8, 18], play: drip }, { every: [16, 32], play: clank }],
   },
   greenhouse: {
     beds: [{ type: "bandpass", freq: 2600, q: 0.5, gain: 0.07, lfo: 0.09, lfoDepth: 0.6 }, { brown: true, type: "lowpass", freq: 300, gain: 0.12 }],

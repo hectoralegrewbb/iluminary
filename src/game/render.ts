@@ -1,10 +1,9 @@
-import { allSwitched } from "@/game/devices";
 import { backdropOf } from "@/game/themes/backdrops";
 import type { Fx } from "@/game/fx";
 import { PAL } from "@/game/palette";
 import type { Sprite, SpriteBank } from "@/game/sprites";
 import { T_SPIKE, T_THORN, TILE } from "@/game/levelTypes";
-import { GOAL_TIME, type Stage } from "@/game/stage";
+import { GOAL_TIME, goalAwake, type Stage } from "@/game/stage";
 
 /** Dibujo del mundo en la resolución lógica. Todo en coordenadas enteras. */
 
@@ -44,7 +43,7 @@ export function drawBackground(v: View, stage: Stage) {
   const f = 0.35;
   const tall = stage.bgFar.height;
   const top = Math.round(v.h - tall + (stage.pxH - v.h - v.camY) * f);
-  live({ g, far: Math.round(v.camX * f), near: Math.round(v.camX * 0.65), top, tall, w: v.w, h: v.h, t: stage.t, hero: { x: stage.hero.x - v.camX, y: stage.hero.y - v.camY }, powered: allSwitched(stage.devices) });
+  live({ g, far: Math.round(v.camX * f), near: Math.round(v.camX * 0.65), top, tall, w: v.w, h: v.h, t: stage.t, hero: { x: stage.hero.x - v.camX, y: stage.hero.y - v.camY }, powered: stage.repair?.whole ?? false });
 }
 
 export function drawTerrain(v: View, stage: Stage) {
@@ -181,6 +180,15 @@ export function drawPortal(v: View, stage: Stage) {
   px(g, cx - 8, cy + 10, PAL.stone, 16, 2);
   px(g, cx - 2, cy - 2, PAL.void, 5, 5);
   const steps = 28;
+  if (!goalAwake(stage)) {
+    // apagada: un aro de piedra con dos puntos que todavía dan vueltas
+    for (let i = 0; i < steps; i++) {
+      const a = (i / steps) * Math.PI * 2;
+      const turn = Math.floor(v.t * 3) % (steps / 2);
+      px(g, cx + Math.round(Math.cos(a) * 7), cy + Math.round(Math.sin(a) * 7), i % (steps / 2) === turn ? PAL.sparkDark : i % 3 ? PAL.stone : PAL.stoneLight);
+    }
+    return;
+  }
   for (let i = 0; i < steps; i++) {
     const a = (i / steps) * Math.PI * 2 - Math.PI / 2;
     const r = 7 + (i % 2 === 0 ? 0 : 0.6);

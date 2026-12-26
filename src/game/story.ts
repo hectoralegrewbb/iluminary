@@ -3,7 +3,6 @@ import { PAL } from "@/game/palette";
 import { drawFarewell } from "@/game/finale/finaleDraw";
 import { ENDINGS, type Ending } from "@/game/finale/outcome";
 import type { SpriteBank } from "@/game/sprites";
-import { bands } from "@/game/themes/kit";
 
 /** Pantallas de historia: la introducción y el final con el sol. */
 
@@ -24,8 +23,7 @@ function px(g: CanvasRenderingContext2D, x: number, y: number, c: string, w = 1,
 }
 
 /** Texto que aparece línea por línea; devuelve true cuando ya se mostró todo. */
-function revealLines(g: CanvasRenderingContext2D, lines: string[], w: number, y0: number, t: number, color: string, shadow: string = PAL.void): boolean {
-  const maxW = Math.min(w - 24, 240);
+function revealLines(g: CanvasRenderingContext2D, lines: string[], w: number, y0: number, t: number, color: string, shadow: string = PAL.void, { cx, maxW } = { cx: w / 2, maxW: Math.min(w - 24, 240) }): boolean {
   let y = y0;
   let shown = 0;
   lines.forEach((line, i) => {
@@ -35,7 +33,7 @@ function revealLines(g: CanvasRenderingContext2D, lines: string[], w: number, y0
     const wrapped = wrapText(line, maxW);
     wrapped.forEach((ln) => {
       const chars = Math.floor(ln.length * k);
-      drawTextCentered(g, ln.slice(0, chars), w / 2, y, color, 1, shadow);
+      drawTextCentered(g, ln.slice(0, chars), cx, y, color, 1, shadow);
       y += LINE_H;
     });
     y += 4;
@@ -51,48 +49,21 @@ export function drawIntro(g: CanvasRenderingContext2D, w: number, h: number, t: 
   return done;
 }
 
-/** Cielo del amanecer: `step` va de 0 a 8. */
-const sky = (g: CanvasRenderingContext2D, w: number, h: number, step: number) => bands(g, w, h, [PAL.skyTop, PAL.skyMid, PAL.skyLow, PAL.skyWarm], 0.55 + (step / 8) * 0.45);
-
-/** Final: amanecer, sol y la ciudad rota recortada abajo. */
+/** Los créditos, sobre el valle de día. */
 export function drawEnding(g: CanvasRenderingContext2D, w: number, h: number, t: number, sprites: SpriteBank, stats: string[], ending: Ending): boolean {
-  const rise = Math.min(1, t / 4);
-  sky(g, w, h, Math.round(rise * 8));
-  const sx = Math.round(w * 0.62);
-  const sy = Math.round(h * 0.72 - rise * h * 0.26);
-  for (let r = 22; r >= 10; r -= 4) {
-    for (let y = -r; y <= r; y++) {
-      const half = Math.floor(Math.sqrt(r * r - y * y));
-      if ((y + r) % 2 === 0 || r === 10) px(g, sx - half, sy + y, r === 10 ? PAL.sun : r < 16 ? PAL.skyWarm : PAL.skyLow, half * 2, 1);
-    }
-  }
-  for (let a = 0; a < 12; a++) {
-    const ang = (a / 12) * Math.PI * 2 + t * 0.2;
-    for (let d = 26; d < 34 + Math.sin(t * 2 + a) * 3; d += 2) px(g, sx + Math.cos(ang) * d, sy + Math.sin(ang) * d, PAL.sun);
-  }
-  const ground = h - 34;
-  for (let x = 0; x < w; x += 3) {
-    const n = Math.sin(x * 0.13) * 6 + Math.sin(x * 0.041) * 14 + ((x * 7919) % 11);
-    const top = ground - Math.max(0, Math.round(n + 8));
-    px(g, x, top, PAL.night, 3, h - top);
-    if ((x * 31) % 17 === 0) px(g, x + 1, top - 6, PAL.night, 1, 6);
-  }
-  px(g, 0, ground, PAL.deep, w, h - ground);
-  for (let i = 0; i < 9; i++) {
-    const gx = (i * 37 + 11) % w;
-    px(g, gx, ground - 1, PAL.moss, 1, 1);
-    px(g, gx + 1, ground - 2, PAL.leaf, 1, 2);
-  }
-  // de cerca: son lo más importante del cuadro
-  g.save();
-  g.translate(Math.round(w * 0.3), ground);
-  g.scale(2, 2);
-  drawFarewell(g, 0, 0, t, sprites, ending);
-  g.restore();
+  drawFarewell(g, w, h, t, sprites, ending);
   const lines = [...ENDING_LINES, ENDINGS[ending].line];
-  const done = revealLines(g, lines, w, 14, Math.max(0, t - 2), PAL.bone, PAL.skyTop);
-  // los datos van en la franja oscura de abajo, lejos del sol
-  if (done) stats.forEach((line, i) => drawTextCentered(g, line, w / 2, h - 30 + i * LINE_H, i ? PAL.ashDark : PAL.gold));
-  if (done && t > 6 && Math.floor(t * 2) % 2 === 0) drawTextCentered(g, "Gracias por iluminar. Tocá para volver", w / 2, h - 11, PAL.ash);
+  // acostado va a la izquierda: en el medio está la flor
+  const done = revealLines(g, lines, w, 8, Math.max(0, t - 1.4), PAL.bone, PAL.skyTop, h > w ? undefined : { cx: w * 0.23, maxW: w * 0.36 });
+  // los datos van sobre la tierra, lejos del sol
+  const low = h > w ? Math.round(h * 0.82) : h - 19;
+  if (done) stats.forEach((line, i) => drawTextCentered(g, line, w / 2, low + i * LINE_H, i ? PAL.bone : PAL.gold, 1, PAL.void));
+  if (done && t > 6 && Math.floor(t * 2) % 2 === 0) drawTextCentered(g, "Gracias por iluminar. Tocá para volver", w / 2, low - 14, PAL.sun, 1, PAL.void);
+  // viene de un fundido a blanco
+  if (t < 1.4) {
+    g.globalAlpha = 1 - t / 1.4;
+    px(g, 0, 0, PAL.sun, w, h);
+    g.globalAlpha = 1;
+  }
   return done && t > 6;
 }

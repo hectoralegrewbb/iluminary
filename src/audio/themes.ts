@@ -2,6 +2,9 @@ import type { Song } from "@/audio/chipSong";
 import { bass, glow, musicBox, pads, sparkle } from "@/audio/classicVoices";
 import { caida } from "@/audio/songs/fall";
 import { bosque, cielo } from "@/audio/songs/forest";
+import { giant } from "@/audio/songs/giant";
+import { lastLight } from "@/audio/songs/lastLight";
+import { canerias, compuerta, descarte } from "@/audio/songs/sewer";
 import { capsulas, ciudad, escape } from "@/audio/songs/ship";
 
 // Temas de Iluminary. La seccion "a" de cada uno es la melodia que eligio Hector (dic 2026), nota por
@@ -10,7 +13,7 @@ import { capsulas, ciudad, escape } from "@/audio/songs/ship";
 //   capa 2  brillos y ritmo pleno, cuando el nivel esta casi todo encendido
 // El llamado que se repite en la historia: una nota larga que cae una tercera (re si, do la).
 
-export type ThemeId = "titulo" | "despertar" | "avenida" | "subte" | "invernadero" | "ascenso" | "ciudad" | "capsulas" | "escape" | "caida" | "bosque" | "cielo" | "final";
+export type ThemeId = "titulo" | "despertar" | "avenida" | "subte" | "invernadero" | "ascenso" | "ciudad" | "capsulas" | "escape" | "caida" | "bosque" | "cielo" | "canerias" | "descarte" | "compuerta" | "gigante" | "ultimaLuz" | "final";
 
 export const THEMES: Record<ThemeId, Song> = {
   titulo: {
@@ -125,6 +128,12 @@ export const THEMES: Record<ThemeId, Song> = {
   // La nave, la caida y el bosque, en songs/. Los que sonaban antes estan en la cinta "Primer viaje".
   ciudad, capsulas, escape, caida, bosque, cielo,
 
+  // Las cloacas, en songs/sewer.ts.
+  canerias, descarte, compuerta,
+
+  // El guardián y la escena final.
+  gigante: giant, ultimaLuz: lastLight,
+
   // Final: el sol. El llamado que caia ahora sube.
   final: {
     bpm: 96, gain: 0.64, mix: { lead: 1.24 }, order: ["a", "a2", "b", "a2", "b2"], echoFeedback: 0.36, drumVolume: 0.288,
@@ -143,5 +152,5 @@ export const THEMES: Record<ThemeId, Song> = {
   },
 };
 
-/** Musica de cada capitulo; la ultima es la del escape. */
-export const CHAPTER_THEMES: ThemeId[] = ["despertar", "avenida", "subte", "invernadero", "ascenso", "ciudad", "capsulas", "bosque", "cielo", "escape", "subte"];
+/** Musica por numero de `sound` (campaign.ts): los capitulos, el escape y las que tocan en un solo nivel. */
+export const CHAPTER_THEMES: ThemeId[] = ["despertar", "avenida", "subte", "invernadero", "ascenso", "ciudad", "capsulas", "bosque", "cielo", "escape", "canerias", "descarte", "compuerta", "gigante"];

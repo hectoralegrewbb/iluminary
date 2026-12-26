@@ -106,7 +106,7 @@ export const SCRIPT: Record<number, Thing[]> = {
   ],
   52: [d33(270, 40, "Falta poco. No lo digo por los números."), note(176, 51, "Le dimos todo lo que teníamos y no alcanzó. La máquina no quiere cables. Quiere algo que esté vivo.")],
   53: [
-    note(98, 73, "Si llegás y falta luz, no estés solo."),
-    d33(204, 70, "Las tenés todas. {luces}. A ella le hubieras caído bien.|Esa máquina pide mucho. No me gusta cómo nos mira.", { need: "all", other: "Faltan {faltan} luciérnagas. Por una vez no me importa la cuenta.|Somos dos. Con eso se empuja." }),
+    note(168, 37, "Si llegás y falta luz, no estés solo."),
+    d33(196, 33, "Las tenés todas. {luces}. A ella le hubieras caído bien.|Esa máquina pide mucho. No me gusta cómo nos mira.", { need: "all", other: "Faltan {faltan} luciérnagas. Por una vez no me importa la cuenta.|Somos dos. Con eso se empuja." }),
   ],
 };

@@ -1,3 +1,4 @@
+import type { Chaser } from "@/game/chase";
 import type { KindOf, Role, ThingProps } from "@/game/elements";
 import type { BackdropId } from "@/game/themes/backdrops";
 
@@ -31,6 +32,7 @@ export type PropDef = Placed<"decor" | "effect">;
 export type DeviceDef = Placed<"device">;
 export type AutoDef = Placed<"bot">;
 export type WaterDef = Placed<"water">;
+export type GiantDef = Placed<"giant">;
 
 /** Aspecto del lugar: escombros, ciudad aérea o bosque. */
 export type ThemeId = "ruins" | "city" | "forest";
@@ -94,8 +96,11 @@ export type LevelDef = {
   theme?: ThemeId;
   /** Fondo. Si falta, el de siempre para ese aspecto. */
   backdrop?: BackdropId;
-  /** Derrumbe que avanza desde la izquierda, en píxeles por segundo. */
+  /** Lo que persigue desde la izquierda, en píxeles por segundo, y qué es: un derrumbe si no se dice. */
   chase?: number;
+  chaser?: Chaser;
+  /** Puñetazos del gigante, dónde trepa y dónde se cae. */
+  giants?: GiantDef[];
 };
 
 export type Grid = {

@@ -16,7 +16,7 @@ export function baked(key: string, w: number, h: number, paint: (g: G) => void):
     c.width = w;
     c.height = h;
     paint(c.getContext("2d")!);
-    if (cache.size > 9) cache.clear();
+    if (cache.size > 14) cache.clear();
     cache.set(id, c);
   }
   return c;
@@ -48,7 +48,7 @@ export function closeUp(g: G, w: number, h: number, zoom: number, x: number, y: 
 }
 
 /** Para usar la decoración de los niveles afuera de un nivel. */
-export const frameAt = (g: G, w: number, h: number, t: number): Frame => ({ g, camX: 0, camY: 0, w, h, t, powered: false, hero: { x: -999, y: -999 } });
+export const frameAt = (g: G, w: number, h: number, t: number): Frame => ({ g, camX: 0, camY: 0, w, h, t, hero: { x: -999, y: -999 } });
 export const loose = (p: Partial<Prop> & Pick<Prop, "kind">): Prop => ({ x: 0, y: 0, px: 0, py: 0, fall: 0, seed: 3, bend: 0, vel: 0, cool: 0, wear: 0, lost: 0, touched: false, zap: 0, load: 0, limp: 0, ...p });
 
 /** Una imagen girada sobre su centro. */

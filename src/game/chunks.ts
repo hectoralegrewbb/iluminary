@@ -11,10 +11,11 @@ import { ROOMS8 } from "@/game/rooms8";
 import { ROOMS9 } from "@/game/rooms9";
 import { ROOMS10 } from "@/game/rooms10";
 import { ROOMS11 } from "@/game/rooms11";
+import { ROOMS12 } from "@/game/rooms12";
 
 /**
  * Piezas compartidas (inicio, salida, faroles) y piezas sueltas que usan varios niveles.
- * Las salas propias de cada capítulo están en rooms1.ts a rooms10.ts. Cada pieza se valida con `npm run validar -- sala nombre`.
+ * Las salas propias de cada capítulo están en rooms1.ts a rooms12.ts. Cada pieza se valida con `npm run validar -- sala nombre`.
  * Leyenda en compose.ts. Las filas se leen de arriba hacia abajo; el piso de la izquierda
  * es la entrada y el de la derecha la salida.
  */
@@ -307,4 +308,5 @@ const BASE: Record<string, Chunk> = {
 
 };
 
-export const CHUNKS: Record<string, Chunk> = { ...BASE, ...ROOMS1, ...ROOMS2, ...ROOMS3, ...ROOMS4, ...ROOMS5, ...ROOMS6, ...ROOMS7, ...ROOMS8, ...ROOMS9, ...ROOMS10, ...ROOMS11 };
+export const CHUNKS: Record<string, Chunk> = { ...BASE, ...ROOMS1, ...ROOMS2, ...ROOMS3, ...ROOMS4, ...ROOMS5, ...ROOMS6, ...ROOMS7, ...ROOMS8, ...ROOMS9, ...ROOMS10, ...ROOMS11,
+  ...ROOMS12 };

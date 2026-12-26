@@ -2,14 +2,16 @@ import type { Dir } from "@/game/elements";
 import { T_EMPTY, T_SOLID, TILE, cellAt, type DeviceDef, type Grid } from "@/game/levelTypes";
 import { HERO_H, HERO_W } from "@/game/player";
 
-/** Aparatos: láseres, interruptores y compuertas. Lógica pura, la misma para el juego y el validador. */
+/** Aparatos: láseres, compuertas y todo lo que se toca una vez: interruptores, cristales y piezas. Lógica pura, la misma para el juego y el validador. */
 
 export type Laser = { x: number; y: number; dir: Dir; /** Largo del rayo en píxeles. */ len: number; on: number; off: number; phase: number };
-export type Switch = { x: number; y: number; channel: number; on: boolean; /** Mueve agua: se dibuja como una válvula. */ valve?: boolean; /** Segundos que queda tocado, 0 = para siempre, y los que le quedan. */ hold: number; left: number; /** Ya se tocó alguna vez. */ used: boolean };
+/** Cómo se activa: tocándolo, con luz fuerte cerca, o juntándolo del piso. */
+export type SwitchKind = "switch" | "crystal" | "part";
+export type Switch = { kind: SwitchKind; /** Qué pieza es. */ variant: number; x: number; y: number; channel: number; on: boolean; /** Mueve agua: se dibuja como una válvula. */ valve?: boolean; /** Segundos que queda tocado, 0 = para siempre, y los que le quedan. */ hold: number; left: number; /** Ya se tocó alguna vez. */ used: boolean };
 /** `slide` va de 0 (cerrada) a 1 (abierta) y solo sirve para el dibujo. */
 export type Gate = { tx: number; ty: number; w: number; h: number; channel: number; open: boolean; slide: number };
 export type Devices = { lasers: Laser[]; switches: Switch[]; gates: Gate[] };
-export type DeviceEvent = { type: "switch" | "gate" | "tick" | "release"; x: number; y: number };
+export type DeviceEvent = { type: "switch" | "gate" | "tick" | "release"; x: number; y: number; kind?: SwitchKind };
 
 /** En los últimos segundos hace tictac. */
 const TICKS_FROM = 2.5;
@@ -17,6 +19,8 @@ const TICK = 0.5;
 /** Titila antes de encenderse, para que siempre haya aviso. */
 export const LASER_WARN = 0.4;
 const BEAM = 3;
+/** Luz fuerte que despierta un cristal. */
+const CRYSTAL_LIGHT = 0.3;
 const STEP: Record<Dir, [number, number]> = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 
 export function createDevices(defs: DeviceDef[] | undefined, still: Grid): Devices {
@@ -29,7 +33,7 @@ export function createDevices(defs: DeviceDef[] | undefined, still: Grid): Devic
       let n = 0;
       while (n < 60 && d.y + dy * n < still.h && cellAt(still, d.x + dx * n, d.y + dy * n) !== T_SOLID) n++;
       out.lasers.push({ x: d.x * TILE + TILE / 2 - (dx * TILE) / 2, y: d.y * TILE + TILE / 2 - (dy * TILE) / 2, dir, len: n * TILE, on: d.on ?? 1, off: d.off ?? 1.6, phase: d.phase ?? 0 });
-    } else if (d.kind === "switch") out.switches.push({ x: d.x * TILE + TILE / 2, y: (d.y + 1) * TILE, channel, on: false, hold: d.hold ?? 0, left: 0, used: false });
+    } else if (d.kind !== "gate") out.switches.push({ kind: d.kind, variant: d.variant ?? 0, x: d.x * TILE + TILE / 2, y: (d.y + 1) * TILE, channel, on: false, hold: d.hold ?? 0, left: 0, used: false });
     else out.gates.push({ tx: d.x, ty: d.y + 1 - (d.h ?? 4), w: d.w ?? 1, h: d.h ?? 4, channel, open: false, slide: 0 });
   }
   return out;
@@ -79,14 +83,14 @@ const inGate = (g: Gate, p: { x: number; y: number }) => p.x < (g.tx + g.w) * TI
  * Interruptores que toca el robot. Los que tienen `hold` se sueltan solos: el tiempo corre desde que b10s
  * se aleja. Una compuerta no se cierra con él en el medio.
  */
-export function stepDevices(d: Devices, grid: Grid, p: { x: number; y: number }, dt: number): DeviceEvent[] {
+export function stepDevices(d: Devices, grid: Grid, p: { x: number; y: number }, dt: number, lit: (x: number, y: number) => number = () => 0): DeviceEvent[] {
   const ev: DeviceEvent[] = [];
   for (const g of d.gates) {
     g.slide = Math.max(0, Math.min(1, g.slide + (g.open ? dt : -dt) * 2.5));
     if (g.open && !isReady(d, g.channel) && !inGate(g, p)) applyGates(d, grid);
   }
   for (const s of d.switches) {
-    const touching = p.x < s.x + 5 && p.x + HERO_W > s.x - 5 && p.y < s.y && p.y + HERO_H > s.y - 12;
+    const touching = s.kind === "crystal" ? lit(s.x, s.y - 8) > CRYSTAL_LIGHT : p.x < s.x + 5 && p.x + HERO_W > s.x - 5 && p.y < s.y && p.y + HERO_H > s.y - 12;
     const at = { x: s.x, y: s.y - 8 };
     if (s.on && s.hold > 0) {
       const was = s.left;
@@ -99,7 +103,7 @@ export function stepDevices(d: Devices, grid: Grid, p: { x: number; y: number },
     if (s.on || !touching) continue;
     s.on = s.used = true;
     s.left = s.hold;
-    ev.push({ type: "switch", ...at });
+    ev.push({ type: "switch", kind: s.kind, ...at });
     if (!isReady(d, s.channel)) continue;
     applyGates(d, grid);
     for (const g of d.gates) if (g.channel === s.channel) ev.push({ type: "gate", x: (g.tx + g.w / 2) * TILE, y: (g.ty + g.h / 2) * TILE });
@@ -122,5 +126,5 @@ export function timeLeft(d: Devices): number | null {
   return running.length ? Math.min(...running.map((s) => s.left / s.hold)) : null;
 }
 
-/** ¿Están tocados todos los interruptores del nivel? Enciende la máquina del cielo. */
+/** ¿Ya se tocó todo lo que había en el nivel? */
 export const allSwitched = (d: Devices) => d.switches.length > 0 && d.switches.every((s) => s.on);

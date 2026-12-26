@@ -1,7 +1,7 @@
 import type { CheckMessage } from "@/editor/check";
 import { docToDef, type LevelDoc } from "@/game/levelDoc";
 import type { Feet } from "@/game/levelTypes";
-import { goalTarget, grade, lampTarget, sparkTarget } from "@/sim/dificultad";
+import { goalTarget, grade, gradeGoal, lampTarget, sparkTarget } from "@/sim/dificultad";
 import { LevelSim, type Target } from "@/sim/simulador";
 
 /** Juega el nivel tramo por tramo, de farol en farol, y después busca cada luciérnaga. */
@@ -18,7 +18,7 @@ self.onmessage = (e: MessageEvent<LevelDoc>) => {
   stops.forEach((from, i) => {
     const last = i + 1 === stops.length;
     const to = last ? goalTarget(def) : lampTarget(stops[i + 1]);
-    const r = grade(sim, from, to, doc.dash);
+    const r = last ? gradeGoal(sim, from, doc.dash) : grade(sim, from, to, doc.dash);
     const label = `${i ? `Farol ${i}` : "Inicio"} → ${last ? "salida" : `farol ${i + 1}`}`;
     send({ type: "leg", leg: r ? { label, mark: r.mark, seconds: r.s.frames / 60, reach: r.s.reach, path: r.s.path } : { label, mark: null, seconds: 0, reach: 0, path: straight(from, to) } });
   });

@@ -25,6 +25,9 @@ let cold: Sprite | null = null;
 /** Sin luz el cobre pierde el brillo. */
 const COLD = { ...COLORS, C: PAL.rust, c: PAL.brick, r: PAL.emberDeep, g: PAL.goldDark, s: PAL.stoneDark };
 
+/** El cuerpo solo, sin ojo ni hélices, para los primeros planos. */
+export const flyerBody = (off: boolean): Sprite => (off ? (cold ??= bake(BODY, COLD)) : (body ??= bake(BODY, COLORS)));
+
 export type FlyerLook = {
   /** Centro del cuerpo. */
   x: number;

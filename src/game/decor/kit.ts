@@ -1,5 +1,6 @@
 import type { PropDef } from "@/game/levelTypes";
 import type { Bend } from "@/game/nature/bend";
+import type { MachineState } from "@/game/machine/machineArt";
 import type { Tint } from "@/game/palette";
 
 /** Lo que comparten los dibujos de decoración. */
@@ -33,8 +34,8 @@ export type Frame = {
   w: number;
   h: number;
   t: number;
-  /** Todos los interruptores del nivel están tocados. */
-  powered: boolean;
+  /** Cómo está la máquina del cielo, si hay que repararla. Sin esto se dibuja entera. */
+  machine?: MachineState;
   /** Centro del robot en el nivel. */
   hero: { x: number; y: number };
 };

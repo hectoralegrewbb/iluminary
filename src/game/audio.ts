@@ -25,9 +25,9 @@ const PAUSE_OPENNESS = 0.3;
 /** Las escenas tienen su propia música, suene lo que suene en la laptop. */
 const SCENES = /^(story|ending|cut:)/;
 
-const ZONES: Zone[] = ["city", "avenue", "subway", "greenhouse", "ascent", "sky", "lab", "forest", "forest", "collapse", "sewer"];
+const ZONES: Zone[] = ["city", "avenue", "subway", "greenhouse", "ascent", "sky", "lab", "forest", "forest", "collapse", "sewer", "sewer", "sewer", "collapse"];
 /** Lo que suena en cada escena de paso. */
-const CUT_SOUND: Record<string, [ThemeId, Zone]> = { "cut:city": ["titulo", "sky"], "cut:forest": ["caida", "forest"], "cut:sky": ["final", "collapse"] };
+const CUT_SOUND: Record<string, [ThemeId, Zone]> = { "cut:city": ["titulo", "sky"], "cut:forest": ["caida", "forest"], "cut:sky": ["ultimaLuz", "forest"] };
 
 export function createAudio() {
   const music = createMusic();
@@ -121,7 +121,7 @@ export function createAudio() {
       amb.set(zone);
       amb.wind(s.mode === "play" ? s.wind : 0);
       if (s.mode !== "play") amb.pour(0);
-      const playing = theme !== "titulo" && theme !== "final" && !solo && !byTape;
+      const playing = theme !== "titulo" && theme !== "final" && theme !== "ultimaLuz" && !solo && !byTape;
       music.setLevel(!playing ? 2 : s.awake >= 0.7 ? 2 : s.awake >= 0.3 ? 1 : 0);
       if (s.mode === "pause" || (s.mode === "log" && !byTape)) music.setOpenness(PAUSE_OPENNESS);
       else if (s.mode === "play" && s.light < DIM_LIGHT) music.setOpenness(0.45 + (0.55 * s.light) / DIM_LIGHT);
@@ -164,6 +164,8 @@ export function createAudio() {
     gate: play(sfx.gate),
     wake: play(sfx.wake),
     blast: play(sfx.blast),
+    stomp: play(sfx.stomp),
+    roar: play(sfx.roar),
     chirp: extra("chirp", sfx.chirp),
     babble: play(sfx.babble),
     rustle: extra("rustle", sfx.rustle),

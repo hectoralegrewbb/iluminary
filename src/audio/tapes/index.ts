@@ -6,6 +6,7 @@ import { fireflies, firefliesUp } from "@/audio/tapes/fireflies";
 import { FIRST } from "@/audio/tapes/firstTrip";
 import { orbit, orbitAsleep } from "@/audio/tapes/orbit";
 import { alarm, noFloor } from "@/audio/tapes/runs";
+import { below, belowMelted, current, rising, rusty, rustyMelted } from "@/audio/tapes/sewer";
 import { sleepless, sleeplessUp } from "@/audio/tapes/sleepless";
 
 /**
@@ -32,11 +33,17 @@ export const TAPES: Tape[] = [
   { name: "Luciérnagas", text: "Vinieron todas a escuchar. No aplaudieron, pero brillaron.", sides: [side("Luciérnagas", fireflies), side("Luciérnagas en marcha", firefliesUp)] },
   { name: "El que no duerme", text: "Alguien canta entre los árboles. No es para mí.", sides: [side("El que no duerme", sleepless), side("El que camina", sleeplessUp)] },
   { name: "Sol lento", text: "El lado B está en blanco. Me quedé escuchándolo igual.", sides: [side("Sol lento", slowSun)] },
+  { name: "Algo vive abajo", text: "Caños que se contestan. Me quedé esperando mi turno.", sides: [side("Algo vive abajo", below), side("Derretida", belowMelted)] },
+  { name: "Óxido", text: "Pesa. La caja, digo. Bueno, la canción también.", sides: [side("Óxido", rusty), side("Óxido líquido", rustyMelted)] },
+  { name: "Dos crecidas", text: "De un lado corre el agua. Del otro, yo.", sides: [side("Corriente", current), side("Sube y sube", rising)] },
 ];
 
 /** Una canción de una cinta: `cinta3b` es el lado B de la cuarta. */
 export type TapeSong = `cinta${number}${"a" | "b"}`;
 export const tapeSong = (tape: number, face: number): TapeSong => `cinta${tape}${face ? "b" : "a"}`;
+
+/** De qué cinta es una canción. */
+export const tapeOf = (id: TapeSong) => Number(/\d+/.exec(id)![0]);
 
 export function sideOf(id: string): Side | null {
   const match = /^cinta(\d+)([ab])$/.exec(id);

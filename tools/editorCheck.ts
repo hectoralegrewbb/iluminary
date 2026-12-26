@@ -18,7 +18,7 @@ function shape(def: LevelDef): string {
   const sorted = (n: unknown) => (n && typeof n === "object" && !Array.isArray(n) ? Object.fromEntries(Object.entries(n).sort(([a], [b]) => (a < b ? -1 : 1))) : n);
   const near = (v: unknown) => JSON.stringify(v, (_, n) => (typeof n === "number" ? Math.round(n * 1000) / 1000 : sorted(n)));
   return near([
-    def.w, def.h, def.spawn, def.goal, def.checkpoints, def.sparks, def.springs ?? [], def.orbs ?? [], def.theme ?? "ruins", def.chase ?? 0, !!def.dawn, !!def.bare,
+    def.w, def.h, def.spawn, def.goal, def.checkpoints, def.sparks, def.springs ?? [], def.orbs ?? [], def.theme ?? "ruins", def.chase ?? 0, def.chaser ?? "fire", def.giants ?? [], !!def.dawn, !!def.bare,
     Object.values(TILES).map((t) => cells(t.get(def))),
     def.movers.map((m) => [m.x, m.y, m.w, m.axis, m.amp, m.period, Math.cos(m.phase ?? 0), Math.sin(m.phase ?? 0)]),
     def.foes ?? [], def.devices ?? [], def.waters ?? [], def.plants ?? [], def.props ?? [],

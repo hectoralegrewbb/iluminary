@@ -1,3 +1,4 @@
+import { machineLights, wholeMachine, type MachineState } from "@/game/machine/machineArt";
 import { DRAINS } from "@/game/decor/drains";
 import { poolAt, type Water } from "@/game/water/water";
 import { CITY } from "@/game/decor/city";
@@ -200,7 +201,8 @@ export function drawEffects(f: Frame, props: Prop[]) {
 /** Tope de luz de los restos: por debajo de lo que despierta a una planta. */
 const DIM = 0.3;
 
-export function propLights(props: Prop[], t: number, powered: boolean): Light[] {
+const WHOLE = wholeMachine();
+export function propLights(props: Prop[], t: number, machine?: MachineState): Light[] {
   const out: Light[] = [];
   for (const p of props) {
     const at = (r: number, a: number, tint: Light["tint"], dy = 0, dx = 0) => out.push({ x: p.px + dx, y: p.py + dy, r, a: p.dim ? Math.min(DIM, a) : a, tint });
@@ -272,8 +274,7 @@ export function propLights(props: Prop[], t: number, powered: boolean): Light[] 
         at(34, 0.5, "gold", -14);
         break;
       case "machine":
-        at(powered ? 80 : 26, powered ? 0.95 : 0.4, powered ? "gold" : "life", -44);
-        if (powered) for (let i = 1; i < 6; i++) at(60, 0.9, "gold", -60 - i * 40);
+        out.push(...machineLights(p.px, p.py, t, machine ?? WHOLE));
         break;
       case "blast": {
         const { age, bx, by } = blastAt(p, t, p.px, p.py);

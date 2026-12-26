@@ -25,11 +25,11 @@ export function stepPeek(c: Camera, p: Player, dir: number, moving: boolean, dt:
 
 export const isPeeking = (c: Camera) => c.hold > PEEK_WAIT;
 
-export function cameraTarget(c: Camera, p: Player, view: { w: number; h: number }, level: { w: number; h: number }) {
+export function cameraTarget(c: Camera, p: Player, view: { w: number; h: number }, level: { w: number; h: number }, shift = { x: 0, y: 0 }) {
   const lead = Math.min(view.w * 0.28, Math.max(26, AHEAD - view.w / 2));
   const fall = p.vy > 120 ? 30 : 0;
-  const x = p.x + HERO_W / 2 + p.facing * lead + p.vx * 0.12 - view.w / 2;
-  const y = p.y + HERO_H / 2 + fall + c.peek * view.h * PEEK_REACH - view.h * 0.55;
+  const x = p.x + HERO_W / 2 + p.facing * lead + p.vx * 0.12 - view.w / 2 + shift.x;
+  const y = p.y + HERO_H / 2 + fall + c.peek * view.h * PEEK_REACH - view.h * 0.55 + shift.y;
   const clamp = (v: number, size: number, seen: number) => (size <= seen ? (size - seen) / 2 : Math.max(0, Math.min(size - seen, v)));
   return { x: clamp(x, level.w, view.w), y: clamp(y, level.h, view.h) };
 }

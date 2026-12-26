@@ -1,4 +1,4 @@
-import { TAPES } from "@/audio/tapes";
+import { TAPES, sideOf } from "@/audio/tapes";
 import type { Sfx } from "@/game/audio";
 import { EXTRA_CHAPTER, STAGES, chapterName, chapterNumber, chapterTitle } from "@/game/campaign";
 import type { Fx } from "@/game/fx";
@@ -26,7 +26,7 @@ type Host = {
   persist: () => void;
   play: (index: number, again?: boolean) => void;
   intro: () => void;
-  /** Abre las cintas de música, sin un nivel detrás. */
+  /** Abre las cintas de música, sin un nivel detrás. Al cerrarlas vuelve al menú de donde salió. */
   tapes: () => void;
   resume: () => void;
   go: (mode: MenuMode) => void;
@@ -119,6 +119,8 @@ export function createMenus(host: Host) {
       case "options":
         return [
           toggle("Música", save.music, () => audio.setMusic((save.music = !save.music))),
+          // la cinta puesta reemplaza la música de los niveles hasta que se saca
+          { label: "Cinta", value: !save.tapes.length ? "Todavía ninguna" : save.tape ? sideOf(save.tape)!.name : "La del nivel", disabled: !save.tapes.length, run: () => (save.tapes.length ? host.tapes() : audio.ui()) },
           toggle("Sonidos", save.sfx, () => audio.setSfx((save.sfx = !save.sfx))),
           toggle("Ambiente", save.ambient, () => audio.setAmbient((save.ambient = !save.ambient))),
           toggle("Vibración", fx.settings.haptics, () => { fx.settings.haptics = !fx.settings.haptics; fx.haptic(20); }),
