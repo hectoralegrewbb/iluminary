@@ -18,7 +18,8 @@ const LIFE_PULL = { flower: 1.5, mushroom: 1.3, bell: 1.7, coral: 1.3, lure: 1.8
 const PROP_PULL: Partial<Record<KindOf<"decor">, [pull: number, up: number]>> = {
   glowtree: [2.4, 60], neon: [2.2, 8], brokenNeon: [2.4, -12], traffic: [2, 20], tv: [2.1, 8], hanging: [1.8, -24], billboard: [2.2, 26], teddy: [2.6, 5], helmet: [2.6, 4],
   fallen: [3.2, 8], walker: [2.8, 24], digger: [2.2, 16], generator: [1.8, 10], vending: [2, 14], screens: [2, 12], gears: [1.5, 6], car: [1.4, 8], antenna: [1.5, 18],
-  tree: [2.9, 44], bus: [2.4, 18], busstop: [1.7, 16], newsstand: [2, 18], lamppost: [1.8, 40], phone: [2.5, 18], streetclock: [2, 34],
+  tree: [2.9, 44], wagon: [2.4, 22], booth: [1.8, 20], netmap: [2.2, 22], signal: [1.6, 34], desk: [2.3, 18], copier: [1.6, 14], lift: [2, 26], potplant: [2, 26],
+  watertank: [2, 40], dish: [1.8, 20], vent: [1.6, 14], dovecote: [2.2, 24], bus: [2.4, 18], busstop: [1.7, 16], newsstand: [2, 18], lamppost: [1.8, 40], phone: [2.5, 18], streetclock: [2, 34],
   folk: [3.4, 9], note: [2.7, 10], cage: [3.6, 21],
   laptop: [2.6, 11], machine: [3, 50], reactor: [3, 24], holo: [2.8, 14], console: [1.8, 10], mural: [2.6, 14], campfire: [2.2, 5], radio: [2.2, 6], sapling: [1.2, 14], branch: [1.1, 0], cable: [0.6, -10],
 };

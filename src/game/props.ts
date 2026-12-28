@@ -4,6 +4,7 @@ import { poolAt, type Water } from "@/game/water/water";
 import { podX, treeOf } from "@/game/nature/pods";
 import { AVENUE, deadLamp, ringing } from "@/game/decor/avenue";
 import { avenueArt, isAvenueArt } from "@/game/decor/avenueArt";
+import { SITES, SITE_LIGHTS, isSiteArt, siteArt } from "@/game/decor/sites";
 import { CITY } from "@/game/decor/city";
 import { FOREST } from "@/game/decor/forest";
 import { dot, flickers, rand, sway, type Draw, type Frame, type Prop } from "@/game/decor/kit";
@@ -32,6 +33,7 @@ const DECOR: Record<KindOf<"decor">, Draw> = {
   ...RUINS,
   ...REMAINS,
   ...AVENUE,
+  ...SITES,
   ...CITY,
   ...FOREST,
   ...DRAINS,
@@ -52,6 +54,8 @@ const DECOR: Record<KindOf<"decor">, Draw> = {
   litter: elsewhere,
   butterfly: elsewhere,
   cat: elsewhere,
+  bat: elsewhere,
+  frog: elsewhere,
   ...WILD,
 };
 
@@ -81,6 +85,7 @@ const inView = (f: Frame, p: Prop, pad = 70) => p.px > f.camX - pad - (p.w ?? 0)
 export function spriteOf(p: Prop): Sprite | null {
   if (Object.hasOwn(REMAIN_ART, p.kind)) return remainArt(p.kind as RemainArt);
   if (isAvenueArt(p.kind)) return avenueArt(p.kind);
+  if (isSiteArt(p.kind)) return siteArt(p.kind);
   const art = propSprites() as Partial<Record<Prop["kind"], Sprite>>;
   return art[p.kind] ?? null;
 }
@@ -213,6 +218,8 @@ export function propLights(props: Prop[], t: number, machine?: MachineState): Li
   for (const p of props) {
     const at = (r: number, a: number, tint: Light["tint"], dy = 0, dx = 0) => out.push({ x: p.px + dx, y: p.py + dy, r, a: p.dim ? Math.min(DIM, a) : a, tint });
     if (p.zap > 0 && rand(Math.floor(t * 30)) > 0.35) at(24, p.zap * 0.7, "spark", specOf(p.kind).anchor === "hang" ? (p.len ?? 1) * TILE + 8 : -10);
+    const lit = SITE_LIGHTS[p.kind]?.(p, t);
+    if (lit) at(...lit);
     switch (p.kind) {
       case "traffic": {
         const on = trafficLight(p, t);

@@ -129,7 +129,7 @@ export function buildProps(store: Store, act: Actions) {
       field("Texto al empezar", textInput(d.hint, 160, (v) => set("hint", v), true)),
       field("Aprendés (opcional)", textInput(d.fresh ?? "", 40, (v) => set("fresh", v || undefined))),
       slotField(d),
-      field("Aspecto del lugar", selectInput([["ruins", "Escombros"], ["avenue", "Avenida"], ["city", "Ciudad aérea"], ["forest", "Bosque"]], d.theme, (v) => set("theme", v as ThemeId))),
+      field("Aspecto del lugar", selectInput([["ruins", "Escombros"], ["subway", "Subterráneo"], ["sewer", "Cloacas"], ["avenue", "Avenida"], ["office", "Edificios"], ["roof", "Techos"], ["city", "Ciudad aérea"], ["forest", "Bosque"]], d.theme, (v) => set("theme", v as ThemeId))),
       field("Fondo", selectInput(Object.entries(BACKDROPS).map(([id, b]) => [id, b.label]), backdropId(d), (v) => set("backdrop", v as BackdropId))),
       field("Música y ambiente", selectInput(SOUNDS.map((c, i) => [String(i + 1), c]), String(d.chapter), (v) => set("chapter", Number(v)))),
       checkbox("El robot tiene el estallido", d.dash, (v) => set("dash", v)),

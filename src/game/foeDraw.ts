@@ -106,11 +106,15 @@ const DROPPER: Record<ThemeId, (f: Frame, e: Foe) => void> = {
     shatter(f, e, [PAL.violet, PAL.violetDark, PAL.mossGlowDark]);
   },
   ruins: (f, e) => dropRock(f, e, "ruins"),
+  subway: (f, e) => dropRock(f, e, "subway"),
+  sewer: (f, e) => dropRock(f, e, "sewer"),
   avenue: (f, e) => dropRock(f, e, "avenue"),
+  office: (f, e) => dropRock(f, e, "office"),
+  roof: (f, e) => dropRock(f, e, "roof"),
 };
 
 /** Una viga rota que suelta bloques. */
-function dropRock(f: Frame, e: Foe, theme: "ruins" | "avenue") {
+function dropRock(f: Frame, e: Foe, theme: Exclude<ThemeId, "city" | "forest">) {
     const { g, t } = f;
     const w = warning(e);
     const art = foeSprites(theme);
@@ -130,7 +134,11 @@ function dropRock(f: Frame, e: Foe, theme: "ruins" | "avenue") {
 
 const PRESS: Record<ThemeId, [string, string, string, string]> = {
   ruins: [PAL.rustLight, PAL.rustLight, PAL.rust, PAL.emberDeep],
+  subway: [PAL.line, PAL.stripe, PAL.tileLight, PAL.tile],
+  sewer: [PAL.lime, PAL.sewLight, PAL.sew, PAL.sewDark],
   avenue: [PAL.cream, PAL.paint, PAL.paint, PAL.paintDark],
+  office: [PAL.paper, PAL.wood, PAL.wood, PAL.woodDark],
+  roof: [PAL.roofEdge, PAL.roofLight, PAL.roof, PAL.roofDark],
   city: [PAL.hullEdge, PAL.hullLight, PAL.hull, PAL.hullDark],
   forest: [PAL.mossGlow, PAL.barkLight, PAL.bark, PAL.barkDark],
 };

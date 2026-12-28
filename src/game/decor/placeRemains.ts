@@ -1,6 +1,6 @@
 import { SEWER } from "@/game/campaign";
 import { specOf, type KindOf } from "@/game/elements";
-import { ROUGH, T_EMPTY, T_SOLID, cellAt, type Grid, type LevelDef, type PropDef } from "@/game/levelTypes";
+import { ROUGH, T_EMPTY, T_SOLID, cellAt, type Grid, type LevelDef, type PropDef, type ThemeId } from "@/game/levelTypes";
 import { themeOf } from "@/game/themes";
 import { hash } from "@/game/themes/kit";
 
@@ -12,7 +12,7 @@ import { hash } from "@/game/themes/kit";
 
 type Remain = Partial<PropDef> & { kind: KindOf<"decor"> };
 /** Lo que se busca primero, lo mediano y lo que rellena. */
-type Kit = { big: Remain[]; mid: Remain[]; small: Remain[] };
+type Kit = { big: Remain[]; mid: Remain[]; small: Remain[]; /** Lo que cuelga del techo. Sin esto, neones rotos. */ hang?: Remain[] };
 
 const SEATED: Remain = { kind: "fallen", variant: 0 };
 const HEAD: Remain = { kind: "fallen", variant: 1 };
@@ -29,9 +29,10 @@ const KITS: Kit[] = [
 ];
 /** Las cloacas: lo que arrastró el agua. */
 const DRAINED: Kit = {
-  big: [poster("AGUA PARA ARRIBA"), HEAD, { kind: "digger" }],
+  big: [poster("AGUA PARA ARRIBA"), HEAD, { kind: "generator" }],
   mid: [{ kind: "car" }, { kind: "generator" }, HAND, { kind: "grating" }, { kind: "vending" }],
   small: [{ kind: "barrel" }, SEATED, { kind: "grating" }, { kind: "teddy" }, { kind: "tv" }, { kind: "rubble" }],
+  hang: [{ kind: "chain", len: 3 }, { kind: "brokenNeon", text: "NO BEBER", tint: "rose" }, { kind: "chain", len: 5 }, { kind: "brokenNeon", text: "DESAGUE 7", tint: "gold" }],
 };
 /** La avenida: más ancha y más entera que los escombros. */
 const STREET: Kit = {
@@ -39,17 +40,41 @@ const STREET: Kit = {
   mid: [{ kind: "newsstand" }, { kind: "busstop" }, { kind: "car" }, { kind: "vending" }, SEATED],
   small: [{ kind: "traffic" }, { kind: "mailbox" }, { kind: "phone" }, { kind: "bench" }, { kind: "barrel" }, { kind: "sign" }],
 };
+/** El subte: lo del andén y algún coche que no llegó. */
+const STATION: Kit = {
+  big: [{ kind: "wagon" }, { kind: "booth" }, { kind: "netmap" }, poster("PROXIMO TREN")],
+  mid: [{ kind: "turnstile" }, { kind: "netmap" }, { kind: "vending" }, { kind: "bench" }, SEATED, { kind: "booth" }],
+  small: [{ kind: "signal" }, { kind: "bench" }, { kind: "helmet" }, { kind: "barrel" }, SEATED],
+  hang: ["SALIDA", "ANDEN 2", "SUBTE", "NO CRUZAR"].map((text, i): Remain => ({ kind: "brokenNeon", text, tint: i % 2 ? "gold" : "spark" })),
+};
+/** Oficinas y departamentos, como quedaron. */
+const OFFICES: Kit = {
+  big: [{ kind: "lift" }, { kind: "desk" }, { kind: "files" }, { kind: "potplant" }],
+  mid: [{ kind: "desk" }, { kind: "copier" }, { kind: "potplant" }, { kind: "files" }, { kind: "screens" }, SEATED],
+  small: [{ kind: "cooler" }, { kind: "tv" }, { kind: "copier" }, { kind: "teddy" }, SEATED],
+  hang: [{ kind: "fluo", len: 1 }, { kind: "fluo", len: 2 }],
+};
+/** Las terrazas. */
+const TERRACE: Kit = {
+  big: [{ kind: "watertank" }, { kind: "clothes", w: 10 }, { kind: "dovecote" }, { kind: "dish" }, { kind: "walker" }, poster("CONSTRUIMOS LA PAZ")],
+  mid: [{ kind: "chimney" }, { kind: "dish" }, { kind: "antenna" }, { kind: "dovecote" }, { kind: "clothes", w: 8 }],
+  small: [{ kind: "vent" }, { kind: "antenna" }, { kind: "vent" }, { kind: "helmet" }, SEATED],
+  // lo que cuelga acá, cuelga de la tapa
+  hang: [{ kind: "chain", len: 3 }, { kind: "chain", len: 5 }],
+};
+const BY_THEME: Partial<Record<ThemeId, Kit>> = { avenue: STREET, sewer: DRAINED, subway: STATION, office: OFFICES, roof: TERRACE };
 const SIGNS: Remain[] = [
   { kind: "brokenNeon", text: "HOTEL", tint: "rose" }, { kind: "brokenNeon", text: "CINE", tint: "gold" }, { kind: "brokenNeon", text: "ABIERTO", tint: "life" },
   { kind: "brokenNeon", text: "FARMACIA", tint: "life" }, { kind: "brokenNeon", text: "PIZZA", tint: "ember" }, { kind: "brokenNeon", text: "BAILE", tint: "rose" },
 ];
 
 /** Los que llevan algo escrito, para poder editarlo. */
-export const WRITTEN: Remain[] = [...new Set([...KITS, DRAINED, STREET].flatMap((k) => [...k.big, ...k.mid, ...k.small]).concat(SIGNS))].filter((r) => r.text);
+export const WRITTEN: Remain[] = [...new Set([...KITS, ...Object.values(BY_THEME)].flatMap((k) => [...k.big, ...k.mid, ...k.small]).concat(SIGNS))].filter((r) => r.text);
 
 /** Aire entre dos del mismo tamaño, en casillas: cada máquina grande tiene que ser un hallazgo. */
-const GAPS: Record<keyof Kit, number> = { big: 38, mid: 20, small: 15 };
-const CHANCE: Record<keyof Kit, number> = { big: 1, mid: 0.5, small: 0.25 };
+type Size = "big" | "mid" | "small";
+const GAPS: Record<Size, number> = { big: 38, mid: 20, small: 15 };
+const CHANCE: Record<Size, number> = { big: 1, mid: 0.5, small: 0.25 };
 /** Aire entre dos restos cualesquiera, además de lo que ocupan. */
 const APART = 3;
 /** Dos iguales nunca entran juntos en pantalla. */
@@ -75,11 +100,11 @@ export function placeRemains(def: LevelDef, grid: Grid): Leftover[] {
     busy.every((b) => Math.abs(b.x - x) > half + 1.5 + girth(b) || b.y > y + 1 || b.y < y - h) &&
     out.every((o) => Math.abs(o.y - y) > 8 || Math.abs(o.x - x) > Math.max(half + halfOf(o as Remain) + APART, like(o) ? gap : 0));
   const seed = def.id * 53;
-  const kit = themeOf(def).id === "avenue" ? STREET : def.zone === SEWER ? DRAINED : KITS[Math.min(KITS.length, Math.max(1, def.zone ?? 1)) - 1];
+  const kit = BY_THEME[themeOf(def).id] ?? (def.zone === SEWER ? DRAINED : KITS[Math.min(KITS.length, Math.max(1, def.zone ?? 1)) - 1]);
 
   const used = (r: Remain) => out.filter((o) => alike(o, r)).length;
 
-  const stand = (size: keyof Kit) => {
+  const stand = (size: Size) => {
     const table = kit[size];
     const same = (o: PropDef) => table.some((r) => r.kind === o.kind);
     let turn = Math.floor(hash(seed, size.length) * table.length);
@@ -103,11 +128,12 @@ export function placeRemains(def: LevelDef, grid: Grid): Leftover[] {
     }
   };
   const hangSign = (x: number, y: number) => {
-    const pick = SIGNS[Math.floor(hash(x + seed, y) * SIGNS.length)];
+    const list = kit.hang ?? SIGNS;
+    const pick = list[Math.floor(hash(x + seed, y) * list.length)];
     const half = Math.ceil(((pick.text?.length ?? 5) * 4 + 8) / 16);
     const cols = Array.from({ length: half * 2 + 1 }, (_, i) => x - half + i);
     if (!cols.every((c) => solid(c, y - 1) && [0, 1, 2, 3, 4, 5].every((j) => open(c, y + j)))) return;
-    if (clear(x, y + 2, half, 5, SIGN_GAP, (o) => o.kind === "brokenNeon")) out.push({ ...pick, x, y, len: 1, dim: true });
+    if (clear(x, y + 2, half, 5, SIGN_GAP, (o) => o.kind === pick.kind)) out.push({ len: 1, ...pick, x, y, dim: true });
   };
   stand("big");
   stand("mid");

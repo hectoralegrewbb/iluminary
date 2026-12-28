@@ -1,5 +1,5 @@
 import type { KindOf } from "@/game/elements";
-import { T_SOLID, cellAt, type Grid, type ThemeId } from "@/game/levelTypes";
+import { TILE, T_SOLID, cellAt, type Grid, type ThemeId } from "@/game/levelTypes";
 
 /** Lo que define el aspecto de una etapa, y las herramientas de dibujo que comparten los temas. */
 
@@ -60,6 +60,22 @@ export function px(g: G, x: number, y: number, c: string, w = 1, h = 1) {
 }
 
 export const isSolid = (grid: Grid, tx: number, ty: number) => cellAt(grid, tx, ty) === T_SOLID;
+
+/** Qué tiene alrededor un bloque. `deep`: está adentro, no se lo ve de costado ni desde arriba. */
+export function sidesOf(grid: Grid, tx: number, ty: number) {
+  const up = isSolid(grid, tx, ty - 1);
+  const left = isSolid(grid, tx - 1, ty);
+  const right = isSolid(grid, tx + 1, ty);
+  return { x: tx * TILE, y: ty * TILE, up, left, right, down: isSolid(grid, tx, ty + 1) || ty + 1 >= grid.h, deep: up && isSolid(grid, tx, ty - 2) && left && right };
+}
+
+/** ¿Es parte de la tapa? Lo que baja macizo desde el borde de arriba del nivel, si no llega hasta el piso. */
+export function isLid(grid: Grid, tx: number, ty: number) {
+  if (tx < 1 || tx > grid.w - 2) return false;
+  for (let y = 0; y < ty; y++) if (!isSolid(grid, tx, y)) return false;
+  for (let y = ty + 1; y < grid.h; y++) if (!isSolid(grid, tx, y)) return true;
+  return false;
+}
 
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 const strips = new Map<string, HTMLCanvasElement>();

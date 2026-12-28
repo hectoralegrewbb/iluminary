@@ -89,7 +89,10 @@ export const GROUPS = {
   vida: "Vida",
   artificial: "Vida artificial",
   escombros: "Decoración: escombros",
+  subte: "Decoración: subterráneo",
   avenida: "Decoración: avenida",
+  edificios: "Decoración: edificios",
+  techos: "Decoración: techos",
   ciudad: "Decoración: ciudad aérea",
   bosque: "Decoración: bosque",
   efectos: "Efectos",
@@ -249,10 +252,12 @@ export const ELEMENTS = {
   coral: plant("Coral", "Planta del bosque que brilla en las puntas.", { size: [1.2, 1.2] }),
   lure: plant("Señuelo", "Tallo del bosque con una gota de luz.", { size: [1, 2] }),
   tallgrass: el("decor", "vida", "Pasto alto", "Un matorral para caminar adentro. Se abre al pasar y nunca tapa la cabeza de b10s.", { size: [2, 1], fields: [range("w", "Ancho", [1, 24, 1], 5), range("h", "Alto", [0.5, 1, 0.25], 1)] }),
-  branch: el("decor", "vida", "Rama", "Sale de una pared. Se puede pisar, pero aguanta menos de un segundo: cede y te deja caer. Después vuelve.", { anchor: "float", size: [2.5, 1.2], fields: [range("len", "Largo", [2, 5, 1], 3), { type: "select", key: "variant", label: "De dónde es", options: [["0", "Escombros"], ["1", "Bosque"]], base: "1" }, flip] }),
+  branch: el("decor", "vida", "Rama", "Sale de una pared. Se puede pisar, pero aguanta menos de un segundo: cede y te deja caer. Después vuelve.", { anchor: "float", size: [2.5, 1.2], fields: [range("len", "Largo", [2, 5, 1], 3), { type: "select", key: "variant", label: "De dónde es", options: [["0", "Escombros"], ["1", "Bosque"], ["2", "Hierro de obra"]], base: "1" }, flip] }),
   sapling: el("decor", "vida", "Arbolito", "Se dobla al rozarlo y suelta hojas.", { size: [1.5, 3], fields: [range("len", "Alto", [2, 5, 1], 3), { type: "select", key: "variant", label: "De dónde es", options: [["0", "Escombros"], ["1", "Bosque"]], base: "1" }] }),
   birds: el("decor", "vida", "Pajaritos", "Se espantan cuando te acercás y vuelven cuando te vas.", { size: [2, 0.8], fields: [{ type: "select", key: "variant", label: "Cuántos", options: [["1", "Uno"], ["2", "Dos"], ["3", "Tres"], ["5", "Cinco"]], base: "3" }] }),
   cat: el("decor", "vida", "Gato", "Duerme hecho un ovillo. Si b10s se queda quieto, se acerca y se acuesta al lado; si lo apuran, se corre.", { size: [1.6, 1.2], fields: [{ type: "select", key: "variant", label: "Pelaje", options: [["0", "Gris"], ["1", "Naranja"], ["2", "Negro"]], base: "0" }] }),
+  bat: el("decor", "vida", "Murciélago", "Duerme colgado. Un destello fuerte lo despierta: da unas vueltas y vuelve.", { anchor: "hang", size: [1, 1.2] }),
+  frog: el("decor", "vida", "Rana", "Se queda quieta y late. Si la apuran, salta.", { size: [1.2, 0.8] }),
   butterfly: el("decor", "vida", "Mariposa", "Pasea por acá. Si b10s se queda quieto cerca, se le posa en la mano o en la cabeza.", { anchor: "float" }),
   litter: el("decor", "vida", "Hojas sueltas", "Vuelan cuando pasás corriendo. En la ciudad son virutas.", { size: [1.5, 0.6], fields: [range("w", "Ancho", [1, 16, 1], 4)] }),
   jelly: plant("Medusa", "Flota en el aire del bosque.", { anchor: "float", size: [1.2, 1.5] }),
@@ -300,6 +305,30 @@ export const ELEMENTS = {
   pipe: el("decor", "escombros", "Caño roto", "Sale de una pared. Adentro todavía gotea.", { anchor: "float", size: [3, 2.2], fields: [flip] }),
   grating: el("decor", "escombros", "Reja vencida", "Una reja de desagüe que algo dobló.", { size: [3, 3.5], fields: [flip] }),
   rungs: el("decor", "escombros", "Escalera de pozo", "Le faltan escalones. Solo se ve.", { anchor: "hang", size: [1.4, 5], fields: [range("len", "Largo", [2, 16, 1], 5)] }),
+
+  // Decoración: subterráneo
+  wagon: el("decor", "subte", "Vagón", "Se salió de la vía y ahí quedó. Adentro todavía hay una luz.", { size: [14.5, 5.5], fields: [flip] }),
+  turnstile: el("decor", "subte", "Molinetes", "Pasan de a uno. Hace mucho que no pasa ninguno.", { size: [5.7, 2.5], fields: [flip] }),
+  booth: el("decor", "subte", "Boletería", "Cerrada. El vidrio no aguantó.", { size: [4.7, 4.5], fields: [flip] }),
+  netmap: el("decor", "subte", "Plano de la red", "Usted está aquí. O estaba.", { size: [4.2, 4], fields: [flip] }),
+  signal: el("decor", "subte", "Señal de vía", "Cambia de roja a verde para trenes que ya no frenan.", { size: [1.6, 5.2], fields: [flip] }),
+
+  // Decoración: edificios
+  desk: el("decor", "edificios", "Escritorio", "El monitor se prende si alguien se acerca.", { size: [5, 3.4], fields: [flip] }),
+  files: el("decor", "edificios", "Ficheros", "Los vaciaron con apuro.", { size: [4, 4.2], fields: [flip] }),
+  copier: el("decor", "edificios", "Fotocopiadora", "Si la despiertan, hace una pasada más.", { size: [3.7, 3.1], fields: [flip] }),
+  cooler: el("decor", "edificios", "Dispensador de agua", "Una burbuja cada tanto.", { size: [1.6, 3.6], fields: [flip] }),
+  lift: el("decor", "edificios", "Ascensor", "Las puertas abren al vacío. Los números siguen cambiando.", { size: [4.7, 5.2], fields: [flip] }),
+  potplant: el("decor", "edificios", "Planta de oficina", "Se estiró buscando una ventana y se quedó sin color.", { size: [4, 5.2], fields: [flip] }),
+  fluo: el("decor", "edificios", "Tubo de luz", "Cuelga torcido y alumbra de a ratos.", { anchor: "hang", size: [3.4, 1], fields: [range("len", "Largo", [1, 8, 1], 2)] }),
+
+  // Decoración: techos
+  watertank: el("decor", "techos", "Tanque de agua", "Se vació por un tablón. Todavía gotea.", { size: [5.7, 7.5], fields: [flip] }),
+  dish: el("decor", "techos", "Antena parabólica", "Apunta a donde había cielo.", { size: [4, 4.1], fields: [flip] }),
+  vent: el("decor", "techos", "Extractor", "Gira con cualquier viento.", { size: [2.1, 2.6] }),
+  dovecote: el("decor", "techos", "Palomar", "Con las puertas abiertas.", { size: [4.2, 4.7], fields: [flip] }),
+  chimney: el("decor", "techos", "Chimenea", looks, { size: [2.5, 4], fields: [flip] }),
+  clothes: el("decor", "techos", "Ropa tendida", "Alguien la colgó antes de irse.", { size: [8, 3.4], fields: [range("w", "Ancho", [5, 14, 1], 8)] }),
 
   // Decoración: avenida
   tree: el("decor", "avenida", "Árbol de la calle", "Hace siglos que no hay sol. El seco murió de pie. El mutado llena sus vainas con la luz de b10s.", { size: [6, 7], fields: [{ type: "select", key: "variant", label: "Estado", options: [["0", "Seco"], ["1", "Mutado"]], base: "0" }, range("h", "Alto", [5, 10, 1], 7), flip] }),

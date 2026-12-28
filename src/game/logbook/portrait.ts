@@ -1,3 +1,4 @@
+import { PLACE_OF } from "@/game/places/groups";
 import { drawCastSpots } from "@/game/cast/castDraw";
 import { defaultsOf, specOf, type ThingProps } from "@/game/elements";
 import { EMPTY, blankDoc, docToDef } from "@/game/levelDoc";
@@ -36,7 +37,7 @@ export function portrait(id: string, icon: Icon, sprites: SpriteBank): HTMLCanva
   const doc = blankDoc(SIZE, SIZE);
   doc.map = doc.map.map((_, y) => (spec.anchor === "floor" && y >= FLOOR ? "#" : spec.anchor === "hang" && y < 6 ? "#" : EMPTY).repeat(SIZE));
   doc.autoLife = false;
-  doc.theme = CITY.includes(spec.group) ? "city" : spec.group === "bosque" ? "forest" : spec.group === "avenida" || spec.group === "calle" ? "avenue" : "ruins";
+  doc.theme = CITY.includes(spec.group) ? "city" : spec.group === "bosque" ? "forest" : (PLACE_OF[spec.group] ?? "ruins");
   doc.things = [{ kind, x: 7, y: spec.anchor === "floor" ? FLOOR - 1 : spec.anchor === "hang" ? 6 : FLOOR - 2, ...props }];
   const def = docToDef(doc);
   const blank = canvas(1, 1);

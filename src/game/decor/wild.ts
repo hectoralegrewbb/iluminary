@@ -8,6 +8,8 @@ const BARK = [
   // sin sol: madera seca, con alguna hoja muerta que no terminó de caer
   { wood: "#7d6a5c", shade: "#40353a", leaf: "#6b4a35", bright: "#9a6f45", dry: true },
   { wood: PAL.barkLight, shade: PAL.bark, leaf: PAL.mossGlowDark, bright: PAL.mossGlow, dry: false },
+  // hierros de la obra, doblados
+  { wood: PAL.metal, shade: PAL.metalDark, leaf: PAL.rust, bright: PAL.rustLight, dry: true },
 ];
 
 /** Alto de la rama a `i` píxeles de la pared, medido desde su apoyo: sale hacia arriba y la punta cae con el peso. */
@@ -19,7 +21,7 @@ export function branchTop(p: Pick<Prop, "bend" | "len">, i: number): number {
 export const WILD = {
   branch: ((f, p, x, y) => {
     const { g } = f;
-    const c = BARK[(p.variant ?? 1) % 2];
+    const c = BARK[(p.variant ?? 1) % BARK.length];
     const s = p.flip ? -1 : 1;
     const len = (p.len ?? 3) * TILE;
     const base = x - s * (TILE / 2);
@@ -36,6 +38,12 @@ export const WILD = {
       // las hojas siguen a la rama con un poco de atraso
       const lag = -p.vel * 0.18 * (i / len);
       const up = v > 0.45 ? -2 : 1;
+      if (c === BARK[2]) {
+        // alambres de atar y óxido
+        if (v > 0.55) dot(g, base + s * i, at(i) - 1, c.leaf, 1, 4);
+        if (v > 0.8) dot(g, base + s * i, at(i) + 3, c.shade, 1, 3);
+        continue;
+      }
       if (c.dry) {
         // ramita pelada; una de cada cuatro conserva la hoja, doblada
         dot(g, base + s * i, at(i) + up, c.wood);
@@ -49,7 +57,7 @@ export const WILD = {
   }) as Draw,
   sapling: ((f, p, x, y) => {
     const { g, t } = f;
-    const c = BARK[(p.variant ?? 1) % 2];
+    const c = BARK[(p.variant ?? 1) % BARK.length];
     const h = (p.len ?? 3) * TILE - 2;
     const lean = p.bend;
     const at = (j: number) => x + lean * h * 0.75 * (j / h) ** 2 + Math.sin(j * 0.28 + p.seed) * 0.9;

@@ -71,13 +71,13 @@ export function gear(g: G, cx: number, cy: number, r: number, metal: Metal) {
   disc(g, cx, cy, Math.max(1, Math.round(r * 0.3)), [PAL.night, PAL.night, PAL.night]);
 }
 
-/** Pasto y musgo que creció encima. */
+/** Musgo de cuando había sol: hace mucho que está seco. */
 export function moss(g: G, x: number, y: number, w: number) {
   for (let i = 0; i < w; i++) {
     const v = rand(x + i * 2.3 + y);
     if (v < 0.25) continue;
-    px(g, x + i, y, PAL.moss);
-    if (v > 0.6) px(g, x + i, y - 1, v > 0.85 ? PAL.leaf : PAL.mossLight);
-    if (v > 0.75) px(g, x + i, y + 1, PAL.moss);
+    px(g, x + i, y, "#5b5344");
+    if (v > 0.6) px(g, x + i, y - 1, v > 0.85 ? "#8d8062" : "#6f6550");
+    if (v > 0.75) px(g, x + i, y + 1, "#453f38");
   }
 }

@@ -1,6 +1,6 @@
 import { rand } from "@/game/decor/kit";
 import { bar, box, disc, forge, moss, type Metal } from "@/game/decor/forge";
-import { drawText } from "@/game/font";
+import { corrode, shots, smashed } from "@/game/decor/wear";
 import { PAL } from "@/game/palette";
 import type { Sprite } from "@/game/pixelArt";
 
@@ -28,48 +28,6 @@ function wheel(g: G, x: number, y: number, flat: boolean) {
   disc(g, x, y + (flat ? 1 : 0), 5, [PAL.roadLight, "#17151f", PAL.void]);
   disc(g, x, y + (flat ? 1 : 0), 2, [PAL.metalLight, PAL.metal, PAL.metalDark]);
   if (flat) px(g, x - 7, y + 5, PAL.void, 14, 2);
-}
-
-/** Manchas de óxido que se comen la chapa y chorrean para abajo. */
-function corrode(g: G, x: number, y: number, w: number, h: number, spots: number, n: number) {
-  for (let k = 0; k < spots; k++) {
-    const cx = x + rand(n + k * 2.3) * w;
-    const cy = y + rand(n + k * 5.1) * h;
-    const r = 1.5 + rand(n + k * 3.7) * 3.5;
-    for (let j = -5; j <= 5; j++) for (let i = -6; i <= 6; i++) {
-      const [px0, py0] = [Math.round(cx + i), Math.round(cy + j)];
-      if (px0 < x || px0 >= x + w || py0 < y || py0 >= y + h) continue;
-      const d = Math.hypot(i / 1.3, j) / r;
-      const v = rand(px0 * 3.1 + py0 * 7.7 + n);
-      if (d < 0.45 && v > 0.3) px(g, px0, py0, v > 0.75 ? PAL.void : PAL.emberDeep);
-      else if (d < 1 && v > 0.25) px(g, px0, py0, v > 0.7 ? PAL.rustLight : PAL.rust);
-    }
-    const drip = 2 + Math.floor(rand(n + k * 9.1) * 7);
-    for (let j = 0; j < drip && cy + r + j < y + h; j++) px(g, cx, cy + r + j, j < drip / 2 ? PAL.rust : PAL.emberDeep);
-  }
-}
-
-/** Impactos de bala: agujero negro con el borde levantado. */
-function shots(g: G, list: [number, number][]) {
-  for (const [x, y] of list) {
-    px(g, x - 1, y - 1, PAL.rustLight, 3, 3);
-    px(g, x, y - 1, PAL.creamDark);
-    px(g, x, y, PAL.void, 1, 1);
-  }
-}
-
-/** Hueco de ventana sin vidrio, con los dientes que quedaron en el marco. */
-function smashed(g: G, x: number, y: number, w: number, h: number, n: number) {
-  px(g, x, y, PAL.void, w, h);
-  px(g, x + 1, y + 1, PAL.roadVoid, w - 2, h - 2);
-  // un asiento, adentro
-  if (rand(n) > 0.4) px(g, x + 2, y + h - 4, PAL.roadDark, 3, 3);
-  for (let i = 1; i < w - 1; i++) {
-    const low = Math.floor(rand(n + i * 1.9) ** 2 * 5);
-    const high = Math.floor(rand(n + i * 4.3) ** 3 * 4);
-    if (low) px(g, x + i, y + h - 1 - low, low > 2 ? PAL.roadEdge : "#22304c", 1, low);
-    if (high) px(g, x + i, y + 1, "#22304c", 1, high);
-  }
 }
 
 /** El colectivo, después de la guerra. Quemado, no le queda ni la pintura. */
@@ -118,8 +76,7 @@ const wreck = (burnt: boolean) => forge(80, 36, (g) => {
   // cartel de destino, torcido
   px(g, 65, 1, PAL.void, 12, 8);
   px(g, 66, 2, PAL.metalDark, 10, 1);
-  if (!burnt) drawText(g, "10", 67, 3, PAL.emberDark);
-  else for (const [a, b] of [[67, 7], [70, 4], [73, 6]]) px(g, a, b, PAL.rust, 2, 1);
+  if (burnt) for (const [a, b] of [[67, 7], [70, 4], [73, 6]]) px(g, a, b, PAL.rust, 2, 1);
   px(g, 74, 21, PAL.void, 3, 4);
   px(g, 3, 28, PAL.void, 73, 2);
   // hierros que cuelgan del piso

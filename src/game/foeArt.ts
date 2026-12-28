@@ -13,6 +13,10 @@ import { bake, type ColorMap, type Sprite } from "@/game/pixelArt";
 const PAINT: Record<ThemeId, ColorMap> = {
   ruins: { S: PAL.stoneEdge, T: PAL.stoneLight, U: PAL.stone, k: PAL.void, A: PAL.rustLight, B: PAL.rustLight, C: PAL.rust, D: PAL.emberDeep, p: PAL.rose, q: PAL.roseDark, w: PAL.bone, x: PAL.metalDark, X: PAL.metal },
   avenue: { S: PAL.roadEdge, T: PAL.roadLight, U: PAL.road, k: PAL.void, A: PAL.cream, B: PAL.paint, C: PAL.paint, D: PAL.paintDark, p: PAL.rose, q: PAL.roseDark, w: PAL.bone, x: PAL.metalDark, X: PAL.metal },
+  subway: { S: PAL.tileEdge, T: PAL.tileLight, U: PAL.tile, k: PAL.void, A: PAL.glaze, B: PAL.stripe, C: PAL.stripe, D: PAL.tile, p: PAL.rose, q: PAL.roseDark, w: PAL.bone, x: PAL.metalDark, X: PAL.metal },
+  sewer: { S: PAL.lime, T: PAL.sewLight, U: PAL.sew, k: PAL.void, A: PAL.rustLight, B: PAL.limeDark, C: PAL.sewLight, D: PAL.sew, p: PAL.rose, q: PAL.roseDark, w: PAL.bone, x: PAL.metalDark, X: PAL.metal },
+  office: { S: PAL.paper, T: PAL.wood, U: PAL.woodDark, k: PAL.void, A: PAL.woodLight, B: PAL.wood, C: PAL.wood, D: PAL.woodDark, p: PAL.rose, q: PAL.roseDark, w: PAL.bone, x: PAL.metalDark, X: PAL.metal },
+  roof: { S: PAL.roofEdge, T: PAL.roofLight, U: PAL.roof, k: PAL.void, A: PAL.roofEdge, B: PAL.roofLight, C: PAL.roofLight, D: PAL.roof, p: PAL.rose, q: PAL.roseDark, w: PAL.bone, x: PAL.metalDark, X: PAL.metal },
   city: { k: PAL.void, A: PAL.hullEdge, B: PAL.hullEdge, C: PAL.hullLight, D: PAL.hull, p: PAL.rose, q: PAL.roseDark, w: NEON.rose[3], x: PAL.hullDark, X: PAL.hullLight },
   forest: { k: PAL.void, A: PAL.barkLight, B: PAL.rustLight, C: PAL.rust, D: PAL.emberDeep, p: PAL.rose, q: PAL.roseDark, w: PAL.bone, x: PAL.barkDark, X: PAL.metalDark },
 };

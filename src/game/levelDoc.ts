@@ -222,7 +222,7 @@ export function blankDoc(w = 60, h = 26): LevelDoc {
 // ---------- Lectura segura ----------
 
 const MOODS = ["ember", "spark", "moss", "rose"] as const;
-const THEMES: ThemeId[] = ["ruins", "avenue", "city", "forest"];
+const THEMES: ThemeId[] = ["ruins", "subway", "sewer", "avenue", "office", "roof", "city", "forest"];
 const IDEAS: Idea[] = ["resorte", "recarga", "losa", "hollin", "cristal", "chapa", "viento", "corriente", "estallido", "muro", "valvula", "flotador"];
 
 const text = (v: unknown, max: number) => (typeof v === "string" ? v.slice(0, max) : "");

@@ -3,6 +3,7 @@ import { torn } from "@/game/decor/damage";
 import { dot, rand, shorted, stutter, type Draw, type Prop } from "@/game/decor/kit";
 import { podGlow } from "@/game/decor/streetTree";
 import { podX, treeOf } from "@/game/nature/pods";
+import { drawText } from "@/game/font";
 import { PAL } from "@/game/palette";
 
 /** Adornos de la avenida. Los dibujos quietos están en avenueArt.ts; acá va lo que cambia. */
@@ -16,6 +17,8 @@ const art = (kind: AvenueArt, extra?: Extra): Draw => (f, p, x, y) => {
 };
 
 const SHOT = art("bus", (f, p, left, top, w) => {
+  // el número va aparte para que no se lea al revés
+  drawText(f.g, "10", left + (p.flip ? 5 : 67), top + 3, PAL.emberDark);
   // al cartel de destino todavía le llega algo de corriente
   if (!p.dim && deadLamp(p, f.t)) dot(f.g, left + (p.flip ? 4 : w - 13), top + 8, PAL.emberLight, 8, 1);
 });

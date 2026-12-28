@@ -11,7 +11,7 @@ import type { Theme } from "@/game/themes";
 const PAUSE: Record<NatureEvent["type"], number> = { rustle: 0.13, petals: 0.1, spores: 0.1, chime: 0.12, leaves: 0.12, beam: 0.05, flutter: 0.07, clink: 0.15, slip: 0.09, zap: 0.08, clang: 0.1, splinter: 0.1, dust: 0.1, snap: 0.05, yield: 0.05, fill: 0.2, glow: 0.2 };
 
 /** Lo que sueltan las vigas al recibir un golpe. */
-const SHED: Record<Theme["id"], string[]> = { ruins: [PAL.rust, PAL.ashDark], avenue: [PAL.metal, PAL.ashDark], city: [PAL.sparkLight, PAL.hullEdge], forest: [PAL.mossGlowDark, PAL.mossGlow, PAL.barkLight] };
+const SHED: Record<Theme["id"], string[]> = { ruins: [PAL.rust, PAL.ashDark], subway: [PAL.metal, PAL.rust], sewer: [PAL.limeDark, PAL.metalDark], avenue: [PAL.metal, PAL.ashDark], office: [PAL.wood, PAL.woodDark], roof: [PAL.metal, PAL.rust], city: [PAL.sparkLight, PAL.hullEdge], forest: [PAL.mossGlowDark, PAL.mossGlow, PAL.barkLight] };
 
 const pick = <T>(list: T[]) => list[Math.floor(Math.random() * list.length)];
 

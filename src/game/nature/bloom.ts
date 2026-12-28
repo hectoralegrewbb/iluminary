@@ -12,6 +12,8 @@ type Wakes = { x: number; y: number; /** Segundos que tarda. */ takes: number; e
 export const BLOOMS: Partial<Record<KindOf<"decor">, Wakes>> = {
   tree: { x: 58, y: 84, takes: 1.3, event: "fill", only: 1 },
   lamppost: { x: 26, y: 60, takes: 0.7, event: "glow" },
+  desk: { x: 40, y: 34, takes: 0.5, fades: true },
+  copier: { x: 30, y: 34, takes: 0.4, fades: true },
   phone: { x: 44, y: 40, takes: 0.4, fades: true },
 };
 

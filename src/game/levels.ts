@@ -1,4 +1,4 @@
-import { ADDED_FROM, DASH_ID, EXTRA_CHAPTER, LEVEL_IDS, SEWER_FROM, chapterOf, indexOfLevel } from "@/game/campaign";
+import { ADDED_FROM, DASH_ID, EXTRA_CHAPTER, LEVEL_IDS, SEWER_FROM, chapterOf, chapterTheme, indexOfLevel } from "@/game/campaign";
 import { CHUNKS } from "@/game/chunks";
 import { CITY_PLAN, FOREST_PLAN } from "@/game/plans";
 import { ADDED_PLAN } from "@/game/plansAdded";
@@ -35,7 +35,7 @@ export const DASH_LEVEL = indexOfLevel(DASH_ID);
 
 type PlanEntry = number | LevelSpec;
 
-type Extra = Pick<LevelSpec, "fresh" | "idea" | "lamps" | "tower" | "dawn" | "theme">;
+type Extra = Pick<LevelSpec, "fresh" | "idea" | "lamps" | "tower" | "dawn">;
 
 const S = (name: string, zone: number, mood: LevelDef["mood"], hint: string, chunks: string[], extra: Extra = {}): LevelSpec => ({ name, zone, mood, hint, chunks, ...extra });
 
@@ -77,11 +77,9 @@ const PLAN: PlanEntry[] = [
     lamps: ["Las que suben te dejan más alto si saltás cuando llegan arriba."],
   }),
   S("Tendido", 2, "rose", "Las marañas cuelgan de las paredes. Elegí dónde apoyarte.", ["start", "cableSteps", "slideTangle", "rest", "posteMaranas", "rest", "paredCables", "bajadaCables", "end"], {
-    theme: "avenue",
     lamps: ["Soltate de la pared antes de la maraña y volvé a agarrarte abajo.", "Ahora hacia arriba: rebotá en los tramos limpios."],
   }),
   S("Avenida", 2, "spark", "La avenida entera. Cada farol es un respiro.", ["start", "avenidaA", "avenidaC", "rest", "avenidaB", "rest", "springCeiling", "avenidaD", "end"], {
-    theme: "avenue",
     idea: "resorte",
     lamps: ["Las chapas van desfasadas: esperá a que se acerquen.", "Último tramo. No pares de rebotar."],
   }),
@@ -204,7 +202,7 @@ function withCast(def: LevelDef): LevelDef {
 const CAMPAIGN: LevelDef[] = LEVEL_IDS.map((id) => {
   const entry = entryOf(id);
   const def = typeof entry === "number" ? { ...LEGACY[entry], id, zone: LEGACY_ZONE[entry] } : composeLevel(id, entry, CHUNKS);
-  return withCast({ ...def, chapter: chapterOf(id) });
+  return withCast({ ...def, theme: def.theme ?? chapterTheme(id), chapter: chapterOf(id) });
 });
 
 /** El último nivel de la historia. Los nuevos del editor vienen después. */

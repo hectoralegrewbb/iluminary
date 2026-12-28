@@ -31,7 +31,7 @@ const mouthAt = (i: number, h: number) => ({ x: i * EVERY + 60 + Math.floor(hash
 
 const sewer: Backdrop = {
   label: "Cloacas",
-  theme: "ruins",
+  theme: "sewer",
   paint: (g, w, h, seed, layer) => {
     if (layer === "far") {
       const sea = Math.floor(h * SEA);

@@ -47,6 +47,33 @@ const STANDS: Record<ThemeId, (g: CanvasRenderingContext2D, x: number, y: number
     for (const j of [3, 1]) dot(g, x - 5, y - j, PAL.creamDark, 11, 1);
     dot(g, x, y - 4, PAL.paintDark, 1, 4);
   },
+  subway: (g, x, y) => {
+    // un cajón de herramientas del andén
+    dot(g, x - 6, y - 5, PAL.void, 13, 5);
+    dot(g, x - 5, y - 4, PAL.lineDark, 11, 4);
+    dot(g, x - 5, y - 4, PAL.line, 11, 1);
+    dot(g, x - 1, y - 3, PAL.void, 3, 1);
+  },
+  sewer: (g, x, y) => {
+    // un caño cortado
+    dot(g, x - 6, y - 5, PAL.void, 13, 5);
+    dot(g, x - 5, y - 4, PAL.metalDark, 11, 4);
+    dot(g, x - 5, y - 4, PAL.metal, 11, 1);
+    dot(g, x + 3, y - 4, PAL.limeDark, 2, 4);
+  },
+  office: (g, x, y) => {
+    // una mesita
+    dot(g, x - 7, y - 5, PAL.void, 15, 2);
+    dot(g, x - 6, y - 5, PAL.woodLight, 13, 1);
+    for (const o of [-6, 5]) dot(g, x + o, y - 3, PAL.wood, 2, 3);
+  },
+  roof: (g, x, y) => {
+    // una caja de ventilación
+    dot(g, x - 6, y - 5, PAL.void, 13, 5);
+    dot(g, x - 5, y - 4, PAL.roofLight, 11, 4);
+    dot(g, x - 5, y - 4, PAL.roofEdge, 11, 1);
+    for (const o of [-3, 0, 3]) dot(g, x + o, y - 3, PAL.roofDark, 2, 2);
+  },
   city: (g, x, y) => {
     dot(g, x - 5, y - 5, PAL.hullVoid, 11, 5);
     dot(g, x - 4, y - 4, PAL.hullLight, 9, 1);

@@ -36,9 +36,9 @@ export type GiantDef = Placed<"giant">;
 export type StreetDef = Placed<"street">;
 
 /** Aspecto del lugar: escombros, avenida, ciudad aérea o bosque. */
-export type ThemeId = "ruins" | "avenue" | "city" | "forest";
+export type ThemeId = "ruins" | "subway" | "sewer" | "avenue" | "office" | "roof" | "city" | "forest";
 /** Donde las paredes son viejas y rugosas: una sola alcanza para trepar. */
-export const ROUGH: readonly ThemeId[] = ["ruins", "avenue"];
+export const ROUGH: readonly ThemeId[] = ["ruins", "subway", "sewer", "avenue", "office", "roof"];
 
 export type LevelDef = {
   id: number;

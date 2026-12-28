@@ -10,7 +10,9 @@ import type { NatureEvent } from "@/game/nature/events";
 import { foeGusts, heroGusts } from "@/game/nature/gusts";
 import { showBlooms, stepBlooms } from "@/game/nature/bloom";
 import type { Shine } from "@/game/nature/pods";
+import { createBats, drawBats, stepBats, type Bat } from "@/game/nature/bats";
 import { createCats, drawCats, stepCats, type Cat } from "@/game/nature/cats";
+import { createFrogs, drawFrogs, stepFrogs, type Frog } from "@/game/nature/frogs";
 import { stepBranches } from "@/game/nature/branches";
 import { stepProps } from "@/game/nature/hanging";
 import { drawPieces, stepKnocks, type Piece } from "@/game/nature/knocks";
@@ -35,6 +37,8 @@ export type Nature = {
   birds: Bird[];
   butterflies: Butterfly[];
   cats: Cat[];
+  bats: Bat[];
+  frogs: Frog[];
   /** Partes que se les cayeron a las cosas. */
   pieces: Piece[];
   gusts: Gust[];
@@ -44,7 +48,7 @@ export type Nature = {
 };
 
 export function createNature(def: LevelDef, still: Grid, life: Life[]): Nature {
-  return { meadow: createMeadow(def, still), beams: createBeams(still, themeOf(def)), litter: createLitter(def, still), birds: createBirds(def, still), butterflies: createButterflies(def, life), cats: createCats(def), pieces: [], gusts: [], seen: new Map(), sink: 0 };
+  return { meadow: createMeadow(def, still), beams: createBeams(still, themeOf(def)), litter: createLitter(def, still), birds: createBirds(def, still), butterflies: createButterflies(def, life), cats: createCats(def), bats: createBats(def, still), frogs: createFrogs(def, still), pieces: [], gusts: [], seen: new Map(), sink: 0 };
 }
 
 /** Todo crecido, como lo muestra el editor. */
@@ -78,6 +82,8 @@ export function stepNature(stage: Stage, p: Player, events: PhysEvent[], moveX: 
   stepProps(stage.props, touch, hero, steady, dt, ev);
   stepBlooms(stage.props, hero, shine, dt, ev);
   stepCats(n.cats, hero, Math.hypot(p.vx, p.vy), stage.grid, dt);
+  stepBats(n.bats, hero, shine, dt);
+  stepFrogs(n.frogs, hero, Math.hypot(p.vx, p.vy), stage.grid, dt);
   stepKnocks(stage.props, n.pieces, p, touch, events, stage.grid, dt, ev);
   stepLitter(n.litter, n.gusts, hero, steady, stage.t, dt);
   stepBirds(n.birds, n.gusts, hero, stage.grid, dt, ev);
@@ -94,6 +100,8 @@ export function drawNature(f: Frame, n: Nature) {
   drawLitter(f, n.litter);
   drawBirds(f, n.birds);
   drawCats(f, n.cats);
+  drawFrogs(f, n.frogs);
+  drawBats(f, n.bats);
   drawMeadow(f, n.meadow, false);
   drawButterflies(f, n.butterflies, false);
 }

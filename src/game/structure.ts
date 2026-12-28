@@ -2,7 +2,7 @@ import { dot, rand, type Frame } from "@/game/decor/kit";
 import { T_ONEWAY, T_SOLID, TILE, cellAt, type Grid, type LevelDef } from "@/game/levelTypes";
 import type { Light } from "@/game/lighting";
 import { NEON, PAL } from "@/game/palette";
-import { avenueMid } from "@/game/street/avenueMid";
+import { MIDS } from "@/game/places/mids";
 import { hash } from "@/game/themes/kit";
 
 /**
@@ -180,13 +180,14 @@ function forestMid(g: G, def: LevelDef, grid: Grid) {
 export function bakeMid(def: LevelDef, grid: Grid): { mid: HTMLCanvasElement | null; jets: Jet[] } {
   const theme = def.theme ?? "ruins";
   const jets: Jet[] = [];
-  if (theme === "ruins") return { mid: null, jets };
+  const mid = MIDS[theme];
+  if (!mid && theme !== "city" && theme !== "forest") return { mid: null, jets };
   const c = document.createElement("canvas");
   c.width = def.w * TILE;
   c.height = def.h * TILE;
   const g = c.getContext("2d")!;
   if (theme === "city") cityMid(g, def, grid, jets);
-  else if (theme === "avenue") avenueMid(g, def, grid);
+  else if (mid) mid(g, def, grid);
   else forestMid(g, def, grid);
   return { mid: c, jets };
 }

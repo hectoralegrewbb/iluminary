@@ -1,6 +1,6 @@
 import { dot, type Frame } from "@/game/decor/kit";
 import type { Life } from "@/game/life";
-import { TILE, type LevelDef } from "@/game/levelTypes";
+import { TILE, type LevelDef, type ThemeId } from "@/game/levelTypes";
 import { NEAR_X, NEAR_Y } from "@/game/nature/gusts";
 import { flownTo, type Flier } from "@/game/nature/pull";
 import { NEON, PAL } from "@/game/palette";
@@ -27,9 +27,13 @@ export type Butterfly = Flier & {
   seed: number;
 };
 
-const LOOKS: Record<string, [string, string][]> = {
+const LOOKS: Record<ThemeId, [string, string][]> = {
   ruins: [[PAL.gold, PAL.goldDark], [PAL.bone, PAL.ash], [PAL.rose, PAL.roseDark]],
   avenue: [[PAL.gold, PAL.goldDark], [PAL.bone, PAL.ash], [PAL.petalLight, PAL.petal]],
+  subway: [[PAL.glaze, PAL.glazeDark], [PAL.bone, PAL.ash]],
+  sewer: [[PAL.lime, PAL.limeDark], [PAL.bone, PAL.ash]],
+  office: [[PAL.gold, PAL.goldDark], [PAL.paper, PAL.wood]],
+  roof: [[PAL.bone, PAL.ash], [PAL.sparkLight, PAL.spark]],
   forest: [[PAL.mossGlow, PAL.mossGlowDark], [PAL.violet, PAL.violetDark], [PAL.sparkLight, PAL.spark]],
   city: [[NEON.rose[2], NEON.rose[1]], [NEON.spark[2], NEON.spark[1]]],
 };

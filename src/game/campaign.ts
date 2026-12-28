@@ -1,3 +1,4 @@
+import type { ThemeId } from "@/game/levelTypes";
 import { WORDS, put } from "@/game/texts/words";
 
 /** Cómo se reparte el juego: capítulos, orden de los niveles, zonas (música, ambiente y restos) y escenas de paso. */
@@ -30,6 +31,8 @@ export type ChapterInfo = {
   name: string;
   /** Los id de sus niveles, en el orden en que se juegan. */
   levels: number[];
+  /** Cómo se ve, salvo que el nivel pida otra cosa. Sin esto, escombros. */
+  theme?: ThemeId;
   /** Escena que se ve al terminarlo. */
   cut?: CutId;
 };
@@ -50,11 +53,11 @@ export const GIANT_ID = 54;
  */
 export const CHAPTERS: ChapterInfo[] = [
   { key: "escombros", name: "Escombros", levels: [...run(1, 12), 201] },
-  { key: "subterraneo", name: "Subterráneo", levels: run(15, 21) },
-  { key: "cloacas", name: "Cloacas", levels: [101, 102, 103, 104, 105, 108, 106, 107] },
-  { key: "avenida", name: "Avenida", levels: [13, 14, 202, 203, 204, 205] },
-  { key: "edificios", name: "Edificios en ruinas", levels: run(22, 28) },
-  { key: "cima", name: "Cima de los edificios", levels: run(29, 35), cut: "city" },
+  { key: "subterraneo", name: "Subterráneo", theme: "subway", levels: run(15, 21) },
+  { key: "cloacas", name: "Cloacas", theme: "sewer", levels: [101, 102, 103, 104, 105, 108, 106, 107] },
+  { key: "avenida", name: "Avenida", theme: "avenue", levels: [13, 14, 202, 203, 204, 205] },
+  { key: "edificios", name: "Edificios en ruinas", theme: "office", levels: run(22, 28) },
+  { key: "cima", name: "Cima de los edificios", theme: "roof", levels: run(29, 35), cut: "city" },
   { key: "naves", name: "Naves", levels: run(36, 40) },
   { key: "cielos", name: "Ciudad en los cielos", levels: run(41, 45), cut: "forest" },
   { key: "bosque", name: "Bosque", levels: [...run(46, 52), GIANT_ID, 53], cut: "sky" },
@@ -71,4 +74,6 @@ export const chapterOf = (id: number) => CHAPTERS.findIndex((c) => c.levels.incl
 const infoOf = (chapter: number): ChapterInfo | undefined => CHAPTERS[chapter - 1];
 export const chapterName = (chapter: number) => infoOf(chapter)?.name ?? WORDS.play.newLevels;
 export const chapterTitle = (chapter: number) => (infoOf(chapter) ? put(WORDS.play.chapter, { n: chapter }) : WORDS.play.chapterExtra);
+/** El aspecto que le toca a un nivel por su capítulo. */
+export const chapterTheme = (id: number) => infoOf(chapterOf(id))?.theme;
 export const cutAfterChapter = (chapter: number): CutId | null => infoOf(chapter)?.cut ?? null;

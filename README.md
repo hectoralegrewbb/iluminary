@@ -46,6 +46,19 @@ Build estático: `npm run build` (sale en `dist/`). `npm run build:docs` deja un
 
 - **La ciudad en ruinas (1 a 48):** cada capítulo suma un elemento (resortes, recargas de luz, losas, agua, hollín y viento) y cada nivel tiene una idea propia: subir, bajar, techos bajos, ritmo, caída. El último, Superficie, es una torre de siete pisos que junta todo lo aprendido y sube hacia la luz del sol.
 
+- **Cada capítulo tiene su lugar.** Se elige con `theme` en `CHAPTERS`:
+
+| Capítulo | Tema | Cómo se reconoce | Propio |
+| --- | --- | --- | --- |
+| Escombros | `ruins` | hormigón violeta y ladrillo, edificios caídos | excavadora, carteleras, neones rotos |
+| Subterráneo | `subway` | azulejo crema, verde petróleo, línea amarilla; trenes que pasan sin parar | vagón, boletería, molinetes, plano, señales, murciélagos |
+| Cloacas | `sewer` | piedra pizarra con sarro pálido, bocas de desagüe | caños, rejas, ranas |
+| Avenida | `avenue` | asfalto, balcones, cúpulas | colectivos, árboles mutados, gatos |
+| Edificios en ruinas | `office` | parquet y empapelado bordó; pisos de oficinas partidos | escritorios, ficheros, ascensor, tubos de luz |
+| Cima de los edificios | `roof` | fachadas azul acero, niebla, llovizna y la tapa del cielo muy cerca | tanques, palomares, antenas, ropa tendida |
+| Naves, Ciudad en los cielos | `city` | cascos azules y neón | cápsulas, hologramas |
+| Bosque | `forest` | tierra, raíces y luz propia | árboles de luz, murales |
+
 - **Avenida (29 a 34):** la calle después de la guerra, con tema visual propio. Suma tres cosas: **sendas** (un paso peatonal de luz que está mientras se ve al caminante y titila antes de irse), **toldos** (la lona tira para arriba y para donde baja, y devuelve salto y estallido) y **ruedas sueltas** (tiemblan, ruedan con la pendiente y se caen donde se corta la calle). Sin sol, los árboles de la calle se secaron de pie; algunos mutaron y beben la luz de b10s: cada vaina brilla según lo cerca que pasa, un salto las llena de golpe y después se vacían despacio (`nature/pods.ts`). Los faroles quedan prendidos a su paso; hay gatos y teléfonos que suenan.
 - **Naves y Ciudad en los cielos (49 a 58):** la luz no se gasta y las baterías guardan el lugar. Arranca con la dificultad del final de Cima de los edificios. Suma trepadores, cintas, prensas, láseres, vigías, guardias, interruptores con compuertas y, al final, un escape en cuatro corridas con el derrumbe detrás. De lo que hay en las cápsulas no se dice nada.
 - **Bosque (59 a 67):** la luz vuelve a gastarse. Suma hongos que rebotan y máquinas dormidas que se despiertan con la luz fuerte. En el 66 el guardián de la nave persigue a b10s: corre, trepa detrás y pega por adelante, hasta que un abismo lo frena. El 67 termina en la máquina que destapa el cielo, rota: hay que encontrar tres piezas, tres cristales y tres pulsadores. La salida está debajo y no anda hasta que queda entera.
@@ -92,7 +105,7 @@ Está en `editor.html` (con `npm run dev`: http://localhost:8080/editor.html). S
 - **Qué se puede poner:** todo lo que tiene el juego: bloques, mecánicas, enemigos, cápsulas, vida, decoración de las tres etapas, efectos y las salas ya dibujadas del juego para pegarlas enteras.
 - **Probar** abre el juego de verdad con ese nivel, desde el inicio, desde un farol o desde una casilla (tecla `O`). **Comprobar** lo juega solo y marca los tramos y luciérnagas que no se alcanzan.
 - **Borradores:** se guardan solos en el navegador. En Niveles se abre una copia de cualquiera del juego.
-- **Aspecto:** en el panel Nivel se elige escombros, ciudad o bosque, uno de los doce fondos, la música y, si se quiere, la velocidad de algo que persigue: un derrumbe o el robot gigante, con sus puñetazos y las zonas donde trepa o se cae.
+- **Aspecto:** en el panel Nivel se elige uno de los ocho lugares, uno de los 17 fondos, la música y, si se quiere, la velocidad de algo que persigue: un derrumbe o el robot gigante, con sus puñetazos y las zonas donde trepa o se cae.
 - **Llevarlo al juego:** en el panel Nivel se elige el lugar (reemplazar a uno o ir al final como nuevo) y en Exportar sale `customLevels.json`, que va en `src/game/`. Con `npm run dev` hay un botón que lo guarda ahí directo. Después: `npm run validar` y `npm run build:docs`.
 
 Los niveles nuevos aparecen en un capítulo aparte, "Nuevos", después del final. Los enemigos dependen solo del reloj del nivel, como las chapas: siempre se les puede aprender el ritmo.
@@ -160,6 +173,8 @@ El código está en `src/sim/simulador.ts`, `src/sim/dificultad.ts` (los usa tam
 `src/game/hero/`: b10s. `suit.ts` (arma las poses desde un dibujo de cabeza, torso y patas), `skins.ts` (las apariencias y qué pide cada una), `wardrobe.ts` y `wardrobeView.ts` (qué está abierto y su pantalla), `mood.ts` (qué hace cuando está quieto), `interests.ts` (qué le llama la atención), `guests.ts` (quién se le posa), `rest.ts` (descanso) y `heroDraw.ts`. Para sumar una apariencia alcanza con una entrada en `SKINS`.
 
 `src/game/decor/`: `forge.ts` (pinceles de metal), `remainsArt.ts` y `remains.ts` (los restos) y `placeRemains.ts` (dónde van, según el capítulo). `avenueArt.ts` y `avenue.ts`: lo de la calle (colectivos acribillados y quemados, parada, puesto, farola, teléfono) y `streetTree.ts` (los árboles, secos o mutados).
+
+`src/game/themes/`: un archivo por lugar (suelo, colores y qué crece) y, en `backdrops/`, su fondo. `src/game/places/mids.ts`: lo que va entre el fondo y las plataformas en cada uno (arcadas del subte, cuartos, andamios). Los adornos del subte, los edificios y la cima están en `decor/subwayArt.ts`, `officeArt.ts` y `roofArt.ts`; `decor/sites.ts` tiene lo que se mueve y alumbra. Qué restos salen solos en cada lugar: `BY_THEME` en `placeRemains.ts`. Los murciélagos y las ranas, en `nature/bats.ts` y `nature/frogs.ts`. Para sumar un lugar: su `ThemeId`, un tema, un fondo y su línea en esas tablas; si falta algo, no compila.
 
 `src/game/street/`: la calle. `street.ts` (sendas y toldos), `tires.ts` (por dónde rueda cada rueda, calculado una vez para que el juego y el validador vean lo mismo), `streetPlay.ts` (sonido y partículas), `streetDraw.ts`, `tireDraw.ts` y `avenueMid.ts` (fachadas y galerías). El tema está en `themes/avenue.ts` y su fondo en `themes/backdrops/avenue.ts`.
 

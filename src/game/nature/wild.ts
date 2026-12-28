@@ -1,10 +1,12 @@
-import { T_EMPTY, T_ONEWAY, T_SOLID, T_SPIKE, canGrip, cellAt, type Grid, type LevelDef, type PropDef } from "@/game/levelTypes";
+import { T_EMPTY, T_ONEWAY, T_SOLID, T_SPIKE, canGrip, cellAt, type Grid, type LevelDef, type PropDef, type ThemeId } from "@/game/levelTypes";
 import { themeOf } from "@/game/themes";
 import { hash } from "@/game/themes/kit";
 
 /** Ramas, arbolitos y cables que salen solos de paredes, pisos y techos, a la altura en que el robot los roza al pasar. */
 
 const BRANCH_CHANCE = 0.45;
+/** Donde no hay ni hubo tierra: las ramas son hierros de la obra y no sale ningún arbolito. */
+const BUILT: readonly ThemeId[] = ["subway", "office", "roof"];
 /** Filas de aire entre la rama y el piso: que se la roce al pasar o al saltar. */
 const OVER_FLOOR = [2, 6];
 const SAPLING_CHANCE = 0.14;
@@ -32,6 +34,8 @@ function givesHeight(grid: Grid, x: number, y: number, side: number, floor: numb
 export function wildProps(def: LevelDef, grid: Grid): PropDef[] {
   if (def.bare) return [];
   const theme = themeOf(def);
+  const built = BUILT.includes(theme.id);
+  const variant = theme.id === "forest" ? 1 : built ? 2 : 0;
   const out: PropDef[] = [];
   const open = (x: number, y: number) => cellAt(grid, x, y) === T_EMPTY;
   const solid = (x: number, y: number) => x >= 0 && x < grid.w && y >= 0 && y < grid.h && cellAt(grid, x, y) === T_SOLID;
@@ -53,7 +57,7 @@ export function wildProps(def: LevelDef, grid: Grid): PropDef[] {
         continue;
       }
       if (v > 1 - SAPLING_CHANCE && sproutsAt(x, y)) {
-        out.push({ kind: "sapling", x, y, len: 2 + Math.floor(hash(y, x) * 3), variant: theme.id === "forest" ? 1 : 0 });
+        out.push({ kind: "sapling", x, y, len: 2 + Math.floor(hash(y, x) * 3), variant });
         continue;
       }
       if (v > BRANCH_CHANCE) continue;
@@ -64,8 +68,9 @@ export function wildProps(def: LevelDef, grid: Grid): PropDef[] {
       while (drop <= OVER_FLOOR[1] && open(x + side * 2, y + 1 + drop)) drop++;
       if (drop < OVER_FLOOR[0] || drop > OVER_FLOOR[1] || cellAt(grid, x + side * 2, y + 1 + drop) === T_SPIKE) continue;
       if (givesHeight(grid, x, y, side, y + 1 + drop)) continue;
-      if (free(x, y)) out.push({ kind: "branch", x, y, flip: side < 0, len: 2 + Math.floor(hash(y, x + 1) * 2), variant: theme.id === "forest" ? 1 : 0 });
+      if (free(x, y)) out.push({ kind: "branch", x, y, flip: side < 0, len: 2 + Math.floor(hash(y, x + 1) * 2), variant });
     }
   }
-  return out;
+  // se sacan al final: su lugar ya contó para repartir las ramas, que se pisan
+  return built ? out.filter((p) => p.kind !== "sapling") : out;
 }

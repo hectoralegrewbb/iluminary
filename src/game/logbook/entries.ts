@@ -33,6 +33,8 @@ export const LIFE: Entry[] = [
   of("lure", "Señuelo", "Una gota de luz en la punta. No me la comí."),
   of("tree", "Árbol de la calle", "Sin sol, casi todos se secaron. Este aprendió a esperar a que pase alguien con luz.", { variant: 1 }),
   of("cat", "Gato", "Me miró, bostezó y siguió. No sé qué hice bien."),
+  of("bat", "Murciélago", "Dormía al revés. Le di luz sin querer. Se enojó un rato."),
+  of("frog", "Rana", "Casi no ve. Me escuchó llegar igual."),
   of("jelly", "Medusa", "Nada en el aire. Nadie le avisó."),
 ];
 
@@ -67,6 +69,10 @@ export const MOMENTS: Entry[] = [
   of("bus", "El 10", "Tiene agujeros de los dos lados. Nadie llegó a tocar el timbre."),
   of("phone", "Un teléfono", "Sonó. Atendí. Del otro lado también esperaban a alguien."),
   of("tire", "Una rueda", "Sigue de viaje. El auto no."),
+  of("wagon", "Un vagón", "Se bajaron todos en la misma estación. No tenía nombre."),
+  of("desk", "Un escritorio", "El monitor seguía esperando que alguien terminara la frase."),
+  of("clothes", "Ropa tendida", "Ya se secó. Hace rato."),
+  of("watertank", "Un tanque", "Le queda una gota. La va soltando de a poco."),
   of("walker", "Máquina de guerra", "Era enorme. Ahora anidan pájaros.", { flip: false }),
   moment("branch", "Una rama", "Aguantó hasta que no aguantó más. Ella volvió a su lugar. Yo caí.", "branch"),
   moment("company", "Visita", "Se me posó una mariposa. No me moví por las dudas.", "butterfly"),
