@@ -278,6 +278,16 @@ export const sfx = {
     tone(330, 2.2, { type: "triangle", gain: 0.022, slide: 170, attack: 0.5, filter: 900, echo: 0.6 });
     tone(500, 2.4, { type: "triangle", gain: 0.02, slide: -190, attack: 0.3, filter: 900, echo: 0.6, at: 2 });
   },
+  /** Una tecla del piano viejo. `semis` desde el la del medio; apagada si `soft`. */
+  key(semis: number, soft: boolean = false) {
+    const f = 440 * 2 ** (semis / 12);
+    tone(f, soft ? 0.5 : 1.3, { type: "triangle", gain: soft ? 0.035 : 0.1, attack: 0.004, filter: soft ? 700 : 2600, echo: 0.35 });
+    if (!soft) tone(f * 2, 0.5, { type: "sine", gain: 0.022, attack: 0.004, echo: 0.3 });
+  },
+  /** El timbre del colectivo. */
+  bell() {
+    for (const [f, at] of [[1320, 0], [1056, 0.16]]) tone(f, 0.9, { type: "triangle", gain: 0.05, attack: 0.003, at, echo: 0.4 });
+  },
   /** Ya pasó: la misma sirena, en una sola nota larga. */
   allClear() {
     tone(440, 3, { type: "triangle", gain: 0.024, attack: 0.7, filter: 900, echo: 0.6 });

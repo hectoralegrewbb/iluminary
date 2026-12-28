@@ -1,4 +1,5 @@
 import type { Thing } from "@/game/levelDoc";
+import { VAULTS } from "@/game/vaults";
 
 /**
  * Dónde va la laptop de cada nivel (cerca de un farol, fuera del recorrido) y dónde están escondidas
@@ -28,11 +29,8 @@ const MORE_LAPTOPS: Record<number, At> = {
   242: [211, 29], 243: [181, 25], 244: [129, 13], 245: [187, 23], 246: [149, 28], 247: [191, 20],
 };
 
-/** Las diez memorias: nivel y casilla. Lo que abre cada una está en memories/. El lugar en la lista no cambia: la partida lo guarda. */
-const DISCS: [level: number, x: number, y: number][] = [
-  [5, 153, 39], [10, 32, 38], [15, 46, 24], [23, 95, 25], [29, 34, 54],
-  [211, 202, 25], [38, 25, 3], [43, 27, 25], [219, 256, 61], [53, 103, 75],
-];
+/** Las diez memorias, por id de nivel; el lugar exacto está en vaults.ts. Lo que abre cada una, en memories/. El orden no cambia: la partida lo guarda. */
+const DISCS = [5, 10, 208, 221, 29, 212, 234, 244, 219, 53];
 export const DISC_COUNT = DISCS.length;
 /** En qué orden se muestran: el del recorrido, una por capítulo y dos en Escombros. */
 const DISC_ORDER = [0, 1, 2, 5, 8, 3, 4, 6, 7, 9];
@@ -51,7 +49,8 @@ const TAPES_AT: [level: number, x: number, y: number][] = [
 export function logbookThings(level: number): Thing[] {
   const at = LAPTOPS[level - 1] ?? MORE_LAPTOPS[level];
   const out: Thing[] = at ? [{ kind: "laptop", x: at[0], y: at[1] }] : [];
-  DISCS.forEach(([n, x, y], i) => n === level && out.push({ kind: "disc", x, y, variant: i }));
+  const disc = DISCS.indexOf(level);
+  if (disc >= 0) out.push({ kind: "disc", x: VAULTS[level].disc[0], y: VAULTS[level].disc[1], variant: disc });
   TAPES_AT.forEach(([n, x, y], i) => n === level && out.push({ kind: "tape", x, y, variant: i }));
   return out;
 }

@@ -33,7 +33,7 @@ export const WORDS = {
     tapeMissing: "Falta. Las cintas no suenan, pero brillan un poco en los rincones.", unseen: "Todavía no lo viste.", stillPlaying: "Sigue sonando mientras jugás.",
     keys: "Flechas: mirar  Z: otra solapa  X: apagar", keysTapes: "Flechas: mirar  Z: escuchar  X: apagar",
   },
-  wardrobe: { worn: "Puesta.", flies: "Luciérnagas", life: "Vida descubierta", perfect: "Niveles con las 3 luciérnagas", level: "Terminá el nivel {n}" },
+  wardrobe: { worn: "Puesta.", flies: "Luciérnagas", life: "Vida descubierta", perfect: "Niveles con las 3 luciérnagas", memories: "Memorias vistas", level: "Terminá el nivel {n}" },
   story: {
     start: "Tocá o apretá salto para empezar", thanks: "Gracias por iluminar. Tocá para volver",
     ending: "Final: {nombre}", totals: "Luciérnagas {luces}   Vida {vida}   Carteles {carteles}",

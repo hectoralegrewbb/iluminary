@@ -44,7 +44,7 @@ export function drawScene(v: draw.View, stage: Stage) {
   drawAutomata(f, stage.automata);
   drawBelts(f, stage.gadgets);
   drawLaptops(f, stage.laptops, stage.theme.id);
-  drawDiscs(f, stage.discs);
+  drawDiscs(f, stage.discs, stage.hero);
   drawTapes(f, stage.tapes);
   drawDevices(f, stage.devices, stage.theme);
   drawWaterThings(f, stage.water);

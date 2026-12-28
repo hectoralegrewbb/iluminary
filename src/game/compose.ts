@@ -1,5 +1,6 @@
 import { slickWalls } from "@/game/grip";
 import { placeThings, type Thing } from "@/game/levelDoc";
+import { digVault } from "@/game/vaults";
 import { ROUGH, type Feet, type Idea, type LevelDef, type MoverDef, type TRect, type ThemeId } from "@/game/levelTypes";
 
 /**
@@ -188,7 +189,9 @@ function pickThree<T>(list: T[]): T[] {
 }
 
 export function composeLevel(id: number, spec: LevelSpec, chunks: Record<string, Chunk>): LevelDef {
-  const { map, movers, things } = spec.tower ? stackMap(spec.chunks, chunks) : composeMap(spec.chunks, chunks, spec.open);
+  const built = spec.tower ? stackMap(spec.chunks, chunks) : composeMap(spec.chunks, chunks, spec.open);
+  const { movers } = built;
+  const { map, things } = digVault(id, built.map, built.things);
   /** Orden del recorrido: hacia la derecha o, en una torre, hacia arriba. */
   const along = (a: Feet, b: Feet) => (spec.tower ? b.y - a.y : a.x - b.x);
   const feet = (ch: string) => points(map, ch).map((p) => ({ x: p.x, y: p.y + 1 }));

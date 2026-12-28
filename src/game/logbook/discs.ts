@@ -3,12 +3,12 @@ import { TILE, type LevelDef } from "@/game/levelTypes";
 import type { Light } from "@/game/lighting";
 import { PAL } from "@/game/palette";
 
-/** Memorias escondidas. No alumbran: se escuchan antes de verse. */
+/** Memorias escondidas. No alumbran: se escuchan antes de verse, y b10s siente de qué lado vienen. */
 
 export type Disc = { n: number; x: number; y: number; /** Ya la tiene, de ahora o de antes. */ taken: boolean; /** Segundos hasta el próximo pitido. */ ping: number };
 
 const GRAB = 10;
-const HEARD = 110;
+const HEARD = 190;
 const PING = 1.7;
 
 export const createDiscs = (def: LevelDef, had: number[]): Disc[] => (def.props ?? []).filter((p) => p.kind === "disc").map((p) => ({ n: p.variant ?? 0, x: p.x * TILE + TILE / 2, y: p.y * TILE + TILE / 2, taken: had.includes(p.variant ?? 0), ping: 0 }));
@@ -42,7 +42,20 @@ export function drawDisc(g: CanvasRenderingContext2D, x: number, y: number, blin
   if (blink) dot(g, x + 3, y - 3, PAL.sparkLight);
 }
 
-export function drawDiscs(f: Frame, list: Disc[]) {
+/** Con cada pitido, unos puntos salen de b10s hacia donde está. */
+function drawPull(f: Frame, d: Disc, hero: { x: number; y: number }) {
+  const age = PING - d.ping;
+  const far = Math.hypot(d.x - hero.x, d.y - hero.y);
+  if (d.taken || age > 0.5 || far > HEARD || far < 30) return;
+  const [dx, dy] = [(d.x - hero.x) / far, (d.y - hero.y) / far];
+  for (let i = 0; i < 3; i++) {
+    const r = 11 + i * 4 + age * 8;
+    if (age > i * 0.09) dot(f.g, hero.x + dx * r - f.camX, hero.y + dy * r - f.camY, i === 2 ? PAL.sparkLight : PAL.spark, 2 - (i >> 1), 2 - (i >> 1));
+  }
+}
+
+export function drawDiscs(f: Frame, list: Disc[], hero: { x: number; y: number }) {
+  for (const d of list) drawPull(f, d, hero);
   for (const d of list) if (!d.taken) drawDisc(f.g, Math.round(d.x - f.camX), Math.round(d.y - f.camY + Math.sin(f.t * 2) * 1.5), d.ping > PING - 0.25);
 }
 

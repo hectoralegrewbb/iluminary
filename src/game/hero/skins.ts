@@ -12,6 +12,8 @@ export type Need =
   | { kind: "life"; n: number }
   /** Niveles con las tres luciérnagas. */
   | { kind: "perfect"; n: number }
+  /** Memorias vistas hasta el final. */
+  | { kind: "memories"; n: number }
   /** Haber terminado ese nivel. */
   | { kind: "level"; n: number };
 
@@ -120,6 +122,22 @@ export const SKINS: Skin[] = [
       head: ["....y.....", ".y..y..y..", "..y.y.y...", ".kkkkkkk..", "kllllllsk.", "klvvvvvsk.", "klvvvebsk.", "kllllllsk."],
       torso: [".kssyrsk..", ".ksdrydk.."],
       colors: { ...STEEL, l: PAL.emberHot, s: PAL.gold, d: PAL.goldDark, y: PAL.sun, r: PAL.ember, v: PAL.emberDeep, e: PAL.bone, b: PAL.skyLow }, arm: [PAL.gold, PAL.emberHot],
+    },
+  },
+  {
+    id: "porteria", name: "Portería", tip: "Pasa cada noche, puerta por puerta.", need: { kind: "memories", n: 5 }, trail: [PAL.emberHot, PAL.gold],
+    suit: {
+      head: ["....k.....", "...kyk....", "..kkkkkk..", ".kppppppk.", "kllllllsk.", "klvvvvvsk.", "klvvvebsk.", "kllllllsk."],
+      torso: [".kspppsk..", ".kspyppk.."],
+      colors: { ...STEEL, l: PAL.roofLight, s: PAL.roof, d: PAL.stoneDark, p: PAL.paper, y: PAL.emberHot, e: PAL.emberHot, b: PAL.gold }, arm: [PAL.roof, PAL.roofLight],
+    },
+  },
+  {
+    id: "piedraLibre", name: "Piedra libre", tip: "Para él y para todos sus compañeros.", need: { kind: "memories", n: 10 }, trail: [PAL.gold, PAL.paint],
+    suit: {
+      head: ["..........", "hh.....hh.", "hhkkkkkhh.", ".khhhhhk..", "kllllllsk.", "klvvvvvsk.", "klvvvebsk.", "kllllllsk."],
+      torso: [".kssysssk.", ".kdprpdk.."],
+      colors: { ...STEEL, h: PAL.wood, l: PAL.woodLight, s: PAL.gold, d: PAL.goldDark, p: PAL.paint, y: PAL.emberHot, r: PAL.paintDark, e: PAL.sparkLight, b: PAL.spark }, arm: [PAL.goldDark, PAL.gold],
     },
   },
 ];

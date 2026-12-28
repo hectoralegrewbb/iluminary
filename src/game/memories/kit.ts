@@ -64,6 +64,19 @@ export const tallOf = (p: Person) => p.stand.h;
 /** La nena del volador: aparece en varias memorias y siempre está vestida igual. */
 export const GIRL = () => person("kid", { hair: PAL.woodDark, coat: PAL.gold, low: PAL.paint, x: PAL.emberHot });
 
+/** Los que aparecen en más de una memoria, siempre con la misma ropa. */
+export const NELIDA = () => person("woman", { hair: PAL.ash, coat: PAL.roofLight, low: PAL.roof, x: PAL.paper });
+export const MUM = () => person("woman", { hair: PAL.woodDark, coat: PAL.brickLight, low: PAL.brick, x: PAL.paper });
+export const PIANIST = () => person("man", { hair: PAL.night, coat: PAL.creamDark, low: PAL.stoneDark, x: PAL.paintDark });
+export const DEAF = () => person("old", { hair: PAL.ash, coat: PAL.moss, low: PAL.stoneDark });
+export const SEEDS = () => person("woman", { hair: PAL.woodDark, coat: PAL.mossLight, low: PAL.moss, x: PAL.paper });
+export const COUPLE = () => [person("man", { hair: PAL.woodDark, coat: PAL.brickLight, low: PAL.stone }), person("woman", { hair: PAL.emberDeep, coat: PAL.paintDark, low: PAL.brick })];
+export const KIDS = () => [person("kid", { hair: PAL.emberDeep, coat: PAL.goldDark, low: PAL.roof }), person("kid", { hair: PAL.woodDark, coat: PAL.mossLight, low: PAL.stone })];
+export const PLUMBER = () => person("woman", { hair: PAL.rust, coat: PAL.kiosk, low: PAL.kioskDark, x: PAL.gold });
+export const DRIVER = () => person("man", { hair: PAL.ash, coat: PAL.roomLight, low: PAL.night, x: PAL.line });
+export const STARGAZER = () => person("old", { hair: PAL.bone, coat: PAL.skyMid, low: PAL.skyTop, x: PAL.gold });
+export const SLEEPLESS = () => person("man", { hair: PAL.woodDark, coat: PAL.bone, low: PAL.ash });
+
 // ---------- lo que se dice ----------
 
 const TYPE = 38;
@@ -80,6 +93,33 @@ export function stepSpeech(s: Speech, dt: number, audio: Sfx) {
   const was = Math.floor((s.age * TYPE) / 4);
   s.age += dt;
   if (s.age * TYPE < s.text.length && Math.floor((s.age * TYPE) / 4) > was) audio.ui();
+}
+
+/** Quién habla y qué dice, de a uno. */
+export function createTalk<Who>(audio: Sfx) {
+  let now: { who: Who; s: Speech } | null = null;
+  return {
+    say: (who: Who, text: string) => void (now = { who, s: speech(text) }),
+    now: () => now,
+    quiet: () => !now,
+    hush: () => void (now = null),
+    /** `skip`: tocaron para seguir. */
+    step(dt: number, skip = false) {
+      if (!now) return;
+      stepSpeech(now.s, dt, audio);
+      if (isRead(now.s) || (skip && now.s.age > 0.8)) now = null;
+    },
+  };
+}
+/** Tocaron la tecla de hacer, o la pantalla. */
+export const acts = (h: Hand) => !!h.tap || h.pressed("confirm") || h.pressed("jump") || h.pressed("dash");
+export const side = (h: Hand) => (h.pressed("right") ? 1 : 0) - (h.pressed("left") ? 1 : 0);
+export const goTo = (at: number, to: number, step: number) => at + Math.sign(to - at) * Math.min(Math.abs(to - at), step);
+/** Alguien que camina hasta donde le dicen. */
+export type Walker = { p: Person; x: number; to: number; dir: 1 | -1 };
+export function stepWalker(w: Walker, step: number) {
+  if (w.x !== w.to) w.dir = w.to > w.x ? 1 : -1;
+  w.x = goTo(w.x, w.to, step);
 }
 
 /** El mismo globo de los personajes, con la punta en `x`, `y`. */

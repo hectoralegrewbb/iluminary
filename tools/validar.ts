@@ -4,7 +4,7 @@ import { composeLevel } from "@/game/compose";
 import { DASH_LEVEL, LEVELS, LEVEL_ROOMS } from "@/game/levels";
 import { staticGrid, type LevelDef } from "@/game/levelTypes";
 import { createWater, leaks } from "@/game/water/water";
-import { goalTarget, grade, gradeGoal, lampTarget, reaches } from "@/sim/dificultad";
+import { goalTarget, grade, gradeGoal, lampTarget, reaches, sparkTarget } from "@/sim/dificultad";
 import { checkClimbs } from "./trepar";
 import { showCurve } from "./curva";
 import { checkEditor } from "./editorCheck";
@@ -82,6 +82,15 @@ function room(id: string, smooth = false): string {
   return `${id.padEnd(17)} sin estallido ${col(false).padEnd(50)} con ${col(true)}`;
 }
 
+/** Con el disco en la mano, seguir hasta algún farol o hasta la salida. */
+function returns(sim: LevelSim, stops: { x: number; y: number }[], disc: { x: number; y: number }, dash: boolean): boolean {
+  for (const from of [...stops].reverse()) {
+    const got = grade(sim, from, sparkTarget(disc), dash);
+    if (got && [...stops.slice(1).map(lampTarget), goalTarget(sim.def)].some((to) => grade(sim, got.s.end, to, dash))) return true;
+  }
+  return false;
+}
+
 function level(i: number): boolean {
   const def = LEVELS[i];
   const sim = new LevelSim(def);
@@ -110,6 +119,8 @@ function level(i: number): boolean {
   for (const d of (def.props ?? []).filter((p) => p.kind === "disc" || p.kind === "tape")) {
     const got = reaches(sim, stops, d, dash);
     if (!got) ok = false;
+    // de un escondite también hay que poder volver, a un farol o a la salida
+    if (got && d.kind === "disc" && !returns(sim, stops, d, dash)) notes.push("de la memoria no se vuelve");
     notes.push(...(got ? [] : [`no se llega a la ${d.kind === "disc" ? "memoria" : "cinta"}`]));
     if (got) flies.push(d.kind === "disc" ? "D" : "C");
   }

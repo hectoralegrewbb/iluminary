@@ -2,7 +2,7 @@ import { ChipPlayer } from "@/audio/chipPlayer";
 import { compileSong, type Song } from "@/audio/chipSong";
 import { unlockEngine } from "@/audio/engine";
 import { THEMES } from "@/audio/themes";
-import { PROPOSALS } from "./proposals";
+import { PROPOSALS } from "@/audio/songs/proposals";
 
 /** Página para escuchar y elegir los temas propuestos, con el mismo motor de sonido que el juego. */
 
@@ -12,6 +12,9 @@ const rows: Row[] = [
   ...["Avenida", "Edificios en ruinas", "Cima de los edificios"].flatMap((group, i) => [now((["avenida", "invernadero", "ascenso"] as const)[i], group), ...PROPOSALS.filter((p) => p.chapter === group).map((p) => ({ ...p, group }))]),
   { id: "apagon", group: "Memorias", name: "Apagón", text: "La última ventana. Un corazón, un reloj y una sirena lejos.", song: THEMES.apagon },
   { id: "vecinos", group: "Memorias", name: "Vecinos", text: "Las luces que vuelven, puerta por puerta. La melodía de Apagón, del otro lado.", song: THEMES.vecinos },
+  { id: "bombeo", group: "Memorias", name: "Bombeo", text: "Ahora yo. Una bomba de mano, un caño largo y tres notas que gotean.", song: THEMES.bombeo },
+  { id: "rutina", group: "Memorias", name: "Rutina", text: "Buen día. Tan prolija que da un poco de miedo.", song: THEMES.rutina },
+  { id: "piedraLibre", group: "Memorias", name: "Piedra libre", text: "La vuelta de la nena, dicha despacio y desde lejos.", song: THEMES.piedraLibre },
   { id: "soloIda", group: "Memorias", name: "Solo ida", text: "El boleto. Un vals sobre rieles.", song: THEMES.soloIda },
   { id: "valija", group: "Memorias", name: "La valija", text: "Una canción de cuna para no apurarse.", song: THEMES.valija },
 ];

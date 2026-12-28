@@ -193,6 +193,8 @@ export function createAudio() {
     knock: play(sfx.knock),
     siren: play(sfx.siren),
     allClear: play(sfx.allClear),
+    key: play(sfx.key),
+    bell: play(sfx.bell),
     planes: play(sfx.planes),
     punch: play(sfx.punch),
     leave: play(sfx.leave),

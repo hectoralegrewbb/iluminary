@@ -75,3 +75,50 @@ export const valija: Song = levelled({
   },
 }, 1, 1);
 
+
+/** Nada: en la memoria del pianista la música la pone quien juega. */
+export const silencio: Song = { bpm: 60, gain: 0.01, order: ["a"], voices: { lead: { wave: "sine", volume: 0.001, env: "soft" } }, sections: { a: { chords: "C", lead: ".:16" } } };
+
+/** Bombeo: una bomba de mano, un caño largo y las tres notas que gotean. */
+export const bombeo: Song = levelled({
+  bpm: 92, gain: 0.72, order: ["a", "a2", "b", "a"], echoFeedback: 0.5, hall: 1.6, drumVolume: 0.2,
+  voices: {
+    lead: { wave: "triangle", volume: 0.22, env: "pluck", echo: 0.55, hall: 0.5 }, drip: { ...sparkle, pattern: ".:6 5 . .:2 8 ." },
+    low: { wave: "p25", volume: 0.05, env: "soft", octave: 3, filter: 900, wide: 9, pattern: "1:6 .:2 1:6 .:2" }, bass: { ...bass, env: "pluck", volume: 0.27, pattern: "1:3 .:3 5:2 1:3 .:3 3:2" },
+    strA: strings(1, -0.4, 16), strB: strings(3, 0.2, 16),
+  },
+  drums: { k: "x.....x.x.....x.", r: "....x.......x...", h: "..-...-...-...-." },
+  sections: {
+    a: { chords: "Gm | Gm | Eb | D7", lead: "g4:2 a4:2 bb4:4 .:8 | d5:3 c5:3 bb4:2 a4:4 g4:4 | eb5:4 d5:4 bb4:8 | a4:4 c5:4 f#4:8" },
+    a2: { chords: "Gm | Bb | Cm | D7", lead: "g4:2 a4:2 bb4:4 .:8 | f5:3 d5:3 bb4:2 d5:8 | eb5:4 c5:4 g4:4 c5:4 | d5:6 c5 a4:8" },
+    b: { chords: "Eb | F | Gm | Gm | Cm | D7 | Gm | D7", lead: "g5:6 f5 eb5:8 | a5:4 f5:4 c5:8 | bb4:2 c5:2 d5:4 g5:8 | f5:4 d5:4 bb4:8 | eb5:4 g5:4 c5:8 | f#5:4 a5:4 d5:8 | g5:12 .:4 | .:16" },
+  },
+}, 1, 1);
+
+/** Rutina: tan prolija que da un poco de miedo. */
+export const rutina: Song = levelled({
+  bpm: 116, gain: 0.62, order: ["a", "a", "b", "a"], echoFeedback: 0.3, hall: 0.9,
+  voices: {
+    lead: { ...musicBox, volume: 0.22, hall: 0.3 }, tick: { wave: "p12", volume: 0.02, env: "short", octave: 6, unit: 2, pattern: "1 . 5 . 1 . 5 ." },
+    left: { wave: "p50", volume: 0.045, env: "pluck", octave: 4, filter: 2000, pan: -0.25, pattern: ".:4 3:2 .:2 .:4 5:2 .:2" }, bass: { ...bass, env: "pluck", volume: 0.2, pattern: "1:4 .:4 5:4 .:4" },
+    ...glassPads(0.02, 16),
+  },
+  sections: {
+    a: { chords: "C | F | G | C", lead: "e5:2 g5:2 c6:4 g5:4 e5:4 | f5:2 a5:2 c6:4 a5:4 f5:4 | g5:2 b5:2 d6:4 b5:4 g5:4 | c6:8 .:8" },
+    b: { chords: "Am | Em | F | G", lead: "c6:4 b5:4 a5:8 | b5:4 a5:4 g5:8 | a5:4 g5:4 f5:8 | g5:4 a5:4 b5:8" },
+  },
+}, 1, 1);
+
+/** Piedra libre: la vuelta de la nena, dicha despacio y desde lejos. */
+export const piedraLibre: Song = levelled({
+  bpm: 66, gain: 0.66, order: ["a", "b", "a2", "b"], echoFeedback: 0.55, hall: 2,
+  voices: {
+    lead: { wave: "triangle", volume: 0.24, env: "soft", vibrato: 11, echo: 0.45, hall: 0.6 }, bell: { ...musicBox, volume: 0.08, octave: 5, pan: 0.4, hall: 0.6, pattern: ".:8 5:2 8:2 10:4" },
+    bass: { ...heart, volume: 0.19, pattern: "1:12 5:4" }, strA: strings(1, -0.4, 16), strB: strings(3, 0.1, 16), strC: strings(5, 0.45, 16),
+  },
+  sections: {
+    a: { chords: "F | Dm | Bb | C", lead: "f4:2 g4:2 a4:4 c5:8 | .:4 a4:4 f4:8 | d4:2 f4:2 g4:4 bb4:8 | g4:6 e4 c4:8" },
+    a2: { chords: "F | Am | Bb | Bbm", lead: "f4:2 g4:2 a4:4 f5:8 | e5:6 c5 a4:8 | bb4:4 a4:4 g4:4 d5:4 | db5:8 bb4:8" },
+    b: { chords: "Dm | Am | Bb | F | Gm | C | F | F", lead: "a4:4 d5:4 f5:8 | e5:6 d5 c5:8 | d5:4 c5:4 bb4:8 | a4:12 .:4 | bb4:4 d5:4 g5:8 | e5:4 g5:4 c5:8 | f5:14 . | .:16" },
+  },
+}, 1, 1);

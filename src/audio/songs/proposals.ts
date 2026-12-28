@@ -2,7 +2,10 @@ import type { Song, VoiceSpec } from "@/audio/chipSong";
 import { bass, glow, musicBox, sparkle } from "@/audio/classicVoices";
 import { crystal, glassPads, heart, synthPads } from "@/audio/instruments";
 
-/** Temas propuestos, dos por capítulo, para que Hector elija. El que quede pasa a src/audio/songs. */
+/**
+ * Temas propuestos, dos por capítulo, para que Hector elija; se comparan con `npm run escucha`. Tres ya suenan
+ * en memorias (`ramal`, `pisos` y `tapa`); el resto todavía no está en el juego.
+ */
 
 export type Proposal = { id: string; chapter: string; name: string; text: string; song: Song };
 
@@ -26,7 +29,7 @@ const semaforo: Song = {
     c: { chords: "Am | Dm | E7 | Am", lead: null, under: "e5:3 d#5:1 e5 .:10 | .:16 | b4:3 a#4:1 b4 .:10 | .:16" },
   },
 };
-const ramal: Song = {
+export const ramal: Song = {
   bpm: 84, gain: 0.6, order: ["a", "a2", "b", "a"], swing: { unit: 1, amount: 0.16 }, echoFeedback: 0.45, hall: 1.4, drumVolume: 0.3, drumsAt: { k: 0, s: 0, h: 0, r: 1, o: 2 },
   voices: {
     lead: { wave: "triangle", volume: 0.27, env: "soft", vibrato: 9, echo: 0.45, hall: 0.4 }, glowy: { ...glow, volume: 0.05, pattern: "7:8 5:8" },
@@ -40,7 +43,7 @@ const ramal: Song = {
     b: { chords: "Abmaj7 | Gm7 | Fm7 | Bb7 | Abmaj7 | G7 | Cm9 | Cm9", lead: "c5:4 eb5:4 g5:6 f5 | f5:4 d5:4 bb4:8 | ab4:4 c5:4 eb5:4 f5:4 | d5:12 .:4 | c5:4 eb5:4 ab5:6 g5 | f5:4 d5:4 b4:8 | c5:4 d5 eb5 g5:8 | .:16" },
   },
 };
-const pisos: Song = {
+export const pisos: Song = {
   bpm: 98, gain: 0.85, order: ["a", "a2", "b", "a", "c"], echoFeedback: 0.36, hall: 1, drumVolume: 0.24, drumsAt: { r: 0, k: 0, h: 1, o: 2 },
   voices: {
     lead: pizz, answer: { ...musicBox, volume: 0.1, at: 1, pan: 0.35, octave: 5, pattern: ".:12 5 3" }, tuba: { ...bass, env: "pluck", volume: 0.3, shape: { sustain: 0.25 }, pattern: "1 .:4 5 1 .:4 5" },
@@ -82,7 +85,7 @@ const antena: Song = {
     c: { chords: "Em | A | C | D", lead: ".:16 | .:8 e5:8 | .:16 | .:8 f#5:4 a5:4", drums: { h: "..-...-...-...-." } },
   },
 };
-const tapa: Song = {
+export const tapa: Song = {
   bpm: 66, gain: 0.62, order: ["a", "b", "a", "b2"], echoFeedback: 0.52, hall: 2.2, drumVolume: 0.2, drumsAt: { k: 0, t: 1, z: 1 },
   voices: {
     lead: { ...crystal, volume: 0.24 }, high: { wave: "sine", volume: 0.045, env: "pad", octave: 5, vibrato: 12, hall: 0.8, at: 1, pan: 0.4, pattern: "5:16" }, dust: { ...sparkle, pattern: ".:4 8 .:4 5 .:4" },

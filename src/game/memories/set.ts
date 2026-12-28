@@ -16,8 +16,9 @@ import { STAGE_H, STAGE_W } from "@/game/memories/kit";
 const TILE = 8;
 
 export type SetSpec = {
-  /** Alto en casillas, si no ocupa toda la pantalla. */
+  /** Alto en casillas, si no ocupa toda la pantalla, y ancho, si se recorre. */
   rows?: number;
+  cols?: number;
   look: Partial<LevelDoc>;
   draw: (p: Pen) => void;
 };
@@ -25,8 +26,8 @@ type Paint = { behind?: (g: G) => void; among: (g: G) => void; lights: Light[]; 
 
 export function createSet(spec: SetSpec) {
   const rows = spec.rows ?? Math.ceil(STAGE_H / TILE);
-  const room = sketch(STAGE_W / TILE, rows, spec.draw);
-  const place: Place = placeOf({ rows: room.rows, things: room.things ?? [] }, { autoLife: false, chapter: 4, ...spec.look });
+  const room = sketch(spec.cols ?? STAGE_W / TILE, rows, spec.draw);
+  const place: Place = placeOf({ rows: room.rows, things: room.things ?? [] }, { autoLife: false, chapter: 4, backdrop: undefined, ...spec.look });
   const { stage } = place;
   // sin restos de la guerra ni salida: solo lo que se puso a mano
   const mine = new Set((room.things ?? []).map((t) => `${t.kind}:${t.x},${t.y}`));
@@ -34,11 +35,18 @@ export function createSet(spec: SetSpec) {
   stage.goal = { x: -999, y: -999 };
   for (const l of stage.life) Object.assign(l, { awake: true, grow: 1 });
 
-  function draw(g: G, t: number, sprites: SpriteBank, paint: Paint) {
-    const v: View = { g, w: STAGE_W, h: Math.min(STAGE_H, rows * TILE), camX: 0, camY: 0, t, sprites };
+  /** `camX`: qué parte se ve. Lo que se agrega se dibuja en la medida del lugar, no de la pantalla. */
+  function draw(g: G, t: number, sprites: SpriteBank, paint: Paint, camX = 0) {
+    const v: View = { g, w: STAGE_W, h: Math.min(STAGE_H, rows * TILE), camX: Math.round(camX), camY: 0, t, sprites };
+    const moved = (paintOn: (g: G) => void) => (f: Frame) => {
+      f.g.save();
+      f.g.translate(-v.camX, 0);
+      paintOn(f.g);
+      f.g.restore();
+    };
     stepPlace(place, t, []);
     drawBackground(v, stage);
-    drawPlace(v, place, { ambient: paint.ambient, lights: paint.lights, behind: paint.behind && ((f: Frame) => paint.behind!(f.g)), among: (f) => paint.among(f.g) });
+    drawPlace(v, place, { ambient: paint.ambient, lights: paint.lights, behind: paint.behind && moved(paint.behind), among: moved(paint.among) });
   }
   return { stage, draw };
 }
