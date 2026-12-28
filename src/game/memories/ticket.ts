@@ -6,16 +6,18 @@ import { box } from "@/game/decor/forge";
 import { dot } from "@/game/decor/kit";
 import { drawText, textWidth, wrapText } from "@/game/font";
 import type { Light } from "@/game/lighting";
+import { createBeats, type Beat } from "@/game/memories/beats";
 import { createSet, type SetSpec } from "@/game/memories/set";
 import { PAL } from "@/game/palette";
 import type { SpriteBank } from "@/game/sprites";
 import { put } from "@/game/texts/words";
-import { GIRL, button, choose, drawButton, drawPerson, drawSpeech, isRead, person, speech, stepSpeech, type Hand, type Host, type Person, type Play, type Speech } from "@/game/memories/kit";
+import { GIRL, STAGE_W, button, choose, drawButton, drawPerson, drawSpeech, isRead, person, speech, stepSpeech, type Hand, type Host, type Person, type Play, type Speech } from "@/game/memories/kit";
 import { MEMORY_TEXTS } from "@/game/memories/texts";
 
 /**
  * Solo ida. El guarda del subte decide quién sube, con una regla que no alcanza. No hay puntos ni castigo:
  * los que se quedan, se quedan a la vista. La última es la nena del volador, y ahí la regla no la pone él.
+ * El volador cuenta hasta cien en un andén que se vacía, y vuelve al molinete.
  */
 
 const T = MEMORY_TEXTS.ticket;
@@ -34,7 +36,6 @@ const PLATFORM: SetSpec = {
   draw: (p) => {
     p.fill(0, 0, 31, 0);
     p.ground(0, 31, 14);
-    p.on("netmap", 10, 14);
     p.on("bench", 3, 14);
     p.on("bench", 6, 14);
     p.at("train", 21, 10, { w: 20, amp: 0, period: 5 });
@@ -70,16 +71,23 @@ export function createTicket({ audio, touch }: Host): Play {
   let t = 0;
   let stamp = 0;
   let pause = 0;
-  /** La escena de la nena, paso a paso; -1 mientras pasan los otros. */
-  let scene = -1;
-  let since = 0;
+  /** Ya pasaron todos: sigue la nena. */
+  let last = false;
+  const beats = createBeats(() => !talk && !asked);
   let girlX = -12;
   let flyerY = 91;
   let left = 0;
+  /** Las luces que quedan en el andén, de 1 a 0. */
+  let lit = 1;
+  let dim = 1;
+  /** El volador, cuando se mueve por su cuenta. */
+  let flyTo: number | null = null;
+  let flyX = 0;
+  let refused = false;
   let end: string[] | null = null;
 
   const say = (who: NonNullable<typeof talk>["who"], text: string) => (talk = { who, s: speech(text) });
-  const answers = () => [button(T.stop, 70, 129, 74), button(T.pass, 186, 129, 74)];
+  const answers = () => (left && refused ? [button(T.pass, 128, 129, 74)] : [button(T.stop, 70, 129, 74), button(T.pass, 186, 129, 74)]);
   const goer = () => goers[n];
 
   function decide(ok: boolean) {
@@ -99,60 +107,68 @@ export function createTicket({ audio, touch }: Host): Play {
     pause = talk ? 1.6 : 0.7;
     if (n === 6) say("voice", T.voice2);
     if (n >= goers.length) {
-      scene = 0;
-      since = 0;
+      last = true;
+      beats.start(scene());
     }
   }
 
-  const STEPS: (() => void)[] = [
-    () => say("girl", T.g1),
-    () => (asked = true),
-    () => {
-      audio.zap(1);
-      say("guard", T.rule);
-    },
-    () => say("girl", T.g2),
-    () => say("girl", T.g3),
-    () => say("flyer", T.flyer1),
-    () => {
-      // no contesta: sube
-      crowd.push({ p: girl, x: girlX, to: DOOR, dir: 1, gone: "train" });
-      audio.punch();
-      stamp = 0.5;
-      aboard++;
-    },
-    () => {
-      left = 0.001;
-      audio.leave();
-    },
-    () => say("flyer", T.flyer2),
-    () => {
-      const empty = SEATS - aboard;
-      end = [empty > SEATS - 9 ? put(T.end1, { n: empty }) : T.end1Full, T.end2];
-    },
-  ];
-  /** Cuánto espera cada paso después de lo que se dijo. */
-  const WAITS = [0, 0.1, 0.2, 0.5, 0.2, 0.4, 0.7, 2.2, 1.6, 1.4];
+  /** Cuenta en voz alta mientras el andén se vacía. */
+  const counts = (text: string, wait: number): Beat => ({ wait, run: () => say("flyer", text) });
+  const goHome = (from: number, to: number): Beat => ({ run: () => crowd.forEach((c, i) => { if (c.gone === "bench" && i >= from && i < to) Object.assign(c, { to: -20, dir: -1 }); }), until: (s) => s > 1.2 });
 
-  function stepScene(hand: Hand, dt: number) {
-    if (girlX < GATE - 18) {
-      girlX = Math.min(GATE - 18, girlX + 34 * dt);
-      return;
-    }
-    if (asked) {
-      // las dos respuestas dan lo mismo: el molinete no lo deja pasar
-      if (choose(hand, answers(), pick, audio) === null) return;
-      asked = false;
+  const scene = (): Beat[] => [
+    { until: () => girlX >= GATE - 18 },
+    { run: () => say("girl", T.g1) },
+    { run: () => { asked = true; pick.sel = 1; } },
+    // las dos respuestas dan lo mismo: el molinete no lo deja pasar
+    { wait: 0.2, run: () => { audio.zap(1); say("guard", T.rule); } },
+    { wait: 0.6, run: () => say("girl", T.g2) },
+    { wait: 0.2, run: () => say("girl", T.g3) },
+    { wait: 0.4, run: () => say("flyer", T.flyer1) },
+    { wait: 0.4, run: () => say("girl", T.g4) },
+    // y sube
+    { wait: 0.5, run: () => { crowd.push({ p: girl, x: girlX, to: DOOR, dir: 1, gone: "train" }); punch(); aboard++; }, until: (s) => s > 2.6 },
+    { run: () => { left = 0.001; audio.leave(); }, until: (s) => s > 2 },
+    counts(T.flyer2, 0),
+    { run: () => (dim = 0.55), until: (s) => s > 0.8 },
+    goHome(0, 3),
+    counts(T.flyer3, 0.4),
+    { run: () => (dim = 0.22), until: (s) => s > 0.8 },
+    goHome(3, 99),
+    counts(T.flyer4, 1.4),
+    counts(T.flyer5, 0.7),
+    // vuelve al molinete, y esta vez depende de quien juega
+    { wait: 0.4, run: () => (flyTo = GATE - 20), until: () => arrived() },
+    { wait: 0.4, run: () => { asked = true; pick.sel = 0; } },
+    { wait: 0.4, run: () => { punch(); say("guard", T.go); } },
+    { wait: 0.3, run: () => { flyTo = STAGE_W + 40; }, until: (s) => s > 3.4 },
+    { run: () => (dim = 0), until: (s) => s > 2.6 },
+    { run: () => { const empty = SEATS - aboard; end = [empty > SEATS - 9 ? put(T.end1, { n: empty }) : T.end1Full, T.end2, T.end3]; } },
+  ];
+  const arrived = () => flyTo !== null && Math.abs(flyX - flyTo) < 1;
+  function punch() {
+    audio.punch();
+    stamp = left ? 4 : 0.5;
+  }
+
+  function stepLast(hand: Hand, dt: number) {
+    girlX = Math.min(GATE - 18, girlX + 34 * dt);
+    if (flyTo === null) flyX = girlX - 15;
+    else flyX += Math.sign(flyTo - flyX) * Math.min(Math.abs(flyTo - flyX), (flyTo > GATE ? 44 : 20) * dt);
+    lit += Math.max(-dt * 0.5, Math.min(dt * 0.5, dim - lit));
+    if (asked && !(talk && talk.s.age < 0.5)) {
+      const a = left && refused ? (hand.tap || hand.pressed("confirm") || hand.pressed("jump") ? 1 : null) : choose(hand, answers(), pick, audio);
+      if (a === null) return;
       talk = null;
-      since = 0;
-      return;
+      if (left && !a) {
+        // si no lo deja, espera ahí. No tiene otro lugar adonde ir
+        refused = true;
+        audio.zap(1);
+        return void say("flyer", T.flyer6);
+      }
+      asked = false;
     }
-    if (talk) return;
-    since += dt;
-    if (since < (WAITS[scene] ?? 0)) return;
-    since = 0;
-    STEPS[scene]?.();
-    scene++;
+    beats.step(dt);
   }
 
   function step(hand: Hand, dt: number) {
@@ -166,7 +182,7 @@ export function createTicket({ audio, touch }: Host): Play {
       const skip = (hand.tap || hand.pressed("confirm")) && !asked && talk.s.age > 0.8;
       if (!waits && (isRead(talk.s) || skip)) talk = null;
     }
-    if (scene >= 0) return stepScene(hand, dt);
+    if (last) return stepLast(hand, dt);
     if (pause > 0) return void (pause -= dt);
     if (come < 1) {
       come = Math.min(1, come + dt * 1.1);
@@ -215,7 +231,7 @@ export function createTicket({ audio, touch }: Host): Play {
     rows.forEach((r, i) => drawText(g, r, x + 5, y + 13 + i * 8, STYLE.note.ink));
   }
 
-  const flyerAt = () => ({ x: Math.min(girlX, GATE - 18) - 15, y: flyerY + Math.sin(t * 3) * 1.5 });
+  const flyerAt = () => ({ x: flyX, y: flyerY + Math.sin(t * 3) * 1.5 });
 
   function drawPeople(g: G) {
     for (const c of crowd) {
@@ -225,21 +241,22 @@ export function createTicket({ audio, touch }: Host): Play {
     }
     drawGate(g);
     drawFolk(g, GUARD, GATE + 24, FLOOR, t, -1, -1, asked);
-    if (scene < 0) {
+    if (!last) {
       for (let i = n + 1; i < Math.min(goers.length, n + 3); i++) drawPerson(g, goers[i].people[0], 91 - (i - n) * 9, FLOOR - 1, 1, t);
       if (pause <= 0) goer().people.forEach((p, i) => drawPerson(g, p, -12 + ease(come) * (GATE - 6) - i * 10, FLOOR - 1, 1, t + i, come < 1));
       return;
     }
     if (!crowd.some((c) => c.p === girl)) drawPerson(g, girl, girlX, FLOOR - 1, 1, t, girlX < GATE - 18);
-    drawFlyer(g, { ...flyerAt(), lookX: 0.9, lookY: left ? 0 : 0.3, eye: left > 3 ? "closed" : "open", light: 0.9, drag: 0, rotors: true }, t);
+    drawFlyer(g, { ...flyerAt(), lookX: 0.9, lookY: left ? 0 : 0.3, eye: left > 1.4 && flyTo === null ? "closed" : "open", light: 0.9, drag: flyTo !== null && !arrived() ? 0.7 : 0, rotors: true }, t);
   }
 
   function lights(): Light[] {
     const out: Light[] = [36, 128, 220].map((x) => ({ x, y: 66, r: 78, a: 0.78, tint: "gold" as const }));
     out.push({ x: GATE + 24, y: FLOOR - 7, r: 40, a: 0.8, tint: "ember" }, { x: 40, y: 38, r: 34, a: 0.5, tint: "gold" });
     // sin el tren el andén se apaga, y queda el que cuenta
-    if (left > 2) out.splice(0, 3, ...out.slice(0, 3).map((l) => ({ ...l, a: l.a * (1 - span(left, 2, 6) * 0.62) })));
-    if (scene >= 0) out.push({ ...flyerAt(), r: 34, a: 0.7, tint: "spark" });
+    for (const l of out.slice(0, 3)) l.a *= lit;
+    out[4].a *= Math.min(1, lit * 3 + 0.35);
+    if (last) out.push({ ...flyerAt(), r: 34, a: 0.7, tint: "spark" });
     return out;
   }
 
@@ -253,7 +270,7 @@ export function createTicket({ audio, touch }: Host): Play {
         // los tubos del techo
         for (const x of [28, 116, 204]) {
           dot(c, x - 1, 8, PAL.void, 26, 4);
-          dot(c, x, 9, PAL.glaze, 24, 2);
+          dot(c, x, 9, lit > 0.3 ? PAL.glaze : PAL.metalDark, 24, 2);
         }
         drawRule(c);
         if (!left) {
@@ -264,14 +281,14 @@ export function createTicket({ audio, touch }: Host): Play {
         drawPeople(c);
       },
     });
-    if (asked && (scene >= 0 || !talk || talk.s.age > 0.4)) {
-      drawSlip(g, scene >= 0 ? T.t8 : goer().note);
-      answers().forEach((b, i) => drawButton(g, b, i === pick.sel || touch(), i ? PAL.leaf : PAL.emberLight));
+    if (asked && (last || !talk || talk.s.age > 0.4)) {
+      drawSlip(g, left ? T.t9 : last ? T.t8 : goer().note);
+      answers().forEach((b, i) => drawButton(g, b, i === pick.sel || touch() || (left > 0 && refused), i || (left && refused) ? PAL.leaf : PAL.emberLight));
     }
     if (!talk) return;
     const at = { goer: [GATE - 18, FLOOR - 20], guard: [GATE + 24, FLOOR - 20], voice: [128, 40], girl: [Math.min(girlX, GATE - 18), FLOOR - 16], flyer: [flyerAt().x, flyerY - 8] }[talk.who];
     drawSpeech(g, talk.s, at[0], at[1], talk.who === "flyer" ? "d33" : talk.who === "voice" ? "city" : "folk");
   }
 
-  return { step, draw, ending: () => end };
+  return { step, draw, song: () => (left > 4 ? "soloIda~" : "soloIda"), ending: () => end };
 }

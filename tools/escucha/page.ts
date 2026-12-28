@@ -11,6 +11,7 @@ const now = (id: "avenida" | "invernadero" | "ascenso", group: string): Row => (
 const rows: Row[] = [
   ...["Avenida", "Edificios en ruinas", "Cima de los edificios"].flatMap((group, i) => [now((["avenida", "invernadero", "ascenso"] as const)[i], group), ...PROPOSALS.filter((p) => p.chapter === group).map((p) => ({ ...p, group }))]),
   { id: "apagon", group: "Memorias", name: "Apagón", text: "La última ventana. Un corazón, un reloj y una sirena lejos.", song: THEMES.apagon },
+  { id: "vecinos", group: "Memorias", name: "Vecinos", text: "Las luces que vuelven, puerta por puerta. La melodía de Apagón, del otro lado.", song: THEMES.vecinos },
   { id: "soloIda", group: "Memorias", name: "Solo ida", text: "El boleto. Un vals sobre rieles.", song: THEMES.soloIda },
   { id: "valija", group: "Memorias", name: "La valija", text: "Una canción de cuna para no apurarse.", song: THEMES.valija },
 ];

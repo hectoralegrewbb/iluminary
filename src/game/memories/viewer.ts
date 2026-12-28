@@ -136,7 +136,7 @@ export function createViewer(host: Host) {
   }
 
   /** Lo que suena mientras se mira. */
-  const song = () => mem.song;
+  const song = () => (phase !== "open" && play?.song?.()) || mem.song;
 
   return { open, step, draw, song };
 }

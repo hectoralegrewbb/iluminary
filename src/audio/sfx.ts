@@ -278,10 +278,14 @@ export const sfx = {
     tone(330, 2.2, { type: "triangle", gain: 0.022, slide: 170, attack: 0.5, filter: 900, echo: 0.6 });
     tone(500, 2.4, { type: "triangle", gain: 0.02, slide: -190, attack: 0.3, filter: 900, echo: 0.6, at: 2 });
   },
-  /** Aviones altos: un zumbido que pasa. */
+  /** Ya pasó: la misma sirena, en una sola nota larga. */
+  allClear() {
+    tone(440, 3, { type: "triangle", gain: 0.024, attack: 0.7, filter: 900, echo: 0.6 });
+  },
+  /** Aviones altos: un zumbido que llega, pasa por encima y se va. */
   planes() {
-    for (const f of [58, 61, 87]) tone(f, 5, { type: "sawtooth", gain: 0.03, slide: -7, attack: 1.8, filter: 260 });
-    noise(5, { gain: 0.07, freq: 160, sweep: -60, type: "lowpass", brown: true, attack: 1.8 });
+    for (const f of [58, 61, 87]) tone(f, 13, { type: "sawtooth", gain: 0.034, slide: -9, attack: 6, filter: 260 });
+    noise(13, { gain: 0.08, freq: 160, sweep: -60, type: "lowpass", brown: true, attack: 6 });
   },
   /** El guarda marca el boleto. */
   punch() {

@@ -19,7 +19,7 @@ export type Host = { audio: Sfx; touch: () => boolean };
 /** Las teclas del juego y los toques, ya en la medida de la memoria. */
 export type Hand = { pressed: Input["pressed"]; held: Input["held"]; tap: { x: number; y: number } | null };
 /** Una memoria en marcha. `ending` son los renglones del cierre; mientras es null, sigue. */
-export type Play = { step: (hand: Hand, dt: number) => void; draw: (g: G, sprites: SpriteBank) => void; ending: () => string[] | null };
+export type Play = { step: (hand: Hand, dt: number) => void; draw: (g: G, sprites: SpriteBank) => void; ending: () => string[] | null; /** Lo que suena, si cambia en el camino. Con `~` al final, suena apagado. */ song?: () => string };
 
 // ---------- gente ----------
 

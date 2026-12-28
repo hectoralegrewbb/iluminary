@@ -26,6 +26,23 @@ export const apagon: Song = levelled({
   },
 }, 1, 1);
 
+/** Vecinos: la vuelta de Apagón con las luces prendidas. Suena cuando la portera vuelve a prender el edificio. */
+export const vecinos: Song = levelled({
+  bpm: 84, gain: 0.62, order: ["a", "b", "a", "b2"], echoFeedback: 0.36, hall: 1.1, drumVolume: 0.16,
+  voices: {
+    lead: { wave: "triangle", volume: 0.25, env: "soft", vibrato: 8, echo: 0.3, hall: 0.35 },
+    bell: { ...musicBox, volume: 0.09, octave: 5, pan: 0.35, hall: 0.4, pattern: ".:6 5:2 .:6 3:2" },
+    left: { wave: "p25", volume: 0.045, env: "pluck", octave: 4, pan: -0.3, filter: 2200, unit: 2, pattern: "1 5 8 5 3 5 8 5" },
+    bass: { ...bass, env: "pluck", volume: 0.24, pattern: "1:6 1:2 5:8" }, strA: strings(1, -0.4, 16), strB: strings(3, 0.1, 16), strC: strings(5, 0.45, 16),
+  },
+  drums: { k: "x.......x.......", r: "....x.......x...", h: "..-...-...-...-." },
+  sections: {
+    a: { chords: "C | G | Am | F", lead: "c5:4 d5:4 e5:8 | d5:6 b4 g4:8 | c5:4 d5:4 e5:4 a5:4 | g5:6 f5 c5:8" },
+    b: { chords: "F | G | Em | Am | F | G | C | C", lead: "a5:6 g5 f5:4 c5:4 | b4:4 d5:4 g5:8 | g5:6 f#5 e5:4 b4:4 | c5:12 .:4 | a4:4 c5:4 f5:6 e5 | d5:4 e5:4 d5:4 b4:4 | c5:14 . | .:16" },
+    b2: { from: "b", lead: "a5:6 g5 f5:4 c5:4 | b4:4 d5:4 g5:8 | b5:6 a5 g5:4 e5:4 | a5:12 .:4 | f5:4 a5:4 c6:6 a5 | g5:4 f5:4 e5:4 d5:4 | c5:14 . | .:16" },
+  },
+}, 1, 1);
+
 /** Solo ida: un vals sobre rieles. */
 export const soloIda: Song = levelled({
   bpm: 126, meter: 12, gain: 1.05, order: ["a", "b", "a", "b2"], echoFeedback: 0.35, hall: 1, drumVolume: 0.24,

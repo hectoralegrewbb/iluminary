@@ -4,7 +4,7 @@ import { caida } from "@/audio/songs/fall";
 import { bosque, cielo } from "@/audio/songs/forest";
 import { giant } from "@/audio/songs/giant";
 import { lastLight } from "@/audio/songs/lastLight";
-import { apagon, soloIda, valija } from "@/audio/songs/memories";
+import { apagon, soloIda, valija, vecinos } from "@/audio/songs/memories";
 import { canerias, compuerta, descarte } from "@/audio/songs/sewer";
 import { capsulas, ciudad, escape } from "@/audio/songs/ship";
 
@@ -14,7 +14,7 @@ import { capsulas, ciudad, escape } from "@/audio/songs/ship";
 //   capa 2  brillos y ritmo pleno, cuando el nivel esta casi todo encendido
 // El llamado que se repite en la historia: una nota larga que cae una tercera (re si, do la).
 
-export type ThemeId = "titulo" | "despertar" | "avenida" | "subte" | "invernadero" | "ascenso" | "ciudad" | "capsulas" | "escape" | "caida" | "bosque" | "cielo" | "canerias" | "descarte" | "compuerta" | "gigante" | "ultimaLuz" | "final" | "apagon" | "soloIda" | "valija";
+export type ThemeId = "titulo" | "despertar" | "avenida" | "subte" | "invernadero" | "ascenso" | "ciudad" | "capsulas" | "escape" | "caida" | "bosque" | "cielo" | "canerias" | "descarte" | "compuerta" | "gigante" | "ultimaLuz" | "final" | "apagon" | "soloIda" | "valija" | "vecinos";
 
 export const THEMES: Record<ThemeId, Song> = {
   titulo: {
@@ -136,7 +136,7 @@ export const THEMES: Record<ThemeId, Song> = {
   gigante: giant, ultimaLuz: lastLight,
 
   // Las memorias, en songs/memories.ts.
-  apagon, soloIda, valija,
+  apagon, soloIda, valija, vecinos,
 
   // Final: el sol. El llamado que caia ahora sube.
   final: {

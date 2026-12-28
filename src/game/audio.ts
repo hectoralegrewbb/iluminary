@@ -23,6 +23,8 @@ export type SoundScene = {
 /** Con menos luz que esta, la música se va tapando con el robot. */
 const DIM_LIGHT = 0.5;
 const PAUSE_OPENNESS = 0.3;
+/** Cuando en una memoria lo que importa es el silencio. */
+const HUSHED = 0.16;
 /** Las escenas tienen su propia música, suene lo que suene en la laptop. */
 const SCENES = /^(story|ending|cut:|memory:)/;
 
@@ -112,7 +114,7 @@ export function createAudio() {
         theme = "final";
         zone = "dawn";
       } else if (CUT_SOUND[s.mode]) [theme, zone] = CUT_SOUND[s.mode];
-      else if (s.mode.startsWith("memory:")) [theme, zone] = [s.mode.slice(7) as ThemeId, "silence"];
+      else if (s.mode.startsWith("memory:")) [theme, zone] = [s.mode.slice(7).replace("~", "") as ThemeId, "silence"];
       const byTape = tape !== null && !solo && !SCENES.test(s.mode);
       if (byTape) theme = tape!;
       if (solo) {
@@ -127,7 +129,7 @@ export function createAudio() {
       music.setLevel(!playing ? 2 : s.awake >= 0.7 ? 2 : s.awake >= 0.3 ? 1 : 0);
       if (s.mode === "pause" || (s.mode === "log" && !byTape)) music.setOpenness(PAUSE_OPENNESS);
       else if (s.mode === "play" && s.light < DIM_LIGHT) music.setOpenness(0.45 + (0.55 * s.light) / DIM_LIGHT);
-      else music.setOpenness(1);
+      else music.setOpenness(s.mode.endsWith("~") ? HUSHED : 1);
     },
     jump: play(sfx.jump),
     walljump: play(sfx.walljump),
@@ -190,6 +192,7 @@ export function createAudio() {
     skitter: play(sfx.skitter),
     knock: play(sfx.knock),
     siren: play(sfx.siren),
+    allClear: play(sfx.allClear),
     planes: play(sfx.planes),
     punch: play(sfx.punch),
     leave: play(sfx.leave),

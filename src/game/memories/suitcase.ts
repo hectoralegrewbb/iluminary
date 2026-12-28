@@ -1,5 +1,5 @@
 import { drawFlyer } from "@/game/cast/flyerArt";
-import { span, type G } from "@/game/cutKit";
+import { ease, type G } from "@/game/cutKit";
 import { box, type Metal } from "@/game/decor/forge";
 import { dot } from "@/game/decor/kit";
 import { PAL } from "@/game/palette";
@@ -7,6 +7,7 @@ import type { SpriteBank } from "@/game/sprites";
 import { drawPanel, inRect } from "@/game/ui";
 import { put } from "@/game/texts/words";
 import { GIRL, STAGE_H, STAGE_W, button, drawButton, drawPerson, drawSpeech, isRead, person, speech, stepSpeech, type Hand, type Host, type Play, type Speech } from "@/game/memories/kit";
+import { createBeats, type Beat } from "@/game/memories/beats";
 import { createSet, type SetSpec } from "@/game/memories/set";
 import { MEMORY_TEXTS } from "@/game/memories/texts";
 
@@ -33,8 +34,10 @@ const SIZE: Record<Key, { w: number; h: number; bed: [number, number] }> = {
 };
 /** Cómo se recorren con las flechas: renglones de la cama. */
 const SHELVES: Key[][] = [["coat", "blanket", "bear", "book", "photo", "pills"], ["bread", "radio", "shoes", "apron", "musicBox", "keys"]];
-/** El piso de la pieza. */
+type Who = "mum" | "kid" | "keeper";
+/** El piso de la pieza, y la puerta por la que se van. */
 const FLOOR = 72;
+const DOOR = 238;
 
 /** La pieza del cuarto B, con lo que b10s va a encontrar ahí muchos años después. */
 const ROOM: SetSpec = {
@@ -46,7 +49,7 @@ const ROOM: SetSpec = {
     p.fill(0, 0, 0, 9);
     p.fill(31, 0, 31, 9);
     p.on("tv", 5, 9);
-    p.on("potplant", 27, 9);
+    p.on("potplant", 2, 9);
     p.at("hanging", 14, 1, { len: 2, blink: false });
   },
 };
@@ -55,6 +58,7 @@ type Item = { key: Key; w: number; h: number; /** Casilla de la valija, o null s
 
 export function createSuitcase({ audio, touch }: Host): Play {
   const set = createSet(ROOM);
+  const props = [...set.stage.props];
   const mum = person("woman", { hair: PAL.woodDark, coat: PAL.brickLight, low: PAL.brick, x: PAL.paper });
   const kid = GIRL();
   const items: Item[] = KEYS.map((key) => ({ key, w: SIZE[key].w, h: SIZE[key].h, at: null }));
@@ -64,15 +68,29 @@ export function createSuitcase({ audio, touch }: Host): Play {
   let from: Item["at"] = null;
   const cur = { row: 0, col: 0 };
   const spot = { x: 0, y: 0 };
-  let talk: { who: "mum" | "kid"; s: Speech } | null = null;
+  let talk: { who: Who; s: Speech } | null = null;
   const queue: { who: "mum" | "kid"; text: string }[] = [];
   const told = new Set<string>();
   let t = 0;
   let shut = 0;
+  const beats = createBeats(() => !talk);
+  /** Cuánto se fue la pantalla de la valija y quedó la pieza sola. */
+  let alone = 0;
+  const mumAt = { x: 136, to: 136 };
+  const kidAt = { x: 158, to: 158 };
+  /** La portera, que pasa cuando ya no hay nadie. */
+  const keeperAt = { x: DOOR, to: DOOR };
+  const keeper = person("woman", { hair: PAL.ash, coat: PAL.roofLight, low: PAL.roof, x: PAL.paper });
+  let away = false;
+  let visit = false;
+  let lamp = true;
+  let door = false;
+  let bed: "none" | "bear" | "covered" = "none";
+  let asking = false;
   let end: string[] | null = null;
   let shake = 0;
 
-  const say = (who: "mum" | "kid", text: string) => (talk = { who, s: speech(text) });
+  const say = (who: Who, text: string) => (talk = { who, s: speech(text) });
   /** La nena opina una sola vez de cada cosa. */
   const once = (id: string, text: string) => {
     if (told.has(id)) return;
@@ -119,7 +137,35 @@ export function createSuitcase({ audio, touch }: Host): Play {
     audio.gate();
     talk = null;
     queue.length = 0;
+    beats.start(leave());
   }
+
+  const there = (w: { x: number; to: number }) => Math.abs(w.x - w.to) < 1;
+  const walk = (w: { x: number; to: number }, to: number): Beat => ({ run: () => (w.to = to), until: () => there(w) });
+  /** Se van. La luz la apaga quien juega, y un tiempo después alguien la vuelve a prender. */
+  const leave = (): Beat[] => {
+    const bear = of("bear");
+    return [
+      { wait: 1.1, run: () => say("mum", T.go) },
+      { run: () => { mumAt.to = DOOR - 14; kidAt.to = DOOR - 40; door = true; }, until: () => there(mumAt) && there(kidAt) },
+      { wait: 0.5, run: () => say("kid", T.wait) },
+      walk(kidAt, 126),
+      { wait: 0.4, run: () => { bed = bear.at ? "bear" : "covered"; bear.at = null; audio.land(); }, until: (s) => s > 0.8 },
+      { run: () => say("kid", bed === "bear" ? T.bearIn : T.bearOut) },
+      walk(kidAt, DOOR - 26),
+      { wait: 0.3, run: () => (asking = true), until: () => !asking },
+      { run: () => { lamp = false; audio.switch(); }, until: (s) => s > 1.2 },
+      { run: () => { mumAt.to = kidAt.to = DOOR; }, until: () => there(mumAt) && there(kidAt) },
+      { run: () => { away = true; door = false; audio.gate(); }, until: (s) => s > 1.6 },
+      { run: () => audio.planes(), until: (s) => s > 6.5 },
+      { run: () => audio.knock(), until: (s) => s > 1.8 },
+      { run: () => audio.knock(), until: (s) => s > 1.6 },
+      { run: () => { door = true; visit = true; audio.gate(); keeperAt.to = DOOR - 24; }, until: () => there(keeperAt) },
+      { wait: 1.2, run: () => { lamp = true; audio.switch(); }, until: (s) => s > 1.6 },
+      { run: () => say("keeper", T.keeper) },
+      { wait: 1.6, run: () => (end = closing()) },
+    ];
+  };
 
   function stepTap(tap: { x: number; y: number }) {
     if (canClose() && inRect(tap, close)) return finish();
@@ -173,8 +219,11 @@ export function createSuitcase({ audio, touch }: Host): Play {
     }
     if (shut) {
       shut += dt;
-      if (shut > 3.2) end = closing();
-      return;
+      alone = Math.min(1, Math.max(0, shut - 1.2) * 0.9);
+      for (const w of [mumAt, kidAt, keeperAt]) w.x += Math.sign(w.to - w.x) * Math.min(Math.abs(w.to - w.x), (w === kidAt ? 46 : 32) * dt);
+      if (asking && (hand.tap || hand.pressed("confirm") || hand.pressed("jump") || hand.pressed("dash"))) asking = false;
+      else if (talk && talk.s.age > 0.8 && (hand.tap || hand.pressed("confirm") || hand.pressed("jump"))) talk = null;
+      return beats.step(dt);
     }
     if (hand.tap) return stepTap(hand.tap);
     stepKeys(hand);
@@ -184,13 +233,12 @@ export function createSuitcase({ audio, touch }: Host): Play {
     const names = T.names.split("|");
     const left = KEYS.filter((k) => !of(k).at && k !== "bear").map((k) => names[KEYS.indexOf(k)]);
     const say = left.length > 1 ? `${left.slice(0, -1).join(", ")} y ${left[left.length - 1]}` : left[0];
-    return [...(say ? [put(T.left, { cosas: say })] : []), of("bear").at ? T.bearIn : T.bearOut, T.end2];
+    return [...(say ? [put(T.left, { cosas: say })] : []), of("keys").at ? T.end2 : T.end2Keys];
   }
 
   // ---------- dibujo ----------
 
-  const gone = () => span(shut, 0.9, 2.6);
-  const at = () => ({ mum: 136 + gone() * 130, kid: 158 + gone() * 118, flyer: { x: 176 + gone() * 110, y: 46 + Math.sin(t * 2.6) * 2 } });
+  const at = () => ({ mum: mumAt.x, kid: kidAt.x, keeper: keeperAt.x, flyer: { x: shut ? Math.min(DOOR + 2, kidAt.x + 16) : 176, y: 46 + alone * 6 + Math.sin(t * 2.6) * 2 } });
 
   /** Lo que tiene esa pieza y ninguna otra: la cama, la ventana y la valija abierta arriba. */
   function drawRoom(g: G) {
@@ -210,8 +258,25 @@ export function createSuitcase({ audio, touch }: Host): Play {
     // lo que todavía está arriba de la cama se ve como un montoncito
     const left = items.filter((i) => !i.at && i !== held).length;
     for (let i = 0; i < left; i++) dot(g, 80 + (i % 6) * 4, FLOOR - 15 - Math.floor(i / 6) * 2, [PAL.paint, PAL.roofLight, PAL.kiosk, PAL.paper][i % 4], 4, 2);
-    if (gone() > 0) {
-      const x = at().mum + 6;
+    // el osito, acostado o tapado
+    if (bed !== "none") {
+      dot(g, 71, FLOOR - 18, PAL.void, 8, 5);
+      dot(g, 72, FLOOR - 17, PAL.woodLight, 6, 3);
+      dot(g, 73, FLOOR - 17, PAL.void);
+      dot(g, 76, FLOOR - 17, PAL.void);
+      if (bed === "covered") dot(g, 72, FLOOR - 16, PAL.cream, 9, 3);
+      else dot(g, 78, FLOOR - 15, PAL.paint, 9, 2);
+    }
+    // la puerta
+    dot(g, DOOR - 9, FLOOR - 27, PAL.void, 18, 27);
+    dot(g, DOOR - 8, FLOOR - 26, PAL.woodDark, 16, 26);
+    dot(g, DOOR - 6, FLOOR - 24, door ? PAL.void : PAL.wood, 12, 24);
+    // abierta, la hoja queda de canto
+    if (door) dot(g, DOOR + 3, FLOOR - 24, PAL.woodLight, 2, 24);
+    else dot(g, DOOR - 4, FLOOR - 12, PAL.gold, 2, 2);
+    if (away) return;
+    if (shut > 1.1) {
+      const x = Math.round(mumAt.x) + (there(mumAt) || mumAt.to > mumAt.x ? 6 : -19);
       box(g, x, FLOOR - 9, 13, 8, [PAL.woodLight, PAL.rust, PAL.woodDark], 0.04);
       dot(g, x + 4, FLOOR - 11, PAL.void, 5, 2);
       return;
@@ -242,16 +307,44 @@ export function createSuitcase({ audio, touch }: Host): Play {
 
   function draw(g: G, sprites: SpriteBank) {
     const pos = at();
+    // al irse, la pieza queda sola en el medio de la pantalla
+    const drop = Math.round(ease(alone) * 34);
+    dot(g, 0, 0, PAL.void, STAGE_W, STAGE_H);
+    g.save();
+    g.translate(0, drop);
+    g.beginPath();
+    g.rect(0, 0, STAGE_W, ROOM.rows! * 8);
+    g.save();
+    g.clip();
+    // a oscuras no alumbra nada de la pieza: ni la lámpara ni el televisor
+    set.stage.props = props.filter((p) => lamp || (p.kind !== "hanging" && p.kind !== "tv"));
     set.draw(g, t, sprites, {
-      ambient: 0.3,
-      lights: [{ x: 117, y: 34, r: 112, a: 0.95 * (1 - span(shut, 2.2, 2.8)), tint: "gold" }, { x: 78, y: 36, r: 24, a: 0.4, tint: "ember" }, { ...pos.flyer, r: 30, a: 0.6, tint: "spark" }],
+      ambient: lamp ? 0.3 : 0.16,
+      lights: [...(lamp ? [{ x: 117, y: 34, r: 112, a: 0.95, tint: "gold" as const }] : []), { x: 78, y: 36, r: lamp ? 24 : 32, a: lamp ? 0.4 : 0.6, tint: "ember" }, ...(away ? [] : [{ ...pos.flyer, r: 30, a: 0.6, tint: "spark" as const }]), ...(door ? [{ x: DOOR, y: FLOOR - 13, r: 26, a: 0.7, tint: "ember" as const }] : []), ...(visit ? [{ x: pos.keeper, y: FLOOR - 8, r: 30, a: 0.75, tint: "ember" as const }] : [])],
       among: (c) => {
         drawRoom(c);
-        drawPerson(c, mum, pos.mum, FLOOR - 1, gone() ? 1 : -1, t, gone() > 0 && gone() < 1);
-        drawPerson(c, kid, pos.kid, FLOOR - 1, gone() ? 1 : -1, t, (gone() > 0 && gone() < 1) || (held?.key === "bear" && Math.floor(t * 2) % 2 === 0));
-        drawFlyer(c, { ...pos.flyer, lookX: gone() ? 0.8 : -0.7, lookY: 0.3, eye: "open", light: 0.8, drag: gone() ? 1 : 0, rotors: true }, t);
+        if (visit) drawPerson(c, keeper, pos.keeper, FLOOR - 1, -1, t, !there(keeperAt));
+        if (away) return;
+        const face = (w: { x: number; to: number }) => (there(w) ? (shut && w === kidAt && bed !== "none" && !asking && w.x < 140 ? -1 : shut ? 1 : -1) : w.to > w.x ? 1 : -1);
+        drawPerson(c, mum, pos.mum, FLOOR - 1, asking ? -1 : face(mumAt), t, !there(mumAt));
+        drawPerson(c, kid, pos.kid, FLOOR - 1, face(kidAt), t, !there(kidAt) || (held?.key === "bear" && Math.floor(t * 2) % 2 === 0));
+        drawFlyer(c, { ...pos.flyer, lookX: there(kidAt) && !shut ? -0.7 : face(kidAt) * 0.8, lookY: 0.3, eye: "open", light: 0.8, drag: there(kidAt) ? 0 : 0.6, rotors: true }, t);
       },
     });
+    g.restore();
+    const top = (who: Who) => FLOOR - (who === "kid" ? 14 : 18);
+    if (alone > 0 && talk) drawSpeech(g, talk.s, pos[talk.who], top(talk.who));
+    g.restore();
+    if (alone > 0) {
+      dot(g, 0, 80 + drop, PAL.void, STAGE_W, STAGE_H);
+      if (alone < 1) {
+        g.globalAlpha = 1 - alone;
+        dot(g, 0, 80 + drop, PAL.night, STAGE_W, STAGE_H - 80 - drop);
+        g.globalAlpha = 1;
+      }
+      if (asking) drawButton(g, button(T.lamp, STAGE_W / 2, 126, 82), true);
+      return;
+    }
     dot(g, 0, 80, PAL.night, STAGE_W, STAGE_H - 80);
     drawPack(g);
     for (const i of items) if (!i.at && i !== held) drawThing(g, i.key, ...SIZE[i.key].bed);
@@ -269,10 +362,10 @@ export function createSuitcase({ audio, touch }: Host): Play {
       else frame(g, x, y, pick.w * CELL - 1, pick.h * CELL - 1, PAL.gold);
     }
     if (canClose() && !shut) drawButton(g, close, touch() || pick === "close");
-    if (talk) drawSpeech(g, talk.s, talk.who === "mum" ? pos.mum : pos.kid, FLOOR - (talk.who === "mum" ? 18 : 14));
+    if (talk) drawSpeech(g, talk.s, pos[talk.who], top(talk.who));
   }
 
-  return { step, draw, ending: () => end };
+  return { step, draw, song: () => (lamp ? "valija" : "valija~"), ending: () => end };
 }
 
 function frame(g: G, x: number, y: number, w: number, h: number, c: string) {
