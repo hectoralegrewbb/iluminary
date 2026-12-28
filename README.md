@@ -82,7 +82,8 @@ Build estático: `npm run build` (sale en `dist/`). `npm run build:docs` deja un
 - **Carteles:** se abren solos la primera vez y quedan lo que se tarda en leerlos, aunque b10s se mueva. Después, quieto al lado y con el botón de luz, se releen (también lo que dijo un robot). La lucecita celeste avisa dónde sirve.
 - **Sonido:** lo que ayuda a jugar suena siempre; lo que acompaña (hojas, vigas, bichos) va más bajo y espera su turno. Los descansos están en `src/audio/manners.ts`. Pasto, brotes, helechos, enredaderas, flores y corales se encienden en silencio (`HUSHED` en `life.ts`). Opciones > Ambiente apaga todo lo que acompaña.
 - **Laptop:** hay una por nivel, cerca de un farol. Se enciende con el botón de luz y muestra la bitácora: lo que falta en ese nivel, los bichos, robots y momentos que b10s fue viendo, los carteles leídos y las memorias. Un aviso chico bajo la barra de luz dice cuando se anota algo nuevo.
-- **Memorias:** diez, escondidas fuera del camino (niveles 5, 10, 14, 32, 38, 44, 47, 52, 57 y 63). No alumbran: se escuchan al acercarse. Se guardan en `save.discs`; lo que van a abrir todavía no está hecho.
+- **Memorias:** diez, escondidas fuera del camino (niveles 5, 10, 14, 27, 47, 52, 62, 79, 92 y 109). No alumbran: se escuchan al acercarse. Cada una es de una persona que vivió ahí y se abre desde la laptop, pestaña Memorias, como un minijuego de uno o dos minutos con dos finales o más (`src/game/memories/`). Hechas: la 1 (portera), la 3 (guarda del andén) y la 6 (mamá del cuarto B); las demás dicen que todavía no se pueden abrir. Los discos encontrados se guardan en `save.discs` y las memorias terminadas en `save.memories`. El orden que se ve es el del recorrido (`DISC_ORDER` en `places.ts`).
+- **Arte de las memorias:** el lugar se arma con `createSet` (`set.ts`), que es una sala de verdad: mismos temas, suelos, adornos y luz en bandas que los niveles. Lo que se dibuja aparte usa `PAL` y los biseles de `forge.ts`; hablan con los globos de los personajes. La nena del volador se viste siempre igual (`GIRL`).
 - **Cintas:** quince cintas de música escondidas (`TAPES_AT` en `places.ts`), con los temas que no quedaron en el juego. No suenan: brillan apenas. Se escuchan en la laptop, pestaña Cintas, desde el menú de inicio o desde Opciones > Cinta. La que se deja puesta sigue sonando en los niveles; en las escenas vuelve la música de la historia. Se guardan en `save.tapes`, y la que quedó puesta en `save.tape`.
 - **Personajes y carteles:** robots que siguen con lo suyo y cuentan algo al pasar, sin frenar el juego, y carteles que quedan anotados al leerlos. Lo que dicen puede depender de las luciérnagas, los carteles leídos o D33.
 - **Finales:** según si D33 está libre y si están todas las luciérnagas (tres por nivel). La tabla está en `finale/outcome.ts`.
@@ -97,7 +98,7 @@ Build estático: `npm run build` (sale en `dist/`). `npm run build:docs` deja un
 
 La primera sala presenta la idea, la segunda la practica y, después del farol, vuelve con una vuelta más. El último nivel de cada capítulo es el examen y usa salas propias: ninguna sala se repite en dos niveles.
 
-Para probar: `?nivel=N` abre un nivel, `?escena=city` o `forest` muestra una escena de paso, `?final=gift`, `shared`, `alone` o `fallen` muestra un final (solo `?final`, el que toca según la partida), `?tactil` fuerza los controles táctiles.
+Para probar: `?nivel=N` abre un nivel, `?escena=city` o `forest` muestra una escena de paso, `?final=gift`, `shared`, `alone` o `fallen` muestra un final (solo `?final`, el que toca según la partida), `?memoria=N` abre una memoria, `?tactil` fuerza los controles táctiles. Los atajos están en `shortcuts.ts`.
 
 ## Editor de niveles
 
@@ -126,7 +127,7 @@ Un archivo de nivel viejo o con algo que ya no existe se abre igual, sin eso.
 
 ## Editor de textos
 
-Se abre con `?textos` (https://hectoralegrewbb.github.io/iluminary/?textos). Quien lo abrió una vez lo encuentra después en Opciones > Textos; desde la pausa muestra primero los del nivel. Están todos: niveles, faroles, personajes, carteles, historia, bitácora, cintas, vestuario y menús. Cada uno se ve como sale en el juego, y avisa si no entra, si falta una clave como `{luces}` o si la letra no tiene algún signo.
+Se abre con `?textos` (https://hectoralegrewbb.github.io/iluminary/?textos). Quien lo abrió una vez lo encuentra después en Opciones > Textos; desde la pausa muestra primero los del nivel. Están todos: niveles, faroles, personajes, carteles, memorias, historia, bitácora, cintas, vestuario y menús. Cada uno se ve como sale en el juego, y avisa si no entra, si falta una clave como `{luces}` o si la letra no tiene algún signo.
 
 Los cambios quedan en ese navegador. Para publicarlos, Copiar o Bajar cambios da el contenido de `src/game/texts/customTexts.json` (con `npm run dev` se guarda ahí directo). "Bajar todos los textos" da un archivo para corregir en otro programa e importar.
 
@@ -186,7 +187,7 @@ El código está en `src/sim/simulador.ts`, `src/sim/dificultad.ts` (los usa tam
 
 `src/editor/`: `store.ts` (nivel abierto y deshacer), `ops.ts` (pintar, pegar, cambiar tamaño), `tools.ts` (mouse), `viewport.ts` (vista), `panels.ts`, `dialogs.ts`, `report.ts`, `drafts.ts`.
 
-`src/audio/`: todo el sonido por código. `engine.ts` (buses de efectos, música y ambiente con eco y limitador), `sfx.ts` (efectos 8 bits), `ambience.ts` (ambiente de cada zona), `chipSong.ts` (formato de las partituras, explicado arriba del archivo), `chipPlayer.ts` (toca una partitura con un oscilador fijo por voz), `themes.ts` (qué tema va en cada etapa), `songs/` (cloacas, nave, caída, bosque, gigante y final), `instruments.ts` y `classicVoices.ts` (los instrumentos), `tapes/` (las cintas: una nueva se suma en `TAPES`, al final, y se ubica en `TAPES_AT`) y `music.ts` (qué suena; si hay un archivo en `public/music` anotado en `FILES`, suena ese). Para escuchar un tema solo, con todas sus capas: `?tema=subte`.
+`src/audio/`: todo el sonido por código. `engine.ts` (buses de efectos, música y ambiente con eco y limitador), `sfx.ts` (efectos 8 bits), `ambience.ts` (ambiente de cada zona), `chipSong.ts` (formato de las partituras, explicado arriba del archivo), `chipPlayer.ts` (toca una partitura con un oscilador fijo por voz), `themes.ts` (qué tema va en cada etapa), `songs/` (cloacas, nave, caída, bosque, gigante, final y memorias), `instruments.ts` y `classicVoices.ts` (los instrumentos), `tapes/` (las cintas: una nueva se suma en `TAPES`, al final, y se ubica en `TAPES_AT`) y `music.ts` (qué suena; si hay un archivo en `public/music` anotado en `FILES`, suena ese). Para escuchar un tema solo, con todas sus capas: `?tema=subte`. Los temas propuestos que todavía no están en el juego viven en `tools/escucha/proposals.ts`; `npm run escucha` arma la página para compararlos.
 
 ### Música y luz
 

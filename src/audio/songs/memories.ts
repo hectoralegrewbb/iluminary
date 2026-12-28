@@ -1,0 +1,60 @@
+import { bass, glow, musicBox, sparkle } from "@/audio/classicVoices";
+import type { Song, VoiceSpec } from "@/audio/chipSong";
+import { glassPads, heart, levelled } from "@/audio/instruments";
+
+/**
+ * La música de las memorias. Las tres guardan la misma vuelta de tres notas que suben, una, dos, tres:
+ * es la nena contando. En Apagón asoma al final; en Solo ida pasa como un tren; en La valija es el tema.
+ */
+
+const strings = (degree: number, pan: number, steps: number): VoiceSpec => ({ wave: "sawtooth", volume: 0.03, env: "pad", octave: 3, pan, gate: 1, filter: 1100, wide: 11, hall: 0.5, pattern: `${degree}:${steps}` });
+
+/** La última ventana: un corazón, un reloj y una sirena que no se decide. */
+export const apagon: Song = levelled({
+  bpm: 72, gain: 0.6, order: ["a", "b", "a", "c"], echoFeedback: 0.45, hall: 1.4, drumVolume: 0.2,
+  voices: {
+    lead: { wave: "triangle", volume: 0.26, env: "soft", vibrato: 9, echo: 0.4, hall: 0.4 },
+    far: { wave: "sine", volume: 0.035, env: "pad", glide: 0.9, hall: 0.8, pan: 0.4, pattern: "8:8 >12:8" },
+    clock: { wave: "p12", volume: 0.022, env: "short", octave: 6, unit: 2, pan: -0.4, echo: 0.3, pattern: "1 . 5 . 1 . 5 ." },
+    bass: { ...heart, pattern: "1:3 1:9 5:4" }, strA: strings(1, -0.4, 16), strB: strings(3, 0.1, 16), strC: strings(5, 0.45, 16),
+  },
+  drums: { k: "x..-........-...", h: "....-.......-..." },
+  sections: {
+    a: { chords: "Am | F | Dm | E7", lead: ".:8 a4:4 c5:4 | c5:6 b4 a4:8 | .:4 f4:4 a4:4 d5:4 | b4:6 g#4 e4:8" },
+    b: { chords: "F | C | Dm | E7 | F | C | E7 | Am", lead: "a4:4 c5:4 f5:6 e5 | e5:4 c5:4 g4:8 | f4:4 a4:4 d5:6 c5 | b4:12 .:4 | a4:4 c5:4 f5:4 g5:4 | g5:6 e5 c5:8 | b4:4 d5:4 g#4:8 | a4:14 ." },
+    c: { chords: "F | C | Dm | E7", lead: "c5:4 d5:4 e5:8 | .:16 | c5:4 d5:4 e5:8 | .:16", drums: { k: "x..............." } },
+  },
+}, 1, 1);
+
+/** Solo ida: un vals sobre rieles. */
+export const soloIda: Song = levelled({
+  bpm: 126, meter: 12, gain: 1.05, order: ["a", "b", "a", "b2"], echoFeedback: 0.35, hall: 1, drumVolume: 0.24,
+  voices: {
+    lead: { wave: "p25", volume: 0.13, env: "soft", vibrato: 10, wide: 8, echo: 0.3, hall: 0.25, filter: 3600 },
+    under: { ...glow, at: 0, volume: 0.045, pattern: ".:4 5:4 3:4" },
+    oomA: { wave: "p50", volume: 0.05, env: "pluck", octave: 4, pan: -0.3, filter: 1900, pattern: ".:4 3 . 3 ." }, oomB: { wave: "p50", volume: 0.05, env: "pluck", octave: 4, pan: 0.3, filter: 1900, pattern: ".:4 5 . 5 ." },
+    bass: { ...bass, env: "pluck", volume: 0.27, pattern: "1:4 .:8" },
+  },
+  drums: { k: "x...........", r: "....x...x...", h: "-.-.-.-.-.-." },
+  sections: {
+    a: { chords: "Dm | Gm | C7 | F | Bb | Gm | A7 | Dm", lead: "d5:4 f5:4 a5:4 | g5:8 d5:4 | e5:4 g5:4 bb5:4 | a5:10 . | f5:4 bb5:4 a5:4 | g5:8 f5:4 | e5:4 c#5:4 e5:4 | d5:10 ." },
+    b: { chords: "Bb | C | Am | Dm | Gm | A7 | Dm | A7", lead: "d5:4 e5:4 f5:4 | e5:8 c5:4 | c5:4 d5:4 e5:4 | d5:8 a4:4 | g4:4 a4:4 bb4:4 | a4:4 c#5:4 e5:4 | f5:4 e5:4 d5:4 | c#5:8 .:4" },
+    b2: { from: "b", lead: "d5:4 e5:4 f5:4 | g5:8 e5:4 | c5:4 d5:4 e5:4 | f5:8 d5:4 | bb4:4 c5:4 d5:4 | c#5:4 e5:4 g5:4 | f5:8 e5:4 | a4:8 .:4" },
+  },
+}, 1, 1);
+
+/** La valija: una canción de cuna que alguien tararea para no apurarse. */
+export const valija: Song = levelled({
+  bpm: 76, meter: 12, gain: 0.67, order: ["a", "a2", "b", "a"], echoFeedback: 0.42, hall: 1.5,
+  voices: {
+    lead: { ...musicBox, volume: 0.27, hall: 0.4 }, hum: { wave: "sine", volume: 0.07, env: "soft", octave: 4, vibrato: 14, hall: 0.5, pan: -0.2, pattern: "3:6 5:6" },
+    arp: { wave: "triangle", volume: 0.1, env: "pluck", octave: 3, pan: 0.25, echo: 0.2, pattern: "1 5 8 10 8 5" }, glint: { ...sparkle, at: 0, volume: 0.02, pattern: ".:8 8 5" },
+    bass: { ...heart, volume: 0.2, pattern: "1:10 ." }, ...glassPads(0.025, 12),
+  },
+  sections: {
+    a: { chords: "F | Dm | Bb | C7", lead: "f5 g5 a5 c6:6 | a5:4 f5 d5:6 | d5 f5 g5 bb5:6 | g5:4 e5 c5:6" },
+    a2: { chords: "F | Dm | Bb | C7", lead: "f5 g5 a5 f6:6 | d6:4 c6 a5:6 | bb5 a5 g5 d5:6 | e5:4 g5 c5:6" },
+    b: { chords: "Gm | C | Am | Dm | Bb | Bbm | F | C7", lead: "bb5:4 a5 g5:6 | g5:4 f5 e5:6 | c5 e5 a5 g5:6 | f5:10 . | d5 f5 bb5 a5:4 g5 | f5:4 db5 bb4:6 | a4:4 c5 f5:6 | e5:4 g5 c5:6" },
+  },
+}, 1, 1);
+

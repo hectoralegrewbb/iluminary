@@ -8,6 +8,7 @@ import { ENDINGS } from "@/game/finale/outcome";
 import { SKINS } from "@/game/hero/skins";
 import { LAST_LEVEL, LEVELS } from "@/game/levels";
 import { LIFE, MOMENTS, ROBOTS, type Entry } from "@/game/logbook/entries";
+import { MEMORY_TEXTS, MEMORY_WORDS } from "@/game/memories/texts";
 import { ENDING_LINES, INTRO_LINES, WORDS } from "@/game/texts/words";
 
 /**
@@ -15,7 +16,7 @@ import { ENDING_LINES, INTRO_LINES, WORDS } from "@/game/texts/words";
  * vive: editarlo es escribir ahí, y como el juego lee siempre de ese objeto, se ve en el momento.
  */
 
-export const GROUPS = { levels: "Niveles", cast: "Personajes", notes: "Carteles", story: "Historia", log: "Bitácora", tapes: "Cintas", wardrobe: "Vestuario", menu: "Menús y avisos" } as const;
+export const GROUPS = { levels: "Niveles", cast: "Personajes", notes: "Carteles", story: "Historia", memories: "Memorias", log: "Bitácora", tapes: "Cintas", wardrobe: "Vestuario", menu: "Menús y avisos" } as const;
 export type GroupKey = keyof typeof GROUPS;
 
 /** Cómo se muestra en el juego. Decide la vista previa y cuánto entra. */
@@ -100,6 +101,9 @@ const entries = (rows: Entry[], title: string) => rows.flatMap((e) => [
   item(e, "text", { id: `ficha.${e.id}.texto`, group: "log", where: `${title}: ${e.name}`, look: PAGE }),
 ]);
 
+const MEMORY_LOOK: Record<string, Look> = { title: { as: "title" }, open: { as: "page", rows: 6 }, names: { as: "page", rows: 12 } };
+const memoryTexts = () => Object.entries(MEMORY_TEXTS).flatMap(([id, m]) => Object.keys(m).map((key) => item(m as Record<string, string>, key, { id: `memoria.${id}.${key}`, group: "memories", where: `${m.title}: ${key}`, look: MEMORY_LOOK[key] ?? (key.startsWith("end") ? PAGE : LINE) })));
+
 type Section = keyof typeof WORDS;
 const SECTIONS: Record<Section, { group: GroupKey; where: string }> = {
   menu: { group: "menu", where: "Menú" }, play: { group: "menu", where: "Mientras se juega" }, death: { group: "menu", where: "Al apagarse" }, log: { group: "log", where: "Laptop" },
@@ -107,7 +111,7 @@ const SECTIONS: Record<Section, { group: GroupKey; where: string }> = {
 };
 /** Los que no son un renglón suelto. */
 const LOOKS: Record<string, Look> = {
-  "play.slick": HINT, "play.laptop": HINT, "play.tapeFound": HINT, "play.part": HINT, "play.whole": HINT, "log.discText": PAGE, "log.discMissing": PAGE, "log.tapeMissing": PAGE, "log.unseen": PAGE,
+  "play.slick": HINT, "play.laptop": HINT, "play.tapeFound": HINT, "play.part": HINT, "play.whole": HINT, "log.discText": PAGE, "log.discMissing": PAGE, "log.discReady": PAGE, "log.discSeen": PAGE, "log.tapeMissing": PAGE, "log.unseen": PAGE,
   "cage.far": { as: "talk", voice: "d33" }, "cage.near": { as: "talk", voice: "d33" }, "cage.free": { as: "talk", voice: "d33" },
 };
 const words = () => (Object.keys(WORDS) as Section[]).flatMap((s) => Object.keys(WORDS[s]).map((key) => item(WORDS[s] as Record<string, string>, key, { id: `${s}.${key}`, ...SECTIONS[s], look: LOOKS[`${s}.${key}`] ?? LINE })));
@@ -120,6 +124,7 @@ function build(): TextItem[] {
     ...list(ENDING_LINES, (i) => ({ id: `cierre.${i + 1}`, group: "story", where: `Créditos ${i + 1}`, look: PAGE })),
     ...Object.entries(ENDINGS).flatMap(([id, e]) => [item(e, "name", { id: `final.${id}.nombre`, group: "story", where: "Un final: nombre" }), item(e, "line", { id: `final.${id}.frase`, group: "story", where: `Un final: ${e.name}`, look: PAGE })]),
     ...entries(LIFE, "Vida"), ...entries(ROBOTS, "Robots"), ...entries(MOMENTS, "Lo que pasó"),
+    ...memoryTexts(), ...Object.keys(MEMORY_WORDS).map((key) => item(MEMORY_WORDS as Record<string, string>, key, { id: `memoria.${key}`, group: "memories", where: "Al mirar una memoria" })),
     ...TAPES.flatMap((t, i) => [
       item(t, "name", { id: `cinta.${i}.nombre`, group: "tapes", where: `Cinta ${i + 1}: nombre` }),
       item(t, "text", { id: `cinta.${i}.texto`, group: "tapes", where: `Cinta ${i + 1}: ${t.name}`, look: { as: "page", rows: 2 } }),

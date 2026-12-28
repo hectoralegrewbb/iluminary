@@ -5,11 +5,13 @@ import { ACTS, TIMES } from "@/game/finale/acts";
 import { drawFinale } from "@/game/finale/finaleDraw";
 import type { Ending } from "@/game/finale/outcome";
 import type { SpriteBank } from "@/game/sprites";
+import type { Input } from "@/game/input";
+import { createViewer } from "@/game/memories/viewer";
 import { drawEnding, drawIntro } from "@/game/story";
 
-/** Lo que se mira sin jugar: la introducción, las escenas de paso y los finales. */
+/** Lo que pasa afuera de los niveles: la introducción, las escenas de paso, los finales y las memorias. */
 
-type Show = { kind: "intro" } | { kind: "cut"; id: Exclude<CutId, "sky"> } | { kind: "finale"; ending: Ending } | { kind: "credits"; ending: Ending };
+type Show = { kind: "intro" } | { kind: "cut"; id: Exclude<CutId, "sky"> } | { kind: "finale"; ending: Ending } | { kind: "credits"; ending: Ending } | { kind: "memory"; n: number };
 
 type Host = {
   audio: Sfx;
@@ -22,6 +24,10 @@ type Host = {
   stats: (e: Ending) => string[];
   /** D33 está libre. */
   freed: () => boolean;
+  touch: () => boolean;
+  /** Terminó una memoria, y cerró la pantalla donde la miraba. */
+  remembered: (n: number) => void;
+  leaveMemory: () => void;
 };
 
 export type Theater = ReturnType<typeof createTheater>;
@@ -29,13 +35,16 @@ export type Theater = ReturnType<typeof createTheater>;
 export function createTheater(host: Host) {
   let show: Show = { kind: "intro" };
   let t = 0;
+  const viewer = createViewer({ audio: host.audio, touch: host.touch, done: host.remembered, close: host.leaveMemory });
 
   const open = (next: Show) => {
     show = next;
+    if (next.kind === "memory") viewer.open(next.n);
     t = 0;
   };
 
-  function step(dt: number, skip: boolean) {
+  function step(dt: number, skip: boolean, input: Input) {
+    if (show.kind === "memory") return viewer.step(input, dt);
     const was = t;
     t += dt;
     if (show.kind === "finale") {
@@ -60,14 +69,15 @@ export function createTheater(host: Host) {
   }
 
   function draw(g: CanvasRenderingContext2D, w: number, h: number, sprites: SpriteBank) {
-    if (show.kind === "intro") drawIntro(g, w, h, t);
+    if (show.kind === "memory") viewer.draw(g, w, h, sprites);
+    else if (show.kind === "intro") drawIntro(g, w, h, t);
     else if (show.kind === "cut") CUTSCENES[show.id].draw(g, w, h, t, sprites, host.freed());
     else if (show.kind === "finale") drawFinale(g, w, h, t, sprites, show.ending);
     else drawEnding(g, w, h, t, sprites, host.stats(show.ending), show.ending);
   }
 
   /** Cómo se llama esta escena para la música. */
-  const sound = () => (show.kind === "intro" ? "story" : show.kind === "cut" ? `cut:${show.id}` : show.kind === "finale" ? "cut:sky" : "ending");
+  const sound = () => (show.kind === "memory" ? `memory:${viewer.song()}` : show.kind === "intro" ? "story" : show.kind === "cut" ? `cut:${show.id}` : show.kind === "finale" ? "cut:sky" : "ending");
 
   return { open, step, draw, sound };
 }

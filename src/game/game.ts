@@ -14,7 +14,7 @@ import { SEWER, chapterName, chapterTitle, cutAfterChapter, type CutId } from "@
 import { gatherCast, repeat, stepCast } from "@/game/cast/cast";
 import { castFeedback } from "@/game/cast/castPlay";
 import type { Story } from "@/game/cast/story";
-import { ENDINGS, endingFor, isEnding } from "@/game/finale/outcome";
+import { ENDINGS, endingFor } from "@/game/finale/outcome";
 import { rowsHere } from "@/game/logbook/book";
 import { createLogbook } from "@/game/logbook/logbookView";
 import { createNotebook } from "@/game/logbook/notebook";
@@ -52,6 +52,7 @@ import { drawScene, drawSceneFront, drawSceneGlow, sceneLights } from "@/game/sc
 import type { Trial } from "@/game/trial";
 import { resetWater, soakOf } from "@/game/water/water";
 import { createWaterPlay } from "@/game/water/waterPlay";
+import { shortcutIn } from "@/game/shortcuts";
 import { resetRigs } from "@/game/rigs/rigs";
 import { playRigs } from "@/game/rigs/rigsPlay";
 import { playStreet } from "@/game/street/streetPlay";
@@ -636,6 +637,12 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
     title: () => go("title"),
     // ?libre=1 o 0 muestra una u otra caída sin tocar la partida
     freed: () => (query.has("libre") ? query.get("libre") === "1" : save.freed),
+    touch: isTouch,
+    remembered(n) {
+      save.memories = [...new Set([...save.memories, n])];
+      persist();
+    },
+    leaveMemory: () => (query.has("memoria") ? go("title") : (mode = "log")),
     seen(e) {
       if (!save.endings.includes(e)) save.endings.push(e);
       persist();
@@ -696,6 +703,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
       audio.ui();
       fx.haptic(4);
     },
+    remember: (n) => watch({ kind: "memory", n }),
     deck: {
       playing: audio.tapes.playing,
       play(id) {
@@ -950,7 +958,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
       }
       else if (mode === "show") {
         t += STEP;
-        theater.step(STEP, input.pressed("confirm") || input.pressed("jump") || input.taps.length > 0);
+        theater.step(STEP, input.pressed("confirm") || input.pressed("jump") || input.taps.length > 0, input);
       }
       else stepMenu(STEP);
       acc -= STEP;
@@ -976,11 +984,8 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
   const direct = Number(query.get("nivel"));
   if (trial) loadLevel(0);
   else if (direct >= 1 && direct <= LEVELS.length) loadLevel(direct - 1);
-  // ?final=gift muestra un final (gift, shared, alone, fallen) y ?escena=city, una escena de paso
-  const wanted = query.get("final");
-  if (wanted !== null) watch({ kind: "finale", ending: isEnding(wanted) ? wanted : endingFor(save.freed, allFlies()) });
-  const passage = query.get("escena");
-  if (passage === "city" || passage === "forest") watch({ kind: "cut", id: passage });
+  const shortcut = shortcutIn(query, save.freed, allFlies);
+  if (shortcut) watch(shortcut);
   snapCamera();
   window.addEventListener("resize", resize);
   document.addEventListener("visibilitychange", onVisibility);

@@ -1,6 +1,6 @@
 import { LINE_H, drawText, drawTextCentered, textWidth, wrapText } from "@/game/font";
 import type { Input } from "@/game/input";
-import { TABS, TAPES_TAB, cellsOf, type Cell, type Row } from "@/game/logbook/book";
+import { DISCS_TAB, TABS, TAPES_TAB, cellsOf, type Cell, type Row } from "@/game/logbook/book";
 import { drawDisc } from "@/game/logbook/discs";
 import { drawDeck, isOn, nextSide, type Deck } from "@/game/logbook/tapeDeck";
 import { drawTape } from "@/game/logbook/tapes";
@@ -14,7 +14,7 @@ import { WORDS } from "@/game/texts/words";
 /** La pantalla de la laptop: solapas arriba, fichas en el medio y abajo lo que b10s anotó de cada una. */
 
 type G = CanvasRenderingContext2D;
-type Host = { save: SaveData; sprites: SpriteBank; touch: () => boolean; here: () => { title: string; rows: Row[] }; tick: () => void; close: () => void; deck: Deck };
+type Host = { save: SaveData; sprites: SpriteBank; touch: () => boolean; here: () => { title: string; rows: Row[] }; tick: () => void; close: () => void; deck: Deck; /** Abre una memoria. */ remember: (n: number) => void };
 type Hit = Rect & { run: () => void };
 
 const CELL_W = FACE_W + 3;
@@ -64,6 +64,8 @@ export function createLogbook(host: Host) {
     const hit = tap && hits.find((h) => inRect(tap, h));
     if (hit) return hit.run();
     if (t > 0.25 && (input.pressed("back") || input.pressed("dash"))) return host.close();
+    const memory = cells()[sel]?.known ? cells()[sel].memory : undefined;
+    if (input.pressed("confirm") && memory !== undefined) return host.remember(memory);
     if (input.pressed("confirm")) return tab === TAPES_TAB && cells()[sel]?.known ? nextSide(host.deck, sel) : turn(1);
     const dx = (input.pressed("right") ? 1 : 0) - (input.pressed("left") ? 1 : 0);
     const dy = (input.pressed("down") ? 1 : 0) - (input.pressed("up") ? 1 : 0);
@@ -89,7 +91,7 @@ export function createLogbook(host: Host) {
     drawHead(g, p);
     if (tab === 0) drawHere(g, p);
     else drawCells(g, p);
-    if (!host.touch()) drawTextCentered(g, tab === TAPES_TAB ? WORDS.log.keysTapes : WORDS.log.keys, p.x + p.w / 2, p.y + p.h - 9, PAL.stoneEdge);
+    if (!host.touch()) drawTextCentered(g, tab === TAPES_TAB ? WORDS.log.keysTapes : tab === DISCS_TAB ? WORDS.log.keysDiscs : WORDS.log.keys, p.x + p.w / 2, p.y + p.h - 9, PAL.stoneEdge);
     // la pantalla vieja se refresca de arriba abajo
     g.globalAlpha = 0.07;
     px(g, p.x + 2, p.y + 2 + ((t * 40) % (p.h - 12)), NEON.spark[3], p.w - 4, 6);
@@ -152,6 +154,13 @@ export function createLogbook(host: Host) {
     const text = pick.known ? pick.text : (pick.missing ?? WORDS.log.unseen);
     const tape = pick.known && "tape" in pick.face ? pick.face.tape : null;
     if (tape !== null) hits.push(...drawDeck(g, { x: p.x + 9, y: y + 32, w: p.w - 18, h: 20 }, tape, host.deck));
+    if (pick.known && pick.memory !== undefined) {
+      const n = pick.memory;
+      const b = { x: p.x + 9, y: y + 34, w: textWidth(WORDS.log.remember) + 16, h: 15 };
+      drawPanel(g, b, PAL.gold);
+      drawText(g, WORDS.log.remember, b.x + 8, b.y + 5, PAL.gold);
+      hits.push({ ...b, run: () => host.remember(n) });
+    }
     const more = tape !== null && isOn(host.deck, tape) ? ` ${WORDS.log.stillPlaying}` : "";
     wrapText(text + more, p.w - 18).slice(0, tape === null ? 5 : 2).forEach((l, i) => drawText(g, l, p.x + 9, y + 14 + i * LINE_H, PAL.bone));
   }

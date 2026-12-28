@@ -28,12 +28,17 @@ const MORE_LAPTOPS: Record<number, At> = {
   242: [211, 29], 243: [181, 25], 244: [129, 13], 245: [187, 23], 246: [149, 28], 247: [191, 20],
 };
 
-/** Las diez memorias: nivel y casilla. Lo que abren todavía no está en el juego. */
+/** Las diez memorias: nivel y casilla. Lo que abre cada una está en memories/. El lugar en la lista no cambia: la partida lo guarda. */
 const DISCS: [level: number, x: number, y: number][] = [
   [5, 153, 39], [10, 32, 38], [15, 46, 24], [23, 95, 25], [29, 34, 54],
-  [35, 27, 22], [38, 25, 3], [43, 27, 25], [48, 97, 53], [53, 103, 75],
+  [211, 202, 25], [38, 25, 3], [43, 27, 25], [219, 256, 61], [53, 103, 75],
 ];
 export const DISC_COUNT = DISCS.length;
+/** En qué orden se muestran: el del recorrido, una por capítulo y dos en Escombros. */
+const DISC_ORDER = [0, 1, 2, 5, 8, 3, 4, 6, 7, 9];
+/** El número que ve el jugador, desde 1, y la vuelta. */
+export const discNumber = (n: number) => DISC_ORDER.indexOf(n) + 1;
+export const discAt = (number: number) => DISC_ORDER[number - 1] ?? -1;
 
 /** Las cintas de música, en el orden de audio/tapes: nivel y casilla. */
 const TAPES_AT: [level: number, x: number, y: number][] = [

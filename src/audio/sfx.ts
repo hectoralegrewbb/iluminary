@@ -265,6 +265,34 @@ export const sfx = {
     tone(97, 1.2, { type: "p25", gain: 0.06, slide: -50, filter: 900, attack: 0.1 });
     noise(1.2, { gain: 0.1, freq: 420, sweep: -260, type: "bandpass", q: 0.8, echo: 0.3 });
   },
+  // ---------- memorias ----------
+  /** Dos golpes en una puerta de madera. */
+  knock() {
+    for (const at of [0, 0.16]) {
+      noise(0.04, { gain: 0.13, freq: 420, type: "bandpass", q: 2.4, at });
+      tone(150, 0.07, { type: "triangle", gain: 0.09, slide: -50, at });
+    }
+  },
+  /** Sirena lejana: sube, se queda y baja. */
+  siren() {
+    tone(330, 2.2, { type: "triangle", gain: 0.022, slide: 170, attack: 0.5, filter: 900, echo: 0.6 });
+    tone(500, 2.4, { type: "triangle", gain: 0.02, slide: -190, attack: 0.3, filter: 900, echo: 0.6, at: 2 });
+  },
+  /** Aviones altos: un zumbido que pasa. */
+  planes() {
+    for (const f of [58, 61, 87]) tone(f, 5, { type: "sawtooth", gain: 0.03, slide: -7, attack: 1.8, filter: 260 });
+    noise(5, { gain: 0.07, freq: 160, sweep: -60, type: "lowpass", brown: true, attack: 1.8 });
+  },
+  /** El guarda marca el boleto. */
+  punch() {
+    noise(0.03, { gain: 0.12, freq: 2600, type: "bandpass", q: 1.6 });
+    noise(0.05, { gain: 0.1, freq: 900, type: "bandpass", q: 2, at: 0.07 });
+  },
+  /** El tren que arranca y se va. */
+  leave() {
+    for (let i = 0; i < 12; i++) noise(0.07, { gain: 0.09 * (1 - i / 14), freq: 260, type: "lowpass", brown: true, at: i * (0.42 - i * 0.022) });
+    noise(4, { gain: 0.06, freq: 300, sweep: 380, type: "bandpass", q: 0.6, attack: 1, echo: 0.3 });
+  },
   chapter() {
     [196, 294, 392, 587].forEach((f, i) => tone(f, 1.1 - i * 0.15, { type: "triangle", gain: 0.05, at: i * 0.18, attack: 0.04, echo: 0.55 }));
   },

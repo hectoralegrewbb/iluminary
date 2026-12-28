@@ -1,0 +1,65 @@
+/**
+ * Todo lo que se lee en las memorias. Se edita también desde ?textos (texts/catalog.ts).
+ * `who` es de quién es la memoria; `open`, lo que cuenta antes de empezar.
+ */
+
+export const MEMORY_TEXTS = {
+  doorkeeper: {
+    title: "La última ventana", who: "Nélida, portera",
+    open: "Cuando sonaba la sirena había que apagar todo. Una ventana prendida alcanzaba para que encontraran la cuadra.",
+    how: "Flechas: caminar y subir. Z: golpear la puerta.", howTouch: "Tocá una puerta para ir a golpear.",
+    old: "¿Quién? ¿La luz? Hable más fuerte.", old2: "¿Que baje la radio?", old3: "Ah, la luz. Hubiera empezado por ahí.",
+    music: "Me faltan ocho compases. Una canción no se corta.", music2: "Listo. Ahora sí.",
+    couple: "Ya va, Nélida. La cena la seguimos a tientas.",
+    kids: "¡Ya está! ¡Buenas noches!", kids2: "Perdón. Queríamos ver los aviones.",
+    seeds: "¿Un minuto más? Justo hoy se me asomó un brote.", seeds2: "Está bien. En la oscuridad también crecen.",
+    girl: "¿Puede quedar esta? El volador le tiene miedo a lo oscuro.",
+    off: "Apagarla", keep: "Dejarla prendida",
+    keepSay: "Bueno. Pero cerrá la cortina.", offSay: "Es un ratito. Cuenten juntos.",
+    flyer: "Uno. Dos. Tres.",
+    endKeep1: "Los aviones pasaron de largo. Nadie miró para el cuarto B.",
+    endOff1: "Al rato volvió a haber luz en el cuarto B. No era la lámpara. Era el volador.",
+    end2: "A la mañana preguntaron quién había dejado una luz prendida. Dije que fui yo.",
+  },
+  suitcase: {
+    title: "Una sola valija", who: "La mamá del cuarto B",
+    open: "Nos dieron una valija para las dos y veinte minutos. Dijeron que era por tres días.",
+    how: "Flechas: elegir y mover. Z: agarrar y dejar. X: devolver.", howTouch: "Tocá una cosa y después el lugar de la valija.",
+    close: "Cerrar", noRoom: "Así no entra.",
+    coat: "El tapado. Tiene que durar dos inviernos.", blanket: "La frazada gorda. Pesa como un perro dormido.",
+    bread: "Pan de ayer. Mañana va a ser de anteayer.", pills: "Los remedios. Quedan seis.",
+    photo: "La foto de los tres.", radio: "La radio. Por si avisan que podemos volver.",
+    shoes: "Los zapatos nuevos, un número más grandes.", bear: "El osito.", book: "El cuento que se sabe de memoria.",
+    musicBox: "La cajita de música de mi mamá.", apron: "El guardapolvo. Las clases van a seguir.", keys: "Las llaves de casa.",
+    girlBear: "Él viene, ¿no?", girlFlyer: "El volador no va en la valija. Va al lado mío.", girlBook: "Ese no hace falta. Te lo cuento yo.",
+    left: "Quedó en la cama: {cosas}.",
+    bearIn: "En la puerta sacó el osito y lo volvió a acostar. Para que cuide la casa, dijo.",
+    bearOut: "Tapó al osito con la almohada. Le dijo que volvíamos el lunes.",
+    end2: "Cerré con llave. Todavía no sé para qué.",
+    names: "el tapado|la frazada|el pan|los remedios|la foto|la radio|los zapatos|el osito|el cuento|la cajita|el guardapolvo|las llaves",
+  },
+  ticket: {
+    title: "Solo ida", who: "El guarda del andén 2",
+    open: "Mi trabajo era una regla sola: con boleto pasa, sin boleto no. Ese día me pareció corta.",
+    how: "Flechas: elegir. Z: decidir.", howTouch: "Tocá lo que decidas.",
+    rule1: "Con boleto, sí", rule2: "Sin boleto, no",
+    pass: "Pasa", stop: "No pasa", seats: "Lugares {n}", ticket: "Boleto",
+    p1: "Buenas. Uno para arriba, por favor.", t1: "1 persona. Válido.",
+    p2: "Es uno solo, pero ella ocupa poquito.", t2: "1 persona. Son dos.",
+    p3: "Lo perdí en el bolsillo de otro saco.", t3: "No tiene.",
+    p4: "Llevo semillas. ¿Eso cuenta como bulto?", t4: "1 persona. Lleva un bulto.",
+    p5: "El boleto es de mi marido. Él no viene.", t5: "A nombre de otro.",
+    p6: "Tengo dos. Compré el de vuelta también.", t6: "Ida y vuelta. La vuelta no existe.",
+    p7: "Es para cuidar a mi nieto. ¿Cuánto sale mentir?", t7: "Vencido ayer.",
+    voice1: "Andén 2: sin boleto en regla no sube nadie.", voice2: "Andén 2: queda un minuto.",
+    g1: "Somos dos. Él es mi amigo.", t8: "1 persona. El aparato no.",
+    rule: "Aparatos no. Es la regla.",
+    g2: "Entonces jugamos a la escondida.", g3: "Vos contá. Y después buscame.",
+    flyer1: "¿Hasta cuánto?", flyer2: "Uno. Dos. Tres. Cuatro.",
+    end1: "El tren salió con {n} asientos vacíos. Los conté después, de a uno.",
+    end1Full: "El tren salió casi lleno. Quedó un asiento. Yo sabía de quién era.",
+    end2: "Le corté el boleto a ella y a él no. Era la regla. Todavía la tengo colgada.",
+  },
+};
+
+export const MEMORY_WORDS = { next: "Seguir", leave: "Esc: salir", leaveTouch: "Salir", tag: "Memoria {n}" };

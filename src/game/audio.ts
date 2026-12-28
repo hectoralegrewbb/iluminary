@@ -24,7 +24,7 @@ export type SoundScene = {
 const DIM_LIGHT = 0.5;
 const PAUSE_OPENNESS = 0.3;
 /** Las escenas tienen su propia música, suene lo que suene en la laptop. */
-const SCENES = /^(story|ending|cut:)/;
+const SCENES = /^(story|ending|cut:|memory:)/;
 
 const ZONES: Zone[] = ["city", "avenue", "subway", "greenhouse", "ascent", "sky", "lab", "forest", "forest", "collapse", "sewer", "sewer", "sewer", "collapse"];
 /** Lo que suena en cada escena de paso. */
@@ -112,6 +112,7 @@ export function createAudio() {
         theme = "final";
         zone = "dawn";
       } else if (CUT_SOUND[s.mode]) [theme, zone] = CUT_SOUND[s.mode];
+      else if (s.mode.startsWith("memory:")) [theme, zone] = [s.mode.slice(7) as ThemeId, "silence"];
       const byTape = tape !== null && !solo && !SCENES.test(s.mode);
       if (byTape) theme = tape!;
       if (solo) {
@@ -122,7 +123,7 @@ export function createAudio() {
       amb.set(zone);
       amb.wind(s.mode === "play" ? s.wind : 0);
       if (s.mode !== "play") amb.pour(0);
-      const playing = theme !== "titulo" && theme !== "final" && theme !== "ultimaLuz" && !solo && !byTape;
+      const playing = theme !== "titulo" && theme !== "final" && theme !== "ultimaLuz" && !s.mode.startsWith("memory:") && !solo && !byTape;
       music.setLevel(!playing ? 2 : s.awake >= 0.7 ? 2 : s.awake >= 0.3 ? 1 : 0);
       if (s.mode === "pause" || (s.mode === "log" && !byTape)) music.setOpenness(PAUSE_OPENNESS);
       else if (s.mode === "play" && s.light < DIM_LIGHT) music.setOpenness(0.45 + (0.55 * s.light) / DIM_LIGHT);
@@ -187,6 +188,11 @@ export function createAudio() {
     hatch: play(sfx.hatch),
     spill: play(sfx.spill),
     skitter: play(sfx.skitter),
+    knock: play(sfx.knock),
+    siren: play(sfx.siren),
+    planes: play(sfx.planes),
+    punch: play(sfx.punch),
+    leave: play(sfx.leave),
     /** Pistas: una luciérnaga cerca y el pitido de una memoria. No esperan turno. */
     notice: play(() => sfx.chirp("curious")),
     ping: play(sfx.chime),

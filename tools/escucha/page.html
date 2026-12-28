@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Iluminary: temas para elegir</title>
+<meta name="claude:search" content="Página para escuchar y comparar temas chiptune de un juego de plataformas en pixel art. Cada fila es una canción: se toca para escucharla y se vuelve a tocar para frenarla. Agrupa los temas de tres capítulos y de tres memorias. Fondo negro con letra monoespaciada y dorado.">
+<style>
+:root { color-scheme: dark; --void:#05040a; --night:#0d0b17; --stone:#342c4c; --edge:#786a96; --bone:#f4efe4; --ash:#a8a094; --gold:#ffd25e; --ember:#e0702c; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--void); color: var(--bone); font: 16px/1.5 ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace; }
+main { max-width: 760px; margin: 0 auto; padding: 40px 16px 64px; }
+h1 { font-size: 24px; line-height: 1.25; margin: 0 0 8px; color: var(--gold); text-wrap: balance; }
+p { margin: 0 0 32px; color: var(--ash); max-width: 60ch; }
+h2 { font-size: 16px; margin: 32px 0 8px; color: var(--bone); }
+button { display: flex; gap: 14px; align-items: center; width: 100%; min-height: 60px; padding: 10px 14px; margin: 0 0 6px; text-align: left; font: inherit; color: inherit; background: var(--night); border: 2px solid var(--stone); border-radius: 0; cursor: pointer; }
+button:hover { border-color: var(--edge); }
+button:focus-visible { outline: 2px solid var(--bone); outline-offset: 2px; }
+button[aria-pressed="true"] { border-color: var(--gold); box-shadow: 0 0 34px -10px var(--ember); }
+.txt { display: grid; min-width: 0; }
+.txt strong { font-weight: 600; }
+.txt span { color: var(--ash); font-size: 14px; }
+.dial { flex: none; width: 20px; height: 20px; background: linear-gradient(var(--edge),var(--edge)) 4px 0/4px 20px no-repeat, linear-gradient(var(--edge),var(--edge)) 8px 4px/4px 12px no-repeat, linear-gradient(var(--edge),var(--edge)) 12px 8px/4px 4px no-repeat; }
+[aria-pressed="true"] .dial { background: linear-gradient(var(--gold),var(--gold)) 3px 2px/5px 16px no-repeat, linear-gradient(var(--gold),var(--gold)) 12px 2px/5px 16px no-repeat; }
+</style>
+</head>
+<body>
+<main>
+<h1>Temas para elegir</h1>
+<p>Suenan con el mismo motor del juego y con todas las capas abiertas. Tocá uno para escucharlo y de nuevo para frenarlo.</p>
+<div id="temas"></div>
+</main>
+<script>/*APP*/</script>
+</body>
+</html>

@@ -34,6 +34,8 @@ export type SaveData = {
   seen: string[];
   /** Memorias encontradas, de 0 a 9. */
   discs: number[];
+  /** Memorias ya vistas hasta el final. */
+  memories: number[];
   /** Cintas de música encontradas: su lugar en audio/tapes. */
   tapes: number[];
   /** La canción de una cinta que dejó puesta en vez de la música de los niveles. */
@@ -77,6 +79,7 @@ export function loadSave(count: number): SaveData {
     notes: [],
     seen: [],
     discs: [],
+    memories: [],
     tapes: [],
     tape: null,
     endings: [],
@@ -116,6 +119,7 @@ export function loadSave(count: number): SaveData {
     empty.seen = words(p.seen);
     const picks = (v: unknown, count: number) => (Array.isArray(v) ? [...new Set(v.filter((n): n is number => Number.isInteger(n) && n >= 0 && n < count))] : []);
     empty.discs = picks(p.discs, DISC_COUNT);
+    empty.memories = picks(p.memories, DISC_COUNT);
     empty.tapes = picks(p.tapes, TAPES.length);
     if (typeof p.tape === "string" && sideOf(p.tape) && empty.tapes.includes(tapeOf(p.tape))) empty.tape = p.tape;
     empty.endings = words(p.endings).filter(isEnding);

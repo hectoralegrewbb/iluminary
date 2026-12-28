@@ -49,7 +49,8 @@ export function stepTalk(t: Talk, dt: number): { blip: boolean; over: boolean } 
   return { blip: false, over: true };
 }
 
-const STYLE: Record<Voice, { box: string; edge: string; ink: string }> = {
+/** Los colores del globo de cada uno. */
+export const STYLE: Record<Voice, { box: string; edge: string; ink: string }> = {
   d33: { box: PAL.night, edge: PAL.copper, ink: PAL.emberHot },
   folk: { box: PAL.night, edge: PAL.stoneEdge, ink: PAL.bone },
   city: { box: PAL.bone, edge: PAL.hullEdge, ink: PAL.hullDark },

@@ -3,16 +3,18 @@ import { discName, LIFE, MOMENTS, ROBOTS, type Entry } from "@/game/logbook/entr
 import { LEVELS } from "@/game/levels";
 import type { SaveData } from "@/game/save";
 import type { Stage } from "@/game/stage";
-import { DISC_COUNT } from "@/game/logbook/places";
-import { WORDS } from "@/game/texts/words";
+import { DISC_COUNT, discAt } from "@/game/logbook/places";
+import { MEMORIES, textOf } from "@/game/memories";
+import { WORDS, put } from "@/game/texts/words";
 
 /** Qué muestra cada solapa de la bitácora, según lo que hay en la partida. */
 
-export type Cell = { id: string; known: boolean; name: string; text: string; /** Lo que se lee mientras falta. */ missing?: string; face: Entry["icon"] | { disc: true } | { tape: number } };
+export type Cell = { id: string; known: boolean; name: string; text: string; /** Lo que se lee mientras falta. */ missing?: string; /** Memoria que se puede abrir desde acá. */ memory?: number; face: Entry["icon"] | { disc: true } | { tape: number } };
 export type Row = { label: string; value: string; done: boolean };
 /** Cada solapa es una clave de WORDS.log: de ahí sale su nombre. */
 export const TABS = ["here", "life", "robots", "moments", "notes", "discs", "tapes"] as const;
 export const TAPES_TAB = TABS.indexOf("tapes");
+export const DISCS_TAB = TABS.indexOf("discs");
 
 const cell = (e: Entry, seen: string[]): Cell => ({ id: e.id, known: seen.includes(e.id), name: e.name, text: e.text, face: e.icon });
 
@@ -29,7 +31,13 @@ export function cellsOf(tab: number, save: SaveData): Cell[] {
     case "notes":
       return allNotes().map((n) => ({ id: n.id, known: save.notes.includes(n.id), name: n.place, text: n.text, face: { kind: "note" } }));
     case "discs":
-      return Array.from({ length: DISC_COUNT }, (_, i) => ({ id: `disc${i}`, known: save.discs.includes(i), name: discName(i), text: WORDS.log.discText, missing: WORDS.log.discMissing, face: { disc: true } }));
+      return Array.from({ length: DISC_COUNT }, (_, i) => {
+        const n = discAt(i + 1);
+        const m = MEMORIES[n];
+        const about = m && textOf(m);
+        const text = about ? put(save.memories.includes(n) ? WORDS.log.discSeen : WORDS.log.discReady, { quien: about.who }) : WORDS.log.discText;
+        return { id: `disc${n}`, known: save.discs.includes(n), name: about ? `${discName(n)}: ${about.title}` : discName(n), text, missing: WORDS.log.discMissing, memory: m ? n : undefined, face: { disc: true } };
+      });
     case "tapes":
       return TAPES.map((t, i) => ({ id: `tape${i}`, known: save.tapes.includes(i), name: t.name, text: t.text, missing: WORDS.log.tapeMissing, face: { tape: i } }));
     default:

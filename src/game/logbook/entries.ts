@@ -1,4 +1,5 @@
 import { WORDS, put } from "@/game/texts/words";
+import { discNumber } from "@/game/logbook/places";
 import type { ThingKind, ThingProps } from "@/game/elements";
 
 /**
@@ -96,4 +97,4 @@ export const MOMENTS: Entry[] = [
 /** Lo que alcanza con ver de cerca para anotarlo. */
 export const ON_SIGHT: ReadonlySet<string> = new Set([...LIFE, ...ROBOTS, ...MOMENTS].map((e) => e.id).filter((id) => !id.includes(":")));
 
-export const discName = (n: number) => put(WORDS.log.disc, { n: n + 1 });
+export const discName = (n: number) => put(WORDS.log.disc, { n: discNumber(n) });
