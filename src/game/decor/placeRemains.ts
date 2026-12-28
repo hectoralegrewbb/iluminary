@@ -1,6 +1,6 @@
 import { SEWER } from "@/game/campaign";
 import { specOf, type KindOf } from "@/game/elements";
-import { T_EMPTY, T_SOLID, cellAt, type Grid, type LevelDef, type PropDef } from "@/game/levelTypes";
+import { ROUGH, T_EMPTY, T_SOLID, cellAt, type Grid, type LevelDef, type PropDef } from "@/game/levelTypes";
 import { themeOf } from "@/game/themes";
 import { hash } from "@/game/themes/kit";
 
@@ -33,13 +33,19 @@ const DRAINED: Kit = {
   mid: [{ kind: "car" }, { kind: "generator" }, HAND, { kind: "grating" }, { kind: "vending" }],
   small: [{ kind: "barrel" }, SEATED, { kind: "grating" }, { kind: "teddy" }, { kind: "tv" }, { kind: "rubble" }],
 };
+/** La avenida: más ancha y más entera que los escombros. */
+const STREET: Kit = {
+  big: [{ kind: "bus" }, poster("LLEGUE ANTES"), { kind: "bus", variant: 1 }, { kind: "walker" }, poster("VUELVA PRONTO")],
+  mid: [{ kind: "newsstand" }, { kind: "busstop" }, { kind: "car" }, { kind: "vending" }, SEATED],
+  small: [{ kind: "traffic" }, { kind: "mailbox" }, { kind: "phone" }, { kind: "bench" }, { kind: "barrel" }, { kind: "sign" }],
+};
 const SIGNS: Remain[] = [
   { kind: "brokenNeon", text: "HOTEL", tint: "rose" }, { kind: "brokenNeon", text: "CINE", tint: "gold" }, { kind: "brokenNeon", text: "ABIERTO", tint: "life" },
   { kind: "brokenNeon", text: "FARMACIA", tint: "life" }, { kind: "brokenNeon", text: "PIZZA", tint: "ember" }, { kind: "brokenNeon", text: "BAILE", tint: "rose" },
 ];
 
 /** Los que llevan algo escrito, para poder editarlo. */
-export const WRITTEN: Remain[] = [...new Set([...KITS, DRAINED].flatMap((k) => [...k.big, ...k.mid, ...k.small]).concat(SIGNS))].filter((r) => r.text);
+export const WRITTEN: Remain[] = [...new Set([...KITS, DRAINED, STREET].flatMap((k) => [...k.big, ...k.mid, ...k.small]).concat(SIGNS))].filter((r) => r.text);
 
 /** Aire entre dos del mismo tamaño, en casillas: cada máquina grande tiene que ser un hallazgo. */
 const GAPS: Record<keyof Kit, number> = { big: 38, mid: 20, small: 15 };
@@ -56,18 +62,20 @@ const alike = (a: Pick<PropDef, "kind" | "variant">, b: Remain) => a.kind === b.
 export type Leftover = PropDef & { /** Alumbra poco: no despierta plantas ni ayuda a jugar. */ dim: true };
 
 export function placeRemains(def: LevelDef, grid: Grid): Leftover[] {
-  if (def.bare || themeOf(def).id !== "ruins") return [];
+  if (def.bare || !ROUGH.includes(themeOf(def).id)) return [];
   const out: Leftover[] = [];
   const solid = (x: number, y: number) => x >= 0 && x < grid.w && y >= 0 && y < grid.h && cellAt(grid, x, y) === T_SOLID;
   const open = (x: number, y: number) => x >= 0 && x < grid.w && cellAt(grid, x, y) === T_EMPTY;
   const kept = [def.spawn, def.goal, ...def.checkpoints].map((r) => ({ x: r.x, y: r.y - 1 }));
   const busy = [...kept, ...(def.props ?? []), ...(def.springs ?? []), ...(def.orbs ?? []), ...(def.foes ?? []), ...(def.devices ?? [])];
   const halfOf = (r: Remain) => (specOf(r.kind).size[0] * (r.variant === 1 ? 1.7 : 1)) / 2;
+  /** En la avenida lo puesto a mano es ancho (colectivos, árboles) y también pide lugar. */
+  const girth = (b: object) => (kit === STREET && "kind" in b && (b.kind === "bus" || b.kind === "jacaranda" || b.kind === "newsstand" || b.kind === "busstop") ? halfOf(b as Remain) : 0);
   const clear = (x: number, y: number, half: number, h: number, gap: number, like: (o: PropDef) => boolean) =>
-    busy.every((b) => Math.abs(b.x - x) > half + 1.5 || b.y > y + 1 || b.y < y - h) &&
+    busy.every((b) => Math.abs(b.x - x) > half + 1.5 + girth(b) || b.y > y + 1 || b.y < y - h) &&
     out.every((o) => Math.abs(o.y - y) > 8 || Math.abs(o.x - x) > Math.max(half + halfOf(o as Remain) + APART, like(o) ? gap : 0));
   const seed = def.id * 53;
-  const kit = def.zone === SEWER ? DRAINED : KITS[Math.min(KITS.length, Math.max(1, def.zone ?? 1)) - 1];
+  const kit = themeOf(def).id === "avenue" ? STREET : def.zone === SEWER ? DRAINED : KITS[Math.min(KITS.length, Math.max(1, def.zone ?? 1)) - 1];
 
   const used = (r: Remain) => out.filter((o) => alike(o, r)).length;
 

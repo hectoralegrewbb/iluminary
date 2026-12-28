@@ -35,6 +35,9 @@ const WET_DASH = 0.6;
 /** La cascada empuja hacia abajo y frena el paso. */
 const POUR_G = 1500;
 const POUR_WALK = 0.65;
+/** Lo rápido que se pierde el empujón de un toldo, y cuánto más si se tira para el otro lado. */
+const FLING_FADE = 1.5;
+const FLING_BRAKE = 5;
 /** Pequeña suspensión en el aire al tocar una recarga de luz. Si estás en pleno estallido, llega al terminarlo. */
 export const ORB_LIFT = -70;
 
@@ -83,6 +86,8 @@ export type Player = {
   /** Impulso de una recarga que espera a que termine el estallido. */
   orbLift: boolean;
   dashDx: 1 | -1;
+  /** Empuje de costado que le dio un toldo. Se pierde solo, y del todo al apoyarse o al estallar. */
+  fling: number;
   rideId: string | null;
   stepT: number;
   slideT: number;
@@ -111,6 +116,7 @@ export function createPlayer(feetX: number, feetY: number): Player {
     dashT: 0,
     orbLift: false,
     dashDx: 1,
+    fling: 0,
     rideId: null,
     stepT: 0,
     slideT: 0,
@@ -328,7 +334,7 @@ export function stepPlayer(p: Player, inp: PlayerInput, grid: Grid, plats: Platf
   const keepRide = p.rideId;
   p.rideId = null;
 
-  const dxTotal = p.vx * dt + (inp.windX ?? 0) * dt;
+  const dxTotal = p.vx * dt + (inp.windX ?? 0) * dt + p.fling * dt;
   const xs = Math.max(1, Math.ceil(Math.abs(dxTotal) / 3));
   for (let i = 0; i < xs; i++) moveX(p, grid, dxTotal / xs);
   probeWalls(p, grid);
@@ -356,6 +362,12 @@ export function stepPlayer(p: Player, inp: PlayerInput, grid: Grid, plats: Platf
         p.grounded = true;
       }
     }
+  }
+
+  if (p.fling) {
+    const against = (left && p.fling > 0) || (right && p.fling < 0);
+    p.fling *= Math.exp(-(against ? FLING_BRAKE : FLING_FADE) * dt);
+    if (p.grounded || p.dashT > 0 || p.wallL || p.wallR || Math.abs(p.fling) < 4) p.fling = 0;
   }
 
   if (p.grounded) {

@@ -67,7 +67,7 @@ export function createPreview() {
         l.awake = true;
         l.grow = 1;
       }
-      showNature(stage.nature);
+      showNature(stage.nature, stage.props);
       for (const c of stage.crystals) c.energy = 1;
       for (const c of stage.checkpoints) c.on = true;
     },

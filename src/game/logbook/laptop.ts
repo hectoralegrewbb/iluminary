@@ -40,6 +40,13 @@ const STANDS: Record<ThemeId, (g: CanvasRenderingContext2D, x: number, y: number
     dot(g, x - 5, y - 4, PAL.brickLight, 11, 1);
     for (const o of [-3, 1, 4]) dot(g, x + o, y - 3, PAL.void, 1, 3);
   },
+  avenue: (g, x, y) => {
+    // una pila de diarios atada
+    dot(g, x - 6, y - 5, PAL.void, 13, 5);
+    dot(g, x - 5, y - 4, PAL.cream, 11, 4);
+    for (const j of [3, 1]) dot(g, x - 5, y - j, PAL.creamDark, 11, 1);
+    dot(g, x, y - 4, PAL.paintDark, 1, 4);
+  },
   city: (g, x, y) => {
     dot(g, x - 5, y - 5, PAL.hullVoid, 11, 5);
     dot(g, x - 4, y - 4, PAL.hullLight, 9, 1);

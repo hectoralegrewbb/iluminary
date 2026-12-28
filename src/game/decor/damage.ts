@@ -37,6 +37,13 @@ export const TOUGH: Partial<Record<Prop["kind"], Toughness>> = {
   billboard: { stuff: "wood", spills: { item: "paper", n: 4 } },
   rubble: { stuff: "stone" },
   teddy: { stuff: "cloth" },
+  // avenida
+  bus: { stuff: "metal" },
+  busstop: { stuff: "metal" },
+  newsstand: { stuff: "wood", spills: { item: "paper", n: 5 } },
+  lamppost: { stuff: "electric" },
+  phone: { stuff: "electric" },
+  streetclock: { stuff: "metal" },
   // ciudad
   console: { stuff: "electric" },
   arm: { stuff: "electric" },

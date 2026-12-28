@@ -31,6 +31,8 @@ export const LIFE: Entry[] = [
   of("bell", "Campana", "Flor del bosque. Se enciende, pero no suena. Probé."),
   of("coral", "Coral", "No sabe que el mar está lejos."),
   of("lure", "Señuelo", "Una gota de luz en la punta. No me la comí."),
+  of("jacaranda", "Jacarandá", "Estaba seco. Pasé cerca y se acordó de florecer."),
+  of("cat", "Gato", "Me miró, bostezó y siguió. No sé qué hice bien."),
   of("jelly", "Medusa", "Nada en el aire. Nadie le avisó."),
 ];
 
@@ -62,6 +64,9 @@ export const MOMENTS: Entry[] = [
   of("fallen", "Uno igual a mí", "El mismo molde. Le hablé un rato. Un poco se le prendió el visor."),
   of("teddy", "Un osito", "Alguien lo dejó para volver a buscarlo."),
   of("helmet", "Un casco", "Le creció una flor adentro."),
+  of("bus", "El 10", "Tiene agujeros de los dos lados. Nadie llegó a tocar el timbre."),
+  of("phone", "Un teléfono", "Sonó. Atendí. Del otro lado también esperaban a alguien."),
+  of("tire", "Una rueda", "Sigue de viaje. El auto no."),
   of("walker", "Máquina de guerra", "Era enorme. Ahora anidan pájaros.", { flip: false }),
   moment("branch", "Una rama", "Aguantó hasta que no aguantó más. Ella volvió a su lugar. Yo caí.", "branch"),
   moment("company", "Visita", "Se me posó una mariposa. No me moví por las dudas.", "butterfly"),

@@ -65,6 +65,25 @@ export const SCRIPT: Record<number, Thing[]> = {
     d33(253, 31, "Abajo hay vías. Y oscuridad de la buena.|No es miedo. Es que ahí perdí la cuenta una vez."),
   ],
 
+  // la avenida: lo que la calle sigue haciendo aunque no quede nadie
+  202: [
+    folk(GUARD, 165, 42, "El diez pasa cada diez minutos. Lo dice el cartel.|Hace cuarenta años que lo dice. Alguna vez va a acertar."),
+    sit(222, 17, "El muñequito dice que espere. Espero.|¿Vos sabías que se puede cruzar en rojo si no hay nadie?"),
+  ],
+  203: [
+    count(74, 69, "Shh. Rayas. Amarilla, blanca, amarilla.|Siempre gana la amarilla."),
+    folk(GARDENER, 219, 36, "Este no lo planté yo. Estaba de antes.|Florece cuando pasa alguien. Por eso paso seguido."),
+  ],
+  204: [
+    note(107, 23, "GOMERÍA. Abierto las 24 horas. (Las ruedas se lo tomaron en serio.)"),
+    d33(350, 25, "Ciento doce vueltas dio esa. La seguí hasta que se cayó.|No vuelven. Las ruedas no saben volver."),
+  ],
+  205: [
+    folk(POSTMAN, 101, 24, "Con tanto tránsito no llego nunca.|No hay tránsito, ya sé. Pero suena mejor."),
+    note(330, 21, "PLAZA. Prohibido pisar el césped. (El césped tachó el cartel.)"),
+    sit(372, 21, "Acá me quedaba sin cosas para contar. Era lindo.|Los pétalos no valen: no se quedan quietos."),
+  ],
+
   // las cloacas: a dónde va a parar lo que tira la ciudad de arriba
   101: [count(34, 14, "Shh. Gotas. Una. Una. Una.|Son todas la misma, ¿no?"), note(222, 19, "DESAGÜE 7. Agua de la ciudad de arriba. No beber. No preguntar.")],
   102: [folk(SWEEPER, 92, 23, "Un día la calle se hizo río. Bajé con ella.|Acá abajo también hay polvo. Pero flota."), note(232, 18, "Cuanto más se bañan arriba, más llueve acá abajo.")],

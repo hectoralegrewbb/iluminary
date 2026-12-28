@@ -29,6 +29,7 @@ export type Butterfly = Flier & {
 
 const LOOKS: Record<string, [string, string][]> = {
   ruins: [[PAL.gold, PAL.goldDark], [PAL.bone, PAL.ash], [PAL.rose, PAL.roseDark]],
+  avenue: [[PAL.gold, PAL.goldDark], [PAL.bone, PAL.ash], [PAL.petalLight, PAL.petal]],
   forest: [[PAL.mossGlow, PAL.mossGlowDark], [PAL.violet, PAL.violetDark], [PAL.sparkLight, PAL.spark]],
   city: [[NEON.rose[2], NEON.rose[1]], [NEON.spark[2], NEON.spark[1]]],
 };

@@ -23,6 +23,7 @@ import { branchPlatforms } from "@/game/nature/branches";
 import { wildProps } from "@/game/nature/wild";
 import { createProps, type Prop } from "@/game/props";
 import { createSentinels, type Sentinel } from "@/game/sentinels";
+import { createStreet, openCrossings, placeCrossings, type Street } from "@/game/street/street";
 import { bakeBackground, bakeTiles } from "@/game/terrain";
 import { themeOf, type Theme } from "@/game/themes";
 import { createWater, stepWater, valveChannels, type Water } from "@/game/water/water";
@@ -69,6 +70,8 @@ export type Stage = {
   circuits: Circuits | null;
   /** Piletas, cascadas y lo que flota. */
   water: Water;
+  /** Sendas y toldos. */
+  street: Street;
   chase: Chase | null;
   /** El robot gigante, si es él quien persigue, y sus puñetazos. */
   giant: Giant | null;
@@ -191,6 +194,7 @@ export function createStage(def: LevelDef, index: number, takenMask: number, art
     automata,
     circuits: createCircuits(still, themeOf(def).trace),
     water,
+    street: createStreet(def),
     chase: startChase(def, def.spawn.x * TILE, true),
     giant: createGiant(def),
     fists: createFists(def.giants),
@@ -216,6 +220,7 @@ export function updateMovers(stage: Stage, dt: number, p: { x: number; y: number
   stage.t += dt;
   stepWater(stage.water, stage.devices, p, stage.t, dt);
   placeFoes(stage.foes, stage.t);
+  placeCrossings(stage.street, stage.t);
   for (const m of stage.movers) {
     const off = Math.sin((stage.t / m.period) * Math.PI * 2 + m.phase) * m.amp;
     const nx = m.axis === "x" ? m.ox + off : m.ox;
@@ -246,7 +251,7 @@ export function updateCrystals(stage: Stage, live: Light[], dt: number): string[
 }
 
 export function solidPlatforms(stage: Stage): Platform[] {
-  const list: Platform[] = [...stage.movers, ...stage.water.rafts];
+  const list: Platform[] = [...stage.movers, ...stage.water.rafts, ...openCrossings(stage.street)];
   for (const c of stage.crystals) {
     if (c.energy > 0) list.push({ id: c.id, x: c.x, y: c.y, w: c.w, h: c.h, dx: 0, dy: 0 });
   }

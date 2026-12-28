@@ -36,14 +36,14 @@ export function portrait(id: string, icon: Icon, sprites: SpriteBank): HTMLCanva
   const doc = blankDoc(SIZE, SIZE);
   doc.map = doc.map.map((_, y) => (spec.anchor === "floor" && y >= FLOOR ? "#" : spec.anchor === "hang" && y < 6 ? "#" : EMPTY).repeat(SIZE));
   doc.autoLife = false;
-  doc.theme = CITY.includes(spec.group) ? "city" : spec.group === "bosque" ? "forest" : "ruins";
+  doc.theme = CITY.includes(spec.group) ? "city" : spec.group === "bosque" ? "forest" : spec.group === "avenida" || spec.group === "calle" ? "avenue" : "ruins";
   doc.things = [{ kind, x: 7, y: spec.anchor === "floor" ? FLOOR - 1 : spec.anchor === "hang" ? 6 : FLOOR - 2, ...props }];
   const def = docToDef(doc);
   const blank = canvas(1, 1);
   const art: StageArt = { tiles: bakeTiles(def, staticGrid(def)), bgFar: blank, bgNear: blank, mid: null, jets: [] };
   const stage = createStage(def, 0, 0, art);
   for (const l of stage.life) Object.assign(l, { awake: true, grow: 1 });
-  showNature(stage.nature);
+  showNature(stage.nature, stage.props);
   updateMovers(stage, 0);
   // lo grande se aleja y lo chiquito se acerca, siempre a un tamaño entero
   const tiny = Math.max(...spec.size) <= 1.2;

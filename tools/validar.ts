@@ -28,8 +28,8 @@ import { LevelSim, without, type SolveOptions, type Target, type Use } from "@/s
  */
 
 /** Estos se quitan del mapa; los otros alcanzan con prohibir tocarlos. */
-const REMOVABLE: Use[] = ["resorte", "recarga", "losa", "cristal", "chapa", "viento", "corriente", "flotador"];
-const TOUCHED: Use[] = ["resorte", "recarga", "losa", "hollin", "cristal", "chapa", "muro", "valvula", "flotador"];
+const REMOVABLE: Use[] = ["resorte", "recarga", "losa", "cristal", "chapa", "viento", "corriente", "flotador", "senda", "toldo"];
+const TOUCHED: Use[] = ["resorte", "recarga", "losa", "hollin", "cristal", "chapa", "muro", "valvula", "flotador", "senda", "toldo"];
 
 /**
  * Elementos que hacen falta para terminar el tramo. Se prueba como una persona, no con precisión
@@ -62,6 +62,8 @@ function present(def: LevelDef, dash: boolean): Use[] {
   if (def.winds?.some((w) => w.dir === "up")) out.push("corriente");
   if (def.waters?.some((w) => w.kind === "raft")) out.push("flotador");
   if (def.waters?.some((w) => w.channel)) out.push("valvula");
+  if (def.streets?.some((s) => s.kind === "crossing")) out.push("senda");
+  if (def.streets?.some((s) => s.kind === "awning")) out.push("toldo");
   return out;
 }
 

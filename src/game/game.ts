@@ -52,6 +52,7 @@ import { drawScene, drawSceneFront, drawSceneGlow, sceneLights } from "@/game/sc
 import type { Trial } from "@/game/trial";
 import { resetWater, soakOf } from "@/game/water/water";
 import { createWaterPlay } from "@/game/water/waterPlay";
+import { playStreet } from "@/game/street/streetPlay";
 import { GOAL_TIME, createStage, goalAwake, solidPlatforms, stageArt, updateCrystals, updateFireflies, updateMovers, type Stage } from "@/game/stage";
 import { createTheater } from "@/game/theater";
 import { drawHint, drawHud, drawTouch, formatTime, inRect, touchLayout, type Hit, type Rect } from "@/game/ui";
@@ -449,6 +450,11 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
         look.sx = 0.7;
         look.sy = 1.35;
       }
+    }
+    if (playStreet(stage, player, dt, fx, audio)) {
+      brasa = Math.min(1, brasa + 0.12);
+      look.sx = 0.75;
+      look.sy = 1.3;
     }
     if (wind.windUp && Math.random() < 0.3) fx.puff(player.x + HERO_W / 2, player.y + HERO_H, PAL.ash, 1, 20, 40);
     look.dashing = player.dashT > 0;

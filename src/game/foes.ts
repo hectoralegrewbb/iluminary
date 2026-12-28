@@ -1,6 +1,7 @@
 import type { KindOf } from "@/game/elements";
 import { T_ONEWAY, T_SOLID, TILE, cellAt, type Feet, type FoeDef, type Grid } from "@/game/levelTypes";
 import { HERO_H, HERO_W } from "@/game/player";
+import { TIRE_FPS, TIRE_WARN, tirePath, type Step } from "@/game/street/tires";
 
 /**
  * Máquinas de guardia. Su posición depende solo del reloj del nivel, como las chapas, así el juego
@@ -34,8 +35,10 @@ export type Foe = {
   k: number;
   /** Segundos que lleva cayendo lo que soltó, o -1 si todavía lo tiene. */
   air: number;
-  /** Segundos que tarda en llegar al piso. */
+  /** Segundos que tarda en llegar al piso, o en hacer todo su camino. */
   fall: number;
+  /** Por dónde rueda, cuadro por cuadro. */
+  path: Step[];
 };
 
 type Box = { x: number; y: number; w: number; h: number };
@@ -177,12 +180,32 @@ const KINDS: Record<PatrolKind, Kind> = {
     },
     box: (f) => [{ x: f.ox - 5, y: f.oy - 3, w: 10, h: 9 }, ...(f.air < 0 ? [] : [{ x: f.x - 4, y: f.y - 3, w: 8, h: 7 }])],
   },
+  // espera colgada en su gancho, y rueda; `amp` es lo que recorre, para saber de lejos si importa
+  tire: {
+    create: (d, grid) => {
+      const dir = d.flip ? -1 : 1;
+      const path = tirePath(d, dir, d.amp ?? 60, grid);
+      const fall = path.length / TIRE_FPS;
+      return { ox: path[0].x, oy: path[0].y, dir, path, fall, amp: Math.abs(path[path.length - 1].x - path[0].x), period: Math.max(d.period ?? 5, fall + TIRE_WARN + 0.2) };
+    },
+    place: (f, k) => {
+      const since = k * f.period - (f.period - f.fall);
+      f.air = since >= 0 ? since : -1;
+      const at = f.path[Math.min(f.path.length - 1, Math.max(0, Math.floor(since * TIRE_FPS)))];
+      f.x = at.x;
+      f.y = at.y;
+    },
+    box: (f) => [{ x: f.x - 4, y: f.y - 4, w: 8, h: 8 }],
+  },
 };
+
+/** Cuánto lleva temblando antes de soltarse, de 0 a 1. */
+export const tireWarning = (f: Foe) => (f.air >= 0 ? 0 : Math.max(0, 1 - (f.period - f.fall - f.k * f.period) / TIRE_WARN));
 
 export function createFoes(defs: FoeDef[] | undefined, grid: Grid): Foe[] {
   return (defs ?? []).flatMap((d) => {
     if (d.kind === "sentinel") return [];
-    const f: Foe = { kind: d.kind, ox: 0, oy: 0, axis: "x", amp: 0, w: 0, period: d.period ?? 4, phase: d.phase ?? 0, loop: [], closed: true, x: 0, y: 0, dir: 1, turn: 0, k: 0, air: -1, fall: 0, ...KINDS[d.kind].create(d, grid) };
+    const f: Foe = { kind: d.kind, ox: 0, oy: 0, axis: "x", amp: 0, w: 0, period: d.period ?? 4, phase: d.phase ?? 0, loop: [], closed: true, x: 0, y: 0, dir: 1, turn: 0, k: 0, air: -1, fall: 0, path: [], ...KINDS[d.kind].create(d, grid) };
     return [f];
   });
 }

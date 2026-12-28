@@ -18,10 +18,11 @@ const LIFE_PULL = { flower: 1.5, mushroom: 1.3, bell: 1.7, coral: 1.3, lure: 1.8
 const PROP_PULL: Partial<Record<KindOf<"decor">, [pull: number, up: number]>> = {
   glowtree: [2.4, 60], neon: [2.2, 8], brokenNeon: [2.4, -12], traffic: [2, 20], tv: [2.1, 8], hanging: [1.8, -24], billboard: [2.2, 26], teddy: [2.6, 5], helmet: [2.6, 4],
   fallen: [3.2, 8], walker: [2.8, 24], digger: [2.2, 16], generator: [1.8, 10], vending: [2, 14], screens: [2, 12], gears: [1.5, 6], car: [1.4, 8], antenna: [1.5, 18],
+  jacaranda: [2.9, 44], bus: [2.4, 18], busstop: [1.7, 16], newsstand: [2, 18], lamppost: [1.8, 40], phone: [2.5, 18], streetclock: [2, 34],
   folk: [3.4, 9], note: [2.7, 10], cage: [3.6, 21],
   laptop: [2.6, 11], machine: [3, 50], reactor: [3, 24], holo: [2.8, 14], console: [1.8, 10], mural: [2.6, 14], campfire: [2.2, 5], radio: [2.2, 6], sapling: [1.2, 14], branch: [1.1, 0], cable: [0.6, -10],
 };
-const MUTE: KindOf<"decor">[] = ["tallgrass", "litter", "birds", "butterfly", "tube", "d33", "disc", "tape"];
+const MUTE: KindOf<"decor">[] = ["tallgrass", "litter", "birds", "butterfly", "cat", "tube", "d33", "disc", "tape"];
 const SAD: KindOf<"decor">[] = ["fallen", "teddy", "helmet"];
 
 export function interestsNear(stage: Stage, hero: { x: number; y: number }, facing: 1 | -1): Interest[] {
@@ -32,6 +33,7 @@ export function interestsNear(stage: Stage, hero: { x: number; y: number }, faci
   stage.life.forEach((l, i) => l.awake && add(`l${i}`, l.x + 2 + l.ox, l.y - 4, LIFE_PULL[l.kind]));
   stage.nature.butterflies.forEach((b, i) => isOut(b) && add(`b${i}`, b.x, b.y, 2.8));
   stage.nature.birds.forEach((b) => b.state === "perched" && add(`p${b.flock}`, b.x, b.y - 2, 2.3));
+  stage.nature.cats.forEach((c, i) => add(`g${i}`, c.x, c.y - 5, 3.1));
   stage.props.forEach((p, i) => {
     const kind = p.kind as KindOf<"decor">;
     if (MUTE.includes(kind)) return;

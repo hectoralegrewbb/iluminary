@@ -92,7 +92,7 @@ function drawGirder(g: CanvasRenderingContext2D, tx: number, ty: number, grid: G
 }
 
 /** Cable pelado en el piso: el cobre asoma y chispea (las chispas se dibujan aparte). */
-function drawCable(g: CanvasRenderingContext2D, tx: number, ty: number) {
+export function drawCable(g: CanvasRenderingContext2D, tx: number, ty: number) {
   const x = tx * TILE;
   const y = ty * TILE;
   for (let i = 0; i < TILE; i++) {
@@ -108,7 +108,7 @@ function drawCable(g: CanvasRenderingContext2D, tx: number, ty: number) {
 }
 
 /** Maraña de cables colgando: bloque que lastima por todos lados. */
-function drawTangle(g: CanvasRenderingContext2D, tx: number, ty: number) {
+export function drawTangle(g: CanvasRenderingContext2D, tx: number, ty: number) {
   const x = tx * TILE;
   const y = ty * TILE;
   for (let k = 0; k < 3; k++) {

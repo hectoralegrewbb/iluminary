@@ -52,7 +52,7 @@ export const CHAPTERS: ChapterInfo[] = [
   { key: "escombros", name: "Escombros", levels: [...run(1, 12), 201] },
   { key: "subterraneo", name: "Subterráneo", levels: run(15, 21) },
   { key: "cloacas", name: "Cloacas", levels: [101, 102, 103, 104, 105, 108, 106, 107] },
-  { key: "avenida", name: "Avenida", levels: [13, 14] },
+  { key: "avenida", name: "Avenida", levels: [13, 14, 202, 203, 204, 205] },
   { key: "edificios", name: "Edificios en ruinas", levels: run(22, 28) },
   { key: "cima", name: "Cima de los edificios", levels: run(29, 35), cut: "city" },
   { key: "naves", name: "Naves", levels: run(36, 40) },

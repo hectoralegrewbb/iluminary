@@ -2,6 +2,7 @@ import { dot, rand, type Frame } from "@/game/decor/kit";
 import { T_ONEWAY, T_SOLID, TILE, cellAt, type Grid, type LevelDef } from "@/game/levelTypes";
 import type { Light } from "@/game/lighting";
 import { NEON, PAL } from "@/game/palette";
+import { avenueMid } from "@/game/street/avenueMid";
 import { hash } from "@/game/themes/kit";
 
 /**
@@ -15,7 +16,7 @@ type Under = { x0: number; x1: number; y: number; gap: number; oneway: boolean }
 export type Jet = { x: number; y: number; w: number };
 
 /** Partes de abajo de cada plataforma y cuánto aire tienen hasta lo próximo. */
-function undersides(grid: Grid): Under[] {
+export function undersides(grid: Grid): Under[] {
   const out: Under[] = [];
   const body = (x: number, y: number) => [T_SOLID, T_ONEWAY].includes(cellAt(grid, x, y));
   for (let y = 1; y < grid.h; y++) {
@@ -36,7 +37,7 @@ function undersides(grid: Grid): Under[] {
 }
 
 /** Casillas de aire que están adentro de algo: con techo y piso cerca. */
-function indoors(grid: Grid): Uint8Array {
+export function indoors(grid: Grid): Uint8Array {
   const mask = new Uint8Array(grid.w * grid.h);
   for (let x = 0; x < grid.w; x++) {
     let top = -1;
@@ -50,7 +51,7 @@ function indoors(grid: Grid): Uint8Array {
 }
 
 /** Pared del fondo de un lugar cerrado. */
-function wall(g: G, grid: Grid, mask: Uint8Array, seed: number, paint: (x: number, y: number, tx: number, ty: number, seed: number) => void) {
+export function wall(g: G, grid: Grid, mask: Uint8Array, seed: number, paint: (x: number, y: number, tx: number, ty: number, seed: number) => void) {
   for (let ty = 0; ty < grid.h; ty++) for (let tx = 0; tx < grid.w; tx++) if (mask[ty * grid.w + tx]) paint(tx * TILE, ty * TILE, tx, ty, seed);
   // borde deshilachado contra el afuera
   g.fillStyle = "#04050c";
@@ -185,6 +186,7 @@ export function bakeMid(def: LevelDef, grid: Grid): { mid: HTMLCanvasElement | n
   c.height = def.h * TILE;
   const g = c.getContext("2d")!;
   if (theme === "city") cityMid(g, def, grid, jets);
+  else if (theme === "avenue") avenueMid(g, def, grid);
   else forestMid(g, def, grid);
   return { mid: c, jets };
 }

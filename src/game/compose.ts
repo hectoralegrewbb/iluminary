@@ -1,6 +1,6 @@
 import { slickWalls } from "@/game/grip";
 import { placeThings, type Thing } from "@/game/levelDoc";
-import type { Feet, Idea, LevelDef, MoverDef, TRect, ThemeId } from "@/game/levelTypes";
+import { ROUGH, type Feet, type Idea, type LevelDef, type MoverDef, type TRect, type ThemeId } from "@/game/levelTypes";
 
 /**
  * Arma niveles uniendo piezas dibujadas en texto. Cada pieza se apoya en el piso de la anterior:
@@ -240,7 +240,7 @@ export function composeLevel(id: number, spec: LevelSpec, chunks: Record<string,
   };
   placeThings(def, things);
   // en los escombros se enseña a trepar una pared sola; de ahí en más, solo entre dos
-  if (spec.theme && spec.theme !== "ruins") {
+  if (!ROUGH.includes(spec.theme ?? "ruins")) {
     const rows = map.map((r) => [...r]);
     for (const r of slickWalls(def)) for (let y = r.y; y < r.y + r.h; y++) if (rows[y][r.x] === "#") rows[y][r.x] = "|";
     const smooth = rows.map((r) => r.join(""));

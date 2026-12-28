@@ -94,6 +94,12 @@ export const sfx = {
     tone(vary(300), 0.22, { type: "triangle", gain: 0.06, slide: 900, vibrato: 0.04 });
     noise(0.04, { gain: 0.06, freq: 1500, type: "bandpass", q: 3 });
   },
+  /** Lona tirante: un golpe blando y el latigazo que lo devuelve. */
+  awning() {
+    noise(0.09, { gain: 0.12, freq: 420, type: "lowpass" });
+    tone(120, 0.2, { type: "triangle", gain: 0.08, slide: 330 });
+    noise(0.12, { gain: 0.04, freq: 1500, sweep: 900, type: "bandpass", q: 1.5, at: 0.06 });
+  },
   orb() {
     tone(chordTone(0, 5), 0.08, { type: "triangle", gain: 0.06 });
     tone(chordTone(2, 5), 0.16, { type: "triangle", gain: 0.05, at: 0.05, echo: 0.4 });

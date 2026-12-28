@@ -4,6 +4,7 @@ import { CARGO_WARN, HATCH, isWarning, type Foe, type PatrolKind } from "@/game/
 import { TILE, type ThemeId } from "@/game/levelTypes";
 import type { Light } from "@/game/lighting";
 import { NEON, PAL } from "@/game/palette";
+import { drawTire, tireLights } from "@/game/street/tireDraw";
 
 /** Dibujo y luz de las máquinas de guardia. */
 
@@ -104,10 +105,15 @@ const DROPPER: Record<ThemeId, (f: Frame, e: Foe) => void> = {
     }
     shatter(f, e, [PAL.violet, PAL.violetDark, PAL.mossGlowDark]);
   },
-  ruins: (f, e) => {
+  ruins: (f, e) => dropRock(f, e, "ruins"),
+  avenue: (f, e) => dropRock(f, e, "avenue"),
+};
+
+/** Una viga rota que suelta bloques. */
+function dropRock(f: Frame, e: Foe, theme: "ruins" | "avenue") {
     const { g, t } = f;
     const w = warning(e);
-    const art = foeSprites("ruins");
+    const art = foeSprites(theme);
     const x = Math.round(e.ox - f.camX);
     const y = Math.round(e.oy - f.camY);
     // viga rota con hierros a la vista
@@ -120,11 +126,11 @@ const DROPPER: Record<ThemeId, (f: Frame, e: Foe) => void> = {
     if (w > 0) for (let i = 0; i < 4; i++) dot(g, x - 5 + i * 3, y + 9 + ((t * 40 + i * 5) % 12), PAL.stoneEdge);
     if (e.air >= 0) g.drawImage(art.rock.right, x - 4, Math.round(e.y - f.camY) - 4);
     shatter(f, e, [PAL.stoneLight, PAL.stone, PAL.stoneEdge]);
-  },
-};
+}
 
 const PRESS: Record<ThemeId, [string, string, string, string]> = {
   ruins: [PAL.rustLight, PAL.rustLight, PAL.rust, PAL.emberDeep],
+  avenue: [PAL.cream, PAL.paint, PAL.paint, PAL.paintDark],
   city: [PAL.hullEdge, PAL.hullLight, PAL.hull, PAL.hullDark],
   forest: [PAL.mossGlow, PAL.barkLight, PAL.bark, PAL.barkDark],
 };
@@ -173,13 +179,14 @@ const DRAW: Record<PatrolKind, DrawFoe> = {
     else dot(g, cx - 2, y + 2, PAL.roseDark, 4, 1);
   },
   debris: (f, e, _x, _y, theme) => DROPPER[theme](f, e),
+  tire: (f, e) => drawTire(f, e),
 };
 
 export function drawFoes(f: Frame, foes: Foe[], theme: ThemeId) {
   for (const e of foes) {
     const x = Math.round(e.x - f.camX);
     const y = Math.round(e.y - f.camY);
-    if (x < -30 - e.w || y < -30 - (e.kind === "debris" ? e.amp : 0) || x > f.w + 30 || y > f.h + 30 + e.amp) continue;
+    if (e.kind !== "tire" && (x < -30 - e.w || y < -30 - (e.kind === "debris" ? e.amp : 0) || x > f.w + 30 || y > f.h + 30 + e.amp)) continue;
     DRAW[e.kind](f, e, x, y, theme);
   }
 }
@@ -187,6 +194,7 @@ export function drawFoes(f: Frame, foes: Foe[], theme: ThemeId) {
 /** El ojo se ve venir aunque el robot no lo alumbre. */
 export function foeLights(foes: Foe[], t: number): Light[] {
   return foes.flatMap((e): Light[] => {
+    if (e.kind === "tire") return tireLights(e, t);
     if (e.kind === "debris") return [{ x: e.ox, y: e.oy + 2, r: 20 + warning(e) * 10, a: 0.55, tint: "rose" }, ...(e.air >= 0 ? [{ x: e.x, y: e.y, r: 20, a: 0.6, tint: "rose" as const }] : [])];
     const at = e.kind === "guard" ? { x: e.x + e.dir * 3, y: e.y - 8 } : e.kind === "press" ? { x: e.x + e.w / 2, y: e.y + TILE / 2 } : { x: e.x, y: e.y };
     return [{ ...at, r: 20 + Math.sin(t * 6 + e.ox) * 1.5, a: e.kind === "press" && !isWarning(e) ? 0.45 : 0.6, tint: "rose" }];

@@ -21,7 +21,7 @@ function shape(def: LevelDef): string {
     def.w, def.h, def.spawn, def.goal, def.checkpoints, def.sparks, def.springs ?? [], def.orbs ?? [], def.theme ?? "ruins", def.chase ?? 0, def.chaser ?? "fire", def.giants ?? [], !!def.dawn, !!def.bare,
     Object.values(TILES).map((t) => cells(t.get(def))),
     def.movers.map((m) => [m.x, m.y, m.w, m.axis, m.amp, m.period, Math.cos(m.phase ?? 0), Math.sin(m.phase ?? 0)]),
-    def.foes ?? [], def.devices ?? [], def.waters ?? [], def.plants ?? [], def.props ?? [],
+    def.foes ?? [], def.devices ?? [], def.waters ?? [], def.streets ?? [], def.plants ?? [], def.props ?? [],
   ]);
 }
 

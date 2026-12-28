@@ -12,6 +12,7 @@ import { bake, type ColorMap, type Sprite } from "@/game/pixelArt";
 /** A a D: chapa, de la más clara a la más oscura. k contorno, p ojo, q ojo apagado, w blanco, x motor. */
 const PAINT: Record<ThemeId, ColorMap> = {
   ruins: { S: PAL.stoneEdge, T: PAL.stoneLight, U: PAL.stone, k: PAL.void, A: PAL.rustLight, B: PAL.rustLight, C: PAL.rust, D: PAL.emberDeep, p: PAL.rose, q: PAL.roseDark, w: PAL.bone, x: PAL.metalDark, X: PAL.metal },
+  avenue: { S: PAL.roadEdge, T: PAL.roadLight, U: PAL.road, k: PAL.void, A: PAL.cream, B: PAL.paint, C: PAL.paint, D: PAL.paintDark, p: PAL.rose, q: PAL.roseDark, w: PAL.bone, x: PAL.metalDark, X: PAL.metal },
   city: { k: PAL.void, A: PAL.hullEdge, B: PAL.hullEdge, C: PAL.hullLight, D: PAL.hull, p: PAL.rose, q: PAL.roseDark, w: NEON.rose[3], x: PAL.hullDark, X: PAL.hullLight },
   forest: { k: PAL.void, A: PAL.barkLight, B: PAL.rustLight, C: PAL.rust, D: PAL.emberDeep, p: PAL.rose, q: PAL.roseDark, w: PAL.bone, x: PAL.barkDark, X: PAL.metalDark },
 };

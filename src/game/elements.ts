@@ -9,7 +9,7 @@
 
 import { TAPES } from "@/audio/tapes";
 
-export type Role = "core" | "device" | "giant" | "water" | "foe" | "plant" | "bot" | "decor" | "effect";
+export type Role = "core" | "device" | "giant" | "water" | "street" | "foe" | "plant" | "bot" | "decor" | "effect";
 export type Tint = "ember" | "spark" | "gold" | "rose" | "life";
 export type Dir = "up" | "down" | "left" | "right";
 export type TubeMode = "lit" | "wake" | "dark" | "breaks" | "broken";
@@ -81,6 +81,7 @@ export const GROUPS = {
   recorrido: "Recorrido",
   mecanicas: "Mecánicas",
   agua: "Agua",
+  calle: "Avenida",
   enemigos: "Enemigos",
   gigante: "Robot gigante",
   personajes: "Personajes",
@@ -88,6 +89,7 @@ export const GROUPS = {
   vida: "Vida",
   artificial: "Vida artificial",
   escombros: "Decoración: escombros",
+  avenida: "Decoración: avenida",
   ciudad: "Decoración: ciudad aérea",
   bosque: "Decoración: bosque",
   efectos: "Efectos",
@@ -179,6 +181,14 @@ export const ELEMENTS = {
   raft: el("water", "agua", "Tabla que flota", "Se pisa, pero se hunde de a poco con b10s arriba. Al soltarla vuelve a flotar. Sube y baja con el agua que tiene abajo.", { anchor: "area", size: [4, 0.7], fields: [range("w", "Ancho", [2, 10, 1], 4)] }),
   wire: el("water", "agua", "Cable en el agua", "Da corriente al agua que toca. Avisa con chispas rosas antes de encenderse. Colgalo encima del agua.", { anchor: "hang", size: [1, 3], fields: [range("len", "Largo", [1, 40, 1], 3), ...pulse(1.2, 2.2)] }),
 
+  // Avenida
+  crossing: el("street", "calle", "Senda", "Franjas de luz que proyecta un semáforo. Se pisan mientras se ve al caminante; titilan antes de apagarse. Con varias, corré un poco el arranque de cada una y queda una onda verde.", {
+    anchor: "area",
+    size: [6, 2],
+    fields: [range("w", "Ancho", [2, 16, 1], 6), range("on", "Encendida", [0.6, 8, 0.1], 2, "segundos"), range("off", "Apagada", [0.4, 8, 0.1], 1.4, "segundos"), phase],
+  }),
+  awning: el("street", "calle", "Toldo", "Devuelve lo que le cae encima y lo tira para el lado en que baja la tela. Devuelve también el salto y el estallido.", { anchor: "area", size: [5, 2], fields: [range("w", "Ancho", [3, 10, 1], 5), flip] }),
+
   // Enemigos
   drone: el("foe", "enemigos", "Dron", "Vuela de un lado al otro, o de arriba abajo. Tocarlo te apaga.", { anchor: "float", size: [1.6, 1], fields: [axis, reach(4), cycle(4), phase] }),
   guard: el("foe", "enemigos", "Guardia", "Recorre su piso y da la vuelta en los bordes.", { size: [1.4, 1.5], fields: [reach(6, 30), cycle(6), phase] }),
@@ -189,6 +199,10 @@ export const ELEMENTS = {
     fields: [range("w", "Ancho", [2, 8, 1], 3), range("amp", "Hasta dónde baja", [2, 20, 1], 8), range("period", "Un ciclo", [1.2, 8, 0.1], 2.6, "segundos"), phase],
   }),
   debris: el("foe", "enemigos", "Carga que cae", "En la ciudad la suelta un cargador; en el bosque, una vaina que cuelga; en los escombros, un bloque flojo. Cae hasta el primer piso.", { anchor: "float", size: [1.8, 1.8], fields: [range("period", "Un ciclo", [1.4, 8, 0.1], 2.4, "segundos"), phase] }),
+  tire: el("foe", "enemigos", "Rueda suelta", "Se suelta, rueda por la calle y baja los cordones a los saltos. Se rompe contra una pared o en un pozo. Avisa temblando.", {
+    size: [1.4, 1.4],
+    fields: [range("amp", "Hasta dónde llega", [4, 120, 1], 60), range("period", "Un ciclo", [2, 16, 0.1], 5, "segundos"), phase, flip],
+  }),
   sentinel: el("foe", "enemigos", "Dormido", "Duerme en la oscuridad y no lastima. La luz de un salto o un estallido lo despierta y te corre unos segundos.", { size: [1.6, 1.6], fields: [reach(8, 30)] }),
 
   // Robot gigante: solo con "Quién persigue" en gigante
@@ -238,6 +252,7 @@ export const ELEMENTS = {
   branch: el("decor", "vida", "Rama", "Sale de una pared. Se puede pisar, pero aguanta menos de un segundo: cede y te deja caer. Después vuelve.", { anchor: "float", size: [2.5, 1.2], fields: [range("len", "Largo", [2, 5, 1], 3), { type: "select", key: "variant", label: "De dónde es", options: [["0", "Escombros"], ["1", "Bosque"]], base: "1" }, flip] }),
   sapling: el("decor", "vida", "Arbolito", "Se dobla al rozarlo y suelta hojas.", { size: [1.5, 3], fields: [range("len", "Alto", [2, 5, 1], 3), { type: "select", key: "variant", label: "De dónde es", options: [["0", "Escombros"], ["1", "Bosque"]], base: "1" }] }),
   birds: el("decor", "vida", "Pajaritos", "Se espantan cuando te acercás y vuelven cuando te vas.", { size: [2, 0.8], fields: [{ type: "select", key: "variant", label: "Cuántos", options: [["1", "Uno"], ["2", "Dos"], ["3", "Tres"], ["5", "Cinco"]], base: "3" }] }),
+  cat: el("decor", "vida", "Gato", "Duerme hecho un ovillo. Si b10s se queda quieto, se acerca y se acuesta al lado; si lo apuran, se corre.", { size: [1.6, 1.2], fields: [{ type: "select", key: "variant", label: "Pelaje", options: [["0", "Gris"], ["1", "Naranja"], ["2", "Negro"]], base: "0" }] }),
   butterfly: el("decor", "vida", "Mariposa", "Pasea por acá. Si b10s se queda quieto cerca, se le posa en la mano o en la cabeza.", { anchor: "float" }),
   litter: el("decor", "vida", "Hojas sueltas", "Vuelan cuando pasás corriendo. En la ciudad son virutas.", { size: [1.5, 0.6], fields: [range("w", "Ancho", [1, 16, 1], 4)] }),
   jelly: plant("Medusa", "Flota en el aire del bosque.", { anchor: "float", size: [1.2, 1.5] }),
@@ -285,6 +300,15 @@ export const ELEMENTS = {
   pipe: el("decor", "escombros", "Caño roto", "Sale de una pared. Adentro todavía gotea.", { anchor: "float", size: [3, 2.2], fields: [flip] }),
   grating: el("decor", "escombros", "Reja vencida", "Una reja de desagüe que algo dobló.", { size: [3, 3.5], fields: [flip] }),
   rungs: el("decor", "escombros", "Escalera de pozo", "Le faltan escalones. Solo se ve.", { anchor: "hang", size: [1.4, 5], fields: [range("len", "Largo", [2, 16, 1], 5)] }),
+
+  // Decoración: avenida
+  jacaranda: el("decor", "avenida", "Jacarandá", "Está pelado hasta que b10s se arrima: ahí florece y empieza a soltar flores.", { size: [6, 7], fields: [range("h", "Alto", [5, 10, 1], 7), flip] }),
+  bus: el("decor", "avenida", "Colectivo", "El último recorrido quedó a mitad de camino: chapa podrida, tiros y un boquete.", { size: [9.5, 4], fields: [{ type: "select", key: "variant", label: "Estado", options: [["0", "Acribillado"], ["1", "Quemado"]], base: "0" }, flip] }),
+  busstop: el("decor", "avenida", "Parada", "Lo que queda del refugio. El cartel promete uno cada diez minutos.", { size: [5, 3.7], fields: [flip] }),
+  newsstand: el("decor", "avenida", "Puesto de diarios", "Lo reventaron para nada: adentro solo había noticias.", { size: [4.5, 4], fields: [flip] }),
+  lamppost: el("decor", "avenida", "Farola", "Dos globos. Se prende cuando b10s pasa y queda prendida.", { size: [2.8, 5.6] }),
+  phone: el("decor", "avenida", "Teléfono público", "Todavía tiene tono. Titila si alguien se acerca.", { size: [1.6, 3], fields: [flip] }),
+  streetclock: el("decor", "avenida", "Reloj de calle", "Quedó clavado a la misma hora que todos los demás.", { size: [1.8, 5] }),
 
   // Decoración: ciudad aérea
   console: el("decor", "ciudad", "Consola", "Una terminal encendida.", { size: [2, 1.6], fields: [tint("spark"), flip] }),

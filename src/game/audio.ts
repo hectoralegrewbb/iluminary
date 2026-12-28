@@ -156,6 +156,7 @@ export function createAudio() {
     orb: play(sfx.orb),
     crumble: play(sfx.crumble),
     crumbleBack: play(sfx.crumbleBack),
+    awning: play(sfx.awning),
     curtain: play(sfx.curtain),
     chapter: play(sfx.chapter),
     tube: play(sfx.tube),

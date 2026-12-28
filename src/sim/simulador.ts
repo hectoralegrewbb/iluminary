@@ -10,6 +10,7 @@ import type { Light } from "@/game/lighting";
 import { HERO_H, HERO_W, createPlayer, stepPlayer, type Player, type PlayerInput } from "@/game/player";
 import { createSentinels, stepSentinels, touchesSentinel, type Sentinel } from "@/game/sentinels";
 import { solidPlatforms, updateCrystals, updateMovers, type Crystal, type Mover, type Stage } from "@/game/stage";
+import { createStreet, stepAwnings, type Street } from "@/game/street/street";
 import { strongLightOf } from "@/game/strongLight";
 import { HOLDS, breathe, createWater, resetWater, shocked, soakOf, valveChannels, type Water } from "@/game/water/water";
 
@@ -44,7 +45,7 @@ export type World = {
   loads: number[];
 };
 
-export type Use = "resorte" | "recarga" | "losa" | "hollin" | "cristal" | "chapa" | "viento" | "corriente" | "estallido" | "muro" | "doble" | "valvula" | "flotador";
+export type Use = "resorte" | "recarga" | "losa" | "hollin" | "cristal" | "chapa" | "viento" | "corriente" | "estallido" | "muro" | "doble" | "valvula" | "flotador" | "senda" | "toldo";
 
 export type SolveOptions = {
   /** Cuadros que se mantiene cada decisión: más alto = botones más torpes. */
@@ -68,7 +69,9 @@ export type Move = { moveX: -1 | 0 | 1; up: boolean; down: boolean; jump: boolea
 
 type Node = { w: World; g: number; parent: Node | null; uses: number; presses: number; move?: Move; frames?: number };
 
-const USES: Use[] = ["resorte", "recarga", "losa", "hollin", "cristal", "chapa", "viento", "corriente", "estallido", "muro", "doble", "valvula", "flotador"];
+const USES: Use[] = ["resorte", "recarga", "losa", "hollin", "cristal", "chapa", "viento", "corriente", "estallido", "muro", "doble", "valvula", "flotador", "senda", "toldo"];
+/** Qué se usa al pisar cada plataforma, por la letra de su id. */
+const RIDES: Record<string, Use> = { c: "cristal", r: "flotador", z: "senda" };
 const bit = (u: Use) => 1 << USES.indexOf(u);
 
 export class LevelSim {
@@ -81,6 +84,7 @@ export class LevelSim {
   private readonly sleepers: Sentinel[];
   private readonly water: Water;
   private readonly fists: Fist[];
+  private readonly street: Street;
   private readonly valves: Set<number>;
   private readonly stage: Stage;
 
@@ -99,7 +103,8 @@ export class LevelSim {
     this.water = createWater(def.waters, still);
     this.valves = valveChannels(def);
     this.fists = createFists(def.giants);
-    this.stage = { movers: this.movers, crystals: this.crystals, foes: this.foes, water: this.water, devices: this.devices, t: 0 } as unknown as Stage;
+    this.street = createStreet(def);
+    this.stage = { movers: this.movers, crystals: this.crystals, foes: this.foes, water: this.water, devices: this.devices, street: this.street, t: 0 } as unknown as Stage;
   }
 
   start(feetX: number, feetY: number, t0: number): World {
@@ -184,7 +189,8 @@ export class LevelSim {
         if (e.type === "walljump") uses |= bit("muro");
         if (e.type === "djump") uses |= bit("doble");
       }
-      if (p.rideId) uses |= bit(p.rideId[0] === "c" ? "cristal" : p.rideId[0] === "r" ? "flotador" : "chapa");
+      if (p.rideId) uses |= bit(RIDES[p.rideId[0]] ?? "chapa");
+      if (stepAwnings(this.street, p, DT).length) uses |= bit("toldo");
       const strong = strongLightOf(flashes);
       const on = this.valves.size ? this.devices.switches.map((s) => s.on) : [];
       stepDevices(this.devices, this.grid, p, DT, strong);
@@ -341,6 +347,8 @@ export class LevelSim {
     w.fists.forEach((t, i) => t >= 0 && t < 1 && close(this.fists[i].x, this.fists[i].y, 0) && (extra += `|p${i}${(t * 6) | 0}`));
     for (const m of this.movers) if (close(m.ox, m.oy, m.amp + m.w)) extra += `|${Math.floor((((w.t % m.period) + m.period) % m.period) / (m.period / 10))}`;
     for (const m of this.foes) if (close(m.x, m.y, m.amp)) extra += `|${Math.floor((((w.t % m.period) + m.period) % m.period) / (m.period / 10))}`;
+    for (const c of this.street.crossings) if (close(c.x + c.w / 2, c.y, c.w)) extra += `|${Math.floor((((w.t / (c.on + c.off)) % 1) * 10))}`;
+    if (p.fling) extra += `|f${Math.round(p.fling / 30)}`;
     for (const k of this.water.pools) {
       if (p.x < k.x0 - 170 || p.x > k.x1 + 170) continue;
       if (k.to !== k.base) extra += `|${(k.level / 2) | 0}`;
@@ -418,6 +426,10 @@ export function without(def: LevelDef, use: Use): LevelDef {
       return { ...def, winds: def.winds?.filter((w) => w.dir !== "up") };
     case "flotador":
       return { ...def, waters: def.waters?.filter((w) => w.kind !== "raft") };
+    case "senda":
+      return { ...def, streets: def.streets?.filter((s) => s.kind !== "crossing") };
+    case "toldo":
+      return { ...def, streets: def.streets?.filter((s) => s.kind !== "awning") };
     default:
       return def;
   }

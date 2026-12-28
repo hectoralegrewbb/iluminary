@@ -1,6 +1,8 @@
 import { machineLights, wholeMachine, type MachineState } from "@/game/machine/machineArt";
 import { DRAINS } from "@/game/decor/drains";
 import { poolAt, type Water } from "@/game/water/water";
+import { AVENUE, crownOf, deadLamp, ringing } from "@/game/decor/avenue";
+import { avenueArt, isAvenueArt } from "@/game/decor/avenueArt";
 import { CITY } from "@/game/decor/city";
 import { FOREST } from "@/game/decor/forest";
 import { dot, flickers, rand, sway, type Draw, type Frame, type Prop } from "@/game/decor/kit";
@@ -28,6 +30,7 @@ const elsewhere: Draw = () => undefined;
 const DECOR: Record<KindOf<"decor">, Draw> = {
   ...RUINS,
   ...REMAINS,
+  ...AVENUE,
   ...CITY,
   ...FOREST,
   ...DRAINS,
@@ -47,6 +50,7 @@ const DECOR: Record<KindOf<"decor">, Draw> = {
   birds: elsewhere,
   litter: elsewhere,
   butterfly: elsewhere,
+  cat: elsewhere,
   ...WILD,
 };
 
@@ -75,6 +79,7 @@ const inView = (f: Frame, p: Prop, pad = 70) => p.px > f.camX - pad - (p.w ?? 0)
 /** Dibujo quieto de lo que puede perder partes. */
 export function spriteOf(p: Prop): Sprite | null {
   if (Object.hasOwn(REMAIN_ART, p.kind)) return remainArt(p.kind as RemainArt);
+  if (isAvenueArt(p.kind)) return avenueArt(p.kind);
   const art = propSprites() as Partial<Record<Prop["kind"], Sprite>>;
   return art[p.kind] ?? null;
 }
@@ -213,6 +218,18 @@ export function propLights(props: Prop[], t: number, machine?: MachineState): Li
         if (on) at(17, 0.55, on.row === 0 ? "rose" : on.row === 1 ? "gold" : "life", -24 + on.row * 4);
         break;
       }
+      case "jacaranda":
+        if (p.load > 0) at(40 * p.load + Math.sin(t * 1.2 + p.seed) * 2, 0.62 * p.load, "rose", -crownOf(p) * 0.82);
+        break;
+      case "lamppost":
+        if (p.load > 0) for (const dx of [-8, 8]) at((34 + Math.sin(t * 2 + dx)) * p.load, 0.75, "gold", -40, dx);
+        break;
+      case "phone":
+        at(ringing(p, t) ? 24 : 10, ringing(p, t) ? 0.6 : 0.35, "ember", -18);
+        break;
+      case "bus":
+        if (!p.dim && deadLamp(p, t)) at(20, 0.45, "ember", -30, p.flip ? -31 : 31);
+        break;
       case "tv":
         at(20 + rand(Math.floor(t * 12)) * 4, 0.5, "spark", -8);
         break;

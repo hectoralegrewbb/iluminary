@@ -22,7 +22,7 @@ export type Feet = { x: number; y: number };
 export type MoverDef = TRect & { axis: "x" | "y"; amp: number; period: number; phase?: number };
 
 /** Elemento que un nivel enseña y sin el cual no se puede terminar. */
-export type Idea = "resorte" | "recarga" | "losa" | "hollin" | "cristal" | "chapa" | "viento" | "corriente" | "estallido" | "muro" | "valvula" | "flotador";
+export type Idea = "resorte" | "recarga" | "losa" | "hollin" | "cristal" | "chapa" | "viento" | "corriente" | "estallido" | "muro" | "valvula" | "flotador" | "senda" | "toldo";
 
 /** Una cosa con posición propia. Qué datos lleva cada una lo dice el registro de `elements.ts`. */
 type Placed<R extends Role> = Feet & { kind: KindOf<R> } & ThingProps;
@@ -33,9 +33,12 @@ export type DeviceDef = Placed<"device">;
 export type AutoDef = Placed<"bot">;
 export type WaterDef = Placed<"water">;
 export type GiantDef = Placed<"giant">;
+export type StreetDef = Placed<"street">;
 
-/** Aspecto del lugar: escombros, ciudad aérea o bosque. */
-export type ThemeId = "ruins" | "city" | "forest";
+/** Aspecto del lugar: escombros, avenida, ciudad aérea o bosque. */
+export type ThemeId = "ruins" | "avenue" | "city" | "forest";
+/** Donde las paredes son viejas y rugosas: una sola alcanza para trepar. */
+export const ROUGH: readonly ThemeId[] = ["ruins", "avenue"];
 
 export type LevelDef = {
   id: number;
@@ -103,6 +106,8 @@ export type LevelDef = {
   chaser?: Chaser;
   /** Puñetazos del gigante, dónde trepa y dónde se cae. */
   giants?: GiantDef[];
+  /** Sendas y toldos (street/street.ts). */
+  streets?: StreetDef[];
 };
 
 export type Grid = {
