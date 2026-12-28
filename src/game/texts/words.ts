@@ -7,7 +7,7 @@
 
 export const WORDS = {
   menu: {
-    play: "Jugar", resumeGame: "Seguir", levels: "Niveles", wardrobe: "Vestuario", tapes: "Cintas", options: "Opciones", install: "Instalar app", back: "Volver",
+    play: "Jugar", resumeGame: "Seguir", levels: "Niveles", wardrobe: "Vestuario", tapes: "Cintas", achievements: "Logros", options: "Opciones", install: "Instalar app", back: "Volver",
     slogan: "La luz nace de cada paso", controls: "Flechas: mover  Z: salto  X: luz  Esc: pausa", controlsTouch: "Stick a la izquierda. Salto y luz a la derecha",
     music: "Música", tape: "Cinta", noTapes: "Todavía ninguna", levelMusic: "La del nivel", sounds: "Sonidos", ambient: "Ambiente", haptics: "Vibración", shake: "Temblor",
     camera: "Cámara", near: "Cerca", far: "Lejos", ownLevels: "Mis niveles", yes: "SÍ", no: "NO",
@@ -17,6 +17,7 @@ export const WORDS = {
     levelNew: "nuevo", levelLife: "vida {n}",
   },
   play: {
+    achieved: "Logro", achievedMany: "{n} ya eran tuyos",
     level: "Nivel {n}", chapter: "Capítulo {n}", chapterExtra: "Capítulo extra", newLevels: "Nuevos", learn: "Aprendés: {idea}", life: "vida {n}",
     skip: "Salto: saltear", skipTouch: "Tocá para saltear", jumpButton: "SALTO", lightButton: "LUZ",
     slick: "Esa pared brilla: es lisa y no hay de dónde agarrarse.",
@@ -25,13 +26,14 @@ export const WORDS = {
   },
   death: { short: "Cortocircuito", dark: "Tu luz se apagó", giant: "El gigante te alcanzó", fire: "El derrumbe te alcanzó", fall: "Caíste a la oscuridad", water: "El agua te apagó" },
   log: {
-    here: "Este lugar", life: "Vida", robots: "Robots", moments: "Lo que pasó", notes: "Carteles", discs: "Memorias", tapes: "Cintas",
+    here: "Este lugar", life: "Vida", robots: "Robots", moments: "Lo que pasó", notes: "Carteles", discs: "Memorias", tapes: "Cintas", achievements: "Logros",
     awake: "Vida despierta", flies: "Luciérnagas", notesToday: "Carteles leídos hoy", tapeHere: "Cinta de música",
     signal: "Hay señal", noSignal: "Sin señal", have: "Ya la tenés", oneHere: "Hay una",
     disc: "Memoria {n}", discText: "Está entera. La laptop la reconoce, pero todavía no la puede abrir.", discReady: "Es de otra persona: {quien}. Todavía tiene algo para contar.", discSeen: "Es de {quien}. Ya la viste. Se puede volver a mirar.", remember: "Recordar", keysDiscs: "Flechas: mirar  Z: recordar  X: apagar",
     discMissing: "Falta. Las memorias no alumbran, pero se escuchan de cerca.",
     tapeMissing: "Falta. Las cintas no suenan, pero brillan un poco en los rincones.", unseen: "Todavía no lo viste.", stillPlaying: "Sigue sonando mientras jugás.",
-    keys: "Flechas: mirar  Z: otra solapa  X: apagar", keysTapes: "Flechas: mirar  Z: escuchar  X: apagar",
+    keys: "Flechas: mirar  Z: otra solapa  X: apagar", keysTapes: "Flechas: mirar  Z: escuchar  X: apagar", keysAlone: "Flechas: mirar  X: volver",
+    achievementHidden: "Este no dice cómo se gana.",
   },
   wardrobe: { worn: "Puesta.", flies: "Luciérnagas", life: "Vida descubierta", perfect: "Niveles con las 3 luciérnagas", memories: "Memorias vistas", level: "Terminá el nivel {n}" },
   story: {

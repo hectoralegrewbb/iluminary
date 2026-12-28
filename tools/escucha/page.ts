@@ -1,22 +1,26 @@
 import { ChipPlayer } from "@/audio/chipPlayer";
 import { compileSong, type Song } from "@/audio/chipSong";
 import { unlockEngine } from "@/audio/engine";
-import { THEMES } from "@/audio/themes";
+import { THEMES, type ThemeId } from "@/audio/themes";
 import { PROPOSALS } from "@/audio/songs/proposals";
+import { CANDIDATES } from "./candidates";
 
-/** Página para escuchar y elegir los temas propuestos, con el mismo motor de sonido que el juego. */
+/** Página para escuchar y elegir los temas que faltan, y repasar los elegidos, con el mismo motor de sonido que el juego. */
 
 type Row = { id: string; group: string; name: string; text: string; song: Song };
-const now = (id: "avenida" | "invernadero" | "ascenso", group: string): Row => ({ id: `hoy-${id}`, group, name: "El de hoy", text: "Lo que suena ahora en el juego, para comparar.", song: THEMES[id] });
+const now = (id: ThemeId, group: string): Row => ({ id: `hoy-${id}`, group, name: "El de hoy", text: "Lo que suena ahora en el juego, para comparar.", song: THEMES[id] });
+/** Con qué se compara cada pieza que falta. */
+const TODAY: [group: string, theme: ThemeId][] = [["Cierre de Escombros", "avenida"], ["Tráiler y tienda", "titulo"], ["Segunda parte de Naves", "ciudad"]];
 const rows: Row[] = [
-  ...["Avenida", "Edificios en ruinas", "Cima de los edificios"].flatMap((group, i) => [now((["avenida", "invernadero", "ascenso"] as const)[i], group), ...PROPOSALS.filter((p) => p.chapter === group).map((p) => ({ ...p, group }))]),
-  { id: "apagon", group: "Memorias", name: "Apagón", text: "La última ventana. Un corazón, un reloj y una sirena lejos.", song: THEMES.apagon },
-  { id: "vecinos", group: "Memorias", name: "Vecinos", text: "Las luces que vuelven, puerta por puerta. La melodía de Apagón, del otro lado.", song: THEMES.vecinos },
-  { id: "bombeo", group: "Memorias", name: "Bombeo", text: "Ahora yo. Una bomba de mano, un caño largo y tres notas que gotean.", song: THEMES.bombeo },
-  { id: "rutina", group: "Memorias", name: "Rutina", text: "Buen día. Tan prolija que da un poco de miedo.", song: THEMES.rutina },
-  { id: "piedraLibre", group: "Memorias", name: "Piedra libre", text: "La vuelta de la nena, dicha despacio y desde lejos.", song: THEMES.piedraLibre },
-  { id: "soloIda", group: "Memorias", name: "Solo ida", text: "El boleto. Un vals sobre rieles.", song: THEMES.soloIda },
-  { id: "valija", group: "Memorias", name: "La valija", text: "Una canción de cuna para no apurarse.", song: THEMES.valija },
+  ...TODAY.flatMap(([group, theme]) => [now(theme, group), ...CANDIDATES.filter((c) => c.group === group)]),
+  ...PROPOSALS.map((p) => ({ ...p, group: `Ya en el juego: ${p.chapter}` })),
+  { id: "apagon", group: "Ya en el juego: Memorias", name: "Apagón", text: "La última ventana. Un corazón, un reloj y una sirena lejos.", song: THEMES.apagon },
+  { id: "vecinos", group: "Ya en el juego: Memorias", name: "Vecinos", text: "Las luces que vuelven, puerta por puerta. La melodía de Apagón, del otro lado.", song: THEMES.vecinos },
+  { id: "bombeo", group: "Ya en el juego: Memorias", name: "Bombeo", text: "Ahora yo. Una bomba de mano, un caño largo y tres notas que gotean.", song: THEMES.bombeo },
+  { id: "rutina", group: "Ya en el juego: Memorias", name: "Rutina", text: "Buen día. Tan prolija que da un poco de miedo.", song: THEMES.rutina },
+  { id: "piedraLibre", group: "Ya en el juego: Memorias", name: "Piedra libre", text: "La vuelta de la nena, dicha despacio y desde lejos.", song: THEMES.piedraLibre },
+  { id: "soloIda", group: "Ya en el juego: Memorias", name: "Solo ida", text: "El boleto. Un vals sobre rieles.", song: THEMES.soloIda },
+  { id: "valija", group: "Ya en el juego: Memorias", name: "La valija", text: "Una canción de cuna para no apurarse.", song: THEMES.valija },
 ];
 
 const LOOK_AHEAD = 0.35;

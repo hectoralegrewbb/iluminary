@@ -1,3 +1,4 @@
+import { storage } from "@/platform";
 import { missingGlyphs } from "@/game/font";
 import { allTexts, type TextItem } from "@/game/texts/catalog";
 import custom from "@/game/texts/customTexts.json";
@@ -23,7 +24,7 @@ export function readChanges(raw: unknown): Change[] {
 
 function saved(): Change[] {
   try {
-    return readChanges(JSON.parse(localStorage.getItem(KEY) ?? '{"texts":[]}'));
+    return readChanges(JSON.parse(storage.get(KEY) ?? '{"texts":[]}'));
   } catch {
     return [];
   }
@@ -50,8 +51,8 @@ export function applyTexts() {
 
 function store(): boolean {
   try {
-    if (own.size) localStorage.setItem(KEY, JSON.stringify({ texts: [...own.values()] }));
-    else localStorage.removeItem(KEY);
+    if (own.size) storage.set(KEY, JSON.stringify({ texts: [...own.values()] }));
+    else storage.remove(KEY);
     return true;
   } catch {
     return false;
@@ -119,14 +120,14 @@ export function warnings(original: string, text: string): string[] {
 /** El panel se ofrece en Opciones solo a quien lo abrió una vez con ?textos, o ya usa el editor de niveles. */
 export const offersPanel = () => {
   try {
-    return [ON_KEY, EDITOR_KEY, KEY].some((k) => localStorage.getItem(k) !== null);
+    return [ON_KEY, EDITOR_KEY, KEY].some((k) => storage.get(k) !== null);
   } catch {
     return false;
   }
 };
 export function rememberPanel() {
   try {
-    localStorage.setItem(ON_KEY, "1");
+    storage.set(ON_KEY, "1");
   } catch {
     // sin guardar datos, se abre igual esta vez
   }

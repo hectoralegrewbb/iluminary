@@ -97,4 +97,7 @@ export const MOMENTS: Entry[] = [
 /** Lo que alcanza con ver de cerca para anotarlo. */
 export const ON_SIGHT: ReadonlySet<string> = new Set([...LIFE, ...ROBOTS, ...MOMENTS].map((e) => e.id).filter((id) => !id.includes(":")));
 
+/** Lo que se anota al escuchar al juntador o a la operadora en un nivel. */
+export const meetId = (kind: string, level: number) => `${kind}@${level}`;
+
 export const discName = (n: number) => put(WORDS.log.disc, { n: discNumber(n) });

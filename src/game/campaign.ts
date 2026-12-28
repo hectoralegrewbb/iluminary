@@ -15,12 +15,24 @@ export const ESCAPE_SOUND = 10;
 export const WASTE_SOUND = 12;
 export const FLOOD_SOUND = 13;
 export const GIANT_SOUND = 14;
+/** Las otras dos músicas de Avenida, de Edificios y de Cima. */
+const [LIGHTS, NIGHT_BUS, STAIRS, ROOM_B, ANTENNA, LID] = [15, 16, 17, 18, 19, 20];
+/** Qué suena en esos tres capítulos, por id: cada tema va donde lo pide el lugar. El que no está, usa el de su zona. */
+export const LEVEL_SOUNDS: Record<number, number> = {
+  202: LIGHTS, 203: LIGHTS, 216: LIGHTS, 204: LIGHTS, 205: LIGHTS,
+  215: NIGHT_BUS, 217: NIGHT_BUS, 218: NIGHT_BUS, 219: NIGHT_BUS,
+  222: STAIRS, 223: STAIRS, 224: STAIRS, 225: STAIRS,
+  221: ROOM_B, 23: ROOM_B, 26: ROOM_B,
+  229: ANTENNA, 32: ANTENNA, 33: ANTENNA,
+  226: LID, 227: LID, 228: LID, 230: LID,
+};
 const ZONES: Record<number, string> = {
   1: "Despertar", 2: "Avenida", 3: "Subte", 4: "Invernadero", 5: "Ascenso", 6: "Ciudad aérea", 7: "Las cápsulas", 8: "Bosque adentro", 9: "Destapar el cielo",
   [ESCAPE_SOUND]: "Escape", [SEWER]: "Las cloacas", [WASTE_SOUND]: "Descarte", [FLOOD_SOUND]: "Crecida", [GIANT_SOUND]: "Gigante",
+  [LIGHTS]: "Semáforo en rojo", [NIGHT_BUS]: "Ramal nocturno", [STAIRS]: "Piso por piso", [ROOM_B]: "Cuarto B", [ANTENNA]: "Antena", [LID]: "Tapa del cielo",
 };
 /** Músicas y ambientes que se pueden elegir en el editor: el lugar en la lista más uno es el número de zona. */
-export const SOUNDS = Array.from({ length: GIANT_SOUND }, (_, i) => ZONES[i + 1]);
+export const SOUNDS = Array.from({ length: LID }, (_, i) => ZONES[i + 1]);
 
 // ---------- Capítulos y orden de los niveles ----------
 

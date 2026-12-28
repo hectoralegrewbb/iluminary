@@ -1,3 +1,4 @@
+import { storage } from "@/platform";
 import { levelNumber } from "@/game/campaign";
 import { parseDoc, type LevelDoc } from "@/game/levelDoc";
 import { EDITED } from "@/game/levels";
@@ -11,7 +12,7 @@ type Shelf = { drafts: Draft[]; last: string | null };
 
 function load(): Shelf {
   try {
-    const raw = JSON.parse(localStorage.getItem(KEY) ?? "null") as { drafts?: { doc: unknown; live?: unknown; updated?: unknown }[]; last?: unknown } | null;
+    const raw = JSON.parse(storage.get(KEY) ?? "null") as { drafts?: { doc: unknown; live?: unknown; updated?: unknown }[]; last?: unknown } | null;
     const drafts = (raw?.drafts ?? []).flatMap((d) => {
       try {
         return [{ doc: parseDoc(d.doc), ...(d.live ? { live: parseDoc(d.live) } : {}), updated: Number(d.updated) || 0 }];
@@ -30,7 +31,7 @@ export function createDrafts() {
 
   function store(): boolean {
     try {
-      localStorage.setItem(KEY, JSON.stringify(shelf));
+      storage.set(KEY, JSON.stringify(shelf));
       return true;
     } catch {
       return false;

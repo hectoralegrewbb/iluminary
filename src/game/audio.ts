@@ -28,7 +28,7 @@ const HUSHED = 0.16;
 /** Las escenas tienen su propia música, suene lo que suene en la laptop. */
 const SCENES = /^(story|ending|cut:|memory:)/;
 
-const ZONES: Zone[] = ["city", "avenue", "subway", "greenhouse", "ascent", "sky", "lab", "forest", "forest", "collapse", "sewer", "sewer", "sewer", "collapse"];
+const ZONES: Zone[] = ["city", "avenue", "subway", "greenhouse", "ascent", "sky", "lab", "forest", "forest", "collapse", "sewer", "sewer", "sewer", "collapse", "avenue", "avenue", "greenhouse", "greenhouse", "ascent", "ascent"];
 /** Lo que suena en cada escena de paso. */
 const CUT_SOUND: Record<string, [ThemeId, Zone]> = { "cut:city": ["titulo", "sky"], "cut:forest": ["caida", "forest"], "cut:sky": ["ultimaLuz", "forest"] };
 

@@ -1,3 +1,4 @@
+import { storage } from "@/platform";
 import { LEVEL_IDS } from "@/game/campaign";
 import { isEnding } from "@/game/finale/outcome";
 import { TAPES, sideOf, tapeOf, type TapeSong } from "@/audio/tapes";
@@ -42,6 +43,8 @@ export type SaveData = {
   tape: TapeSong | null;
   /** Finales vistos. */
   endings: string[];
+  /** Logros ganados, por id (achievements/list.ts). */
+  achievements: string[];
 };
 
 /**
@@ -83,9 +86,10 @@ export function loadSave(count: number): SaveData {
     tapes: [],
     tape: null,
     endings: [],
+    achievements: [],
   };
   try {
-    const raw = localStorage.getItem(KEY) ?? localStorage.getItem(MAIN_KEY);
+    const raw = storage.get(KEY) ?? storage.get(MAIN_KEY);
     if (!raw) return empty;
     const p = JSON.parse(raw) as Stored;
     const past = readLevels(p);
@@ -123,6 +127,7 @@ export function loadSave(count: number): SaveData {
     empty.tapes = picks(p.tapes, TAPES.length);
     if (typeof p.tape === "string" && sideOf(p.tape) && empty.tapes.includes(tapeOf(p.tape))) empty.tape = p.tape;
     empty.endings = words(p.endings).filter(isEnding);
+    empty.achievements = words(p.achievements);
     return empty;
   } catch {
     return empty;
@@ -134,12 +139,8 @@ export function storeSave(data: SaveData) {
     const { levels, unlocked, ...rest } = data;
     const byLevel = Object.fromEntries(levels.flatMap((l, i) => (l.bestAttempts === null && !l.sparks && !l.life ? [] : [[keyAt(i), l]])));
     const stored: Stored = { ...rest, order: ORDER, byLevel, reached: keyAt(unlocked - 1) };
-    localStorage.setItem(KEY, JSON.stringify(stored));
+    storage.set(KEY, JSON.stringify(stored));
   } catch {
     /* modo privado o sin espacio: el juego sigue sin guardar */
   }
-}
-
-export function countBits(n: number) {
-  return (n & 1) + ((n >> 1) & 1) + ((n >> 2) & 1);
 }

@@ -1,4 +1,4 @@
-import { ADDED_FROM, DASH_ID, EXTRA_CHAPTER, LEVEL_IDS, SEWER_FROM, chapterOf, chapterTheme, indexOfLevel } from "@/game/campaign";
+import { ADDED_FROM, DASH_ID, EXTRA_CHAPTER, LEVEL_IDS, LEVEL_SOUNDS, SEWER_FROM, chapterOf, chapterTheme, indexOfLevel } from "@/game/campaign";
 import { CHUNKS } from "@/game/chunks";
 import { CITY_PLAN, FOREST_PLAN } from "@/game/plans";
 import { ADDED_PLAN } from "@/game/plansAdded";
@@ -202,7 +202,7 @@ function withCast(def: LevelDef): LevelDef {
 const CAMPAIGN: LevelDef[] = LEVEL_IDS.map((id) => {
   const entry = entryOf(id);
   const def = typeof entry === "number" ? { ...LEGACY[entry], id, zone: LEGACY_ZONE[entry] } : composeLevel(id, entry, CHUNKS);
-  return withCast({ ...def, theme: def.theme ?? chapterTheme(id), chapter: chapterOf(id) });
+  return withCast({ ...def, theme: def.theme ?? chapterTheme(id), chapter: chapterOf(id), sound: def.sound ?? LEVEL_SOUNDS[id] });
 });
 
 /** El último nivel de la historia. Los nuevos del editor vienen después. */

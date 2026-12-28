@@ -1,7 +1,10 @@
 import { cameraTarget, createCamera, isPeeking, stepPeek } from "@/game/camera";
 import { STEP, evenStep } from "@/game/clock";
 import { fitScreen } from "@/game/screenFit";
+import { drawIcon } from "@/game/achievements/icon";
+import { createTracker } from "@/game/achievements/tracker";
 import { createAudio } from "@/game/audio";
+import { countBits } from "@/game/bits";
 import { awakeningLights, createAwakening, drawAwakeningBack, drawAwakeningFront, endAwakening, stepAwakening, type Awakening } from "@/game/awakening/awakening";
 import { drawTextCentered } from "@/game/font";
 import { CALLS } from "@/game/fireflyGlow";
@@ -43,7 +46,7 @@ import { createLighting, type Light } from "@/game/lighting";
 import { PAL } from "@/game/palette";
 import { HERO_H, HERO_SPEED, HERO_W, createPlayer, stepPlayer, type PhysEvent, type Player } from "@/game/player";
 import * as draw from "@/game/render";
-import { countBits, loadSave, storeSave } from "@/game/save";
+import { loadSave, storeSave } from "@/game/save";
 import { buildSprites, dressHero } from "@/game/sprites";
 import { HUSHED, updateLife } from "@/game/life";
 import { stepNature } from "@/game/nature";
@@ -58,6 +61,7 @@ import { playRigs } from "@/game/rigs/rigsPlay";
 import { playStreet } from "@/game/street/streetPlay";
 import { GOAL_TIME, createStage, goalAwake, solidPlatforms, stageArt, updateCrystals, updateFireflies, updateMovers, type Stage } from "@/game/stage";
 import { createTheater } from "@/game/theater";
+import { titleLights } from "@/game/titleLights";
 import { drawHint, drawHud, drawTouch, formatTime, inRect, touchLayout, type Hit, type Rect } from "@/game/ui";
 import { WORDS, put } from "@/game/texts/words";
 
@@ -681,17 +685,17 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
     trial: trial !== null,
     open() {
       persist();
-      openLog(false);
+      openLog();
     },
   });
 
-  /** Las cintas se pueden escuchar también desde el inicio. */
+  /** Las cintas y los logros se pueden mirar también desde el inicio. */
   let logOverTitle = false;
   let logBack: Mode = "play";
-  function openLog(overTitle: boolean) {
-    logOverTitle = overTitle;
-    logBack = overTitle ? mode : "play";
-    logbook.open(overTitle);
+  function openLog(only?: "tapes" | "achievements") {
+    logOverTitle = only !== undefined;
+    logBack = only ? mode : "play";
+    logbook.open(only);
     mode = "log";
   }
 
@@ -718,6 +722,9 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
     },
   });
 
+  /** En una prueba del editor no se gana nada. */
+  const tracker = trial ? null : createTracker({ save, audio, persist, icon: (c, a, x, y) => drawIcon(c, a, x, y, sprites) });
+
   // ---------- Menús ----------
 
   const menus = createMenus({
@@ -730,8 +737,8 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
       watch({ kind: "intro" });
       audio.ui();
     },
-    tapes() {
-      openLog(true);
+    book(tab) {
+      openLog(tab);
       audio.ui();
     },
     resume: () => (mode = "play"),
@@ -818,20 +825,10 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
     }
     draw.drawParticles(view, fx);
     let lights = worldLights();
-    if (!withHero) lights = lights.concat(titleLights(view));
+    if (!withHero) lights = lights.concat(titleLights(view, titleCamT, fx));
     wg.drawImage(lighting.render(lights, view.camX, view.camY, ambient(view.camY)), 0, 0);
     drawSceneGlow(view, stage);
     draw.drawMotes(view, stage.index, stage.theme.motes);
-  }
-
-  function titleLights(view: draw.View): Light[] {
-    const x = view.camX + view.w / 2 + Math.sin(titleCamT * 0.7) * view.w * 0.35;
-    const y = view.camY + view.h * 0.62 + Math.sin(titleCamT * 1.9) * 14;
-    if (Math.random() < 0.08) fx.puff(x, y, PAL.emberLight, 1, 8, 10);
-    return [
-      { x, y, r: 60, a: 0.95, tint: "ember" },
-      { x: view.camX + view.w / 2, y: view.camY + 34, r: 90, a: 0.55, tint: "ember" },
-    ];
   }
 
   function render() {
@@ -877,6 +874,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
 
   /** Primero el mundo, a su escala; encima, los menús a la suya. */
   function present(world = false) {
+    tracker?.draw(g, W, H);
     sctx.fillStyle = PAL.void;
     sctx.fillRect(0, 0, screen.width, screen.height);
     sctx.imageSmoothingEnabled = false;
@@ -961,6 +959,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
         theater.step(STEP, input.pressed("confirm") || input.pressed("jump") || input.taps.length > 0, input);
       }
       else stepMenu(STEP);
+      tracker?.step(STEP);
       acc -= STEP;
       steps++;
       input.endFrame();

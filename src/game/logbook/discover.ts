@@ -1,5 +1,5 @@
 import { hasCompany, type Mood } from "@/game/hero/mood";
-import { ON_SIGHT } from "@/game/logbook/entries";
+import { ON_SIGHT, meetId } from "@/game/logbook/entries";
 import { isOut } from "@/game/nature/butterflies";
 import type { Stage } from "@/game/stage";
 import { isInhabited } from "@/game/tubes";
@@ -31,6 +31,7 @@ export function discover(stage: Stage, mood: Mood): string[] {
   if (hasCompany(mood)) out.push("m:company");
   const { speaker } = stage.cast;
   if (speaker === "flyer") out.push("d33");
+  else if (typeof speaker === "object" && speaker?.kind === "worker") out.push(meetId(speaker.def.kind, stage.def.id));
   else if (typeof speaker === "object" && speaker?.kind === "folk") out.push(`folk:${speaker.def.variant ?? 0}`);
   return out;
 }

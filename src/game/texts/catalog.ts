@@ -5,6 +5,7 @@ import type { Voice } from "@/game/cast/talk";
 import { WRITTEN } from "@/game/decor/placeRemains";
 import { specOf, type ThingKind, type ThingProps } from "@/game/elements";
 import { ENDINGS } from "@/game/finale/outcome";
+import { ACHIEVEMENTS } from "@/game/achievements/list";
 import { SKINS } from "@/game/hero/skins";
 import { LAST_LEVEL, LEVELS } from "@/game/levels";
 import { LIFE, MOMENTS, ROBOTS, type Entry } from "@/game/logbook/entries";
@@ -16,7 +17,7 @@ import { ENDING_LINES, INTRO_LINES, WORDS } from "@/game/texts/words";
  * vive: editarlo es escribir ahí, y como el juego lee siempre de ese objeto, se ve en el momento.
  */
 
-export const GROUPS = { levels: "Niveles", cast: "Personajes", notes: "Carteles", story: "Historia", memories: "Memorias", log: "Bitácora", tapes: "Cintas", wardrobe: "Vestuario", menu: "Menús y avisos" } as const;
+export const GROUPS = { levels: "Niveles", cast: "Personajes", notes: "Carteles", story: "Historia", memories: "Memorias", log: "Bitácora", tapes: "Cintas", wardrobe: "Vestuario", achievements: "Logros", menu: "Menús y avisos" } as const;
 export type GroupKey = keyof typeof GROUPS;
 
 /** Cómo se muestra en el juego. Decide la vista previa y cuánto entra. */
@@ -130,6 +131,7 @@ function build(): TextItem[] {
       item(t, "text", { id: `cinta.${i}.texto`, group: "tapes", where: `Cinta ${i + 1}: ${t.name}`, look: { as: "page", rows: 2 } }),
       ...t.sides.map((s, k) => item(s, "name", { id: `cinta.${i}.lado${k + 1}`, group: "tapes", where: `Cinta ${i + 1}: ${t.name}, lado ${k ? "B" : "A"}` })),
     ]),
+    ...ACHIEVEMENTS.flatMap((a) => [item(a, "name", { id: `logro.${a.id}.nombre`, group: "achievements", where: "Logro: nombre" }), item(a, "tip", { id: `logro.${a.id}.frase`, group: "achievements", where: `Logro: ${a.name}`, look: { as: "page", rows: 2 } })]),
     ...SKINS.flatMap((s) => [item(s, "name", { id: `ropa.${s.id}.nombre`, group: "wardrobe", where: "Apariencia: nombre" }), item(s, "tip", { id: `ropa.${s.id}.frase`, group: "wardrobe", where: `Apariencia: ${s.name}`, look: { as: "page", rows: 2 } })]),
     ...WRITTEN.map((r, i) => item(r, "text", { id: `calle.${i + 1}`, group: "notes", where: r.kind === "billboard" ? "Cartelera de la calle" : "Neón roto" })),
     ...words(),

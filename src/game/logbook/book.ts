@@ -1,3 +1,4 @@
+import { standings, type Achievement } from "@/game/achievements/list";
 import { TAPES } from "@/audio/tapes";
 import { discName, LIFE, MOMENTS, ROBOTS, type Entry } from "@/game/logbook/entries";
 import { LEVELS } from "@/game/levels";
@@ -9,10 +10,10 @@ import { WORDS, put } from "@/game/texts/words";
 
 /** Qué muestra cada solapa de la bitácora, según lo que hay en la partida. */
 
-export type Cell = { id: string; known: boolean; name: string; text: string; /** Lo que se lee mientras falta. */ missing?: string; /** Memoria que se puede abrir desde acá. */ memory?: number; face: Entry["icon"] | { disc: true } | { tape: number } };
+export type Cell = { id: string; known: boolean; name: string; text: string; /** Lo que se lee mientras falta, y con qué nombre. */ missing?: string; title?: string; /** Avance, si se cuenta. */ part?: string; /** Memoria que se puede abrir desde acá. */ memory?: number; face: Entry["icon"] | { disc: true } | { tape: number } | { won: Achievement } };
 export type Row = { label: string; value: string; done: boolean };
 /** Cada solapa es una clave de WORDS.log: de ahí sale su nombre. */
-export const TABS = ["here", "life", "robots", "moments", "notes", "discs", "tapes"] as const;
+export const TABS = ["here", "life", "robots", "moments", "notes", "discs", "tapes", "achievements"] as const;
 export const TAPES_TAB = TABS.indexOf("tapes");
 export const DISCS_TAB = TABS.indexOf("discs");
 
@@ -40,6 +41,9 @@ export function cellsOf(tab: number, save: SaveData): Cell[] {
       });
     case "tapes":
       return TAPES.map((t, i) => ({ id: `tape${i}`, known: save.tapes.includes(i), name: t.name, text: t.text, missing: WORDS.log.tapeMissing, face: { tape: i } }));
+    case "achievements":
+      // los escondidos dicen que están, y nada más
+      return standings(save).map((a) => ({ id: a.id, known: a.won, name: a.name, text: a.tip, title: a.hidden ? undefined : a.name, missing: a.hidden ? WORDS.log.achievementHidden : a.tip, part: !a.won && !a.hidden && a.goal > 1 ? `${a.have}/${a.goal}` : undefined, face: { won: a } }));
     default:
       return [];
   }

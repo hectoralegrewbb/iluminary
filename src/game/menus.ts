@@ -1,11 +1,13 @@
 import { TAPES, sideOf } from "@/audio/tapes";
+import { ACHIEVEMENTS } from "@/game/achievements/list";
 import type { Sfx } from "@/game/audio";
 import { CHAPTERS, EXTRA_CHAPTER, chapterName, chapterTitle } from "@/game/campaign";
 import type { Fx } from "@/game/fx";
 import { hasLocal, playsLocal, toggleLocal } from "@/game/localLevels";
 import { wardrobe } from "@/game/hero/wardrobe";
 import { LEVELS } from "@/game/levels";
-import { countBits, type SaveData } from "@/game/save";
+import { countBits } from "@/game/bits";
+import type { SaveData } from "@/game/save";
 import { exitTrial } from "@/game/trial";
 import type { MenuItem } from "@/game/ui";
 import { canInstall, installApp } from "@/pwa";
@@ -28,8 +30,8 @@ type Host = {
   persist: () => void;
   play: (index: number, again?: boolean) => void;
   intro: () => void;
-  /** Abre las cintas de música, sin un nivel detrás. Al cerrarlas vuelve al menú de donde salió. */
-  tapes: () => void;
+  /** Abre una solapa de la bitácora, sin un nivel detrás. Al cerrarla vuelve al menú de donde salió. */
+  book: (tab: "tapes" | "achievements") => void;
   resume: () => void;
   go: (mode: MenuMode) => void;
   wear: (id: string) => void;
@@ -101,7 +103,8 @@ export function createMenus(host: Host) {
           { label: next > 0 ? WORDS.menu.resumeGame : WORDS.menu.play, run: () => (next === 0 ? host.intro() : play(Math.max(0, next))) },
           { label: WORDS.menu.levels, run: () => go("levels") },
           { label: WORDS.menu.wardrobe, run: () => go("wardrobe") },
-          ...(save.tapes.length ? [{ label: WORDS.menu.tapes, value: `${save.tapes.length}/${TAPES.length}`, run: host.tapes }] : []),
+          ...(save.tapes.length ? [{ label: WORDS.menu.tapes, value: `${save.tapes.length}/${TAPES.length}`, run: () => host.book("tapes") }] : []),
+          ...(save.achievements.length ? [{ label: WORDS.menu.achievements, value: `${save.achievements.length}/${ACHIEVEMENTS.length}`, run: () => host.book("achievements") }] : []),
           { label: WORDS.menu.options, run: () => openOptions("title") },
           ...(canInstall() ? [{ label: WORDS.menu.install, run: () => void installApp() }] : []),
         ];
@@ -114,7 +117,7 @@ export function createMenus(host: Host) {
         return [
           toggle(WORDS.menu.music, save.music, () => audio.setMusic((save.music = !save.music))),
           // la cinta puesta reemplaza la música de los niveles hasta que se saca
-          { label: WORDS.menu.tape, value: !save.tapes.length ? WORDS.menu.noTapes : save.tape ? sideOf(save.tape)!.name : WORDS.menu.levelMusic, disabled: !save.tapes.length, run: () => (save.tapes.length ? host.tapes() : audio.ui()) },
+          { label: WORDS.menu.tape, value: !save.tapes.length ? WORDS.menu.noTapes : save.tape ? sideOf(save.tape)!.name : WORDS.menu.levelMusic, disabled: !save.tapes.length, run: () => (save.tapes.length ? host.book("tapes") : audio.ui()) },
           toggle(WORDS.menu.sounds, save.sfx, () => audio.setSfx((save.sfx = !save.sfx))),
           toggle(WORDS.menu.ambient, save.ambient, () => audio.setAmbient((save.ambient = !save.ambient))),
           toggle(WORDS.menu.haptics, fx.settings.haptics, () => { fx.settings.haptics = !fx.settings.haptics; fx.haptic(20); }),

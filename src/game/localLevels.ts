@@ -1,3 +1,4 @@
+import { storage } from "@/platform";
 import { docProblems, parseDoc, type LevelDoc } from "@/game/levelDoc";
 
 /**
@@ -11,7 +12,7 @@ const OFF_KEY = "iluminary-niveles-originales";
 
 function saved(): LevelDoc[] {
   try {
-    const raw = JSON.parse(localStorage.getItem(SHELF_KEY) ?? "null") as { drafts?: { live?: unknown }[] } | null;
+    const raw = JSON.parse(storage.get(SHELF_KEY) ?? "null") as { drafts?: { live?: unknown }[] } | null;
     return (raw?.drafts ?? []).flatMap((d) => {
       if (!d.live) return [];
       try {
@@ -31,7 +32,7 @@ function saved(): LevelDoc[] {
 const inEditor = () => typeof location !== "undefined" && location.pathname.includes("editor");
 const isOff = () => {
   try {
-    return localStorage.getItem(OFF_KEY) !== null;
+    return storage.get(OFF_KEY) !== null;
   } catch {
     return false;
   }
@@ -45,8 +46,8 @@ export const LOCAL: LevelDoc[] = playsLocal ? mine : [];
 /** Cambia entre los niveles propios y los originales. La lista se arma al arrancar: hay que recargar. */
 export function toggleLocal() {
   try {
-    if (isOff()) localStorage.removeItem(OFF_KEY);
-    else localStorage.setItem(OFF_KEY, "1");
+    if (isOff()) storage.remove(OFF_KEY);
+    else storage.set(OFF_KEY, "1");
   } catch {
     return;
   }

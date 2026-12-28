@@ -1,3 +1,4 @@
+import { storage } from "@/platform";
 import { docToDef, parseDoc, type LevelDoc } from "@/game/levelDoc";
 import type { Feet, LevelDef } from "@/game/levelTypes";
 
@@ -11,13 +12,13 @@ export type Trial = { def: LevelDef; dash: boolean; start?: Feet };
 export type TrialMessage = { from: "iluminary"; type: "exit" };
 
 export function storeTrial(doc: LevelDoc, start?: Feet) {
-  localStorage.setItem(KEY, JSON.stringify({ doc, start }));
+  storage.set(KEY, JSON.stringify({ doc, start }));
 }
 
 export function readTrial(): Trial | null {
   if (!new URLSearchParams(location.search).has("prueba")) return null;
   try {
-    const raw = JSON.parse(localStorage.getItem(KEY) ?? "null") as { doc: unknown; start?: Partial<Feet> } | null;
+    const raw = JSON.parse(storage.get(KEY) ?? "null") as { doc: unknown; start?: Partial<Feet> } | null;
     if (!raw) return null;
     const doc = parseDoc(raw.doc);
     const at = raw.start;

@@ -1,6 +1,7 @@
 import { indexOfLevel, levelNumber } from "@/game/campaign";
 import { SKINS, skinOf, type Need, type Skin } from "@/game/hero/skins";
-import { countBits, type SaveData } from "@/game/save";
+import { countBits } from "@/game/bits";
+import type { SaveData } from "@/game/save";
 import { WORDS, put } from "@/game/texts/words";
 
 /** Qué apariencias ganó el jugador. Sale del progreso guardado, así que lo ya jugado también cuenta. */

@@ -1,5 +1,6 @@
 import { LINE_H, drawText, drawTextCentered, textWidth, wrapText } from "@/game/font";
 import type { Input } from "@/game/input";
+import { drawIcon, iconMade } from "@/game/achievements/icon";
 import { DISCS_TAB, TABS, TAPES_TAB, cellsOf, type Cell, type Row } from "@/game/logbook/book";
 import { drawDisc } from "@/game/logbook/discs";
 import { drawDeck, isOn, nextSide, type Deck } from "@/game/logbook/tapeDeck";
@@ -36,24 +37,25 @@ export function createLogbook(host: Host) {
   let cols = 1;
   let t = 0;
   let hits: Hit[] = [];
-  /** Abierta desde el menú: solo las cintas, sin un nivel detrás. */
-  let onlyTapes = false;
+  /** Abierta desde el menú: una sola solapa, sin un nivel detrás. */
+  let alone = false;
 
   const cells = () => cellsOf(tab, host.save);
 
   const firstKnown = () => Math.max(0, cells().findIndex((c) => c.known));
 
   function turn(by: number) {
-    if (onlyTapes) return;
+    if (alone) return;
     tab = (tab + by + TABS.length) % TABS.length;
     sel = firstKnown();
     host.tick();
   }
 
-  function open(tapes = false) {
-    onlyTapes = tapes;
-    tab = tapes ? TAPES_TAB : 0;
-    sel = tapes ? firstKnown() : 0;
+  /** `only`: la solapa que se abre sola, desde el inicio. */
+  function open(only?: (typeof TABS)[number]) {
+    alone = only !== undefined;
+    tab = only ? TABS.indexOf(only) : 0;
+    sel = only ? firstKnown() : 0;
     t = 0;
     hits = [];
   }
@@ -91,7 +93,7 @@ export function createLogbook(host: Host) {
     drawHead(g, p);
     if (tab === 0) drawHere(g, p);
     else drawCells(g, p);
-    if (!host.touch()) drawTextCentered(g, tab === TAPES_TAB ? WORDS.log.keysTapes : tab === DISCS_TAB ? WORDS.log.keysDiscs : WORDS.log.keys, p.x + p.w / 2, p.y + p.h - 9, PAL.stoneEdge);
+    if (!host.touch()) drawTextCentered(g, tab === TAPES_TAB ? WORDS.log.keysTapes : tab === DISCS_TAB ? WORDS.log.keysDiscs : alone ? WORDS.log.keysAlone : WORDS.log.keys, p.x + p.w / 2, p.y + p.h - 9, PAL.stoneEdge);
     // la pantalla vieja se refresca de arriba abajo
     g.globalAlpha = 0.07;
     px(g, p.x + 2, p.y + 2 + ((t * 40) % (p.h - 12)), NEON.spark[3], p.w - 4, 6);
@@ -103,8 +105,8 @@ export function createLogbook(host: Host) {
     const count = tab ? `  ${list.filter((c) => c.known).length}/${list.length}` : "";
     const mid = p.x + p.w / 2;
     drawTextCentered(g, WORDS.log[TABS[tab]] + count, mid, p.y + 7, PAL.sparkLight);
-    if (!onlyTapes) TABS.forEach((_, i) => px(g, mid - TABS.length * 3 + i * 6, p.y + 15, i === tab ? PAL.sparkLight : PAL.stone, 4, 1));
-    if (!onlyTapes) {
+    if (!alone) TABS.forEach((_, i) => px(g, mid - TABS.length * 3 + i * 6, p.y + 15, i === tab ? PAL.sparkLight : PAL.stone, 4, 1));
+    if (!alone) {
       drawText(g, "<", p.x + 9, p.y + 7, PAL.bone);
       drawText(g, ">", p.x + p.w - 32, p.y + 7, PAL.bone);
     }
@@ -140,7 +142,8 @@ export function createLogbook(host: Host) {
       if (c.known) made += drawFace(g, c, r.x, r.y, made < PER_FRAME);
       else {
         px(g, r.x, r.y, PAL.void, r.w, r.h);
-        drawTextCentered(g, "?", r.x + r.w / 2, r.y + 8, PAL.stone);
+        if (c.title && "won" in c.face) made += drawFace(g, c, r.x, r.y, made < PER_FRAME, 0.28);
+        else drawTextCentered(g, "?", r.x + r.w / 2, r.y + 8, PAL.stone);
       }
       const edge = i === sel ? PAL.sparkLight : PAL.stoneDark;
       for (const y of [r.y - 1, r.y + r.h]) px(g, r.x - 1, y, edge, r.w + 2, 1);
@@ -150,7 +153,8 @@ export function createLogbook(host: Host) {
     if (!pick) return;
     const y = p.y + p.h - DETAIL - FOOT;
     px(g, p.x + 6, y, PAL.stoneDark, p.w - 12, 1);
-    drawText(g, pick.known ? pick.name : "???", p.x + 9, y + 5, PAL.gold);
+    drawText(g, pick.known ? pick.name : (pick.title ?? "???"), p.x + 9, y + 5, pick.known ? PAL.gold : PAL.ash);
+    if (pick.part) drawText(g, pick.part, p.x + p.w - 10 - textWidth(pick.part), y + 5, PAL.firefly);
     const text = pick.known ? pick.text : (pick.missing ?? WORDS.log.unseen);
     const tape = pick.known && "tape" in pick.face ? pick.face.tape : null;
     if (tape !== null) hits.push(...drawDeck(g, { x: p.x + 9, y: y + 32, w: p.w - 18, h: 20 }, tape, host.deck));
@@ -166,8 +170,16 @@ export function createLogbook(host: Host) {
   }
 
   /** Devuelve 1 si tuvo que hacer un retrato nuevo. */
-  function drawFace(g: G, c: Cell, x: number, y: number, mayMake: boolean): number {
+  function drawFace(g: G, c: Cell, x: number, y: number, mayMake: boolean, dim = 1): number {
     px(g, x, y, PAL.night, FACE_W, FACE_H);
+    if ("won" in c.face) {
+      const ready = iconMade(c.face.won);
+      if (!ready && !mayMake) return 0;
+      g.globalAlpha = dim;
+      drawIcon(g, c.face.won, x, y, host.sprites);
+      g.globalAlpha = 1;
+      return ready ? 0 : 1;
+    }
     if ("disc" in c.face) {
       drawDisc(g, x + FACE_W / 2, y + FACE_H / 2, Math.sin(t * 3) > 0.8);
       return 0;

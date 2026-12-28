@@ -3,8 +3,8 @@ import { bass, glow, musicBox, sparkle } from "@/audio/classicVoices";
 import { crystal, glassPads, heart, synthPads } from "@/audio/instruments";
 
 /**
- * Temas propuestos, dos por capítulo, para que Hector elija; se comparan con `npm run escucha`. Tres ya suenan
- * en memorias (`ramal`, `pisos` y `tapa`); el resto todavía no está en el juego.
+ * Avenida, Edificios y Cima, elegidos por Hector (dic 2026). Qué nivel lleva cada uno: `LEVEL_SOUNDS`, en
+ * campaign.ts. `ramal`, `pisos` y `tapa` suenan también en memorias.
  */
 
 export type Proposal = { id: string; chapter: string; name: string; text: string; song: Song };
@@ -14,7 +14,7 @@ const reed: VoiceSpec = { wave: "p25", volume: 0.12, env: "soft", shape: { attac
 const pizz: VoiceSpec = { wave: "triangle", volume: 0.3, env: "pluck", shape: { decay: 0.14, sustain: 0.1 }, echo: 0.3, hall: 0.3 };
 const keys = (degree: number, pan: number, line: string): VoiceSpec => ({ wave: "p50", volume: 0.042, env: "pluck", octave: 4, pan, filter: 1700, echo: 0.2, pattern: line.replaceAll("x", String(degree)) });
 
-const semaforo: Song = {
+export const semaforo: Song = {
   bpm: 104, gain: 0.82, order: ["a", "a2", "b", "a2", "c"], echoFeedback: 0.32, hall: 0.8, drumVolume: 0.27, drumsAt: { k: 0, h: 0, r: 0, s: 1, o: 2 },
   voices: {
     lead: reed, under: { ...reed, volume: 0.05, octave: 4, at: 1, pan: 0.3, pattern: "3:6 5:6 3:4" },
@@ -58,7 +58,7 @@ export const pisos: Song = {
     c: { chords: "Em | C | Am | B7", lead: "e5 .:14 | .:16 | a5 .:14 | .:8 b4:8", answer: ".:4 b5 g5 .:8 | .:4 g5 e5 .:8 | .:4 c6 a5 .:8 | .:16" },
   },
 };
-const cuartoB: Song = {
+export const cuartoB: Song = {
   bpm: 72, meter: 12, gain: 0.7, order: ["a", "a2", "b", "a"], echoFeedback: 0.44, hall: 1.6, drumVolume: 0.18, drumsAt: { h: 1, r: 2 },
   voices: {
     lead: { ...musicBox, volume: 0.26, hall: 0.45 }, hum: { wave: "sine", volume: 0.07, env: "soft", octave: 4, vibrato: 14, hall: 0.5, at: 1, pan: -0.25, pattern: "3:6 5:6" },
@@ -71,7 +71,7 @@ const cuartoB: Song = {
     b: { chords: "F | C | Gm | Dm | Bb | Gm | A7 | Dm", lead: "a5:4 g5 f5:6 | g5:4 e5 c5:6 | bb4 d5 g5 f5:6 | d5:10 . | f5:4 bb5 a5:6 | g5:4 f5 d5:6 | c#5 e5 g5 a5:6 | d5:10 ." },
   },
 };
-const antena: Song = {
+export const antena: Song = {
   bpm: 122, gain: 0.7, order: ["a", "a2", "b", "a2", "c"], echoFeedback: 0.4, hall: 1.1, drumVolume: 0.3, drumsAt: { k: 0, h: 0, s: 1, r: 1, o: 2 },
   voices: {
     lead: { wave: "p25", volume: 0.14, env: "soft", vibrato: 8, wide: 7, echo: 0.4, hall: 0.3 }, signal: { ...crystal, volume: 0.06, octave: 5, unit: 1, at: 1, pan: 0.45, pattern: "8 . 8 . 8 .:3 8 .:7" },
