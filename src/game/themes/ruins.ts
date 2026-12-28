@@ -176,7 +176,7 @@ export const ruins: Theme = {
   hangs: "vine",
   floats: "moth",
   lamp: "lamp",
-  spark: PAL.sparkLight,
+  spark: PAL.rose,
   // sin verde: ese color es de las luciérnagas
   motes: [PAL.ashDark, PAL.emberDeep, PAL.stoneDark],
   skin: {

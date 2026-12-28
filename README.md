@@ -30,21 +30,21 @@ Build estático: `npm run build` (sale en `dist/`). `npm run build:docs` deja un
 - **Luciérnagas:** tres por nivel. Cuando las encontrás te siguen, suman luz y mantienen encendidos los cristales.
 - **Cristales de luz:** solo son sólidos mientras luz viva (pasos, saltos, estallidos, luciérnagas) los toca.
 - **Cables pelados:** chispean y te reinician en el último farol.
-- **9 capítulos.** La lista está en `CHAPTERS` (`campaign.ts`). Hoy son 67 niveles; el objetivo es 12 por capítulo, más el que cierra Escombros.
+- **9 capítulos.** La lista está en `CHAPTERS` (`campaign.ts`). Son 109 niveles: 12 por capítulo, más el que cierra Escombros.
 
-| Capítulo | Hoy | Meta | Niveles |
-| --- | --- | --- | --- |
-| 1 Escombros (la demo) | 13 | 13 | 1 a 13 |
-| 2 Subterráneo | 7 | 12 | 14 a 20 |
-| 3 Cloacas | 8 | 12 | 21 a 28 |
-| 4 Avenida | 6 | 12 | 29 a 34 |
-| 5 Edificios en ruinas | 7 | 12 | 35 a 41 |
-| 6 Cima de los edificios | 7 | 12 | 42 a 48 |
-| 7 Naves | 5 | 12 | 49 a 53 |
-| 8 Ciudad en los cielos | 5 | 12 | 54 a 58 |
-| 9 Bosque | 9 | 12 | 59 a 67 |
+| Capítulo | Niveles |
+| --- | --- |
+| 1 Escombros (la demo) | 1 a 13 |
+| 2 Subterráneo | 14 a 25 |
+| 3 Cloacas | 26 a 37 |
+| 4 Avenida | 38 a 49 |
+| 5 Edificios en ruinas | 50 a 61 |
+| 6 Cima de los edificios | 62 a 73 |
+| 7 Naves | 74 a 85 |
+| 8 Ciudad en los cielos | 86 a 97 |
+| 9 Bosque | 98 a 109 |
 
-- **La ciudad en ruinas (1 a 48):** cada capítulo suma un elemento (resortes, recargas de luz, losas, agua, hollín y viento) y cada nivel tiene una idea propia: subir, bajar, techos bajos, ritmo, caída. El último, Superficie, es una torre de siete pisos que junta todo lo aprendido y sube hacia la luz del sol.
+- **La ciudad en ruinas (1 a 73):** cada capítulo suma un elemento (resortes, recargas de luz, losas, agua, hollín y viento) y cada nivel tiene una idea propia: subir, bajar, techos bajos, ritmo, caída. El último, Superficie, es una torre de siete pisos que junta todo lo aprendido y sube hacia la luz del sol.
 
 - **Cada capítulo tiene su lugar.** Se elige con `theme` en `CHAPTERS`:
 
@@ -59,9 +59,12 @@ Build estático: `npm run build` (sale en `dist/`). `npm run build:docs` deja un
 | Naves, Ciudad en los cielos | `city` | cascos azules y neón | cápsulas, hologramas |
 | Bosque | `forest` | tierra, raíces y luz propia | árboles de luz, murales |
 
-- **Avenida (29 a 34):** la calle después de la guerra, con tema visual propio. Suma tres cosas: **sendas** (un paso peatonal de luz que está mientras se ve al caminante y titila antes de irse), **toldos** (la lona tira para arriba y para donde baja, y devuelve salto y estallido) y **ruedas sueltas** (tiemblan, ruedan con la pendiente y se caen donde se corta la calle). Sin sol, los árboles de la calle se secaron de pie; algunos mutaron y beben la luz de b10s: cada vaina brilla según lo cerca que pasa, un salto las llena de golpe y después se vacían despacio (`nature/pods.ts`). Los faroles quedan prendidos a su paso; hay gatos y teléfonos que suenan.
-- **Naves y Ciudad en los cielos (49 a 58):** la luz no se gasta y las baterías guardan el lugar. Arranca con la dificultad del final de Cima de los edificios. Suma trepadores, cintas, prensas, láseres, vigías, guardias, interruptores con compuertas y, al final, un escape en cuatro corridas con el derrumbe detrás. De lo que hay en las cápsulas no se dice nada.
-- **Bosque (59 a 67):** la luz vuelve a gastarse. Suma hongos que rebotan y máquinas dormidas que se despiertan con la luz fuerte. En el 66 el guardián de la nave persigue a b10s: corre, trepa detrás y pega por adelante, hasta que un abismo lo frena. El 67 termina en la máquina que destapa el cielo, rota: hay que encontrar tres piezas, tres cristales y tres pulsadores. La salida está debajo y no anda hasta que queda entera.
+- **Avenida (38 a 49):** la calle después de la guerra, con tema visual propio. Suma tres cosas: **sendas** (un paso peatonal de luz que está mientras se ve al caminante y titila antes de irse), **toldos** (la lona tira para arriba y para donde baja, y devuelve salto y estallido) y **ruedas sueltas** (tiemblan, ruedan con la pendiente y se caen donde se corta la calle). Sin sol, los árboles de la calle se secaron de pie; algunos mutaron y beben la luz de b10s: cada vaina brilla según lo cerca que pasa, un salto las llena de golpe y después se vacían despacio (`nature/pods.ts`). Los faroles quedan prendidos a su paso; hay gatos y teléfonos que suenan.
+- **Naves y Ciudad en los cielos (74 a 97):** la luz no se gasta y las baterías guardan el lugar. Arranca con la dificultad del final de Cima de los edificios. Suma trepadores, cintas, prensas, láseres, vigías, guardias, interruptores con compuertas y, al final, un escape en cuatro corridas con el derrumbe detrás. De lo que hay en las cápsulas no se dice nada.
+- **Transporte (`rigs/`):** cuatro cosas que mueven a b10s, en el editor bajo "Transporte". **Trenes** (se viaja en el techo; en la avenida son el colectivo 10), **contrapesos** (la cabina que se pisa baja y la otra sube; sola, es una soga de ropa, un tanque o una góndola que cede), **tubos de correo** (una boca traga y la otra dispara) y **veleta** (el viento de costado cambia de lado, y ella gira antes).
+- **Variantes por lugar:** en la Cima el láser es un rayo que marca el piso antes de caer; en Avenida y Edificios la prensa es una persiana; en la ciudad la senda es una planta de holograma, y la que no tiene borde no sostiene. Una senda con circuito no anda hasta que un cristal le da corriente. Un láser puede barrer de costado.
+- **Rosa es lo que lastima:** también las chispas de los cables, en todos los capítulos.
+- **Bosque (98 a 109):** la luz vuelve a gastarse. Suma hongos que rebotan y máquinas dormidas que se despiertan con la luz fuerte. En el 108 el guardián de la nave persigue a b10s: corre, trepa detrás y pega por adelante, hasta que un abismo lo frena. El 109 termina en la máquina que destapa el cielo, rota: hay que encontrar tres piezas, tres cristales y tres pulsadores. La salida está debajo y no anda hasta que queda entera.
 - **Agua (21 a 28):** hasta la rodilla se camina normal; hasta el pecho frena y se salta menos; con la cabeza tapada la luz de b10s se va en dos segundos (`HOLDS`) y vuelve al salir. La superficie se ve siempre, y donde tapa lleva puntitos rosas. Mojado, todo pesa un poco más y cuesta trepar. Las válvulas llenan o vacían piletas y cortan cascadas por unos segundos (`hold` en el interruptor; los puntos sobre b10s muestran cuánto falta) y vuelven a cero si b10s se apaga. El agua de color está contaminada: con solo tocarla se va la luz (`TAINTED`), y tapado se suman las dos cosas; viene de las cápsulas que descarta la ciudad de arriba. Las cascadas empujan para abajo y no dejan agarrarse: se cruzan con el estallido o cuando se cortan. Las tablas suben y bajan con el agua y se hunden con b10s arriba: medio segundo en seco, y al segundo y medio lo tapa (`dipOf`); libres, vuelven a flotar. `npm run validar` avisa si alguna pileta, en su punto más alto, no tiene paredes que la contengan. Un cable en el agua le da corriente por momentos, con aviso rosa. En una inundación el agua sube sola y se apura si b10s le saca mucha ventaja; al volver a un farol le deja aire. En la Ciénaga (60) el fondo sigue siendo de pinches.
 - **Vida artificial:** la ciudad no crece, trabaja. Barredores, reparadores, cámaras, fibra óptica y hologramas de lo que ya no está aparecen solos según el tema y reaccionan al robot. No cuentan como vida, porque no lo son.
 - **Circuitos y raíces:** el piso guarda el calor de cada paso y cada salto manda un pulso que despierta a las máquinas que toca.
@@ -72,7 +75,7 @@ Build estático: `npm run build` (sale en `dist/`). `npm run build:docs` deja un
 - **Ramas que ceden:** las que salen de las paredes se pisan, pero aguantan menos de un segundo; después vuelven (`nature/branches.ts`). Donde la pared es lisa, no crece ninguna que regale un atajo.
 - **Lo rígido no se dobla:** semáforos, autos, carteles y máquinas quedan firmes. Pasar corriendo les saca chispas u óxido; tres pasadas, un estallido o una caída encima les arrancan una parte, que queda en el piso y se puede patear. De qué está hecha cada cosa y qué pierde está en `TOUGH` (`decor/damage.ts`); los golpes, en `nature/knocks.ts`.
 - **b10s tiene carácter:** quieto un rato, mira lo que tiene cerca (árboles, luces, escombros, flores, animales), estira el brazo para que se pose una mariposa o una polilla, deja que otra le suba a la cabeza, tararea, se sienta y se duerme. Los animales se le acercan si no los asusta. Todo se corta apenas se aprieta una tecla.
-- **D33:** un robot volador que cuenta cosas. No sigue a b10s: se lo encuentra casi en cada nivel haciendo algo distinto (contando, sentado, dormido), saluda, dice una frase o ninguna y sigue viaje. En el nivel 54 está atrapado: se lo suelta quedándose al lado casi un segundo, con el derrumbe atrás. En el bosque aparece solo si está libre. Vale lo que pasó la última vez que se terminó el 54.
+- **D33:** un robot volador que cuenta cosas. No sigue a b10s: se lo encuentra casi en cada nivel haciendo algo distinto (contando, sentado, dormido), saluda, dice una frase o ninguna y sigue viaje. En el nivel 97 está atrapado: se lo suelta quedándose al lado casi un segundo, con el derrumbe atrás. En el bosque aparece solo si está libre. Vale lo que pasó la última vez que se terminó el 97.
 - **El juntador y la operadora:** él ordena los escombros (6, 11 y 37) y no le presta atención a nadie; si b10s se le cruza, lo limpia y sigue. Ella vigila la ciudad desde su consola (47, 50 y 53): ve a b10s por la pantalla y no avisa. Hablan solos, se extrañan sin saber qué es eso y nunca se cruzan. Cada uno lleva en el pecho una luz del color del otro, y laten a la vez.
 - **Luciérnagas:** las que faltan tienen un halo, sueltan polvo de luz y destellan en cruz. Con b10s cerca, laten más rápido y le mandan chispas; él hace un sonido la primera vez. Las que ya se juntaron en otra partida se ven también, más tranquilas. Es solo dibujo (`fireflyGlow.ts`): no alumbra ni despierta plantas. Ese verde no se usa para el polvo de los escombros.
 - **Botones táctiles:** miden una parte fija del lado corto del teléfono (`touchLayout` en `ui.ts`), con tope para no tapar el juego en pantallas muy bajas. No dependen de `devicePixelRatio`, que en Android cambia con el zoom.
@@ -138,19 +141,20 @@ Los cambios quedan en ese navegador. Para publicarlos, Copiar o Bajar cambios da
 - `npm run validar -- trepar 45 62`: un robot que solo sabe trepar prueba cada pared suelta. Avisa si alguna deja subir más que un salto doble.
 - `npm run validar -- textos`: que las correcciones de texto encuentren su original y que la letra del juego tenga todos los signos.
 - `npm run validar -- personajes`: que cada personaje tenga piso y esté lejos de trampas y enemigos.
+- `npm run validar -- sala ciudad correoUno`: igual, con las paredes lisas de la ciudad y el bosque.
 - `npm run validar -- sala resorteIsla`: una sala suelta, con la dificultad (1 a 6), el tramo más largo sin suelo firme y los elementos que exige.
 
 El código está en `src/sim/simulador.ts`, `src/sim/dificultad.ts` (los usa también el editor) y `tools/validar.ts`. No mide si algo se ve o se entiende: eso se prueba jugando.
 
 ## Código
 
-`src/game/`: `game.ts` (estados y bucle), `life.ts` (vida que despierta), `story.ts` (intro y final), `player.ts` (física), `stage.ts` (nivel vivo), `levels.ts` y `plans.ts` (plan de los niveles), `campaign.ts` (capítulos, orden, zonas y escenas), `compose.ts` (une salas dibujadas en texto), `chunks.ts` y `rooms1.ts` a `rooms5.ts` (salas por capítulo) y `rooms6.ts` (la torre), `sketch.ts` y `rooms7.ts` a `rooms12.ts` (salas de la ciudad, el bosque, las cloacas y el final, dibujadas con trazos), `rooms13.ts`, `rooms14.ts` y `plansAdded.ts` (lo que se suma para Steam), `gadgets.ts` (lógica de los elementos), `actionLight.ts` y `strongLight.ts` (cuánta luz suelta cada acción), `hazards.ts`, `beacons.ts`, `lighting.ts` (luz en bandas con tramado), `render.ts`, `terrain.ts`, `sprites.ts`, `font.ts`, `ui.ts`, `input.ts`, `fx.ts`, `audio.ts`, `save.ts`, `palette.ts`.
+`src/game/`: `game.ts` (estados y bucle), `life.ts` (vida que despierta), `story.ts` (intro y final), `player.ts` (física), `stage.ts` (nivel vivo), `levels.ts` y `plans.ts` (plan de los niveles), `campaign.ts` (capítulos, orden, zonas y escenas), `compose.ts` (une salas dibujadas en texto), `chunks.ts` y `rooms1.ts` a `rooms5.ts` (salas por capítulo) y `rooms6.ts` (la torre), `sketch.ts` y `rooms7.ts` a `rooms12.ts` (salas de la ciudad, el bosque, las cloacas y el final, dibujadas con trazos), `rooms13.ts` a `rooms22.ts`, `plansAdded.ts` y `plansAddedUp.ts` (lo que se suma para Steam: una hoja de salas por capítulo), `gadgets.ts` (lógica de los elementos), `actionLight.ts` y `strongLight.ts` (cuánta luz suelta cada acción), `hazards.ts`, `beacons.ts`, `lighting.ts` (luz en bandas con tramado), `render.ts`, `terrain.ts`, `sprites.ts`, `font.ts`, `ui.ts`, `input.ts`, `fx.ts`, `audio.ts`, `save.ts`, `palette.ts`.
 
 `src/game/levelDoc.ts` es el formato de los niveles del editor; `scene.ts`, el dibujo del nivel que comparten juego y editor; `foes.ts`, los enemigos; `props.ts`, decoración y efectos; `trial.ts`, la prueba desde el editor; `themes/` y `decor/`, el aspecto y la decoración de cada etapa; `tubes.ts`, las cápsulas; `devices.ts`, láseres, interruptores y compuertas; `sentinels.ts`, los Dormidos; `chase.ts`, lo que persigue; `camera.ts` y `screenFit.ts`, la cámara y las dos escalas (mundo y menús); `foeArt.ts` y `foeDraw.ts`, los robots; `automata.ts` y `circuits.ts`, la vida artificial y los circuitos; `structure.ts`, lo que sostiene las plataformas; `themes/backdrops/`, los fondos; `cutscenes.ts`, las escenas de paso.
 
 `src/game/water/`: el agua. `water.ts` (lógica, la misma para el juego y el validador), `waterDraw.ts`, `waterPlay.ts` (salpicones, burbujas y sonido) y `fauna.ts` (los peces). Cuánto pesa está en `player.ts`. Las salas de las cloacas van en `rooms11.ts` y su plan en `plansSewer.ts`.
 
-**Números y id:** el número de un nivel es su lugar en `CHAPTERS` (`campaign.ts`) y puede cambiar; su `id`, no. Con el id se guardan las partidas y se ubican personajes (`script.ts`), laptops, memorias y cintas (`places.ts`). Para sumar un nivel: su plan en `plansAdded.ts` con un id nuevo (desde el 201) y ese id en su capítulo de `CHAPTERS`. **Zona** es otra cosa: dice con qué música, ambiente y restos va, y un capítulo puede pasar por varias.
+**Números y id:** el número de un nivel es su lugar en `CHAPTERS` (`campaign.ts`) y puede cambiar; su `id`, no. Con el id se guardan las partidas y se ubican personajes (`script.ts` y `scriptAdded.ts`; las voces, en `voices.ts`), laptops, memorias y cintas (`places.ts`). Para sumar un nivel: su plan en `plansAdded.ts` con un id nuevo (desde el 201) y ese id en su capítulo de `CHAPTERS`. **Zona** es otra cosa: dice con qué música, ambiente y restos va, y un capítulo puede pasar por varias.
 
 `src/game/nature/`: el entorno que responde. `bend.ts` (resortes y ráfagas), `gusts.ts` (el aire que mueven el robot y las máquinas), `meadow.ts` (pasto), `plants.ts` (plantas y bichitos), `hanging.ts` (lo que cuelga, ramas y arbolitos), `beams.ts` (vigas que ceden), `litter.ts` (hojas sueltas), `birds.ts`, `butterflies.ts`, `pull.ts` (cómo se acercan los que vuelan), `wild.ts` (lo que crece solo) y `feedback.ts` (partículas y sonido). Para sumar algo que se mueva alcanza con darle un `bend` y pasarle las ráfagas.
 
@@ -177,6 +181,8 @@ El código está en `src/sim/simulador.ts`, `src/sim/dificultad.ts` (los usa tam
 `src/game/themes/`: un archivo por lugar (suelo, colores y qué crece) y, en `backdrops/`, su fondo. `src/game/places/mids.ts`: lo que va entre el fondo y las plataformas en cada uno (arcadas del subte, cuartos, andamios). Los adornos del subte, los edificios y la cima están en `decor/subwayArt.ts`, `officeArt.ts` y `roofArt.ts`; `decor/sites.ts` tiene lo que se mueve y alumbra. Qué restos salen solos en cada lugar: `BY_THEME` en `placeRemains.ts`. Los murciélagos y las ranas, en `nature/bats.ts` y `nature/frogs.ts`. Para sumar un lugar: su `ThemeId`, un tema, un fondo y su línea en esas tablas; si falta algo, no compila.
 
 `src/game/street/`: la calle. `street.ts` (sendas y toldos), `tires.ts` (por dónde rueda cada rueda, calculado una vez para que el juego y el validador vean lo mismo), `streetPlay.ts` (sonido y partículas), `streetDraw.ts`, `tireDraw.ts` y `avenueMid.ts` (fachadas y galerías). El tema está en `themes/avenue.ts` y su fondo en `themes/backdrops/avenue.ts`.
+
+`src/game/rigs/`: lo que mueve a b10s. `rigs.ts` (trenes, contrapesos, tubos y veleta; la misma lógica para el juego y el validador), `rigsDraw.ts` y `rigsPlay.ts` (sonido y partículas).
 
 `src/editor/`: `store.ts` (nivel abierto y deshacer), `ops.ts` (pintar, pegar, cambiar tamaño), `tools.ts` (mouse), `viewport.ts` (vista), `panels.ts`, `dialogs.ts`, `report.ts`, `drafts.ts`.
 

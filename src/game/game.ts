@@ -52,6 +52,8 @@ import { drawScene, drawSceneFront, drawSceneGlow, sceneLights } from "@/game/sc
 import type { Trial } from "@/game/trial";
 import { resetWater, soakOf } from "@/game/water/water";
 import { createWaterPlay } from "@/game/water/waterPlay";
+import { resetRigs } from "@/game/rigs/rigs";
+import { playRigs } from "@/game/rigs/rigsPlay";
 import { playStreet } from "@/game/street/streetPlay";
 import { GOAL_TIME, createStage, goalAwake, solidPlatforms, stageArt, updateCrystals, updateFireflies, updateMovers, type Stage } from "@/game/stage";
 import { createTheater } from "@/game/theater";
@@ -265,6 +267,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
     resetGadgets(stage.gadgets, stage.grid);
     resetDevices(stage.devices, stage.grid);
     resetWater(stage.water, stage.devices, spawn, stage.t);
+    resetRigs(stage.rigs, stage.t);
     if (stage.sentinels.length) stage.sentinels = createSentinels(stage.def.foes, staticGrid(stage.def));
     stage.chase = startChase(stage.def, spawn.x, spawn.x < stage.def.checkpoints[0]?.x * TILE && attempts === 1);
     stage.fists = createFists(stage.def.giants);
@@ -451,7 +454,8 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
         look.sy = 1.35;
       }
     }
-    if (playStreet(stage, player, dt, fx, audio)) {
+    const shot = playRigs(stage, player, fx, audio);
+    if (playStreet(stage, player, dt, fx, audio) || shot) {
       brasa = Math.min(1, brasa + 0.12);
       look.sx = 0.75;
       look.sy = 1.3;

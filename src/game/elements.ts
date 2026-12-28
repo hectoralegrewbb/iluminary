@@ -9,7 +9,7 @@
 
 import { TAPES } from "@/audio/tapes";
 
-export type Role = "core" | "device" | "giant" | "water" | "street" | "foe" | "plant" | "bot" | "decor" | "effect";
+export type Role = "core" | "device" | "giant" | "water" | "street" | "rig" | "foe" | "plant" | "bot" | "decor" | "effect";
 export type Tint = "ember" | "spark" | "gold" | "rose" | "life";
 export type Dir = "up" | "down" | "left" | "right";
 export type TubeMode = "lit" | "wake" | "dark" | "breaks" | "broken";
@@ -82,6 +82,7 @@ export const GROUPS = {
   mecanicas: "Mecánicas",
   agua: "Agua",
   calle: "Avenida",
+  aparejos: "Transporte",
   enemigos: "Enemigos",
   gigante: "Robot gigante",
   personajes: "Personajes",
@@ -109,9 +110,9 @@ const reach = (base: number, max = 16) => range("amp", "Alcance hacia cada lado"
 const cycle = (base: number) => range("period", "Ida y vuelta", [1, 16, 0.1], base, "segundos");
 const axis: Field = { type: "select", key: "axis", label: "Se mueve", options: [["x", "De lado a lado"], ["y", "De arriba abajo"]], base: "x" };
 const tint = (base: Tint): Field => ({ type: "select", key: "tint", label: "Color", options: [["life", "Verde"], ["spark", "Azul"], ["gold", "Amarillo"], ["rose", "Rosa"], ["ember", "Naranja"]], base });
-const channel: Field = { type: "select", key: "channel", label: "Circuito", options: [["1", "1"], ["2", "2"], ["3", "3"], ["4", "4"]], base: "1" };
+const channel: Field = { type: "select", key: "channel", label: "Circuito", options: [["1", "1"], ["2", "2"], ["3", "3"], ["4", "4"], ["5", "5"], ["6", "6"]], base: "1" };
 
-const valve = (label: string): Field => ({ type: "select", key: "channel", label, options: [["0", "Ninguno"], ["1", "1"], ["2", "2"], ["3", "3"], ["4", "4"]], base: "0" });
+const valve = (label: string): Field => ({ type: "select", key: "channel", label, options: [["0", "Ninguno"], ["1", "1"], ["2", "2"], ["3", "3"], ["4", "4"], ["5", "5"], ["6", "6"]], base: "0" });
 /** El color dice que está contaminada: con solo tocarla se va la luz. */
 const brew: Field = { type: "select", key: "variant", label: "Color", options: [["0", "Limpia"], ["1", "Contaminada, verde"], ["2", "Contaminada, amarilla"], ["3", "Contaminada, naranja"], ["4", "Contaminada, mezclada"]], base: "0" };
 const pulse = (on: number, off: number): Field[] => [range("on", "Encendido", [0.3, 6, 0.1], on, "segundos"), range("off", "Apagado (0 = nunca)", [0, 8, 0.1], off, "segundos"), phase];
@@ -150,6 +151,8 @@ export const ELEMENTS = {
       { type: "select", key: "dir", label: "Apunta", options: [["down", "Hacia abajo"], ["up", "Hacia arriba"], ["right", "A la derecha"], ["left", "A la izquierda"]], base: "down" },
       range("on", "Encendido", [0.3, 5, 0.1], 1, "segundos"),
       range("off", "Apagado (0 = nunca)", [0, 6, 0.1], 1.6, "segundos"),
+      range("amp", "Barre (0 = quieto)", [0, 20, 1], 0),
+      range("period", "Ida y vuelta", [1.5, 12, 0.1], 4, "segundos"),
       phase,
     ],
   }),
@@ -185,12 +188,34 @@ export const ELEMENTS = {
   wire: el("water", "agua", "Cable en el agua", "Da corriente al agua que toca. Avisa con chispas rosas antes de encenderse. Colgalo encima del agua.", { anchor: "hang", size: [1, 3], fields: [range("len", "Largo", [1, 40, 1], 3), ...pulse(1.2, 2.2)] }),
 
   // Avenida
-  crossing: el("street", "calle", "Senda", "Franjas de luz que proyecta un semáforo. Se pisan mientras se ve al caminante; titilan antes de apagarse. Con varias, corré un poco el arranque de cada una y queda una onda verde.", {
+  crossing: el("street", "calle", "Senda", "Franjas de luz que proyecta un semáforo. Se pisan mientras se ve al caminante; titilan antes de apagarse. Con varias, corré un poco el arranque de cada una y queda una onda verde. En la ciudad es una planta de holograma.", {
     anchor: "area",
     size: [6, 2],
-    fields: [range("w", "Ancho", [2, 16, 1], 6), range("on", "Encendida", [0.6, 8, 0.1], 2, "segundos"), range("off", "Apagada", [0.4, 8, 0.1], 1.4, "segundos"), phase],
+    fields: [range("w", "Ancho", [2, 16, 1], 6), range("on", "Encendida", [0.6, 8, 0.1], 2, "segundos"), range("off", "Apagada (0 = nunca)", [0, 8, 0.1], 1.4, "segundos"), phase, { type: "select", key: "channel", label: "Le da corriente", options: [["0", "Nadie: anda sola"], ["1", "Circuito 1"], ["2", "Circuito 2"], ["3", "Circuito 3"], ["4", "Circuito 4"], ["5", "Circuito 5"], ["6", "Circuito 6"]], base: "0" }],
   }),
   awning: el("street", "calle", "Toldo", "Devuelve lo que le cae encima y lo tira para el lado en que baja la tela. Devuelve también el salto y el estallido.", { anchor: "area", size: [5, 2], fields: [range("w", "Ancho", [3, 10, 1], 5), flip] }),
+
+  // Transporte
+  train: el("rig", "aparejos", "Tren", "Pasa de largo y vuelve a empezar. Se viaja en el techo. En la avenida es un colectivo; en la ciudad, un carguero.", {
+    anchor: "area",
+    size: [8, 4],
+    fields: [range("w", "Largo", [3, 40, 1], 14), range("amp", "Cuánto recorre", [8, 160, 1], 40), range("period", "Un viaje", [1.5, 16, 0.1], 6, "segundos"), phase, flip],
+  }),
+  hoist: el("rig", "aparejos", "Contrapeso", "Baja con b10s arriba y sube a su pareja. Sin pareja es una soga que cede y vuelve.", {
+    anchor: "area",
+    size: [5, 2],
+    fields: [range("w", "Ancho", [2, 10, 1], 4), range("amp", "Cuánto baja", [1, 24, 1], 5), range("period", "Baja en", [0.4, 6, 0.1], 1.6, "segundos"), range("to", "La pareja, a tantas casillas (0 = sola)", [0, 60, 1], 8), { type: "select", key: "variant", label: "Aspecto", options: [["0", "Cabina"], ["1", "Soga de ropa"], ["2", "Tanque"], ["3", "Góndola"]], base: "0" }, flip],
+  }),
+  vane: el("rig", "aparejos", "Veleta", "Con una veleta en el nivel, el viento de costado cambia de lado a cada rato. Gira antes de que cambie.", { size: [2, 4], limit: 1, fields: [range("period", "Sopla para cada lado", [1.5, 12, 0.1], 3, "segundos")] }),
+  chute: el("rig", "aparejos", "Tubo de correo", "Por una boca se entra y por la otra se sale disparado, con el salto y el estallido de vuelta. Se unen por el número.", {
+    anchor: "float",
+    size: [2, 2],
+    fields: [
+      { type: "select", key: "variant", label: "Es", options: [["0", "Entrada"], ["1", "Salida"]], base: "0" },
+      { type: "select", key: "channel", label: "Número", options: Array.from({ length: 12 }, (_, i): [string, string] => [String(i + 1), String(i + 1)]), base: "1" },
+      { type: "select", key: "dir", label: "La salida dispara", options: [["up", "Hacia arriba"], ["right", "A la derecha"], ["left", "A la izquierda"], ["down", "Hacia abajo"]], base: "up" },
+    ],
+  }),
 
   // Enemigos
   drone: el("foe", "enemigos", "Dron", "Vuela de un lado al otro, o de arriba abajo. Tocarlo te apaga.", { anchor: "float", size: [1.6, 1], fields: [axis, reach(4), cycle(4), phase] }),

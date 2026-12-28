@@ -18,6 +18,7 @@ import { LevelSim, without, type SolveOptions, type Target, type Use } from "@/s
  *   npm run validar              todos los niveles
  *   npm run validar -- 12 20     del 12 al 20
  *   npm run validar -- sala X    una sala suelta de chunks.ts, con su dificultad
+ *   npm run validar -- sala ciudad X  igual, con paredes lisas como en la ciudad y el bosque
  *   npm run validar -- curva 1 62  cuánto le cuesta cada salto a un jugador torpe, nivel por nivel
  *   npm run validar -- trepar 45 62  que ninguna pared suelta se pueda trepar entera
  *   npm run validar -- textos      que las correcciones de texto encuentren su lugar y se puedan leer
@@ -28,8 +29,8 @@ import { LevelSim, without, type SolveOptions, type Target, type Use } from "@/s
  */
 
 /** Estos se quitan del mapa; los otros alcanzan con prohibir tocarlos. */
-const REMOVABLE: Use[] = ["resorte", "recarga", "losa", "cristal", "chapa", "viento", "corriente", "flotador", "senda", "toldo"];
-const TOUCHED: Use[] = ["resorte", "recarga", "losa", "hollin", "cristal", "chapa", "muro", "valvula", "flotador", "senda", "toldo"];
+const REMOVABLE: Use[] = ["resorte", "recarga", "losa", "cristal", "chapa", "viento", "corriente", "flotador", "senda", "toldo", "tren", "contrapeso", "tubo"];
+const TOUCHED: Use[] = ["resorte", "recarga", "losa", "hollin", "cristal", "chapa", "muro", "valvula", "flotador", "senda", "toldo", "tren", "contrapeso", "tubo"];
 
 /**
  * Elementos que hacen falta para terminar el tramo. Se prueba como una persona, no con precisión
@@ -64,11 +65,13 @@ function present(def: LevelDef, dash: boolean): Use[] {
   if (def.waters?.some((w) => w.channel)) out.push("valvula");
   if (def.streets?.some((s) => s.kind === "crossing")) out.push("senda");
   if (def.streets?.some((s) => s.kind === "awning")) out.push("toldo");
+  for (const [kind, use] of [["train", "tren"], ["hoist", "contrapeso"], ["chute", "tubo"]] as const) if (def.rigs?.some((r) => r.kind === kind)) out.push(use);
   return out;
 }
 
-function room(id: string): string {
-  const def = composeLevel(1, { name: id, hint: "", mood: "ember", zone: 1, chunks: ["start", id, "end"] }, CHUNKS);
+/** `ciudad`: con las paredes lisas de la ciudad y el bosque, donde una pared suelta no se trepa. */
+function room(id: string, smooth = false): string {
+  const def = composeLevel(1, { name: id, hint: "", mood: "ember", zone: 1, theme: smooth ? "city" : undefined, chunks: ["start", id, "end"] }, CHUNKS);
   const sim = new LevelSim(def);
   const col = (dash: boolean) => {
     const r = grade(sim, def.spawn, goalTarget(def), dash);
@@ -134,6 +137,7 @@ else if (args[0] === "trepar") process.exitCode = checkClimbs(Number(args[1] ?? 
 else if (args[0] === "personajes") process.exitCode = checkCast() ? 0 : 1;
 else if (args[0] === "textos") process.exitCode = checkTexts() ? 0 : 1;
 else if (args[0] === "editor") process.exitCode = checkEditor() ? 0 : 1;
+else if (args[0] === "sala" && args[1] === "ciudad") args.slice(2).forEach((id) => console.log(room(id, true)));
 else if (args[0] === "sala") (args.length > 1 ? args.slice(1) : Object.keys(CHUNKS)).filter((id) => !["start", "end", "rest"].includes(id)).forEach((id) => console.log(room(id)));
 else {
   const from = Number(args[0] ?? 1);

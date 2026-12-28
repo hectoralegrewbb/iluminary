@@ -120,8 +120,9 @@ export function drawWind(g: CanvasRenderingContext2D, gd: Gadgets, camX: number,
   const ty1 = Math.min(rows - 1, Math.ceil((camY + h) / TILE));
   for (let ty = ty0; ty <= ty1; ty++) {
     for (let tx = tx0; tx <= tx1; tx++) {
-      const v = gd.wind[ty * gd.w + tx];
-      if (!v) continue;
+      let v = gd.wind[ty * gd.w + tx];
+      if (!v || (v > 1 && !gd.turn)) continue;
+      if (v > 1 && gd.turn < 0) v = 5 - v;
       const seed = hash(tx, ty);
       if (seed > 0.45) continue;
       const k = (t * 1.6 + seed * 7) % 1;

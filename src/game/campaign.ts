@@ -53,14 +53,14 @@ export const GIANT_ID = 54;
  */
 export const CHAPTERS: ChapterInfo[] = [
   { key: "escombros", name: "Escombros", levels: [...run(1, 12), 201] },
-  { key: "subterraneo", name: "Subterráneo", theme: "subway", levels: run(15, 21) },
-  { key: "cloacas", name: "Cloacas", theme: "sewer", levels: [101, 102, 103, 104, 105, 108, 106, 107] },
-  { key: "avenida", name: "Avenida", theme: "avenue", levels: [13, 14, 202, 203, 204, 205] },
-  { key: "edificios", name: "Edificios en ruinas", theme: "office", levels: run(22, 28) },
-  { key: "cima", name: "Cima de los edificios", theme: "roof", levels: run(29, 35), cut: "city" },
-  { key: "naves", name: "Naves", levels: run(36, 40) },
-  { key: "cielos", name: "Ciudad en los cielos", levels: run(41, 45), cut: "forest" },
-  { key: "bosque", name: "Bosque", levels: [...run(46, 52), GIANT_ID, 53], cut: "sky" },
+  { key: "subterraneo", name: "Subterráneo", theme: "subway", levels: [15, 206, 17, 16, 208, 18, 207, 20, 209, 19, 210, 21] },
+  { key: "cloacas", name: "Cloacas", theme: "sewer", levels: [101, 211, 102, 103, 104, 212, 105, 213, 108, 106, 214, 107] },
+  { key: "avenida", name: "Avenida", theme: "avenue", levels: [13, 14, 202, 215, 203, 216, 204, 217, 218, 219, 205, 220] },
+  { key: "edificios", name: "Edificios en ruinas", theme: "office", levels: [22, 221, 23, 222, 24, 25, 223, 26, 224, 27, 225, 28] },
+  { key: "cima", name: "Cima de los edificios", theme: "roof", levels: [29, 226, 227, 30, 228, 31, 229, 32, 33, 230, 34, 35], cut: "city" },
+  { key: "naves", name: "Naves", levels: [231, 36, 232, 37, 233, 38, 234, 39, 235, 236, 40, 237] },
+  { key: "cielos", name: "Ciudad en los cielos", levels: [238, 41, 239, 240, 42, 241, 43, 242, 44, 243, 244, 45], cut: "forest" },
+  { key: "bosque", name: "Bosque", levels: [46, 47, 245, 246, 48, 49, 247, 50, 51, 52, GIANT_ID, 53], cut: "sky" },
 ];
 /** Los niveles nuevos hechos en el editor van aparte, al final. */
 export const EXTRA_CHAPTER = CHAPTERS.length + 1;

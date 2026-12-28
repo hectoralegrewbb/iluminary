@@ -102,7 +102,7 @@ export const roof: Theme = {
   critters: ["mouse", "snail"], trace: null,
   grass: { cover: 0.28, height: [2, 4], tones: [PAL.moss, PAL.moss, PAL.mossLight], tip: PAL.leaf },
   litter: [PAL.roofLight, PAL.ashDark, PAL.ash, PAL.rust],
-  hangs: "vine", floats: "moth", lamp: "lamp", spark: PAL.sparkLight,
+  hangs: "vine", floats: "moth", lamp: "lamp", spark: PAL.rose,
   motes: [PAL.roofLight, PAL.ash, PAL.roof],
   skin: {
     mover: [PAL.gold, PAL.rustLight, PAL.rust], crumble: [PAL.roofEdge, PAL.roofLight, PAL.roofDark], spring: [PAL.rustLight, PAL.rust],

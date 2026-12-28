@@ -166,6 +166,21 @@ const DRAW: Record<PatrolKind, DrawFoe> = {
   press: (f, e, x, y, theme) => {
     const { g, t } = f;
     const top = Math.round(e.oy - f.camY);
+    if (theme === "avenue" || theme === "office") {
+      // una cortina metálica: baja de golpe y sube de a tirones
+      const jolt = isWarning(e) ? Math.round(Math.sin(t * 70)) : 0;
+      dot(g, x - 2, top - 7, PAL.void, e.w + 4, 6);
+      dot(g, x - 1, top - 6, PAL.metalDark, e.w + 2, 4);
+      dot(g, x + jolt, top - 1, PAL.void, e.w, y - top + 9);
+      for (let j = top; j < y + 5; j += 3) {
+        dot(g, x + 1 + jolt, j, PAL.metal, e.w - 2, 1);
+        dot(g, x + 1 + jolt, j + 1, PAL.metalDark, e.w - 2, 1);
+      }
+      dot(g, x + jolt, y + 4, PAL.metalLight, e.w, 1);
+      for (let i = 0; i < e.w; i++) dot(g, x + i + jolt, y + 5, (i >> 2) % 2 ? NEON.rose[1] : PAL.void, 1, 3);
+      if (isWarning(e) || y > top + 2) dot(g, x + Math.floor(e.w / 2) - 1 + jolt, y + 2, PAL.rose, 3, 2);
+      return;
+    }
     const [edge, light, base, dark] = PRESS[theme];
     const shake = isWarning(e) ? Math.round(Math.sin(t * 70)) : 0;
     const cx = x + Math.floor(e.w / 2);

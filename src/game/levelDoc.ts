@@ -94,6 +94,7 @@ export function placeThings(def: LevelDef, things: Thing[]) {
   def.waters ??= [];
   def.giants ??= [];
   def.streets ??= [];
+  def.rigs ??= [];
   def.autos ??= [];
   def.springs ??= [];
   def.orbs ??= [];
@@ -108,6 +109,7 @@ export function placeThings(def: LevelDef, things: Thing[]) {
     else if (isRole(kind, "water")) def.waters.push({ ...t, kind });
     else if (isRole(kind, "giant")) def.giants.push({ ...t, kind });
     else if (isRole(kind, "street")) def.streets.push({ ...t, kind });
+    else if (isRole(kind, "rig")) def.rigs.push({ ...t, kind });
     else if (kind === "spring") def.springs.push({ x: t.x, y: t.y });
     else if (kind === "orb") def.orbs.push({ x: t.x, y: t.y });
     else if (kind === "firefly") def.sparks.push({ x: t.x, y: t.y });
@@ -170,7 +172,7 @@ export function defToDoc(def: LevelDef, dash: boolean): LevelDoc {
     ...at("spring", def.springs),
     ...at("orb", def.orbs),
     ...def.movers.map((m) => ({ kind: "mover" as const, x: m.x, y: m.y, w: m.w, axis: m.axis, amp: m.amp, period: m.period, phase: ((((m.phase ?? 0) / TURN) % 1) + 1) % 1 })),
-    ...[...(def.devices ?? []), ...(def.waters ?? []), ...(def.giants ?? []), ...(def.streets ?? []), ...(def.foes ?? []), ...(def.plants ?? []), ...(def.autos ?? []), ...(def.props ?? [])].map((t) => ({ ...t })),
+    ...[...(def.devices ?? []), ...(def.waters ?? []), ...(def.giants ?? []), ...(def.streets ?? []), ...(def.rigs ?? []), ...(def.foes ?? []), ...(def.plants ?? []), ...(def.autos ?? []), ...(def.props ?? [])].map((t) => ({ ...t })),
   ];
   return {
     version: 2,
@@ -223,7 +225,7 @@ export function blankDoc(w = 60, h = 26): LevelDoc {
 
 const MOODS = ["ember", "spark", "moss", "rose"] as const;
 const THEMES: ThemeId[] = ["ruins", "subway", "sewer", "avenue", "office", "roof", "city", "forest"];
-const IDEAS: Idea[] = ["resorte", "recarga", "losa", "hollin", "cristal", "chapa", "viento", "corriente", "estallido", "muro", "valvula", "flotador"];
+const IDEAS: Idea[] = ["resorte", "recarga", "losa", "hollin", "cristal", "chapa", "viento", "corriente", "estallido", "muro", "valvula", "flotador", "senda", "toldo", "tren", "contrapeso", "tubo"];
 
 const text = (v: unknown, max: number) => (typeof v === "string" ? v.slice(0, max) : "");
 const int = (v: unknown, min: number, max: number) => (typeof v === "number" && Number.isFinite(v) ? Math.round(Math.max(min, Math.min(max, v))) : undefined);
@@ -231,7 +233,9 @@ const int = (v: unknown, min: number, max: number) => (typeof v === "number" && 
 function parseThing(raw: unknown, w: number, h: number, old: boolean): Thing | null {
   if (!raw || typeof raw !== "object") return null;
   const r = raw as Record<string, unknown>;
-  const x = int(r.x, 0, w - 1);
+  // un tren puede esperar afuera del mapa, del otro lado del túnel
+  const out = r.kind === "train" ? 40 : 0;
+  const x = int(r.x, -out, w - 1 + out);
   const y = int(r.y, 0, h - 1);
   if (!isKind(r.kind) || x === undefined || y === undefined) return null;
   const phase = old && typeof r.phase === "number" ? (((r.phase / TURN) % 1) + 1) % 1 : r.phase;

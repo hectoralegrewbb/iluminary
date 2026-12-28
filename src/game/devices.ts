@@ -4,7 +4,7 @@ import { HERO_H, HERO_W } from "@/game/player";
 
 /** Aparatos: láseres, compuertas y todo lo que se toca una vez: interruptores, cristales y piezas. Lógica pura, la misma para el juego y el validador. */
 
-export type Laser = { x: number; y: number; dir: Dir; /** Largo del rayo en píxeles. */ len: number; on: number; off: number; phase: number };
+export type Laser = { x: number; y: number; dir: Dir; /** Largo del rayo en píxeles. */ len: number; on: number; off: number; phase: number; /** Barre de costado: desde dónde, cuánto y en cuánto tiempo. */ home: { x: number; y: number }; amp: number; period: number };
 /** Cómo se activa: tocándolo, con luz fuerte cerca, o juntándolo del piso. */
 export type SwitchKind = "switch" | "crystal" | "part";
 export type Switch = { kind: SwitchKind; /** Qué pieza es. */ variant: number; x: number; y: number; channel: number; on: boolean; /** Mueve agua: se dibuja como una válvula. */ valve?: boolean; /** Segundos que queda tocado, 0 = para siempre, y los que le quedan. */ hold: number; left: number; /** Ya se tocó alguna vez. */ used: boolean };
@@ -32,11 +32,22 @@ export function createDevices(defs: DeviceDef[] | undefined, still: Grid): Devic
       const [dx, dy] = STEP[dir];
       let n = 0;
       while (n < 60 && d.y + dy * n < still.h && cellAt(still, d.x + dx * n, d.y + dy * n) !== T_SOLID) n++;
-      out.lasers.push({ x: d.x * TILE + TILE / 2 - (dx * TILE) / 2, y: d.y * TILE + TILE / 2 - (dy * TILE) / 2, dir, len: n * TILE, on: d.on ?? 1, off: d.off ?? 1.6, phase: d.phase ?? 0 });
+      const home = { x: d.x * TILE + TILE / 2 - (dx * TILE) / 2, y: d.y * TILE + TILE / 2 - (dy * TILE) / 2 };
+      out.lasers.push({ ...home, home, dir, len: n * TILE, on: d.on ?? 1, off: d.off ?? 1.6, phase: d.phase ?? 0, amp: (d.amp ?? 0) * TILE, period: d.period ?? 4 });
     } else if (d.kind !== "gate") out.switches.push({ kind: d.kind, variant: d.variant ?? 0, x: d.x * TILE + TILE / 2, y: (d.y + 1) * TILE, channel, on: false, hold: d.hold ?? 0, left: 0, used: false });
     else out.gates.push({ tx: d.x, ty: d.y + 1 - (d.h ?? 4), w: d.w ?? 1, h: d.h ?? 4, channel, open: false, slide: 0 });
   }
   return out;
+}
+
+/** Lleva cada láser que barre a donde está en el segundo `t`. */
+export function placeLasers(d: Devices, t: number) {
+  for (const l of d.lasers) {
+    if (!l.amp) continue;
+    const off = Math.sin((t / l.period) * Math.PI * 2) * l.amp;
+    if (STEP[l.dir][0]) l.y = l.home.y + off;
+    else l.x = l.home.x + off;
+  }
 }
 
 export function laserState(l: Laser, t: number): "on" | "warn" | "off" {
@@ -64,7 +75,7 @@ export function touchesLaser(lasers: Laser[], t: number, p: { x: number; y: numb
 }
 
 /** Una compuerta se abre cuando están tocados todos los interruptores de su circuito. */
-function isReady(d: Devices, channel: number) {
+export function isReady(d: Devices, channel: number) {
   const list = d.switches.filter((s) => s.channel === channel);
   return list.length > 0 && list.every((s) => s.on);
 }

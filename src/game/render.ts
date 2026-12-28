@@ -153,7 +153,7 @@ export function drawCableSparks(v: View, stage: Stage) {
   }
 }
 
-/** Luz de los cables: un parpadeo celeste cuando chispean. */
+/** Luz de los cables: un parpadeo rosa cuando chispean, como todo lo que lastima. */
 export function cableLights(stage: Stage, t: number, camX: number, camY: number, w: number, h: number) {
   const out: { x: number; y: number; r: number; a: number; tint: "spark" | "rose" }[] = [];
   const tx0 = Math.max(0, Math.floor(camX / TILE) - 2);
@@ -165,7 +165,7 @@ export function cableLights(stage: Stage, t: number, camX: number, camY: number,
       const c = stage.grid.cells[ty * stage.grid.w + tx];
       if (c !== T_SPIKE && c !== T_THORN) continue;
       if (Math.sin(t * 13 + tx * 1.7 + ty * 3.1) < 0.75) continue;
-      out.push({ x: tx * TILE + 4, y: ty * TILE + 4, r: 14, a: 0.5, tint: stage.theme.id === "ruins" ? "spark" : "rose" });
+      out.push({ x: tx * TILE + 4, y: ty * TILE + 4, r: 14, a: 0.5, tint: "rose" });
     }
   }
   return out;

@@ -76,7 +76,7 @@ export const subway: Theme = {
   critters: ["mouse", "snail"], trace: null,
   grass: { cover: 0.12, height: [1, 3], tones: [PAL.moss, PAL.moss, PAL.mossLight], tip: PAL.leaf },
   litter: [PAL.glazeDark, PAL.ashDark, PAL.lineDark, PAL.metalDark],
-  hangs: "vine", floats: "moth", lamp: "lamp", spark: PAL.sparkLight,
+  hangs: "vine", floats: "moth", lamp: "lamp", spark: PAL.rose,
   motes: [PAL.tileLight, PAL.ashDark, PAL.tile],
   skin: {
     mover: [PAL.line, PAL.stripe, PAL.tile], crumble: [PAL.glaze, PAL.glazeDark, PAL.tileDark], spring: [PAL.rustLight, PAL.rust],

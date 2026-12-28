@@ -131,7 +131,7 @@ export const avenue: Theme = {
   hangs: "vine",
   floats: "moth",
   lamp: "lamp",
-  spark: PAL.sparkLight,
+  spark: PAL.rose,
   motes: [PAL.roadEdge, PAL.ashDark, PAL.roadLight],
   skin: {
     mover: [PAL.gold, PAL.paint, PAL.paintDark],

@@ -103,13 +103,13 @@ const PLAN: PlanEntry[] = [
     idea: "estallido",
     lamps: ["Las esferas están a mitad de camino: saltá, estallá, recargá, estallá."],
   }),
-  S("Vías", 3, "rose", "La chapa viene y se va, la losa no espera. Contá antes de saltar.", ["start", "viasCruce", "viasChapa", "rest", "crumbleDash", "viasFinal", "end"], {
+  S("Vías", 3, "rose", "La chapa viene y se va, la losa no espera. Contá antes de saltar.", ["start", "viasCruce", "rest", "viasChapa", "rest", "crumbleDash", "rest", "viasFinal", "end"], {
     idea: "losa",
-    lamps: ["Sin chapas de por medio: de losa en losa con un estallido."],
+    lamps: ["La chapa vuelve. Siempre vuelve.", "Sin chapas de por medio: de losa en losa con un estallido.", "La última vía. Contá una vuelta y salí."],
   }),
-  S("Derrumbe", 3, "rose", "Todo se cae y el camino es hacia arriba. Subí rápido.", ["start", "derrumbeTorre", "crumbleWall", "rest", "orbClimb", "derrumbeOrbes", "derrumbeFinal", "end"], {
+  S("Derrumbe", 3, "rose", "Todo se cae y el camino es hacia arriba. Subí rápido.", ["start", "derrumbeTorre", "crumbleWall", "rest", "orbClimb", "rest", "derrumbeOrbes", "derrumbeFinal", "end"], {
     idea: "losa",
-    lamps: ["Colgado de una pared, el estallido te despega hacia el otro lado."],
+    lamps: ["Colgado de una pared, el estallido te despega hacia el otro lado.", "Dos esferas y ningún piso. Mirá la segunda antes de saltar."],
   }),
   S("Subte", 3, "spark", "La última estación. Más allá, las vías se hunden.", ["start", "subteA", "subteC", "rest", "subteB", "subteD", "rest", "subteE", "end"], {
     idea: "recarga",
@@ -147,10 +147,10 @@ const PLAN: PlanEntry[] = [
     idea: "corriente",
     lamps: ["La corriente te devuelve el salto en el aire. Usalo al salir por arriba."],
   }),
-  S("Corriente", 5, "spark", "El viento empuja de costado. A favor llegás más lejos.", ["start", "vientoAFavor", "windHelp", "rest", "vientoEnContra", "windAgainst", "vientoCruzado", "end"], {
+  S("Corriente", 5, "spark", "El viento empuja de costado. A favor llegás más lejos.", ["start", "vientoAFavor", "rest", "windHelp", "rest", "vientoEnContra", "rest", "windAgainst", "rest", "vientoCruzado", "end"], {
     fresh: "viento de costado",
     idea: "viento",
-    lamps: ["En contra, saltá más tarde y estallá para no perder terreno."],
+    lamps: ["Con el viento atrás, soltá la dirección antes de caer.", "En contra, saltá más tarde y estallá para no perder terreno.", "De a tramos cortos. El viento no se cansa; vos tampoco.", "Ahora de los dos lados."],
   }),
   S("Chimenea", 5, "ember", "Arriba se siente un aire distinto. No pares de subir.", ["start", "chimney", "chimeneaAlta", "rest", "chimeneaParedes", "chimeneaFinal", "end"], {
     idea: "corriente",

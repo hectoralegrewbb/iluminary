@@ -136,7 +136,8 @@ export function drawHud(g: CanvasRenderingContext2D, w: number, hud: HudState, t
   const pause: Rect = { x: w - 20, y: 2, w: 18, h: 18 };
   px(g, pause.x + 6, pause.y + 5, PAL.bone, 2, 8);
   px(g, pause.x + 10, pause.y + 5, PAL.bone, 2, 8);
-  const att = put(WORDS.play.life, { n: `${hud.life}/${hud.lifeTotal}` });
+  // arriba hay lugares donde no crece nada: ahí no se cuenta
+  const att = hud.lifeTotal ? put(WORDS.play.life, { n: `${hud.life}/${hud.lifeTotal}` }) : "";
   drawText(g, att, w - 24 - textWidth(att), 6, PAL.leaf, 1, PAL.void);
   hud.sparks.forEach((got, i) => {
     const sx = w - 24 - 3 * 7 + i * 7;

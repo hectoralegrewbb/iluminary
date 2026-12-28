@@ -1,6 +1,7 @@
 import { dot, rand, type Frame } from "@/game/decor/kit";
 import type { Light } from "@/game/lighting";
-import { PAL } from "@/game/palette";
+import type { ThemeId } from "@/game/levelTypes";
+import { NEON, PAL } from "@/game/palette";
 import { AWNING_DROP, CROSSING_WARN, awningTop, type Crossing, type Street } from "@/game/street/street";
 
 /** Dibujo y luz de sendas y toldos. */
@@ -19,12 +20,39 @@ function glyph(f: Frame, rows: string[], x: number, y: number, color: string) {
   rows.forEach((r, j) => [...r].forEach((ch, i) => ch === "#" && dot(f.g, x + i, y + j, color)));
 }
 
+/** En la ciudad y en el bosque no hay sendas: hay plantas de holograma. Las que sostienen tienen borde. */
+const LEAFY: ThemeId[] = ["city", "forest"];
+function drawLeaf(f: Frame, c: Crossing, x: number, y: number) {
+  const { g, t } = f;
+  const mid = x + Math.floor(c.w / 2);
+  const solid = seen(c, t);
+  const ghost = !c.live && Math.floor(t * 9 + c.x) % 5 > 0;
+  // el tallo y el proyector de donde sale
+  for (let j = 0; j < 15; j++) if (solid || (ghost && j % 3 === 0)) dot(g, mid + Math.sin(j / 4 + c.x) * 2, y + 4 + j, solid ? NEON.life[1] : NEON.life[0]);
+  dot(g, mid - 4, y + 19, PAL.void, 9, 4);
+  dot(g, mid - 3, y + 20, c.live ? PAL.hullLight : PAL.hull, 7, 2);
+  if (!solid && !ghost) return;
+  for (let i = 0; i < c.w; i++) {
+    const k = Math.abs(i - c.w / 2) / (c.w / 2);
+    const deep = Math.round((1 - k * k) * 5);
+    if (!solid) {
+      // la que no sostiene es puro punteado
+      if ((i + Math.floor(t * 6)) % 4 === 0) dot(g, x + i, y + (i % 2) * 2, NEON.life[1]);
+      continue;
+    }
+    dot(g, x + i, y, NEON.life[3]);
+    dot(g, x + i, y + 1, NEON.life[1], 1, deep);
+    if (i % 5 === 2) dot(g, x + i, y + 1, NEON.life[2], 1, Math.max(1, deep - 1));
+  }
+}
+
 /** El proyector que cuelga abajo de la senda. */
 function drawBox(f: Frame, c: Crossing, x: number, y: number) {
   dot(f.g, x - 6, y, PAL.void, 13, 13);
   dot(f.g, x - 5, y + 1, PAL.metalDark, 11, 1);
   dot(f.g, x - 5, y + 2, PAL.roadDark, 11, 10);
   dot(f.g, x - 4, y - 2, PAL.metal, 9, 2);
+  if (!c.live) return;
   if (c.open) glyph(f, WALKER[Math.floor(f.t * (warns(c) ? 9 : 4)) % 2], x - 2, y + 3, warns(c) && Math.floor(f.t * 14) % 2 ? PAL.roadEdge : PAL.bone);
   else glyph(f, HAND, x - 2, y + 3, PAL.ember);
   // lo que falta, en una barrita
@@ -57,12 +85,16 @@ function drawAwnings(f: Frame, s: Street) {
   }
 }
 
-export function drawStreet(f: Frame, s: Street) {
+export function drawStreet(f: Frame, s: Street, theme: ThemeId = "avenue") {
   drawAwnings(f, s);
   for (const c of s.crossings) {
     const x = Math.round(c.x - f.camX);
     const y = Math.round(c.y - f.camY);
     if (x > f.w + 10 || x + c.w < -10 || y > f.h + 20 || y < -30) continue;
+    if (LEAFY.includes(theme)) {
+      drawLeaf(f, c, x, y);
+      continue;
+    }
     if (seen(c, f.t)) for (let i = 0; i + 2 < c.w; i += STRIPE) {
       const w = Math.min(WIDE, c.w - i);
       dot(f.g, x + i + 1, y, PAL.bone, w, 1);
@@ -74,7 +106,8 @@ export function drawStreet(f: Frame, s: Street) {
 }
 
 /** Por encima de la oscuridad: el haz del proyector y, apagada, el lugar donde va a volver. */
-export function drawStreetGlow(f: Frame, s: Street) {
+export function drawStreetGlow(f: Frame, s: Street, theme: ThemeId = "avenue") {
+  if (LEAFY.includes(theme)) return;
   const { g } = f;
   for (const c of s.crossings) {
     const x = Math.round(c.x - f.camX);
@@ -90,6 +123,7 @@ export function drawStreetGlow(f: Frame, s: Street) {
       g.globalAlpha = 1;
       continue;
     }
+    if (!c.live) continue;
     // al volver, los puntitos se juntan
     const soon = Math.max(0, 1 - c.left / 0.5);
     for (let i = 0; i + 2 < c.w; i += STRIPE) for (let k = 0; k < WIDE; k += soon > 0.5 ? 1 : 2) dot(g, x + i + 1 + k, y, soon > 0 && Math.floor(f.t * 18) % 2 ? PAL.roadEdge : PAL.roadLight);
@@ -101,7 +135,7 @@ export function streetLights(s: Street, t: number): Light[] {
   for (const c of s.crossings) {
     const mid = c.x + c.w / 2;
     if (seen(c, t)) for (let i = 8; i < c.w; i += 20) out.push({ x: c.x + i, y: c.y + 2, r: 24, a: 0.55, tint: "spark" });
-    out.push({ x: mid, y: c.y + 15, r: 17, a: 0.55, tint: c.open ? "spark" : "ember" });
+    if (c.live) out.push({ x: mid, y: c.y + 15, r: 17, a: 0.55, tint: c.open ? "spark" : "ember" });
   }
   for (const a of s.awnings) out.push({ x: a.x + a.w / 2, y: a.y + 5, r: a.w / 2 + 7 + a.dip * 14, a: 0.55 + a.dip * 0.3, tint: "gold" });
   return out;

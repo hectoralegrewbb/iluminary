@@ -1,3 +1,4 @@
+import { isReady, type Devices } from "@/game/devices";
 import { TILE, type LevelDef } from "@/game/levelTypes";
 import { HERO_H, HERO_W, type Platform, type Player } from "@/game/player";
 
@@ -11,6 +12,10 @@ export type Crossing = Platform & {
   on: number;
   off: number;
   phase: number;
+  /** Solo anda con el circuito tocado (0 = anda sola). */
+  channel: number;
+  /** Tiene corriente. */
+  live: boolean;
   /** Se puede pisar. */
   open: boolean;
   /** Segundos que faltan para que cambie. */
@@ -36,7 +41,7 @@ export function createStreet(def: LevelDef): Street {
   const crossings: Crossing[] = [];
   const awnings: Awning[] = [];
   for (const d of def.streets ?? []) {
-    if (d.kind === "crossing") crossings.push({ id: `z${crossings.length}`, x: d.x * TILE, y: d.y * TILE, w: (d.w ?? 6) * TILE, h: 4, dx: 0, dy: 0, on: d.on ?? 2, off: d.off ?? 1.4, phase: d.phase ?? 0, open: true, left: 0 });
+    if (d.kind === "crossing") crossings.push({ id: `z${crossings.length}`, x: d.x * TILE, y: d.y * TILE, w: (d.w ?? 6) * TILE, h: 4, dx: 0, dy: 0, on: d.on ?? 2, off: d.off ?? 1.4, phase: d.phase ?? 0, channel: d.channel ?? 0, live: !d.channel, open: true, left: 0 });
     else awnings.push({ x: d.x * TILE, y: d.y * TILE, w: (d.w ?? 5) * TILE, dir: d.flip ? -1 : 1, dip: 0, hitX: 0 });
   }
   const street = { crossings, awnings };
@@ -45,12 +50,13 @@ export function createStreet(def: LevelDef): Street {
 }
 
 /** Pone cada senda como está en el segundo `t`. */
-export function placeCrossings(s: Street, t: number) {
+export function placeCrossings(s: Street, t: number, d?: Devices) {
   for (const c of s.crossings) {
     const cycle = c.on + c.off;
     const at = ((((t / cycle + c.phase) % 1) + 1) % 1) * cycle;
-    c.open = at < c.on;
-    c.left = c.open ? c.on - at : cycle - at;
+    c.live = !c.channel || (!!d && isReady(d, c.channel));
+    c.open = c.live && at < c.on;
+    c.left = c.open ? (c.off ? c.on - at : cycle) : c.live ? cycle - at : cycle;
   }
 }
 

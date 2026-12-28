@@ -1,5 +1,6 @@
 import type { Chaser } from "@/game/chase";
 import type { KindOf, Role, ThingProps } from "@/game/elements";
+export type { Dir } from "@/game/elements";
 import type { BackdropId } from "@/game/themes/backdrops";
 
 /**
@@ -22,7 +23,7 @@ export type Feet = { x: number; y: number };
 export type MoverDef = TRect & { axis: "x" | "y"; amp: number; period: number; phase?: number };
 
 /** Elemento que un nivel enseña y sin el cual no se puede terminar. */
-export type Idea = "resorte" | "recarga" | "losa" | "hollin" | "cristal" | "chapa" | "viento" | "corriente" | "estallido" | "muro" | "valvula" | "flotador" | "senda" | "toldo";
+export type Idea = "resorte" | "recarga" | "losa" | "hollin" | "cristal" | "chapa" | "viento" | "corriente" | "estallido" | "muro" | "valvula" | "flotador" | "senda" | "toldo" | "tren" | "contrapeso" | "tubo";
 
 /** Una cosa con posición propia. Qué datos lleva cada una lo dice el registro de `elements.ts`. */
 type Placed<R extends Role> = Feet & { kind: KindOf<R> } & ThingProps;
@@ -34,6 +35,7 @@ export type AutoDef = Placed<"bot">;
 export type WaterDef = Placed<"water">;
 export type GiantDef = Placed<"giant">;
 export type StreetDef = Placed<"street">;
+export type RigDef = Placed<"rig">;
 
 /** Aspecto del lugar: escombros, avenida, ciudad aérea o bosque. */
 export type ThemeId = "ruins" | "subway" | "sewer" | "avenue" | "office" | "roof" | "city" | "forest";
@@ -108,6 +110,8 @@ export type LevelDef = {
   giants?: GiantDef[];
   /** Sendas y toldos (street/street.ts). */
   streets?: StreetDef[];
+  /** Trenes, contrapesos y tubos (rigs/rigs.ts). */
+  rigs?: RigDef[];
 };
 
 export type Grid = {

@@ -71,7 +71,7 @@ export const sewer: Theme = {
   critters: ["mouse", "snail"], trace: null,
   grass: { cover: 0.24, height: [2, 4], tones: [PAL.moss, PAL.moss, PAL.mossLight], tip: PAL.leaf },
   litter: [PAL.limeDark, PAL.ashDark, PAL.sewLight, PAL.rust],
-  hangs: "vine", floats: "moth", lamp: "lamp", spark: PAL.sparkLight,
+  hangs: "vine", floats: "moth", lamp: "lamp", spark: PAL.rose,
   motes: [PAL.sewLight, PAL.ashDark, PAL.sew],
   skin: {
     mover: [PAL.lime, PAL.waterLight, PAL.water], crumble: [PAL.lime, PAL.limeDark, PAL.sewDark], spring: [PAL.rustLight, PAL.rust],

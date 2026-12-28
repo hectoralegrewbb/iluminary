@@ -18,6 +18,7 @@ import { drawFoes, foeLights } from "@/game/foeDraw";
 import * as draw from "@/game/render";
 import { GOAL_TIME, goalAwake, type Stage } from "@/game/stage";
 import { drawWater, drawWaterGlow, drawWaterThings, waterLights } from "@/game/water/waterDraw";
+import { drawRigs, rigLights } from "@/game/rigs/rigsDraw";
 import { drawStreet, drawStreetGlow, streetLights } from "@/game/street/streetDraw";
 import { drawTubes, tubeLights } from "@/game/tubesDraw";
 
@@ -35,6 +36,8 @@ export function drawScene(v: draw.View, stage: Stage) {
   drawProps(f, stage.props);
   drawTubes(f, stage.tubes);
   drawCast(f, stage.cast);
+  // los trenes pasan por túneles: el terreno los tapa
+  drawRigs(f, stage.rigs, stage.theme.id);
   draw.drawTerrain(v, stage);
   drawCircuits(f, stage.circuits);
   drawNature(f, stage.nature);
@@ -45,7 +48,7 @@ export function drawScene(v: draw.View, stage: Stage) {
   drawTapes(f, stage.tapes);
   drawDevices(f, stage.devices, stage.theme);
   drawWaterThings(f, stage.water);
-  drawStreet(f, stage.street);
+  drawStreet(f, stage.street, stage.theme.id);
   draw.drawMovers(v, stage);
   draw.drawCrystals(v, stage);
   drawCrumbles(v.g, stage.gadgets, v.camX, v.camY, v.w, v.h, v.t, stage.theme);
@@ -74,12 +77,12 @@ export function drawSceneGlow(v: draw.View, stage: Stage) {
   const f = frameOf(v, stage);
   drawCurtains(v.g, stage.gadgets, v.camX, v.camY, v.w, v.h, v.t, stage.theme);
   drawWaterGlow(f, stage.water);
-  drawStreetGlow(f, stage.street);
+  drawStreetGlow(f, stage.street, stage.theme.id);
   drawWind(v.g, stage.gadgets, v.camX, v.camY, v.w, v.h, v.t);
   draw.drawCrystalGhosts(v, stage);
   draw.drawCableSparks(v, stage);
   drawEffects(f, stage.props);
-  drawBeams(f, stage.devices);
+  drawBeams(f, stage.devices, stage.theme);
   if (stage.giant) drawGiantGlow(f, stage.giant, stage.chase, stage.fists);
   else drawChase(f, stage.chase);
   drawCargo(f, stage.repair);
@@ -107,7 +110,7 @@ export function sceneLights(stage: Stage, t: number, camX: number, camY: number,
   for (const b of stage.beacons) lights.push({ x: b.x + 1, y: b.y - 1, r: 15 + Math.sin(t * 1.8 + b.x) * 1.5, a: 0.55, tint: "gold" });
   lights.push(...lifeLights(stage.life, t), ...gadgetLights(stage.gadgets, t), ...propLights(stage.props, stage.t, stage.repair?.state), ...foeLights(stage.foes, t));
   lights.push(...tubeLights(stage.tubes, stage.t), ...deviceLights(stage.devices, stage.sentinels, stage.t), ...(stage.giant ? giantLights(stage.giant, stage.chase, stage.fists, stage.t) : chaseLights(stage.chase, camY, h)), ...repairLights(stage.repair), ...jetLights(stage.jets), ...castLights(stage.cast), ...laptopLights(stage.laptops), ...discLights(stage.discs), ...tapeLights(stage.tapes, stage.t), ...automataLights(stage.automata), ...circuitLights(stage.circuits));
-  lights.push(...streetLights(stage.street, stage.t));
+  lights.push(...streetLights(stage.street, stage.t), ...rigLights(stage.rigs));
   lights.push(...waterLights(stage.water, stage.hero, stage.t));
   lights.push(...draw.cableLights(stage, t, camX, camY, w, h));
   for (const c of stage.crystals) if (c.energy > 0) lights.push({ x: c.x + c.w / 2, y: c.y + 2, r: 24, a: Math.min(1, c.energy * 2) * 0.6, tint: "spark" });

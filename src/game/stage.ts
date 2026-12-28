@@ -13,7 +13,7 @@ import { createRepair, type Repair } from "@/game/machine/repair";
 import { createDiscs, type Disc } from "@/game/logbook/discs";
 import { createTapes, type TapeSpot } from "@/game/logbook/tapes";
 import { createLaptops, type Laptop } from "@/game/logbook/laptop";
-import { applyGates, createDevices, type Devices } from "@/game/devices";
+import { applyGates, createDevices, placeLasers, type Devices } from "@/game/devices";
 import { createFoes, placeFoes, type Foe } from "@/game/foes";
 import { TILE, buildGrid, staticGrid, type Grid, type LevelDef } from "@/game/levelTypes";
 import { spawnLife, type Life } from "@/game/life";
@@ -23,6 +23,7 @@ import { branchPlatforms } from "@/game/nature/branches";
 import { wildProps } from "@/game/nature/wild";
 import { createProps, type Prop } from "@/game/props";
 import { createSentinels, type Sentinel } from "@/game/sentinels";
+import { createRigs, rigPlatforms, stepRigs, type Rigs } from "@/game/rigs/rigs";
 import { createStreet, openCrossings, placeCrossings, type Street } from "@/game/street/street";
 import { bakeBackground, bakeTiles } from "@/game/terrain";
 import { themeOf, type Theme } from "@/game/themes";
@@ -72,6 +73,7 @@ export type Stage = {
   water: Water;
   /** Sendas y toldos. */
   street: Street;
+  rigs: Rigs;
   chase: Chase | null;
   /** El robot gigante, si es él quien persigue, y sus puñetazos. */
   giant: Giant | null;
@@ -195,6 +197,7 @@ export function createStage(def: LevelDef, index: number, takenMask: number, art
     circuits: createCircuits(still, themeOf(def).trace),
     water,
     street: createStreet(def),
+    rigs: createRigs(def),
     chase: startChase(def, def.spawn.x * TILE, true),
     giant: createGiant(def),
     fists: createFists(def.giants),
@@ -220,7 +223,10 @@ export function updateMovers(stage: Stage, dt: number, p: { x: number; y: number
   stage.t += dt;
   stepWater(stage.water, stage.devices, p, stage.t, dt);
   placeFoes(stage.foes, stage.t);
-  placeCrossings(stage.street, stage.t);
+  placeCrossings(stage.street, stage.t, stage.devices);
+  placeLasers(stage.devices, stage.t);
+  stepRigs(stage.rigs, p.rideId, stage.t, dt);
+  if (stage.rigs.vanes[0]) stage.gadgets.turn = stage.rigs.vanes[0].turn;
   for (const m of stage.movers) {
     const off = Math.sin((stage.t / m.period) * Math.PI * 2 + m.phase) * m.amp;
     const nx = m.axis === "x" ? m.ox + off : m.ox;
@@ -251,7 +257,7 @@ export function updateCrystals(stage: Stage, live: Light[], dt: number): string[
 }
 
 export function solidPlatforms(stage: Stage): Platform[] {
-  const list: Platform[] = [...stage.movers, ...stage.water.rafts, ...openCrossings(stage.street)];
+  const list: Platform[] = [...stage.movers, ...stage.water.rafts, ...openCrossings(stage.street), ...rigPlatforms(stage.rigs)];
   for (const c of stage.crystals) {
     if (c.energy > 0) list.push({ id: c.id, x: c.x, y: c.y, w: c.w, h: c.h, dx: 0, dy: 0 });
   }

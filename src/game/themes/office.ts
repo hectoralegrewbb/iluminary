@@ -83,7 +83,7 @@ export const office: Theme = {
   critters: ["mouse", "snail"], trace: null,
   grass: { cover: 0.2, height: [2, 4], tones: [PAL.moss, PAL.moss, PAL.mossLight], tip: PAL.leaf },
   litter: [PAL.paper, PAL.ash, PAL.woodDark, PAL.paper],
-  hangs: "vine", floats: "moth", lamp: "lamp", spark: PAL.sparkLight,
+  hangs: "vine", floats: "moth", lamp: "lamp", spark: PAL.rose,
   motes: [PAL.roomLight, PAL.ashDark, PAL.room],
   skin: {
     mover: [PAL.woodLight, PAL.metal, PAL.metalDark], crumble: [PAL.paper, PAL.wood, PAL.woodDark], spring: [PAL.rustLight, PAL.rust],

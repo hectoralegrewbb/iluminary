@@ -1,4 +1,6 @@
 import type { Thing } from "@/game/levelDoc";
+import { SCRIPT_ADDED } from "@/game/cast/scriptAdded";
+import { CITY, GARDENER, GUARD, KEEPER, LOOKOUT, MOSSY, MUSICIAN, POSTMAN, SWEEPER, collector, count, d33, folk, note, operator, sit, sleep } from "@/game/cast/voices";
 
 /**
  * Quién aparece en cada nivel y qué dice.
@@ -18,24 +20,9 @@ import type { Thing } from "@/game/levelDoc";
  * `y` es la fila donde se apoya; en D33 volando, la altura a la que flota.
  */
 
-const folk = (variant: number, x: number, y: number, text: string, more: Partial<Thing> = {}): Thing => ({ kind: "folk", variant, x, y, text, flip: true, ...more });
-const d33 = (x: number, y: number, text: string, more: Partial<Thing> = {}): Thing => ({ kind: "d33", x, y, text, ...more });
-/** D33 haciendo algo: sentado, dormido o contando. */
-const sit = (x: number, y: number, text = "", more: Partial<Thing> = {}) => d33(x, y, text, { variant: 1, ...more });
-const sleep = (x: number, y: number, text = "") => d33(x, y, text, { variant: 2 });
-const count = (x: number, y: number, text = "") => d33(x, y, text, { variant: 3 });
-const note = (x: number, y: number, text: string): Thing => ({ kind: "note", x, y, text });
-
-/**
- * El juntador (abajo) y la operadora (arriba) hablan solos y nunca se cruzan. Lo que dice uno contesta
- * al otro: él mira para arriba en el 28 y ella lo cuenta en el 41; el 6 y el 44 terminan igual.
- */
-const collector = (x: number, y: number, text: string): Thing => ({ kind: "collector", x, y, text });
-const operator = (x: number, y: number, text: string): Thing => ({ kind: "operator", x, y, text });
-
-const SWEEPER = 0, POSTMAN = 1, GARDENER = 2, GUARD = 3, LOOKOUT = 4, MUSICIAN = 5, CITY = 6, MOSSY = 7, KEEPER = 8;
-
 export const SCRIPT: Record<number, Thing[]> = {
+  ...SCRIPT_ADDED,
+
   // ---------- Los escombros ----------
   2: [folk(SWEEPER, 30, 22, "Barro. El polvo vuelve. Nos llevamos bien.|¿Te quedás sin luz? Arrimate a un farol. O a alguien. Es lo mismo.")],
   3: [d33(10, 40, "¡Uno! Acá hay uno. Hacía mucho que no me daba uno.|Soy D33. Cuento cosas. Es un trabajo. O era.|Yo voy por arriba. Si me ves, saludá.")],
@@ -54,7 +41,7 @@ export const SCRIPT: Record<number, Thing[]> = {
   16: [note(88, 14, "ANDÉN 2. Solo ida.")],
   17: [folk(GUARD, 71, 17, "Boleto, por favor. Es un chiste. El último lo corté hace cuarenta años.|Era una nena con un volador. Al volador no lo dejé subir. Era la regla.")],
   18: [sleep(9, 15, "Cinco minutos más. ¿Qué? ¿Quién habló?")],
-  19: [note(120, 15, "D33: no vale espiar. Contá bien. (Está escrito con crayón.)")],
+  19: [note(130, 15, "D33: no vale espiar. Contá bien. (Está escrito con crayón.)")],
   20: [sit(57, 58, "Se cayó todo. Lo anoté así: todo.")],
   21: [d33(121, 34, "Ella subió acá. Me dijo: vos contá, y después buscame.|Voy por mil cuatrocientos millones. Más o menos.")],
 
@@ -102,7 +89,7 @@ export const SCRIPT: Record<number, Thing[]> = {
   27: [d33(10, 47, "Fui a mirar atrás. Lo que hiciste crecer sigue prendido.")],
   28: [collector(175, 25, "Cuando termino, miro para arriba.|No está en mis instrucciones."), sit(129, 40, "Te esperé un ratito. Treinta y dos minutos. Un ratito.")],
   29: [folk(SWEEPER, 67, 22, "¿Sentís el viento? Si entra aire, hay un agujero.|Y si hay un agujero, capaz que entra el sol.")],
-  30: [note(116, 12, "La tapa se cierra hoy. Dicen que es por el humo.")],
+  30: [note(126, 12, "La tapa se cierra hoy. Dicen que es por el humo.")],
   31: [sleep(17, 83, "Soñé que éramos dos. Qué número raro.")],
   32: [folk(LOOKOUT, 80, 24, "El volador ese pasa siempre por acá. Pregunta si volvió alguien.|Nunca sé cómo decirle.")],
   33: [note(80, 16, "Si leés esto, estás más arriba que todos nosotros.")],

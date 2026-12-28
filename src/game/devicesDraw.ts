@@ -118,7 +118,7 @@ export function drawDevices(f: Frame, d: Devices, theme: Theme) {
       dot(g, x - 1, y - 7, s.on ? white : on ? glow : mid, 3, 2);
     }
   }
-  for (const l of d.lasers) {
+  for (const l of theme.id === "roof" ? [] : d.lasers) {
     const x = Math.round(l.x - f.camX);
     const y = Math.round(l.y - f.camY);
     const vertical = l.dir === "up" || l.dir === "down";
@@ -148,8 +148,33 @@ export function drawTimer(f: Frame, d: Devices) {
   for (let i = 0; i < TIMER_DOTS; i++) dot(f.g, x + i * 2, y, i < n ? (n <= 2 ? PAL.emberLight : PAL.gold) : PAL.stone);
 }
 
+/** En la cima caen de la tapa: primero marcan el lugar con un hormigueo rosa, después el relámpago. */
+function drawBolts(f: Frame, d: Devices) {
+  for (const l of d.lasers) {
+    const state = laserState(l, f.t);
+    if (state === "off") continue;
+    const x = Math.round(l.x - f.camX);
+    const y0 = Math.round(l.y - f.camY);
+    const foot = y0 + l.len;
+    if (state === "warn") {
+      for (let i = 0; i < 7; i++) dot(f.g, x + Math.sin(f.t * 31 + i * 2.1) * 8, foot - 1 - ((f.t * 40 + i * 5) % 14), i % 2 ? NEON.rose[2] : NEON.rose[1], 1, 2);
+      dot(f.g, x - 7, foot - 1, NEON.rose[1], 15, 1);
+      continue;
+    }
+    const n = Math.floor(f.t * 20);
+    // quiebres cada 7 píxeles, distintos en cada chispazo; el pie cae siempre donde marcó
+    const knee = (q: number, k: number) => (q * 7 >= l.len - 7 ? 0 : (((q * 53 + n * 29 + k * 17) % 11) - 5) * (k ? 1.6 : 0.9));
+    const at = (row: number, k: number) => knee(Math.floor(row / 7), k) + (knee(Math.floor(row / 7) + 1, k) - knee(Math.floor(row / 7), k)) * ((row % 7) / 7);
+    for (const [w, c, k] of [[7, NEON.rose[0], 0], [1, NEON.rose[1], 3], [3, NEON.rose[2], 0], [1, PAL.bone, 0]] as const) {
+      for (let row = 0; row < l.len; row++) if (!k || row % 40 < 17) dot(f.g, x + Math.round(at(row, k)) - (w >> 1), y0 + row, c, w, 1);
+    }
+    for (let i = 0; i < 6; i++) dot(f.g, x + (((n * 7 + i * 5) % 23) - 11), foot - 1 - ((n + i * 3) % 7), NEON.rose[3]);
+  }
+}
+
 /** Los rayos van por encima de la oscuridad. */
-export function drawBeams(f: Frame, d: Devices) {
+export function drawBeams(f: Frame, d: Devices, theme?: Theme) {
+  if (theme?.id === "roof") return drawBolts(f, d);
   for (const l of d.lasers) {
     const state = laserState(l, f.t);
     if (state === "off") continue;

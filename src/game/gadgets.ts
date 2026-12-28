@@ -20,6 +20,8 @@ export type Gadgets = {
   wind: Uint8Array;
   /** Cinta por celda: 0 nada, 1 izquierda, 2 derecha. */
   belt: Uint8Array;
+  /** El viento de costado, dado vuelta por la veleta: 1 como está puesto, -1 al revés, 0 en calma. */
+  turn: 1 | 0 | -1;
   w: number;
 };
 
@@ -55,6 +57,7 @@ export function createGadgets(def: LevelDef): Gadgets {
     curtains: tiles(def.curtains ?? []).map((c) => ({ ...c, open: 0 })),
     wind,
     belt,
+    turn: 1,
     w: def.w,
   };
 }
@@ -67,7 +70,7 @@ export function windFor(g: Gadgets, grid: Grid, p: Player): { windX: number; win
   const v = g.wind[ty * g.w + tx];
   const under = p.grounded && !p.rideId ? g.belt[Math.floor((p.y + HERO_H + 1) / TILE) * g.w + tx] : 0;
   const carry = under === 1 ? -BELT_SPEED : under === 2 ? BELT_SPEED : 0;
-  return { windX: (v === 2 ? -WIND_SIDE : v === 3 ? WIND_SIDE : 0) + carry, windUp: v === 1 };
+  return { windX: (v === 2 ? -WIND_SIDE : v === 3 ? WIND_SIDE : 0) * g.turn + carry, windUp: v === 1 };
 }
 
 function overlapsTile(p: Player, tx: number, ty: number) {
