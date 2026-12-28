@@ -1,5 +1,5 @@
 import { TAPES } from "@/audio/tapes";
-import { LEVEL_IDS, NAMES, STAGES } from "@/game/campaign";
+import { CHAPTERS, GIANT_ID, LEVEL_IDS, levelNumber } from "@/game/campaign";
 import { FOLK_NAMES } from "@/game/cast/folkArt";
 import type { Voice } from "@/game/cast/talk";
 import { WRITTEN } from "@/game/decor/placeRemains";
@@ -103,7 +103,7 @@ const entries = (rows: Entry[], title: string) => rows.flatMap((e) => [
 type Section = keyof typeof WORDS;
 const SECTIONS: Record<Section, { group: GroupKey; where: string }> = {
   menu: { group: "menu", where: "Menú" }, play: { group: "menu", where: "Mientras se juega" }, death: { group: "menu", where: "Al apagarse" }, log: { group: "log", where: "Laptop" },
-  wardrobe: { group: "wardrobe", where: "Vestuario" }, story: { group: "story", where: "Inicio y créditos" }, guardian: { group: "cast", where: "61: el guardián" }, cage: { group: "cast", where: "D33 en la jaula" }, finale: { group: "story", where: "D33 en el final" },
+  wardrobe: { group: "wardrobe", where: "Vestuario" }, story: { group: "story", where: "Inicio y créditos" }, guardian: { group: "cast", where: `${levelNumber(GIANT_ID)}: el guardián` }, cage: { group: "cast", where: "D33 en la jaula" }, finale: { group: "story", where: "D33 en el final" },
 };
 /** Los que no son un renglón suelto. */
 const LOOKS: Record<string, Look> = {
@@ -114,8 +114,7 @@ const words = () => (Object.keys(WORDS) as Section[]).flatMap((s) => Object.keys
 
 function build(): TextItem[] {
   return [
-    ...STAGES.map((s, i) => item(s, "name", { id: `etapa.${i + 1}`, group: "levels", where: `Etapa ${i + 1}` })),
-    ...STAGES.flatMap((s) => s.chapters).map((id, i) => item(NAMES as Record<string, string>, String(id), { id: `capitulo.${id}`, group: "levels", where: `Capítulo ${i + 1}` })),
+    ...CHAPTERS.map((c, i) => item(c, "name", { id: `capitulo.${c.key}`, group: "levels", where: `Capítulo ${i + 1}` })),
     ...levelTexts(),
     ...list(INTRO_LINES, (i) => ({ id: `intro.${i + 1}`, group: "story", where: `Introducción ${i + 1}`, look: PAGE })),
     ...list(ENDING_LINES, (i) => ({ id: `cierre.${i + 1}`, group: "story", where: `Créditos ${i + 1}`, look: PAGE })),

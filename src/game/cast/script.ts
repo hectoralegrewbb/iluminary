@@ -58,6 +58,13 @@ export const SCRIPT: Record<number, Thing[]> = {
   20: [sit(57, 58, "Se cayó todo. Lo anoté así: todo.")],
   21: [d33(121, 34, "Ella subió acá. Me dijo: vos contá, y después buscame.|Voy por mil cuatrocientos millones. Más o menos.")],
 
+  // cierra Escombros: de acá se baja al subte
+  201: [
+    folk(SWEEPER, 111, 10, "Desde acá se ve todo lo que falta barrer.|Tranquilo. Empiezo el lunes."),
+    note(257, 34, "SUBTE. Bajada clausurada. (La reja está abierta. Desde adentro.)"),
+    d33(253, 31, "Abajo hay vías. Y oscuridad de la buena.|No es miedo. Es que ahí perdí la cuenta una vez."),
+  ],
+
   // las cloacas: a dónde va a parar lo que tira la ciudad de arriba
   101: [count(34, 14, "Shh. Gotas. Una. Una. Una.|Son todas la misma, ¿no?"), note(222, 19, "DESAGÜE 7. Agua de la ciudad de arriba. No beber. No preguntar.")],
   102: [folk(SWEEPER, 92, 23, "Un día la calle se hizo río. Bajé con ella.|Acá abajo también hay polvo. Pero flota."), note(232, 18, "Cuanto más se bañan arriba, más llueve acá abajo.")],

@@ -3,18 +3,18 @@ import type { LevelSpec } from "@/game/compose";
 import type { ThemeId } from "@/game/levelTypes";
 
 /**
- * Etapas 2 y 3. Cada nivel es una lista de salas (rooms7.ts a rooms10.ts) unidas por faroles.
+ * Las naves, la ciudad en los cielos y el bosque. Cada nivel es una lista de salas (rooms7.ts a rooms10.ts) unidas por faroles.
  * Los textos explican los controles y las trampas; de lo que pasó en estos lugares no se dice nada.
  */
 
 type Extra = Partial<Pick<LevelSpec, "fresh" | "idea" | "lamps" | "tower" | "dawn" | "sound" | "chase" | "chaser" | "open" | "backdrop">>;
 
-const plan = (theme: ThemeId) => (name: string, chapter: number, mood: LevelSpec["mood"], hint: string, chunks: string[], extra: Extra = {}): LevelSpec => ({ name, chapter, mood, hint, chunks, theme, ...extra });
+const plan = (theme: ThemeId) => (name: string, zone: number, mood: LevelSpec["mood"], hint: string, chunks: string[], extra: Extra = {}): LevelSpec => ({ name, zone, mood, hint, chunks, theme, ...extra });
 const C = plan("city");
 const F = plan("forest");
 
 export const CITY_PLAN: LevelSpec[] = [
-  // Capítulo 6: Ciudad aérea. Una amenaza nueva por nivel, siempre sobre apoyos cortos.
+  // Capítulo Naves (zona 6). Una amenaza nueva por nivel, siempre sobre apoyos cortos.
   C("Arriba", 6, "spark", "Los trepadores dan toda la vuelta. Mirá por dónde andan antes de caer.", ["start", "ciudadMuelle", "ciudadFila", "rest", "ciudadAscensor", "rest", "ciudadMirador", "end"], {
     open: true,
     fresh: "trepadores y paredes lisas",
@@ -43,7 +43,7 @@ export const CITY_PLAN: LevelSpec[] = [
     fresh: "interruptores",
     lamps: ["Esta pide dos. Lo que ya tocaste queda tocado aunque te apagues.", "Contra la cinta no aflojes.", "Tres llaves. En el orden que quieras."],
   }),
-  // Capítulo 7: Las cápsulas. Todo lo anterior junto, y de a poco se ve qué guardan.
+  // Capítulo Ciudad en los cielos (zona 7). Todo lo anterior junto, y de a poco se ve qué guardan.
   C("Línea de montaje", 7, "ember", "La cinta te lleva hacia las prensas. Caminá en contra para esperar.", ["start", "lineaCinta", "rest", "lineaPisos", "rest", "lineaCorte", "end"], {
     open: true,
     backdrop: "factory",
@@ -72,7 +72,7 @@ export const CITY_PLAN: LevelSpec[] = [
 ];
 
 export const FOREST_PLAN: LevelSpec[] = [
-  // Capítulo 8: Bosque adentro. La luz vuelve a gastarse, y acá no siempre conviene hacerla.
+  // Capítulo Bosque (zona 8). La luz vuelve a gastarse, y acá no siempre conviene hacerla.
   F("Rocío", 8, "moss", "Los hongos rosados rebotan.", ["start", "rocioClaro", "rest", "rocioHongos", "rest", "rocioRamas", "rest", "rocioCueva", "end"], {
     open: true,
     lamps: ["El rebote guarda tu carrera.", "Ramas finas. Apuntá al medio.", "Abajo hay techo bajo: tocá el salto apenas."],
@@ -90,7 +90,7 @@ export const FOREST_PLAN: LevelSpec[] = [
     backdrop: "camp",
     lamps: ["El aire te sube. Esquivá apenas.", "Dejaron las trampas armadas."],
   }),
-  // Capítulo 9: Destapar el cielo. De las copas a la máquina.
+  // Capítulo Bosque (zona 9). De las copas a la máquina.
   F("Copas", 9, "spark", "Hacia arriba, entre las ramas.", ["copaRaiz", "copaCristal", "copaViento", "copaNido"], {
     tower: true,
     backdrop: "canopy",

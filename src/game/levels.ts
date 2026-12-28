@@ -1,6 +1,7 @@
-import { EXTRA_CHAPTER, LEVEL_IDS, SEWER_FROM } from "@/game/campaign";
+import { ADDED_FROM, DASH_ID, EXTRA_CHAPTER, LEVEL_IDS, SEWER_FROM, chapterOf, indexOfLevel } from "@/game/campaign";
 import { CHUNKS } from "@/game/chunks";
 import { CITY_PLAN, FOREST_PLAN } from "@/game/plans";
+import { ADDED_PLAN } from "@/game/plansAdded";
 import { SEWER_PLAN } from "@/game/plansSewer";
 import { composeLevel, type LevelSpec } from "@/game/compose";
 import custom from "@/game/customLevels.json";
@@ -15,9 +16,10 @@ import type { LevelDef } from "@/game/levelTypes";
 export * from "@/game/levelTypes";
 
 /**
- * Los niveles de la campaña. Acá está la primera etapa; las cloacas están en plansSewer.ts, y la ciudad y
- * el bosque en plans.ts. El orden en que se juegan lo da LEVEL_IDS (campaign.ts). Cada nivel enseña una idea (`idea`): la primera sala la presenta,
- * la segunda la practica y, después del farol, vuelve con una vuelta más. El último de cada capítulo
+ * Los niveles de la campaña. Acá están los de la ciudad en ruinas; las cloacas, en plansSewer.ts; las naves, los
+ * cielos y el bosque, en plans.ts, y los que se suman para Steam, en plansAdded.ts. El orden en que se juegan y
+ * a qué capítulo van lo da CHAPTERS (campaign.ts). Cada nivel enseña una idea (`idea`): la primera sala la presenta,
+ * la segunda la practica y, después del farol, vuelve con una vuelta más. El último de cada zona
  * es el examen y usa salas propias. `npm run validar` comprueba que todo se alcance, que haya tres
  * luciérnagas, que la idea haga falta de verdad y que ninguna sala se repita.
  */
@@ -29,17 +31,17 @@ const IN_PLAY = [...LOCAL, ...EDITED.filter((d) => !LOCAL.some((l) => l.key === 
 
 
 /** Índice del nivel donde el robot recuerda el estallido. Antes, el botón de luz solo late. */
-export const DASH_LEVEL = 14;
+export const DASH_LEVEL = indexOfLevel(DASH_ID);
 
 type PlanEntry = number | LevelSpec;
 
 type Extra = Pick<LevelSpec, "fresh" | "idea" | "lamps" | "tower" | "dawn">;
 
-const S = (name: string, chapter: number, mood: LevelDef["mood"], hint: string, chunks: string[], extra: Extra = {}): LevelSpec => ({ name, chapter, mood, hint, chunks, ...extra });
+const S = (name: string, zone: number, mood: LevelDef["mood"], hint: string, chunks: string[], extra: Extra = {}): LevelSpec => ({ name, zone, mood, hint, chunks, ...extra });
 
 /** Por id: el primero es el 1. */
 const PLAN: PlanEntry[] = [
-  // Capítulo 1: Despertar. Correr, saltar, paredes y vigas. Cada nivel cambia la dirección del recorrido.
+  // Zona 1: Despertar. Correr, saltar, paredes y vigas. Cada nivel cambia la dirección del recorrido.
   0,
   1,
   S("Escalones", 1, "ember", "La ciudad sube. Mirá arriba: no todo está en el camino.", ["start", "escalinata", "saltoEscalon", "rest", "torreEscalones", "cornisas", "end"], {
@@ -58,7 +60,7 @@ const PLAN: PlanEntry[] = [
   S("Sótano", 1, "moss", "Techos bajos: tocá el salto apenas, no lo mantengas.", ["start", "sotanoEntrada", "pasilloBajo", "rest", "dropThrough", "sotanoSalida", "rest", "wall9", "sotanoFinal", "end"], {
     lamps: ["Paredes y vigas en el mismo cuarto. Ya sabés las dos.", "Una pared sola también se sube: saltá, volvé y agarrate más arriba."],
   }),
-  // Capítulo 2: Avenida. Cables, chapas y resortes a cielo abierto.
+  // Zona 2: Avenida. Cables, chapas y resortes a cielo abierto.
   4,
   3,
   S("Resortes", 2, "spark", "Los resortes viejos todavía saltan. Caé encima y dejate llevar.", ["start", "resorteMuro", "resorteIsla", "rest", "resorteTecho", "springChain", "end"], {
@@ -81,7 +83,7 @@ const PLAN: PlanEntry[] = [
     idea: "resorte",
     lamps: ["Las chapas van desfasadas: esperá a que se acerquen.", "Último tramo. No pares de rebotar."],
   }),
-  // Capítulo 3: Subte. Estallido, recargas y losas, casi todo bajo techo.
+  // Zona 3: Subte. Estallido, recargas y losas, casi todo bajo techo.
   S("Estallido", 3, "ember", "Tu luz recordó cómo empujar. En el aire, {luz} te lanza de costado, derecho y sin caer.", ["start", "estallidoPozo", "estallidoVentana", "rest", "estallidoTecho", "estallidoHuecos", "end"], {
     fresh: "el estallido",
     idea: "estallido",
@@ -113,7 +115,7 @@ const PLAN: PlanEntry[] = [
     idea: "recarga",
     lamps: ["Chapa, esfera, losa. Uno por vez.", "La salida está arriba. Todo lo del subte, junto."],
   }),
-  // Capítulo 4: Invernadero. Cristales que piden luz y hollín que la teme.
+  // Zona 4: Invernadero. Cristales que piden luz y hollín que la teme.
   6,
   S("Hollín", 4, "moss", "El hollín es sólido en la oscuridad. Saltá cerca para abrirlo. Caminando no se abre.", ["start", "hollinPuerta", "curtainWall", "rest", "hollinEscalera", "curtainMaze", "hollinTecho", "end"], {
     fresh: "hollín",
@@ -139,7 +141,7 @@ const PLAN: PlanEntry[] = [
     idea: "cristal",
     lamps: ["Rebote, cristal, rebote. El hollín guarda la salida.", "Hacia arriba, de luz en luz."],
   }),
-  // Capítulo 5: Ascenso. El aire empuja hacia la superficie.
+  // Zona 5: Ascenso. El aire empuja hacia la superficie.
   S("Ventilación", 5, "ember", "Las corrientes de aire te suben. Entrá y dejate llevar.", ["start", "ventilaUna", "updraftPit", "rest", "ventilaHueco", "updraftChain", "end"], {
     fresh: "corrientes",
     idea: "corriente",
@@ -181,9 +183,9 @@ const PLAN: PlanEntry[] = [
   ...FOREST_PLAN,
 ];
 
-const LEGACY_CHAPTER: Record<number, number> = { 0: 1, 1: 1, 2: 1, 3: 2, 4: 2, 6: 4 };
+const LEGACY_ZONE: Record<number, number> = { 0: 1, 1: 1, 2: 1, 3: 2, 4: 2, 6: 4 };
 
-const entryOf = (id: number): PlanEntry => (id >= SEWER_FROM ? SEWER_PLAN[id - SEWER_FROM] : PLAN[id - 1]);
+const entryOf = (id: number): PlanEntry => (id >= ADDED_FROM ? ADDED_PLAN[id] : id >= SEWER_FROM ? SEWER_PLAN[id - SEWER_FROM] : PLAN[id - 1]);
 
 /** Salas de cada nivel armado con piezas (vacío si se hizo en el editor), para que el validador revise que no se repitan. */
 export const LEVEL_ROOMS: string[][] = LEVEL_IDS.map(entryOf).map((entry) => (typeof entry === "number" ? [] : entry.chunks.filter((c) => !["start", "rest", "end"].includes(c))));
@@ -199,8 +201,8 @@ function withCast(def: LevelDef): LevelDef {
 
 const CAMPAIGN: LevelDef[] = LEVEL_IDS.map((id) => {
   const entry = entryOf(id);
-  if (typeof entry === "number") return withCast({ ...LEGACY[entry], id, chapter: LEGACY_CHAPTER[entry] });
-  return withCast(composeLevel(id, entry, CHUNKS));
+  const def = typeof entry === "number" ? { ...LEGACY[entry], id, zone: LEGACY_ZONE[entry] } : composeLevel(id, entry, CHUNKS);
+  return withCast({ ...def, chapter: chapterOf(id) });
 });
 
 /** El último nivel de la historia. Los nuevos del editor vienen después. */
@@ -211,7 +213,7 @@ export const LEVELS: LevelDef[] = [
     const doc = IN_PLAY.find((d) => d.slot === def.id);
     if (!doc) return def;
     LEVEL_ROOMS[i] = [];
-    return { ...docToDef(doc), chapter: def.chapter, sound: doc.chapter };
+    return { ...docToDef(doc), chapter: def.chapter, zone: def.zone, sound: doc.chapter };
   }),
-  ...IN_PLAY.filter((d) => !d.slot).map((doc) => ({ ...docToDef(doc), chapter: EXTRA_CHAPTER, sound: doc.chapter })),
+  ...IN_PLAY.filter((d) => !d.slot).map((doc) => ({ ...docToDef(doc), chapter: EXTRA_CHAPTER })),
 ];

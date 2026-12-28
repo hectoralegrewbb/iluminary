@@ -11,7 +11,8 @@ import { CHAPTER_THEMES, type ThemeId } from "@/audio/themes";
 /** Lo que el juego le cuenta al sonido en cada cuadro. */
 export type SoundScene = {
   mode: string;
-  chapter: number;
+  /** Zona del nivel, o la que se eligió para él (campaign.ts). */
+  zone: number;
   wind: number;
   /** Luz que le queda al robot, 0 a 1. */
   light: number;
@@ -98,10 +99,10 @@ export function createAudio() {
       playing: () => tape,
       play: (id: TapeSong | null) => void (tape = id),
     },
-    /** Elige música y ambiente según el modo y el capítulo. Barato: solo actúa cuando algo cambia. */
+    /** Elige música y ambiente según el modo y la zona. Barato: solo actúa cuando algo cambia. */
     scene(s: SoundScene) {
       manners.setStrict(s.mode === "play");
-      const ch = Math.max(1, Math.min(ZONES.length, s.chapter || 1)) - 1;
+      const ch = Math.max(1, Math.min(ZONES.length, s.zone || 1)) - 1;
       let theme: SongId = CHAPTER_THEMES[ch];
       let zone: Zone = ZONES[ch];
       if (s.mode === "title" || s.mode === "levels" || s.mode === "options" || s.mode === "story") {

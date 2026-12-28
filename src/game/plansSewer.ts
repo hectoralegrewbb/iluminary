@@ -2,12 +2,12 @@ import { FLOOD_SOUND, SEWER, WASTE_SOUND } from "@/game/campaign";
 import type { LevelSpec } from "@/game/compose";
 
 /**
- * Las cloacas (rooms11.ts). Cada nivel le pide otra cosa al agua; el último junta todo y sale al invernadero.
- * El lugar en esta lista da el id (101, 102...); en qué orden se juegan lo dice LEVEL_IDS (campaign.ts).
+ * Las cloacas (rooms11.ts). Cada nivel le pide otra cosa al agua; el último junta todo y sale a la avenida.
+ * El lugar en esta lista da el id (101, 102...); en qué orden se juegan lo dice CHAPTERS (campaign.ts).
  */
 
 type Extra = Partial<Pick<LevelSpec, "fresh" | "idea" | "lamps" | "tower" | "sound">>;
-const W = (name: string, mood: LevelSpec["mood"], hint: string, chunks: string[], extra: Extra = {}): LevelSpec => ({ name, chapter: SEWER, mood, hint, chunks, backdrop: "sewer", ...extra });
+const W = (name: string, mood: LevelSpec["mood"], hint: string, chunks: string[], extra: Extra = {}): LevelSpec => ({ name, zone: SEWER, mood, hint, chunks, backdrop: "sewer", ...extra });
 
 export const SEWER_PLAN: LevelSpec[] = [
   W("Filtración", "spark", "Hasta la rodilla se camina. Donde hay puntitos rosas, el agua te tapa.", ["start", "aguaCharcos", "aguaPozo", "rest", "aguaSifon", "rest", "aguaCisterna", "end"], {

@@ -1,4 +1,4 @@
-import { LEVELS } from "@/game/levels";
+import { DASH_LEVEL, LEVELS } from "@/game/levels";
 import { goalTarget, lampTarget } from "@/sim/dificultad";
 import { LevelSim, type Solution, type World } from "@/sim/simulador";
 
@@ -65,7 +65,7 @@ function attempt(sim: LevelSim, part: Part): boolean {
 const EASY = [{ hold: 15, grow: 4, maxNodes: 30000 }, { hold: 12, grow: 3, maxNodes: 40000 }, { hold: 9, grow: 2, maxNodes: 50000 }, { hold: 6, grow: 1, maxNodes: 90000 }];
 
 /** Intentos que hacen falta en promedio para pasar cada tramo entre faroles. */
-export function levelCost(i: number): { tries: number[]; hard: number; moves: number } {
+export function levelCost(i: number, dash = i >= DASH_LEVEL): { tries: number[]; hard: number; moves: number } {
   const def = LEVELS[i];
   const sim = new LevelSim(def);
   const stops = [def.spawn, ...def.checkpoints];
@@ -79,7 +79,7 @@ export function levelCost(i: number): { tries: number[]; hard: number; moves: nu
     let worst = 0;
     let presses = 0;
     for (const opt of EASY) for (const t0 of [0, 1.3]) {
-      const route = sim.solve(s, to, { ...opt, t0 });
+      const route = sim.solve(s, to, { ...opt, t0, dash });
       if (!route) continue;
       const rates = parts(sim, sim.start(s.x, s.y, t0), route).map((p) => {
         let win = 0;

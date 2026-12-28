@@ -66,8 +66,10 @@ export type LevelDef = {
   goal: Feet;
   /** Luciérnagas: centro en tiles. */
   sparks: Feet[];
-  /** Capítulo (1 a 5): define el título que aparece al entrar. */
+  /** Capítulo de la historia (campaign.ts): define el título que aparece al entrar. */
   chapter?: number;
+  /** De dónde salen su música, su ambiente y sus restos. */
+  zone?: number;
   /** Resortes: tile donde está el resorte (apoyado en el piso de abajo). */
   springs?: Feet[];
   /** Recargas de luz: devuelven el estallido en el aire. Centro en tiles. */
@@ -91,7 +93,7 @@ export type LevelDef = {
   props?: PropDef[];
   /** Vida artificial puesta a mano. */
   autos?: AutoDef[];
-  /** Capítulo del que toma la música, si no es el suyo. */
+  /** Zona de la que toma la música, si no es la suya. */
   sound?: number;
   theme?: ThemeId;
   /** Fondo. Si falta, el de siempre para ese aspecto. */

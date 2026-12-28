@@ -10,7 +10,7 @@ import { createInput } from "@/game/input";
 import { resetGadgets, stepGadgets, windFor } from "@/game/gadgets";
 import { gadgetFeedback } from "@/game/gadgetsPlay";
 import { actionFlash } from "@/game/actionLight";
-import { CUT_AFTER, SEWER, chapterName, chapterTitle, type CutId } from "@/game/campaign";
+import { SEWER, chapterName, chapterTitle, cutAfterChapter, type CutId } from "@/game/campaign";
 import { gatherCast, repeat, stepCast } from "@/game/cast/cast";
 import { castFeedback } from "@/game/cast/castPlay";
 import type { Story } from "@/game/cast/story";
@@ -181,7 +181,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
     stage = createStage(trial?.def ?? LEVELS[index], index, trial ? 0 : save.levels[index].sparks, undefined, trial ? undefined : save);
     notebook.reset();
     waterPlay.reset();
-    if (!trial && stage.def.chapter === SEWER) notebook.note(stage.water.pools.some((p) => p.brew) ? "m:spill" : "m:sewer");
+    if (!trial && stage.def.zone === SEWER) notebook.note(stage.water.pools.some((p) => p.brew) ? "m:spill" : "m:sewer");
     if (!trial && stage.def.theme === "city") notebook.note("m:city");
     if (!trial && stage.def.theme === "forest") notebook.note("m:crash");
     const start = trial?.start ?? stage.def.spawn;
@@ -597,10 +597,10 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
     else watch({ kind: "cut", id: next });
   }
 
-  /** Escena que sigue a este nivel, si es el último de su etapa. */
+  /** Escena que sigue a este nivel, si es el último de su capítulo. */
   function cutAfter(): CutId | null {
     const chapter = stage.def.chapter ?? 0;
-    return !trial && LEVELS[stage.index + 1]?.chapter !== chapter ? (CUT_AFTER[chapter] ?? null) : null;
+    return !trial && LEVELS[stage.index + 1]?.chapter !== chapter ? cutAfterChapter(chapter) : null;
   }
 
   function keepRecord() {
@@ -772,6 +772,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
       const hit = hits.find((h) => inRect(tap, h));
       if (hit) {
         sel = hit.index;
+        if (hit.scroll) return audio.ui();
         fx.haptic(8);
         items[hit.index].run();
         return;
@@ -949,7 +950,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
     render();
     audio.scene({
       mode: mode === "show" ? theater.sound() : mode === "play" && opening?.running ? "story" : mode === "log" && logOverTitle ? "title" : mode,
-      chapter: stage.def.sound ?? stage.def.chapter ?? 1,
+      zone: stage.def.sound ?? stage.def.zone ?? 1,
       wind: windNow,
       light: glow(),
       awake: lifeFound / Math.max(1, stage.lifeTotal),

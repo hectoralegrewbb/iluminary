@@ -64,7 +64,7 @@ export function checkJumps(): boolean {
     console.log(`${bad ? "MAL" : "ok "} ${id.padEnd(13)} ${rates.map((r) => `${Math.round(r * 100)}%`).join(" · ")}`);
   };
   for (const [id, legs] of Object.entries(TRAMO)) {
-    const def = composeLevel(1, { name: id, hint: "", mood: "ember", chapter: 5, chunks: ["start", id, "end"] }, CHUNKS);
+    const def = composeLevel(1, { name: id, hint: "", mood: "ember", zone: 5, chunks: ["start", id, "end"] }, CHUNKS);
     const entry = CHUNKS[id].rows.findIndex((r) => r[0] === "#");
     show(id, legs.map((l) => legRate(def, l, 9, def.spawn.y - entry)));
   }

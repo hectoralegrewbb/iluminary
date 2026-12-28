@@ -4,7 +4,7 @@ import { drawWardrobe } from "@/game/hero/wardrobeView";
 import type { MenuMode } from "@/game/menus";
 import { PAL } from "@/game/palette";
 import { IS_TEST } from "@/game/save";
-import { drawMenu, drawPanel, drawTitle, type Hit, type MenuItem } from "@/game/ui";
+import { MENU_ROW, drawMenu, drawPanel, drawTitle, type Hit, type MenuItem } from "@/game/ui";
 import { WORDS } from "@/game/texts/words";
 
 /** Dibujo de los menús: inicio, niveles, opciones, pausa, vestuario y el cartel de nivel terminado. */
@@ -32,7 +32,7 @@ function drawFront(g: CanvasRenderingContext2D, v: MenuView): Hit[] {
   const top = Math.round(h * 0.16);
   drawTitle(g, w / 2, top, t);
   drawTextCentered(g, IS_TEST ? "Versión de prueba" : WORDS.menu.slogan, w / 2, top + 22, PAL.ash, 1, PAL.void);
-  const hits = drawMenu(g, v.items, v.sel, w / 2, Math.min(Math.round(h * 0.5), h - 18 - v.items.length * 14), t);
+  const hits = drawMenu(g, v.items, v.sel, w / 2, Math.min(Math.round(h * 0.5), h - 18 - v.items.length * MENU_ROW), t);
   drawTextCentered(g, v.touch ? WORDS.menu.controlsTouch : WORDS.menu.controls, w / 2, h - 12, PAL.ashDark);
   return hits;
 }
@@ -46,7 +46,8 @@ export function drawMenuScreen(g: CanvasRenderingContext2D, v: MenuView): Hit[] 
   const win = mode === "win" ? v.result() : null;
   const width = mode === "levels" ? Math.min(w - 16, 220) : mode === "options" ? 176 : 150;
   const extra = win ? 34 + win.gained.length * 8 : 0;
-  const tall = 26 + extra + items.length * 14 + 6;
+  const rows = Math.min(items.length, Math.max(3, Math.floor((h - 8 - 32 - extra) / MENU_ROW)));
+  const tall = 26 + extra + rows * MENU_ROW + 6;
   const panel = { x: Math.round(cx - width / 2 - 8), y: Math.max(4, Math.round(h / 2 - tall / 2)), w: width + 16, h: tall };
   if (mode === "pause" || win) {
     g.globalAlpha = 0.55;
@@ -64,5 +65,5 @@ export function drawMenuScreen(g: CanvasRenderingContext2D, v: MenuView): Hit[] 
       drawText(g, value, panel.x + panel.w - 12 - textWidth(value), y, i > 3 ? PAL.gold : PAL.bone);
     });
   }
-  return drawMenu(g, items, sel, cx, panel.y + 20 + extra, t, width);
+  return drawMenu(g, items, sel, cx, panel.y + 20 + extra, t, width, rows);
 }

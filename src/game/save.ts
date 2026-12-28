@@ -47,15 +47,20 @@ export type SaveData = {
  * editor, que van al final, son x0, x1... Mientras se juega son una lista en el orden de los niveles.
  */
 const keyAt = (i: number) => (i < LEVEL_IDS.length ? String(LEVEL_IDS[i]) : `x${i - LEVEL_IDS.length}`);
-type Stored = Partial<Omit<SaveData, "levels" | "unlocked">> & { byLevel?: Record<string, Partial<LevelRecord>>; reached?: string; levels?: Partial<LevelRecord>[]; unlocked?: number };
+/** `order`: con qué orden de niveles se guardó. Falta en las partidas de antes de los nueve capítulos. */
+type Stored = Partial<Omit<SaveData, "levels" | "unlocked">> & { order?: number; byLevel?: Record<string, Partial<LevelRecord>>; reached?: string; levels?: Partial<LevelRecord>[]; unlocked?: number };
 
 /** Las partidas de antes guardaban la lista pelada: el lugar era el número, y el número es el id. */
 const OLD_LEVELS = 53;
+const ORDER = 2;
+/** Tendido y Avenida pasaron a después de las cloacas: el que iba por ahí sigue en el que cierra Escombros. */
+const MOVED: Record<string, string> = { "13": "201", "14": "201" };
 const oldKey = (i: number) => (i < OLD_LEVELS ? String(i + 1) : `x${i - OLD_LEVELS}`);
 function readLevels(p: Stored): { at: (key: string) => Partial<LevelRecord> | undefined; reached: string } {
-  if (p.byLevel) return { at: (key) => p.byLevel![key], reached: p.reached ?? "1" };
+  const now = (key: string) => (p.order ? key : (MOVED[key] ?? key));
+  if (p.byLevel) return { at: (key) => p.byLevel![key], reached: now(p.reached ?? "1") };
   const old = new Map((p.levels ?? []).map((l, i) => [oldKey(i), l]));
-  return { at: (key) => old.get(key), reached: oldKey(Math.max(1, Number(p.unlocked) || 1) - 1) };
+  return { at: (key) => old.get(key), reached: now(oldKey(Math.max(1, Number(p.unlocked) || 1) - 1)) };
 }
 
 export function loadSave(count: number): SaveData {
@@ -124,7 +129,7 @@ export function storeSave(data: SaveData) {
   try {
     const { levels, unlocked, ...rest } = data;
     const byLevel = Object.fromEntries(levels.flatMap((l, i) => (l.bestAttempts === null && !l.sparks && !l.life ? [] : [[keyAt(i), l]])));
-    const stored: Stored = { ...rest, byLevel, reached: keyAt(unlocked - 1) };
+    const stored: Stored = { ...rest, order: ORDER, byLevel, reached: keyAt(unlocked - 1) };
     localStorage.setItem(KEY, JSON.stringify(stored));
   } catch {
     /* modo privado o sin espacio: el juego sigue sin guardar */

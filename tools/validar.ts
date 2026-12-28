@@ -18,12 +18,12 @@ import { LevelSim, without, type SolveOptions, type Target, type Use } from "@/s
  *   npm run validar              todos los niveles
  *   npm run validar -- 12 20     del 12 al 20
  *   npm run validar -- sala X    una sala suelta de chunks.ts, con su dificultad
- *   npm run validar -- curva 1 61  cuánto le cuesta cada salto a un jugador torpe, nivel por nivel
- *   npm run validar -- trepar 44 61  que ninguna pared suelta se pueda trepar entera
+ *   npm run validar -- curva 1 62  cuánto le cuesta cada salto a un jugador torpe, nivel por nivel
+ *   npm run validar -- trepar 45 62  que ninguna pared suelta se pueda trepar entera
  *   npm run validar -- textos      que las correcciones de texto encuentren su lugar y se puedan leer
  *   npm run validar -- personajes  que cada personaje esté en un lugar seguro
  *   npm run validar -- editor    que todo lo de los registros se pueda poner, guardar, abrir y jugar
- *   npm run validar -- saltos    cuántas veces de 100 le sale cada salto del 42 y 43 a un jugador torpe
+ *   npm run validar -- saltos    cuántas veces de 100 le sale cada salto del 43 y 44 a un jugador torpe
  * Los números son los que ve el jugador, no los id (campaign.ts).
  */
 
@@ -66,7 +66,7 @@ function present(def: LevelDef, dash: boolean): Use[] {
 }
 
 function room(id: string): string {
-  const def = composeLevel(1, { name: id, hint: "", mood: "ember", chapter: 1, chunks: ["start", id, "end"] }, CHUNKS);
+  const def = composeLevel(1, { name: id, hint: "", mood: "ember", zone: 1, chunks: ["start", id, "end"] }, CHUNKS);
   const sim = new LevelSim(def);
   const col = (dash: boolean) => {
     const r = grade(sim, def.spawn, goalTarget(def), dash);

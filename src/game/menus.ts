@@ -1,6 +1,6 @@
 import { TAPES, sideOf } from "@/audio/tapes";
 import type { Sfx } from "@/game/audio";
-import { EXTRA_CHAPTER, STAGES, chapterName, chapterNumber, chapterTitle } from "@/game/campaign";
+import { CHAPTERS, EXTRA_CHAPTER, chapterName, chapterTitle } from "@/game/campaign";
 import type { Fx } from "@/game/fx";
 import { hasLocal, playsLocal, toggleLocal } from "@/game/localLevels";
 import { wardrobe } from "@/game/hero/wardrobe";
@@ -42,21 +42,18 @@ const onOff = (v: boolean) => (v ? WORDS.menu.yes : WORDS.menu.no);
 
 export function createMenus(host: Host) {
   const { save, fx, audio, persist, go, play } = host;
-  /** Dónde está parado el menú de niveles: etapa y capítulo, o -1 si todavía no eligió. */
-  let stage = -1;
-  let chapter = -1;
+  /** El capítulo abierto en el menú de niveles, o 0 si todavía no eligió. */
+  let chapter = 0;
   let optionsBack: MenuMode = "title";
 
-  const at = (s: number, c: number) => {
-    stage = s;
+  const open = (c: number) => {
     chapter = c;
     host.top();
   };
 
   /** Abre el menú de niveles en el capítulo del nivel actual. */
   function showChapter(of: number) {
-    stage = of === EXTRA_CHAPTER ? STAGES.length : STAGES.findIndex((e) => e.chapters.includes(of));
-    chapter = of - 1;
+    chapter = of;
   }
 
   function openOptions(from: MenuMode) {
@@ -68,32 +65,27 @@ export function createMenus(host: Host) {
   function back(mode: MenuMode): boolean {
     if (mode === "pause") host.resume();
     else if (mode === "options") go(optionsBack);
-    else if (mode === "levels" && stage >= 0) {
-      if (chapter >= 0 && STAGES[stage]) at(stage, -1);
-      else at(-1, -1);
-    } else if (mode === "levels" || mode === "wardrobe") go("title");
+    else if (mode === "levels" && chapter) open(0);
+    else if (mode === "levels" || mode === "wardrobe") go("title");
     else return false;
     return true;
   }
 
   function levelItems(): MenuItem[] {
-    const count = (chapters: number[]) => {
-      const ids = LEVELS.map((l, i) => (chapters.includes(l.chapter ?? 0) ? i : -1)).filter((i) => i >= 0);
-      return { ids, value: `${ids.filter((i) => save.levels[i].bestAttempts !== null).length}/${ids.length}` };
-    };
-    if (stage < 0) {
-      const extra = { name: WORDS.play.newLevels, chapters: [EXTRA_CHAPTER] };
-      return [...STAGES, extra].flatMap((info, n) => {
-        const { ids, value } = count(info.chapters);
+    if (!chapter) {
+      return Array.from({ length: EXTRA_CHAPTER }, (_, i) => i + 1).flatMap((c) => {
+        const ids = LEVELS.flatMap((l, i) => (l.chapter === c ? [i] : []));
         if (!ids.length) return [];
+        const own = c > CHAPTERS.length;
         // no se cuenta a dónde lleva hasta llegar
-        const seen = n === 0 || info === extra || save.unlocked > ids[0];
-        return [{ label: seen ? info.name : "???", value: seen ? value : "", disabled: !seen, run: seen ? () => at(n, info.chapters.length === 1 ? info.chapters[0] - 1 : -1) : () => audio.ui() }];
+        const seen = c === 1 || own || save.unlocked > ids[0];
+        const done = ids.filter((i) => save.levels[i].bestAttempts !== null).length;
+        const label = `${own ? "" : `${c} `}${seen ? chapterName(c) : "???"}`;
+        return [{ label, value: seen ? `${done}/${ids.length}` : "", disabled: !seen, run: () => (seen ? open(c) : audio.ui()) }];
       });
     }
-    if (chapter < 0) return STAGES[stage].chapters.map((c) => ({ label: `${chapterNumber(c)} ${chapterName(c)}`, value: count([c]).value, run: () => at(stage, c - 1) }));
     return LEVELS.flatMap((l, i) => {
-      if (l.chapter !== chapter + 1) return [];
+      if (l.chapter !== chapter) return [];
       const rec = save.levels[i];
       return [{ label: `${i + 1} ${l.name}`, value: rec.bestAttempts === null ? WORDS.menu.levelNew : `${put(WORDS.menu.levelLife, { n: rec.life })}  ${countBits(rec.sparks)}/3`, run: () => play(i) }];
     });
@@ -153,7 +145,7 @@ export function createMenus(host: Host) {
     }
   }
 
-  const levelsTitle = () => (chapter < 0 ? WORDS.menu.levels : chapterNumber(chapter + 1) ? `${chapterTitle(chapter + 1)}  ${chapterName(chapter + 1)}` : chapterName(chapter + 1));
+  const levelsTitle = () => (!chapter ? WORDS.menu.levels : chapter > CHAPTERS.length ? chapterName(chapter) : `${chapterTitle(chapter)}  ${chapterName(chapter)}`);
 
   return { items, back, showChapter, levelsTitle, fromPause: () => optionsBack === "pause" };
 }

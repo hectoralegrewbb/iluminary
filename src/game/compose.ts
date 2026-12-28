@@ -26,7 +26,8 @@ export type LevelSpec = {
   name: string;
   hint: string;
   mood: LevelDef["mood"];
-  chapter: number;
+  /** De dónde salen su música, su ambiente y sus restos (campaign.ts). */
+  zone: number;
   chunks: string[];
   fresh?: string;
   idea?: Idea;
@@ -38,7 +39,7 @@ export type LevelSpec = {
   dawn?: boolean;
   theme?: ThemeId;
   backdrop?: LevelDef["backdrop"];
-  /** Música, si no es la del capítulo. */
+  /** Música, si no es la de su zona. */
   sound?: number;
   /** Velocidad de lo que persigue, y qué es. */
   chase?: number;
@@ -204,7 +205,7 @@ export function composeLevel(id: number, spec: LevelSpec, chunks: Record<string,
     lamps: spec.lamps,
     dawn: spec.dawn,
     mood: spec.mood,
-    chapter: spec.chapter,
+    zone: spec.zone,
     w: map[0].length,
     h: map.length,
     spawn,

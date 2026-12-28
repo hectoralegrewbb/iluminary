@@ -20,6 +20,7 @@ const LAPTOPS: At[] = [
 /** Las de los niveles que se sumaron después, por id. */
 const MORE_LAPTOPS: Record<number, At> = {
   101: [141, 19], 102: [82, 23], 103: [88, 28], 104: [74, 43], 105: [86, 27], 106: [25, 87], 107: [92, 25], 108: [84, 18], 54: [598, 43],
+  201: [169, 21],
 };
 
 /** Las diez memorias: nivel y casilla. Lo que abren todavía no está en el juego. */

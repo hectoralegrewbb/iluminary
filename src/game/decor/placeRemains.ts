@@ -6,7 +6,7 @@ import { hash } from "@/game/themes/kit";
 
 /**
  * Reparte los restos en los niveles de escombros. No mueve ni tapa lo que ya estaba: van detrás de
- * todo y lejos de faroles, trampas y máquinas. Cada capítulo cuenta otra parte: la calle, la avenida, el subte,
+ * todo y lejos de faroles, trampas y máquinas. Cada zona cuenta otra parte: la calle, la avenida, el subte,
  * el invernadero y, cerca de la superficie, la guerra.
  */
 
@@ -19,7 +19,7 @@ const HEAD: Remain = { kind: "fallen", variant: 1 };
 const HAND: Remain = { kind: "fallen", variant: 2 };
 const poster = (text: string): Remain => ({ kind: "billboard", text });
 
-/** Por capítulo. Los que no tienen, usan los del ascenso. */
+/** Por zona. Las que no tienen, usan los del ascenso. */
 const KITS: Kit[] = [
   { big: [poster("EL FUTURO ES HOY"), HEAD, { kind: "digger" }], mid: [SEATED, { kind: "car" }, { kind: "sign" }, { kind: "tv" }, { kind: "gears" }], small: [{ kind: "teddy" }, { kind: "mailbox" }, SEATED, { kind: "rubble" }, { kind: "helmet" }] },
   { big: [{ kind: "digger" }, poster("MAS LUZ PARA TODOS"), HEAD], mid: [{ kind: "car" }, { kind: "vending" }, { kind: "traffic" }, SEATED, { kind: "bench" }, { kind: "neon", text: "BAR", tint: "ember" }], small: [{ kind: "barrel" }, { kind: "traffic" }, { kind: "sign" }, SEATED, { kind: "mailbox" }] },
@@ -67,7 +67,7 @@ export function placeRemains(def: LevelDef, grid: Grid): Leftover[] {
     busy.every((b) => Math.abs(b.x - x) > half + 1.5 || b.y > y + 1 || b.y < y - h) &&
     out.every((o) => Math.abs(o.y - y) > 8 || Math.abs(o.x - x) > Math.max(half + halfOf(o as Remain) + APART, like(o) ? gap : 0));
   const seed = def.id * 53;
-  const kit = def.chapter === SEWER ? DRAINED : KITS[Math.min(KITS.length, Math.max(1, def.chapter ?? 1)) - 1];
+  const kit = def.zone === SEWER ? DRAINED : KITS[Math.min(KITS.length, Math.max(1, def.zone ?? 1)) - 1];
 
   const used = (r: Remain) => out.filter((o) => alike(o, r)).length;
 

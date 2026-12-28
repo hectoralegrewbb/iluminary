@@ -7,7 +7,9 @@ import { WORDS, put } from "@/game/texts/words";
 
 export type Rect = { x: number; y: number; w: number; h: number };
 export type MenuItem = { label: string; value?: string; disabled?: boolean; run: () => void };
-export type Hit = Rect & { index: number };
+/** `scroll`: no elige, corre la lista hasta ese renglón. */
+export type Hit = Rect & { index: number; scroll?: boolean };
+export const MENU_ROW = 14;
 
 function px(g: CanvasRenderingContext2D, x: number, y: number, c: string, w = 1, h = 1) {
   g.fillStyle = c;
@@ -27,7 +29,10 @@ export function inRect(p: { x: number; y: number }, r: Rect) {
   return p.x >= r.x && p.y >= r.y && p.x < r.x + r.w && p.y < r.y + r.h;
 }
 
-/** Dibuja un menú vertical centrado y devuelve las zonas tocables de cada ítem. */
+/**
+ * Dibuja un menú vertical centrado y devuelve las zonas tocables de cada ítem. Si no entran todos, muestra
+ * los que rodean al elegido y una flecha en cada punta donde sigue.
+ */
 export function drawMenu(
   g: CanvasRenderingContext2D,
   items: MenuItem[],
@@ -36,12 +41,25 @@ export function drawMenu(
   y: number,
   t: number,
   width = 120,
+  rows = items.length,
 ): Hit[] {
   const hits: Hit[] = [];
-  const rowH = 14;
-  items.forEach((item, i) => {
-    const ry = y + i * rowH;
-    const r = { x: Math.round(cx - width / 2), y: ry, w: width, h: rowH - 2, index: i };
+  const left = Math.round(cx - width / 2);
+  const cut = rows < items.length;
+  // las dos flechas ocupan un renglón cada una
+  const shown = cut ? Math.max(1, rows - 2) : items.length;
+  const from = cut ? Math.max(0, Math.min(items.length - shown, selected - Math.floor(shown / 2))) : 0;
+  const arrow = (row: number, dir: -1 | 1, index: number) => {
+    const r = { x: left, y: y + row * MENU_ROW, w: width, h: MENU_ROW - 2 };
+    hits.push({ ...r, index, scroll: true });
+    for (let k = 0; k < 4; k++) px(g, cx - k, r.y + 6 - dir * (k - 1), PAL.emberLight, k * 2 + 1);
+  };
+  if (from > 0) arrow(0, -1, Math.max(0, from - 1));
+  if (from + shown < items.length) arrow(shown + 1, 1, Math.min(items.length - 1, from + shown));
+  items.slice(from, from + shown).forEach((item, k) => {
+    const i = from + k;
+    const ry = y + (k + (cut ? 1 : 0)) * MENU_ROW;
+    const r = { x: left, y: ry, w: width, h: MENU_ROW - 2, index: i };
     hits.push(r);
     const sel = i === selected;
     if (sel) {
