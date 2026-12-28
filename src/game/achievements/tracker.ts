@@ -28,7 +28,6 @@ export function createTracker({ save, audio, persist, icon }: Host) {
     save.achievements.push(...fresh.map((a) => a.id));
     fresh.forEach((a) => platform.unlock(a.id));
     persist();
-    if (platform.showsUnlocks) return;
     if (fresh.length > MANY) queue.push({ title: WORDS.menu.achievements, text: put(WORDS.play.achievedMany, { n: fresh.length }), of: fresh[0] });
     else queue.push(...fresh.map((a) => ({ title: WORDS.play.achieved, text: a.name, of: a })));
   }

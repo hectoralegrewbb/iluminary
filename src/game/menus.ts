@@ -13,6 +13,7 @@ import type { MenuItem } from "@/game/ui";
 import { canInstall, installApp } from "@/pwa";
 import { offersPanel } from "@/game/texts/store";
 import { WORDS, put } from "@/game/texts/words";
+import { platform } from "@/platform";
 
 /** Qué opciones tiene cada menú y a dónde lleva cada una. */
 
@@ -107,6 +108,7 @@ export function createMenus(host: Host) {
           ...(save.achievements.length ? [{ label: WORDS.menu.achievements, value: `${save.achievements.length}/${ACHIEVEMENTS.length}`, run: () => host.book("achievements") }] : []),
           { label: WORDS.menu.options, run: () => openOptions("title") },
           ...(canInstall() ? [{ label: WORDS.menu.install, run: () => void installApp() }] : []),
+          ...(platform.window ? [{ label: WORDS.menu.quit, run: platform.window.quit }] : []),
         ];
       }
       case "levels":
@@ -122,6 +124,7 @@ export function createMenus(host: Host) {
           toggle(WORDS.menu.ambient, save.ambient, () => audio.setAmbient((save.ambient = !save.ambient))),
           toggle(WORDS.menu.haptics, fx.settings.haptics, () => { fx.settings.haptics = !fx.settings.haptics; fx.haptic(20); }),
           toggle(WORDS.menu.shake, fx.settings.shake, () => { fx.settings.shake = !fx.settings.shake; fx.shake(0.3); }),
+          ...(platform.window ? [{ label: WORDS.menu.full, value: onOff(platform.window.isFull()), run: platform.window.toggleFull }] : []),
           { label: WORDS.menu.camera, value: host.near() ? WORDS.menu.near : WORDS.menu.far, run: () => { save.near = !host.near(); persist(); host.zoom(); } },
           ...(hasLocal && optionsBack === "title" ? [{ label: WORDS.menu.ownLevels, value: onOff(playsLocal), run: toggleLocal }] : []),
           ...(!host.trial && offersPanel() ? [{ label: "Textos", run: () => void import("@/texts/panel").then((m) => m.openTexts(optionsBack === "pause" ? host.level() : null)) }] : []),

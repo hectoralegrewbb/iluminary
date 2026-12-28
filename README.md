@@ -149,6 +149,22 @@ Los cambios quedan en ese navegador. Para publicarlos, Copiar o Bajar cambios da
 
 El código está en `src/sim/simulador.ts`, `src/sim/dificultad.ts` (los usa también el editor) y `tools/validar.ts`. No mide si algo se ve o se entiende: eso se prueba jugando.
 
+## Versión de escritorio (Steam)
+
+En `desktop/`, con su propio `package.json`. Es la misma web adentro de Electron, sin internet.
+
+```
+cd desktop
+npm install
+npm start            # compila el juego y lo abre
+npm run empaquetar   # deja la carpeta para subir en desktop/salida
+```
+
+- El paquete de Windows hay que armarlo en Windows: la conexión con Steam instala una pieza distinta por sistema.
+- La partida va a `partida.json`, con el respaldo de la anterior, en `%APPDATA%/Iluminary/partida` (Windows) o `~/.config/Iluminary/partida` (Linux y Steam Deck). Esa carpeta es la que se declara en Steam Cloud.
+- F11 o Alt+Enter cambian la pantalla completa; también está en Opciones.
+- Para conectar Steam: el App ID en `desktop/steam.json` y la carpeta `redistributable_bin` del SDK de Steamworks en `desktop/steamworks_sdk/` (no se sube al repo). Sin eso el juego anda igual. Los nombres de los logros en Steamworks son los `id` de `src/game/achievements/list.ts`.
+
 ## Código
 
 `src/game/`: `game.ts` (estados y bucle), `life.ts` (vida que despierta), `story.ts` (intro y final), `player.ts` (física), `stage.ts` (nivel vivo), `levels.ts` y `plans.ts` (plan de los niveles), `campaign.ts` (capítulos, orden, zonas y escenas), `compose.ts` (une salas dibujadas en texto), `chunks.ts` y `rooms1.ts` a `rooms5.ts` (salas por capítulo) y `rooms6.ts` (la torre), `sketch.ts` y `rooms7.ts` a `rooms12.ts` (salas de la ciudad, el bosque, las cloacas y el final, dibujadas con trazos), `rooms13.ts` a `rooms22.ts`, `plansAdded.ts` y `plansAddedUp.ts` (lo que se suma para Steam: una hoja de salas por capítulo), `gadgets.ts` (lógica de los elementos), `actionLight.ts` y `strongLight.ts` (cuánta luz suelta cada acción), `hazards.ts`, `beacons.ts`, `lighting.ts` (luz en bandas con tramado), `render.ts`, `terrain.ts`, `sprites.ts`, `font.ts`, `ui.ts`, `input.ts`, `fx.ts`, `audio.ts`, `save.ts`, `palette.ts`.

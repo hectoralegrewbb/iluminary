@@ -1,0 +1,70 @@
+{
+  "name": "iluminary-escritorio",
+  "private": true,
+  "version": "0.2.0",
+  "description": "Iluminary para Steam: la misma web, sin internet y con la partida en un archivo.",
+  "main": "main.cjs",
+  "scripts": {
+    "juego": "cd .. && tsc --noEmit && vite build --outDir desktop/app --emptyOutDir",
+    "start": "npm run juego && electron .",
+    "empaquetar": "npm run juego && electron-builder"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "dependencies": {
+    "steamworks-ffi-node": "^0.13.0"
+  },
+  "build": {
+    "appId": "com.hectoralegre.iluminary",
+    "productName": "Iluminary",
+    "directories": {
+      "output": "salida"
+    },
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "saves.cjs",
+      "steam.cjs",
+      "steam.json",
+      "app/**",
+      "!app/prueba/**",
+      "!app/sw.js",
+      "steamworks_sdk/redistributable_bin/**"
+    ],
+    "asarUnpack": [
+      "node_modules/steamworks-ffi-node/**",
+      "node_modules/koffi/**",
+      "node_modules/@koromix/**",
+      "steamworks_sdk/redistributable_bin/**"
+    ],
+    "electronLanguages": [
+      "es",
+      "es-419",
+      "en-US"
+    ],
+    "icon": "../public/icon-512.png",
+    "win": {
+      "target": [
+        {
+          "target": "dir",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "dir",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "category": "Game"
+    }
+  }
+}

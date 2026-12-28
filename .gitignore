@@ -7,3 +7,6 @@ dist
 *.log
 .env
 .env.*
+desktop/app
+desktop/salida
+desktop/steamworks_sdk

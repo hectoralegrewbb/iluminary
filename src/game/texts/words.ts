@@ -11,7 +11,7 @@ export const WORDS = {
     slogan: "La luz nace de cada paso", controls: "Flechas: mover  Z: salto  X: luz  Esc: pausa", controlsTouch: "Stick a la izquierda. Salto y luz a la derecha",
     music: "Música", tape: "Cinta", noTapes: "Todavía ninguna", levelMusic: "La del nivel", sounds: "Sonidos", ambient: "Ambiente", haptics: "Vibración", shake: "Temblor",
     camera: "Cámara", near: "Cerca", far: "Lejos", ownLevels: "Mis niveles", yes: "SÍ", no: "NO",
-    pause: "Pausa", continue: "Continuar", restart: "Reiniciar nivel", exit: "Salir al inicio",
+    pause: "Pausa", continue: "Continuar", restart: "Reiniciar nivel", exit: "Salir al inicio", quit: "Salir", full: "Pantalla completa",
     levelDone: "Un rincón encendido", next: "Siguiente", again: "Repetir", backToTitle: "Volver al inicio",
     doneLevel: "Nivel", doneLife: "Vida descubierta", doneFlies: "Luciérnagas", doneTime: "Tiempo", doneSkin: "Apariencia nueva",
     levelNew: "nuevo", levelLife: "vida {n}",
