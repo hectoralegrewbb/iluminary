@@ -225,12 +225,17 @@ export function drawTouch(g: CanvasRenderingContext2D, lay: TouchLayout, stick: 
   };
   knob(j, WORDS.play.jumpButton, jumpHeld, [PAL.emberDeep, PAL.ember], PAL.emberLight, PAL.emberHot);
   knob(d, WORDS.play.lightButton, dashHeld, [PAL.sparkDark, PAL.spark], dashReady ? PAL.sparkLight : PAL.stone, dashReady ? PAL.bone : PAL.ashDark);
+  g.globalAlpha = 1;
+  drawStick(g, stick);
+}
+
+/** La palanca flotante, donde se apoyó el dedo. */
+export function drawStick(g: CanvasRenderingContext2D, stick: Stick) {
+  if (!stick.active) return;
   g.globalAlpha = 0.75;
-  if (stick.active) {
-    circle(g, stick.ox, stick.oy, 16, PAL.stone, true);
-    const dx = Math.max(-14, Math.min(14, stick.x - stick.ox));
-    const dy = Math.max(-14, Math.min(14, stick.y - stick.oy));
-    circle(g, stick.ox + dx, stick.oy + dy, 6, PAL.stoneLight);
-  }
+  circle(g, stick.ox, stick.oy, 16, PAL.stone, true);
+  const dx = Math.max(-14, Math.min(14, stick.x - stick.ox));
+  const dy = Math.max(-14, Math.min(14, stick.y - stick.oy));
+  circle(g, stick.ox + dx, stick.oy + dy, 6, PAL.stoneLight);
   g.globalAlpha = 1;
 }

@@ -8,7 +8,7 @@ import { STAGE_H, STAGE_W, type Hand, type Play } from "@/game/memories/kit";
 import { MEMORY_WORDS } from "@/game/memories/texts";
 import { discNumber } from "@/game/logbook/places";
 import { NEON, PAL } from "@/game/palette";
-import { inRect, type Rect } from "@/game/ui";
+import { drawStick, inRect, type Rect } from "@/game/ui";
 import type { SpriteBank } from "@/game/sprites";
 import { put } from "@/game/texts/words";
 
@@ -29,6 +29,8 @@ export function createViewer(host: Host) {
   let last: string[] = [];
   let off = { x: 0, y: 0 };
   let exit: Rect = { x: 0, y: 0, w: 0, h: 0 };
+  let controls: Input | null = null;
+  let gripped = false;
 
   function open(which: number) {
     const m = MEMORIES[which];
@@ -50,7 +52,11 @@ export function createViewer(host: Host) {
   function step(input: Input, dt: number) {
     t += dt;
     age += dt;
-    const raw = input.taps[0];
+    controls = input;
+    // volando, apoyar el dedo es a la vez agarrar la palanca y tocar
+    const grip = input.stick.active && !gripped;
+    gripped = input.stick.active;
+    const raw = input.taps[0] ?? (grip ? { x: input.stick.ox, y: input.stick.oy } : undefined);
     const tap = raw ? { x: raw.x - off.x, y: raw.y - off.y } : null;
     if (input.pressed("back") || (raw && inRect(raw, exit))) {
       host.audio.ui();
@@ -134,6 +140,9 @@ export function createViewer(host: Host) {
     const ow = textWidth(out);
     drawText(g, out, off.x + STAGE_W - ow, top, PAL.stoneEdge);
     exit = { x: off.x + STAGE_W - ow - 8, y: top - 8, w: ow + 14, h: 18 };
+    if (phase !== "play" || !play?.flies || !controls) return;
+    controls.setZones([{ action: "back", ...exit }], { x: 0, y: 0, w, h });
+    if (host.touch()) drawStick(g, controls.stick);
   }
 
   /** Lo que suena mientras se mira. */
