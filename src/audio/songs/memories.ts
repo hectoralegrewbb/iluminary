@@ -81,7 +81,7 @@ export const silencio: Song = { bpm: 60, gain: 0.01, order: ["a"], voices: { lea
 
 /** Bombeo: una bomba de mano, un caño largo y las tres notas que gotean. */
 export const bombeo: Song = levelled({
-  bpm: 92, gain: 0.72, order: ["a", "a2", "b", "a"], echoFeedback: 0.5, hall: 1.6, drumVolume: 0.2,
+  bpm: 92, gain: 1.2, order: ["a", "a2", "b", "a"], echoFeedback: 0.5, hall: 1.6, drumVolume: 0.2,
   voices: {
     lead: { wave: "triangle", volume: 0.22, env: "pluck", echo: 0.55, hall: 0.5 }, drip: { ...sparkle, pattern: ".:6 5 . .:2 8 ." },
     low: { wave: "p25", volume: 0.05, env: "soft", octave: 3, filter: 900, wide: 9, pattern: "1:6 .:2 1:6 .:2" }, bass: { ...bass, env: "pluck", volume: 0.27, pattern: "1:3 .:3 5:2 1:3 .:3 3:2" },
@@ -97,7 +97,7 @@ export const bombeo: Song = levelled({
 
 /** Rutina: tan prolija que da un poco de miedo. */
 export const rutina: Song = levelled({
-  bpm: 116, gain: 0.62, order: ["a", "a", "b", "a"], echoFeedback: 0.3, hall: 0.9,
+  bpm: 116, gain: 0.88, order: ["a", "a", "b", "a"], echoFeedback: 0.3, hall: 0.9,
   voices: {
     lead: { ...musicBox, volume: 0.22, hall: 0.3 }, tick: { wave: "p12", volume: 0.02, env: "short", octave: 6, unit: 2, pattern: "1 . 5 . 1 . 5 ." },
     left: { wave: "p50", volume: 0.045, env: "pluck", octave: 4, filter: 2000, pan: -0.25, pattern: ".:4 3:2 .:2 .:4 5:2 .:2" }, bass: { ...bass, env: "pluck", volume: 0.2, pattern: "1:4 .:4 5:4 .:4" },
