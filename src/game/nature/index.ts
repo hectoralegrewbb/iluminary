@@ -9,6 +9,7 @@ import type { Life } from "@/game/life";
 import type { NatureEvent } from "@/game/nature/events";
 import { foeGusts, heroGusts } from "@/game/nature/gusts";
 import { showBlooms, stepBlooms } from "@/game/nature/bloom";
+import type { Shine } from "@/game/nature/pods";
 import { createCats, drawCats, stepCats, type Cat } from "@/game/nature/cats";
 import { stepBranches } from "@/game/nature/branches";
 import { stepProps } from "@/game/nature/hanging";
@@ -60,7 +61,7 @@ function slipsOn(p: Player, grid: Grid, moveX: number): boolean {
   return cellAt(grid, tx, ty) === T_SOLID && !canGrip(grid, tx, ty);
 }
 
-export function stepNature(stage: Stage, p: Player, events: PhysEvent[], moveX: number, calm: number, dt: number): NatureEvent[] {
+export function stepNature(stage: Stage, p: Player, events: PhysEvent[], moveX: number, calm: number, shine: Shine, dt: number): NatureEvent[] {
   const n = stage.nature;
   const ev: NatureEvent[] = [];
   const hero = { x: p.x + HERO_W / 2, y: p.y + HERO_H / 2, calm };
@@ -75,7 +76,7 @@ export function stepNature(stage: Stage, p: Player, events: PhysEvent[], moveX: 
   const touch = heroTouch(p, events);
   stepPlants(stage.life, n.gusts, touch, hero, steady, dt, ev);
   stepProps(stage.props, touch, hero, steady, dt, ev);
-  stepBlooms(stage.props, hero, dt, ev);
+  stepBlooms(stage.props, hero, shine, dt, ev);
   stepCats(n.cats, hero, Math.hypot(p.vx, p.vy), stage.grid, dt);
   stepKnocks(stage.props, n.pieces, p, touch, events, stage.grid, dt, ev);
   stepLitter(n.litter, n.gusts, hero, steady, stage.t, dt);

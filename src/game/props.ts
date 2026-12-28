@@ -1,7 +1,8 @@
 import { machineLights, wholeMachine, type MachineState } from "@/game/machine/machineArt";
 import { DRAINS } from "@/game/decor/drains";
 import { poolAt, type Water } from "@/game/water/water";
-import { AVENUE, crownOf, deadLamp, ringing } from "@/game/decor/avenue";
+import { podX, treeOf } from "@/game/nature/pods";
+import { AVENUE, deadLamp, ringing } from "@/game/decor/avenue";
 import { avenueArt, isAvenueArt } from "@/game/decor/avenueArt";
 import { CITY } from "@/game/decor/city";
 import { FOREST } from "@/game/decor/forest";
@@ -219,7 +220,11 @@ export function propLights(props: Prop[], t: number, machine?: MachineState): Li
         break;
       }
       case "tree":
-        if (p.load > 0) for (const dx of [-20, 20]) at(40 * p.load + Math.sin(t * 1.1 + p.seed + dx) * 2, 0.72 * p.load, "spark", -crownOf(p) * 0.6, dx);
+        // cada vaina alumbra lo que tiene
+        if (p.load > 0) treeOf(p).pods.forEach((q, i) => {
+          const charge = p.pods?.[i] ?? p.load * 0.6;
+          at(9 + charge * (q.shape.length > 4 ? 22 : 14), 0.3 + charge * 0.5, "spark", q.y + 2, podX(p, q));
+        });
         break;
       case "lamppost":
         if (p.load > 0) for (const dx of [-8, 8]) at((34 + Math.sin(t * 2 + dx)) * p.load, 0.75, "gold", -40, dx);

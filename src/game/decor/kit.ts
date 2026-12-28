@@ -19,6 +19,8 @@ export type Prop = PropDef & Bend & {
   /** Ramas (nature/branches.ts): cuánto se venció, 0 a 1, y segundos que le faltan para volver. */
   load: number;
   limp: number;
+  /** Árbol mutado (nature/pods.ts): cuánta luz tiene cada vaina, 0 a 1. */
+  pods?: number[];
   /** Punto de apoyo en píxeles: centro abajo, o centro arriba si cuelga. */
   px: number;
   py: number;

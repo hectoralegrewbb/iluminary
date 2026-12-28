@@ -1,6 +1,7 @@
 import type { Prop } from "@/game/decor/kit";
 import type { NatureEvent } from "@/game/nature/events";
 import type { KindOf } from "@/game/elements";
+import { stepPods, type Shine } from "@/game/nature/pods";
 
 /**
  * Lo que la energía de b10s despierta para siempre: el árbol mutado se llena de luz, la farola se prende, el
@@ -14,8 +15,9 @@ export const BLOOMS: Partial<Record<KindOf<"decor">, Wakes>> = {
   phone: { x: 44, y: 40, takes: 0.4, fades: true },
 };
 
-export function stepBlooms(list: Prop[], hero: { x: number; y: number }, dt: number, ev: NatureEvent[]) {
+export function stepBlooms(list: Prop[], hero: { x: number; y: number }, shine: Shine, dt: number, ev: NatureEvent[]) {
   for (const p of list) {
+    stepPods(p, shine, dt);
     const b = BLOOMS[p.kind as KindOf<"decor">];
     if (!b || (b.only !== undefined && p.variant !== b.only)) continue;
     const near = Math.abs(p.px - hero.x) < b.x && p.py - hero.y > -8 && p.py - hero.y < b.y;

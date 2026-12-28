@@ -37,7 +37,7 @@ import { createGiant, lookBack } from "@/game/giant/giant";
 import { touchesGiant } from "@/game/giant/touch";
 import { drawTally } from "@/game/machine/repairDraw";
 import { touchesHazard } from "@/game/hazards";
-import { SOFT, strongLightOf } from "@/game/strongLight";
+import { SOFT, shineOf, strongLightOf } from "@/game/strongLight";
 import { DASH_LEVEL, LAST_LEVEL, LEVELS, TILE, staticGrid } from "@/game/levels";
 import { createLighting, type Light } from "@/game/lighting";
 import { PAL } from "@/game/palette";
@@ -428,7 +428,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
     look.gaze = isPeeking(cam) ? Math.sign(cam.peek) : 0;
     const strong = strongLightOf(fx.flashes);
     lifeFound += playStage(stage, player, dt, strong, fx, audio, say);
-    for (const e of stepNature(stage, player, events, moveX, mood.calm, dt)) {
+    for (const e of stepNature(stage, player, events, moveX, mood.calm, shineOf(feet(), glow(), strong), dt)) {
       natureFeedback(e, stage.theme, t);
       if (e.type === "slip") slipT += dt;
       if (e.type === "yield") notebook.note("m:branch");
