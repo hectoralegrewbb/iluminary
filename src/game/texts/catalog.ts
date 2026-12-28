@@ -8,7 +8,7 @@ import { ENDINGS } from "@/game/finale/outcome";
 import { ACHIEVEMENTS } from "@/game/achievements/list";
 import { SKINS } from "@/game/hero/skins";
 import { LAST_LEVEL, LEVELS } from "@/game/levels";
-import { LIFE, MOMENTS, ROBOTS, TRACES, type Entry } from "@/game/logbook/entries";
+import { LIFE, MOMENTS, ROBOTS, type Entry } from "@/game/logbook/entries";
 import { MEMORY_TEXTS, MEMORY_WORDS } from "@/game/memories/texts";
 import { ENDING_LINES, INTRO_LINES, WORDS } from "@/game/texts/words";
 
@@ -124,7 +124,7 @@ function build(): TextItem[] {
     ...list(INTRO_LINES, (i) => ({ id: `intro.${i + 1}`, group: "story", where: `Introducción ${i + 1}`, look: PAGE })),
     ...list(ENDING_LINES, (i) => ({ id: `cierre.${i + 1}`, group: "story", where: `Créditos ${i + 1}`, look: PAGE })),
     ...Object.entries(ENDINGS).flatMap(([id, e]) => [item(e, "name", { id: `final.${id}.nombre`, group: "story", where: "Un final: nombre" }), item(e, "line", { id: `final.${id}.frase`, group: "story", where: `Un final: ${e.name}`, look: PAGE })]),
-    ...entries(LIFE, "Vida"), ...entries(ROBOTS, "Robots"), ...entries(MOMENTS, "Lo que pasó"), ...entries(TRACES, "Rastros"), ...TRACES.map((e) => item(e, "after", { id: `ficha.${e.id}.despues`, group: "log", where: `Rastros: ${e.name}, con la memoria vista`, look: PAGE })),
+    ...entries(LIFE, "Vida"), ...entries(ROBOTS, "Robots"), ...entries(MOMENTS, "Lo que pasó"),
     ...memoryTexts(), ...Object.keys(MEMORY_WORDS).map((key) => item(MEMORY_WORDS as Record<string, string>, key, { id: `memoria.${key}`, group: "memories", where: "Al mirar una memoria" })),
     ...TAPES.flatMap((t, i) => [
       item(t, "name", { id: `cinta.${i}.nombre`, group: "tapes", where: `Cinta ${i + 1}: nombre` }),

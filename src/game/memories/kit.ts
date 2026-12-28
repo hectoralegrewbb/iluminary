@@ -61,21 +61,6 @@ export function drawPerson(g: G, p: Person, x: number, y: number, dir: 1 | -1, t
 }
 export const tallOf = (p: Person) => p.stand.h;
 
-/** La nena del volador: aparece en varias memorias y siempre está vestida igual. */
-export const GIRL = () => person("kid", { hair: PAL.woodDark, coat: PAL.gold, low: PAL.paint, x: PAL.emberHot });
-
-/** Los que aparecen en más de una memoria, siempre con la misma ropa. */
-export const NELIDA = () => person("woman", { hair: PAL.ash, coat: PAL.roofLight, low: PAL.roof, x: PAL.paper });
-export const MUM = () => person("woman", { hair: PAL.woodDark, coat: PAL.brickLight, low: PAL.brick, x: PAL.paper });
-export const PIANIST = () => person("man", { hair: PAL.night, coat: PAL.creamDark, low: PAL.stoneDark, x: PAL.paintDark });
-export const DEAF = () => person("old", { hair: PAL.ash, coat: PAL.moss, low: PAL.stoneDark });
-export const SEEDS = () => person("woman", { hair: PAL.woodDark, coat: PAL.mossLight, low: PAL.moss, x: PAL.paper });
-export const COUPLE = () => [person("man", { hair: PAL.woodDark, coat: PAL.brickLight, low: PAL.stone }), person("woman", { hair: PAL.emberDeep, coat: PAL.paintDark, low: PAL.brick })];
-export const KIDS = () => [person("kid", { hair: PAL.emberDeep, coat: PAL.goldDark, low: PAL.roof }), person("kid", { hair: PAL.woodDark, coat: PAL.mossLight, low: PAL.stone })];
-export const PLUMBER = () => person("woman", { hair: PAL.rust, coat: PAL.kiosk, low: PAL.kioskDark, x: PAL.gold });
-export const DRIVER = () => person("man", { hair: PAL.ash, coat: PAL.roomLight, low: PAL.night, x: PAL.line });
-export const STARGAZER = () => person("old", { hair: PAL.bone, coat: PAL.skyMid, low: PAL.skyTop, x: PAL.gold });
-export const SLEEPLESS = () => person("man", { hair: PAL.woodDark, coat: PAL.bone, low: PAL.ash });
 
 // ---------- lo que se dice ----------
 

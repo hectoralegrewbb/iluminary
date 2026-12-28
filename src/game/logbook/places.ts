@@ -38,12 +38,6 @@ const DISC_ORDER = [0, 1, 2, 5, 8, 3, 4, 6, 7, 9];
 export const discNumber = (n: number) => DISC_ORDER.indexOf(n) + 1;
 export const discAt = (number: number) => DISC_ORDER[number - 1] ?? -1;
 
-/** Los rastros de la gente de las memorias, en el orden de TRACES (entries.ts): nivel y casilla. */
-const TRACES_AT: [level: number, x: number, y: number][] = [
-  [3, 115, 34], [7, 88, 31], [207, 222, 18], [221, 167, 33], [228, 160, 36], [103, 80, 28],
-  [233, 214, 42], [241, 188, 15], [217, 168, 33], [49, 92, 53], [231, 176, 22],
-];
-
 /** Las cintas de música, en el orden de audio/tapes: nivel y casilla. */
 const TAPES_AT: [level: number, x: number, y: number][] = [
   [6, 88, 9], [13, 51, 3], [20, 36, 53], [26, 9, 12], [33, 44, 11], [40, 154, 18],
@@ -57,7 +51,6 @@ export function logbookThings(level: number): Thing[] {
   const out: Thing[] = at ? [{ kind: "laptop", x: at[0], y: at[1] }] : [];
   const disc = DISCS.indexOf(level);
   if (disc >= 0) out.push({ kind: "disc", x: VAULTS[level].disc[0], y: VAULTS[level].disc[1], variant: disc });
-  TRACES_AT.forEach(([n, x, y], i) => n === level && out.push({ kind: "keepsake", x, y, variant: i }));
   TAPES_AT.forEach(([n, x, y], i) => n === level && out.push({ kind: "tape", x, y, variant: i }));
   return out;
 }

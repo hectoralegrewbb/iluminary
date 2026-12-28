@@ -20,7 +20,7 @@ const TYPE = 34;
 
 export function createViewer(host: Host) {
   let n = 0;
-  let mem: Memory = MEMORIES[0]!;
+  let mem: Memory | null = null;
   let play: Play | null = null;
   let phase: Phase = "open";
   let age = 0;
@@ -43,7 +43,7 @@ export function createViewer(host: Host) {
     return true;
   }
 
-  const lines = () => (phase === "end" ? last : [textOf(mem).open]);
+  const lines = () => (phase === "end" || !mem ? last : [textOf(mem).open]);
   /** Cuándo está todo escrito, con una pausa entre renglón y renglón. */
   const written = () => lines().reduce((s, l) => s + l.length / TYPE + 0.9, 0) + (phase === "open" ? 1.1 : 0.6);
 
@@ -78,10 +78,11 @@ export function createViewer(host: Host) {
     if (phase === "end") return host.close();
     phase = "play";
     age = 0;
-    play = mem.create({ audio: host.audio, touch: host.touch });
+    play = mem!.create({ audio: host.audio, touch: host.touch });
   }
 
   function drawPage(g: G) {
+    if (!mem) return;
     const T = textOf(mem);
     dot(g, 0, 0, PAL.night, STAGE_W, STAGE_H);
     const start = phase === "open";
@@ -136,7 +137,7 @@ export function createViewer(host: Host) {
   }
 
   /** Lo que suena mientras se mira. */
-  const song = () => (phase !== "open" && play?.song?.()) || mem.song;
+  const song = () => (phase !== "open" && play?.song?.()) || mem!.song;
 
   return { open, step, draw, song };
 }

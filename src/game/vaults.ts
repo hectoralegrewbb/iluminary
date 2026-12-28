@@ -3,7 +3,7 @@ import { penOn, type Pen } from "@/game/sketch";
 
 /**
  * Los escondites de las memorias: un lugar por disco, cavado en el nivel ya armado. Cada uno pide lo que
- * enseña su capítulo, con algo que lastima en el medio, y termina en el cuarto de quien cuenta. Las
+ * enseña su capítulo, con algo que lastima en el medio, y termina en un cuarto. Las
  * posiciones son las del mapa entero: cavar no corre nada de lo que ya estaba, y si hace falta lugar el
  * mapa crece solo para abajo. `npm run validar` comprueba que se entre y que se pueda volver.
  */
@@ -98,6 +98,7 @@ export const VAULTS: Record<number, Vault> = {
       p.fill(184, 28, 184, 30, "H");
       p.fill(181, 28, 181, 30, "H");
       p.on("tv", 175, 34);
+      p.on("teddy", 167, 34);
       p.on("potplant", 178, 34);
       p.at("hanging", 171, 28, { len: 2, blink: false });
     },

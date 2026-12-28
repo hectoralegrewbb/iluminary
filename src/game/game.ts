@@ -643,7 +643,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
     freed: () => (query.has("libre") ? query.get("libre") === "1" : save.freed),
     touch: isTouch,
     remembered(n) {
-      save.memories = [...new Set([...save.memories, n])];
+      save.watched = [...new Set([...save.watched, n])];
       persist();
     },
     leaveMemory: () => (query.has("memoria") ? go("title") : (mode = "log")),

@@ -249,7 +249,6 @@ export const ELEMENTS = {
 
   laptop: el("decor", "personajes", "Laptop", "b10s la enciende con su luz y mira la bitácora: lo que falta en el nivel y todo lo que fue anotando.", { size: [1.7, 2] }),
   disc: el("decor", "personajes", "Memoria escondida", "Son diez en todo el juego. No alumbra: se escucha al acercarse. Va fuera del camino.", { anchor: "float", size: [1.2, 1.2], limit: 1, fields: [{ type: "select", key: "variant", label: "Cuál", options: Array.from({ length: 10 }, (_, i): [string, string] => [String(i), `Memoria ${i + 1}`]), base: "0" }] }),
-  keepsake: el("decor", "personajes", "Rastro", "Algo de la gente de las memorias. Se enciende cuando b10s se acerca, y queda anotado en la bitácora.", { size: [2.6, 2.8], fields: [{ type: "select", key: "variant", label: "Cuál", options: [["0", "Radio"], ["1", "Piano"], ["2", "Robot roto"], ["3", "Osito tapado"], ["4", "Lata de estrellas"], ["5", "Balde"], ["6", "Guardapolvo"], ["7", "Mesa puesta"], ["8", "Cartel del 10"], ["9", "Abrigo amarillo"], ["10", "Valija"]], base: "0" }, flip] }),
   tape: el("decor", "personajes", "Cinta de música", "Brilla apenas. Al agarrarla se puede escuchar en la laptop y dejarla sonando mientras se juega. Va fuera del camino.", { anchor: "float", size: [1.9, 1.4], limit: 1, fields: [{ type: "select", key: "variant", label: "Cuál", options: TAPES.map((t, n): [string, string] => [String(n), t.name]), base: "0" }] }),
 
   // Cápsulas

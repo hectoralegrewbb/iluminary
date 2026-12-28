@@ -7,7 +7,6 @@ import { avenueArt, isAvenueArt } from "@/game/decor/avenueArt";
 import { SITES, SITE_LIGHTS, isSiteArt, siteArt } from "@/game/decor/sites";
 import { CITY } from "@/game/decor/city";
 import { FOREST } from "@/game/decor/forest";
-import { drawKeepsake, keepsakeLight } from "@/game/decor/keepsakes";
 import { dot, flickers, rand, sway, type Draw, type Frame, type Prop } from "@/game/decor/kit";
 import { WILD } from "@/game/decor/wild";
 import { REMAINS, dying } from "@/game/decor/remains";
@@ -38,7 +37,6 @@ const DECOR: Record<KindOf<"decor">, Draw> = {
   ...CITY,
   ...FOREST,
   ...DRAINS,
-  keepsake: drawKeepsake,
   // las cápsulas tienen estado propio: las dibuja tubesDraw.ts
   tube: elsewhere,
   // los personajes también: cast/
@@ -298,11 +296,6 @@ export function propLights(props: Prop[], t: number, machine?: MachineState): Li
       case "campfire":
         at(p.blink ? 46 + Math.sin(t * 9) * 3 : 9, p.blink ? 0.85 : 0.35, "ember", -6);
         break;
-      case "keepsake": {
-        const l = keepsakeLight(p);
-        at(l.r, l.a, l.tint, l.up);
-        break;
-      }
       case "radio":
         at(14, 0.4, "life", -6);
         break;

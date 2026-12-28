@@ -13,7 +13,6 @@ const ASKS: Record<Need["kind"], (n: number) => string> = {
   fireflies: () => WORDS.wardrobe.flies,
   life: () => WORDS.wardrobe.life,
   perfect: () => WORDS.wardrobe.perfect,
-  memories: () => WORDS.wardrobe.memories,
   level: (id) => put(WORDS.wardrobe.level, { n: levelNumber(id) }),
 };
 
@@ -23,7 +22,6 @@ function measure(need: Need, save: SaveData): [have: number, goal: number] {
     case "fireflies": return [save.levels.reduce((n, l) => n + countBits(l.sparks), 0), need.n];
     case "life": return [save.levels.reduce((n, l) => n + l.life, 0), need.n];
     case "perfect": return [save.levels.filter((l) => l.sparks === 7).length, need.n];
-    case "memories": return [save.memories.length, need.n];
     case "level": return [save.levels[indexOfLevel(need.n)]?.bestAttempts != null ? 1 : 0, 1];
   }
 }

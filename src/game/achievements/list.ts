@@ -52,7 +52,7 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: "LUCES_50", name: "Cincuenta luces", tip: "Juntá 50 luciérnagas.", icon: "firefly", measure: (s) => [flies(s), 50] },
   { id: "LUCES_TODAS", name: "No falta ninguna", tip: "Juntá todas las luciérnagas.", icon: "firefly", measure: (s) => [flies(s), LEVEL_IDS.length * 3] },
   { id: "RINCONES", name: "Rincón completo", tip: "Juntá las tres luciérnagas en 10 niveles.", icon: { kind: "campfire" }, measure: (s) => [s.levels.filter((l) => l.sparks === 7).length, 10] },
-  { id: "MEMORIAS", name: "Memoria llena", tip: "Mirá las diez memorias hasta el final.", icon: "disc", measure: (s) => [s.memories.length, DISC_COUNT] },
+  { id: "MEMORIAS", name: "Memoria llena", tip: "Mirá todas las memorias hasta el final.", icon: "disc", measure: (s) => [s.watched.length, DISC_COUNT] },
   { id: "CINTAS", name: "Lado B", tip: "Encontrá todas las cintas.", icon: "tape", measure: (s) => [s.tapes.length, TAPES.length] },
   { id: "CARTELES", name: "Letra chica", tip: "Leé todos los carteles.", icon: { kind: "note" }, measure: (s) => [NOTES.filter((n) => s.notes.includes(n)).length, NOTES.length] },
   { id: "EXTRANO", name: "Extraño", tip: "Escuchaste a los dos en todos los lugares. Ellos no.", hidden: true, icon: { kind: "collector" }, measure: (s) => [PAIR.filter((p) => s.seen.includes(p)).length, PAIR.length] },
