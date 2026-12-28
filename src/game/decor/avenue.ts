@@ -1,6 +1,7 @@
-import { BLOOM_STEPS, avenueArt, jacaranda, type AvenueArt } from "@/game/decor/avenueArt";
+import { avenueArt, type AvenueArt } from "@/game/decor/avenueArt";
 import { torn } from "@/game/decor/damage";
 import { dot, rand, shorted, stutter, type Draw, type Prop } from "@/game/decor/kit";
+import { FILL_STEPS, streetTree } from "@/game/decor/streetTree";
 import { TILE } from "@/game/levelTypes";
 import { PAL } from "@/game/palette";
 
@@ -47,26 +48,23 @@ export const AVENUE = {
       dot(f.g, left + x - 1, top + 3, PAL.bone, 2, 2);
     }
   }),
-  jacaranda: ((f, p, x, y) => {
+  tree: ((f, p, x, y) => {
     const { g, t } = f;
-    const tall = crownOf(p);
-    const n = Math.floor(p.seed * 3) % 5;
-    const img = jacaranda(tall, Math.round(p.load * BLOOM_STEPS), n);
+    const s = p.flip ? -1 : 1;
+    const { img, pods, mid, base } = streetTree(p.variant === 1, crownOf(p), Math.round(p.load * FILL_STEPS), Math.floor(p.seed * 3) % 5);
     g.save();
     g.translate(x, 0);
     if (p.flip) g.scale(-1, 1);
-    g.drawImage(img, -img.width / 2, y - img.height + 1);
+    g.drawImage(img, -mid, y - base);
     g.restore();
     if (p.load < 0.4) return;
-    // alfombra de flores al pie, y las que van cayendo
-    for (let i = 0; i < 26; i++) {
-      const o = (rand(i + p.seed) - 0.5) * 66;
-      if (rand(i + 5) < p.load) dot(g, x + o, y - 1, i % 3 ? PAL.petal : PAL.petalLight, rand(i + 9) > 0.6 ? 2 : 1, 1);
-    }
-    for (let i = 0; i < 9; i++) {
-      const k = (t * (0.1 + rand(i) * 0.07) + rand(i + 3 + p.seed)) % 1;
-      if (k > 0.96) continue;
-      dot(g, x + (rand(i + p.seed * 2) - 0.5) * 54 + Math.sin(t * 1.3 + i * 2) * 5, y - tall * 0.72 + k * tall * 0.72 - 1, i % 2 ? PAL.petal : PAL.petalLight, Math.sin(t * 3 + i) > 0 ? 2 : 1, 1);
-    }
+    // las vainas laten despacio, cada una a su tiempo, y sueltan algo de lo que tomaron
+    pods.forEach((q, i) => {
+      if (p.load < q.at + 0.5) return;
+      const beat = Math.sin(t * 1.1 + i * 1.7 + p.seed);
+      if (beat > 0.2) dot(g, x + s * q.x - (q.r > 1 ? 1 : 0), y + q.y, beat > 0.75 ? PAL.bone : PAL.petalLight, q.r > 1 ? 3 : 1, 2);
+      const k = (t * 0.16 + rand(i + p.seed)) % 1;
+      if (i % 3 === 0 && k < 0.8) dot(g, x + s * q.x + Math.sin(t + i) * 3, y + q.y + 5 + k * 12, k < 0.4 ? PAL.petalLight : PAL.petal);
+    });
   }) as Draw,
 };

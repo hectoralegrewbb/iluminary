@@ -72,7 +72,7 @@ export const SCRIPT: Record<number, Thing[]> = {
   ],
   203: [
     count(74, 69, "Shh. Rayas. Amarilla, blanca, amarilla.|Siempre gana la amarilla."),
-    folk(GARDENER, 219, 36, "Este no lo planté yo. Estaba de antes.|Florece cuando pasa alguien. Por eso paso seguido."),
+    folk(GARDENER, 219, 36, "Cuando taparon el cielo se secaron todos. Este no: este cambió.|No tiene hojas. Tiene hambre de luz. Prestale un poco."),
   ],
   204: [
     note(107, 23, "GOMERÍA. Abierto las 24 horas. (Las ruedas se lo tomaron en serio.)"),
@@ -81,7 +81,7 @@ export const SCRIPT: Record<number, Thing[]> = {
   205: [
     folk(POSTMAN, 101, 24, "Con tanto tránsito no llego nunca.|No hay tránsito, ya sé. Pero suena mejor."),
     note(330, 21, "PLAZA. Prohibido pisar el césped. (El césped tachó el cartel.)"),
-    sit(372, 21, "Acá me quedaba sin cosas para contar. Era lindo.|Los pétalos no valen: no se quedan quietos."),
+    sit(372, 21, "Cuatro árboles. Dos se murieron de pie. Los cuento igual.|Los otros dos no sé si son árboles. Los anoté aparte."),
   ],
 
   // las cloacas: a dónde va a parar lo que tira la ciudad de arriba

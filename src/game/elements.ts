@@ -302,7 +302,7 @@ export const ELEMENTS = {
   rungs: el("decor", "escombros", "Escalera de pozo", "Le faltan escalones. Solo se ve.", { anchor: "hang", size: [1.4, 5], fields: [range("len", "Largo", [2, 16, 1], 5)] }),
 
   // Decoración: avenida
-  jacaranda: el("decor", "avenida", "Jacarandá", "Está pelado hasta que b10s se arrima: ahí florece y empieza a soltar flores.", { size: [6, 7], fields: [range("h", "Alto", [5, 10, 1], 7), flip] }),
+  tree: el("decor", "avenida", "Árbol de la calle", "Hace siglos que no hay sol. El seco murió de pie. El mutado llena sus vainas con la luz de b10s.", { size: [6, 7], fields: [{ type: "select", key: "variant", label: "Estado", options: [["0", "Seco"], ["1", "Mutado"]], base: "0" }, range("h", "Alto", [5, 10, 1], 7), flip] }),
   bus: el("decor", "avenida", "Colectivo", "El último recorrido quedó a mitad de camino: chapa podrida, tiros y un boquete.", { size: [9.5, 4], fields: [{ type: "select", key: "variant", label: "Estado", options: [["0", "Acribillado"], ["1", "Quemado"]], base: "0" }, flip] }),
   busstop: el("decor", "avenida", "Parada", "Lo que queda del refugio. El cartel promete uno cada diez minutos.", { size: [5, 3.7], fields: [flip] }),
   newsstand: el("decor", "avenida", "Puesto de diarios", "Lo reventaron para nada: adentro solo había noticias.", { size: [4.5, 4], fields: [flip] }),

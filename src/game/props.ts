@@ -218,8 +218,8 @@ export function propLights(props: Prop[], t: number, machine?: MachineState): Li
         if (on) at(17, 0.55, on.row === 0 ? "rose" : on.row === 1 ? "gold" : "life", -24 + on.row * 4);
         break;
       }
-      case "jacaranda":
-        if (p.load > 0) at(40 * p.load + Math.sin(t * 1.2 + p.seed) * 2, 0.62 * p.load, "rose", -crownOf(p) * 0.82);
+      case "tree":
+        if (p.load > 0) for (const dx of [-20, 20]) at(40 * p.load + Math.sin(t * 1.1 + p.seed + dx) * 2, 0.72 * p.load, "spark", -crownOf(p) * 0.6, dx);
         break;
       case "lamppost":
         if (p.load > 0) for (const dx of [-8, 8]) at((34 + Math.sin(t * 2 + dx)) * p.load, 0.75, "gold", -40, dx);

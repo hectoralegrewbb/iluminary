@@ -70,7 +70,7 @@ export function placeRemains(def: LevelDef, grid: Grid): Leftover[] {
   const busy = [...kept, ...(def.props ?? []), ...(def.springs ?? []), ...(def.orbs ?? []), ...(def.foes ?? []), ...(def.devices ?? [])];
   const halfOf = (r: Remain) => (specOf(r.kind).size[0] * (r.variant === 1 ? 1.7 : 1)) / 2;
   /** En la avenida lo puesto a mano es ancho (colectivos, árboles) y también pide lugar. */
-  const girth = (b: object) => (kit === STREET && "kind" in b && (b.kind === "bus" || b.kind === "jacaranda" || b.kind === "newsstand" || b.kind === "busstop") ? halfOf(b as Remain) : 0);
+  const girth = (b: object) => (kit === STREET && "kind" in b && (b.kind === "bus" || b.kind === "tree" || b.kind === "newsstand" || b.kind === "busstop") ? halfOf(b as Remain) : 0);
   const clear = (x: number, y: number, half: number, h: number, gap: number, like: (o: PropDef) => boolean) =>
     busy.every((b) => Math.abs(b.x - x) > half + 1.5 + girth(b) || b.y > y + 1 || b.y < y - h) &&
     out.every((o) => Math.abs(o.y - y) > 8 || Math.abs(o.x - x) > Math.max(half + halfOf(o as Remain) + APART, like(o) ? gap : 0));

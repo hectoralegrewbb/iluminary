@@ -44,7 +44,7 @@ export const PAL = {
   waterDeep: "#10294c",
   water: "#1b4877",
   waterLight: "#3373ad",
-  // Avenida: asfalto azulado, adoquín, chapa pintada y flores de jacarandá
+  // Avenida: asfalto azulado, adoquín, chapa pintada y la luz de los árboles mutados
   roadVoid: "#070913",
   roadDeep: "#10131f",
   roadDark: "#191d2e",

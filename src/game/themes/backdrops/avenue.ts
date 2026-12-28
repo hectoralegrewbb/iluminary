@@ -151,12 +151,12 @@ const boulevard: Backdrop = {
       const y = l.top + Math.round(l.tall * (0.55 + hash(i, 3) * 0.2));
       if (on) px(g, x, y, hash(i, 5) > 0.5 ? "#24486e" : "#5a3a22", 4, 8);
     });
-    // flores que cruzan de costado
+    // ceniza y papeles que cruzan de costado
     for (let i = 0; i < 16; i++) {
       const speed = 7 + hash(i, 2) * 9;
       const x = (((hash(i, 1) * 700 - l.near * 0.9 - t * speed) % (l.w + 40)) + l.w + 40) % (l.w + 40) - 20;
       const y = (hash(i, 4) * l.h + t * (4 + hash(i, 6) * 5) + Math.sin(t + i) * 6) % l.h;
-      px(g, Math.round(x), Math.round(y), i % 3 ? PAL.petalDark : PAL.petal, Math.sin(t * 2 + i) > 0 ? 2 : 1, 1);
+      px(g, Math.round(x), Math.round(y), i % 3 ? PAL.roadEdge : PAL.ashDark, Math.sin(t * 2 + i) > 0 ? 2 : 1, 1);
     }
   },
 };

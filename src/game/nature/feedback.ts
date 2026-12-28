@@ -8,10 +8,10 @@ import type { Theme } from "@/game/themes";
 /** Partículas, sonido y vibración de lo que se mueve al pasar. */
 
 /** Lo mínimo entre dos sonidos iguales, en segundos. */
-const PAUSE: Record<NatureEvent["type"], number> = { rustle: 0.13, petals: 0.1, spores: 0.1, chime: 0.12, leaves: 0.12, beam: 0.05, flutter: 0.07, clink: 0.15, slip: 0.09, zap: 0.08, clang: 0.1, splinter: 0.1, dust: 0.1, snap: 0.05, yield: 0.05, blossom: 0.2, glow: 0.2 };
+const PAUSE: Record<NatureEvent["type"], number> = { rustle: 0.13, petals: 0.1, spores: 0.1, chime: 0.12, leaves: 0.12, beam: 0.05, flutter: 0.07, clink: 0.15, slip: 0.09, zap: 0.08, clang: 0.1, splinter: 0.1, dust: 0.1, snap: 0.05, yield: 0.05, fill: 0.2, glow: 0.2 };
 
 /** Lo que sueltan las vigas al recibir un golpe. */
-const SHED: Record<Theme["id"], string[]> = { ruins: [PAL.rust, PAL.ashDark], avenue: [PAL.metal, PAL.petalDark], city: [PAL.sparkLight, PAL.hullEdge], forest: [PAL.mossGlowDark, PAL.mossGlow, PAL.barkLight] };
+const SHED: Record<Theme["id"], string[]> = { ruins: [PAL.rust, PAL.ashDark], avenue: [PAL.metal, PAL.ashDark], city: [PAL.sparkLight, PAL.hullEdge], forest: [PAL.mossGlowDark, PAL.mossGlow, PAL.barkLight] };
 
 const pick = <T>(list: T[]) => list[Math.floor(Math.random() * list.length)];
 
@@ -38,9 +38,9 @@ export function createNatureFeedback(fx: Fx, audio: Sfx) {
         drift(e.x, e.y, [PAL.gold, PAL.sparkLight, PAL.bone], 2 + Math.round(e.power * 4), 6, 22);
         audio.rustle(0.4);
         break;
-      case "blossom":
-        drift(e.x, e.y, [PAL.petal, PAL.petalLight, PAL.petalDark], 26, 54, 14);
-        fx.flash(e.x, e.y, 62, 1.1, "rose", SOFT);
+      case "fill":
+        drift(e.x, e.y + 14, [PAL.petal, PAL.petalLight], 14, 54, -8);
+        fx.flash(e.x, e.y, 58, 1.2, "spark", SOFT);
         fx.haptic(8);
         audio.bloom();
         break;

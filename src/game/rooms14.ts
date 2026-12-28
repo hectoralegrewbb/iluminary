@@ -28,7 +28,7 @@ export const ROOMS14: Record<string, Chunk> = {
     p.pit(10, 71, 17);
     p.ground(72, 79, 7);
     [10, 10, 9, 9, 8, 8].forEach((y, i) => p.at("crossing", 13 + i * 10, y, { w: 6, on: 1.8, off: 1.6, phase: wave(i, 0.85, 3.4) }));
-    p.on("jacaranda", 4, 10, { h: 8 });
+    p.on("tree", 4, 10, { h: 8 });
     p.on("busstop", 75, 7);
   }),
   ondaSube: sketch(38, 36, (p) => {
@@ -87,7 +87,7 @@ export const ROOMS14: Record<string, Chunk> = {
     p.ground(84, 93, 10);
     for (const [x, y] of [[29, 1], [53, 1], [76, 0]]) p.fill(x, y, x, y + 4, "%");
     p.fly(52, 5);
-    p.on("jacaranda", 89, 10, { h: 8 });
+    p.on("tree", 89, 10, { h: 9, variant: 1 });
   }),
   toldoVuelta: sketch(48, 32, (p) => {
     p.ground(0, 47, 28);
@@ -187,17 +187,17 @@ export const ROOMS14: Record<string, Chunk> = {
     p.fly(68, 5);
     p.on("traffic", 45, 15);
   }),
-  // sin peligros: la plaza florece al pasar
+  // sin peligros: de los árboles de la plaza, dos se secaron y dos se llenan de luz al pasar
   picoPlaza: sketch(74, 14, (p) => {
     p.ground(0, 73, 10);
-    p.on("jacaranda", 9, 10, { h: 8 });
+    p.on("tree", 9, 10, { h: 8 });
     p.on("lamppost", 17, 10);
-    p.on("jacaranda", 25, 10, { h: 9, flip: true });
+    p.on("tree", 25, 10, { h: 9, variant: 1, flip: true });
     p.on("bench", 33, 10);
     p.on("cat", 37, 10, { variant: 1 });
-    p.on("jacaranda", 43, 10, { h: 8 });
+    p.on("tree", 43, 10, { h: 9, flip: true });
     p.on("lamppost", 51, 10);
-    p.on("jacaranda", 60, 10, { h: 10, flip: true });
+    p.on("tree", 59, 10, { h: 10, variant: 1 });
     p.on("bus", 69, 10);
   }),
 };

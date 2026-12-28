@@ -31,7 +31,7 @@ export const LIFE: Entry[] = [
   of("bell", "Campana", "Flor del bosque. Se enciende, pero no suena. Probé."),
   of("coral", "Coral", "No sabe que el mar está lejos."),
   of("lure", "Señuelo", "Una gota de luz en la punta. No me la comí."),
-  of("jacaranda", "Jacarandá", "Estaba seco. Pasé cerca y se acordó de florecer."),
+  of("tree", "Árbol de la calle", "Sin sol, casi todos se secaron. Este aprendió a esperar a que pase alguien con luz.", { variant: 1 }),
   of("cat", "Gato", "Me miró, bostezó y siguió. No sé qué hice bien."),
   of("jelly", "Medusa", "Nada en el aire. Nadie le avisó."),
 ];

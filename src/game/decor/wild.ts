@@ -5,8 +5,9 @@ import { NEON, PAL } from "@/game/palette";
 /** Ramas y cables sueltos. Se doblan con lo que calcula nature/hanging.ts; sin contacto, las ramas quedan quietas. */
 
 const BARK = [
-  { wood: PAL.rust, shade: PAL.stoneDark, leaf: PAL.moss, bright: PAL.mossLight },
-  { wood: PAL.barkLight, shade: PAL.bark, leaf: PAL.mossGlowDark, bright: PAL.mossGlow },
+  // sin sol: madera seca, con alguna hoja muerta que no terminó de caer
+  { wood: "#7d6a5c", shade: "#40353a", leaf: "#6b4a35", bright: "#9a6f45", dry: true },
+  { wood: PAL.barkLight, shade: PAL.bark, leaf: PAL.mossGlowDark, bright: PAL.mossGlow, dry: false },
 ];
 
 /** Alto de la rama a `i` píxeles de la pared, medido desde su apoyo: sale hacia arriba y la punta cae con el peso. */
@@ -35,6 +36,13 @@ export const WILD = {
       // las hojas siguen a la rama con un poco de atraso
       const lag = -p.vel * 0.18 * (i / len);
       const up = v > 0.45 ? -2 : 1;
+      if (c.dry) {
+        // ramita pelada; una de cada cuatro conserva la hoja, doblada
+        dot(g, base + s * i, at(i) + up, c.wood);
+        dot(g, base + s * (i + 1), at(i) + up + Math.sign(up), c.shade);
+        if (v > 0.74) dot(g, base + s * i + lag, at(i) + 2, v > 0.88 ? c.bright : c.leaf, 2, 2);
+        continue;
+      }
       dot(g, base + s * i - 1 + lag, at(i) + up, c.leaf, 3, 1);
       dot(g, base + s * i + lag, at(i) + up + (up < 0 ? -1 : 1), v > 0.84 ? c.bright : c.leaf, 2, 1);
     }
@@ -52,13 +60,19 @@ export const WILD = {
       const side = j % 2 ? 1 : -1;
       const wide = Math.round(2 + (1 - j / h) * 5);
       const shake = Math.sin(t * 26 + j) * Math.min(1.4, Math.abs(p.vel) * 0.25);
+      if (c.dry) {
+        if (rand(j * 1.7 + p.seed) < 0.3) continue;
+        for (let k = 1; k <= wide; k++) dot(g, at(j) + side * k, up(j) - Math.floor(k * 0.6), k < 3 ? c.wood : c.shade);
+        if (rand(j + p.seed) > 0.68) dot(g, at(j) + side * wide + shake, up(j) - Math.floor(wide * 0.6) + 1, rand(j) > 0.5 ? c.bright : c.leaf, 2, 2);
+        continue;
+      }
       for (const s of [side, -side]) {
         const w = s === side ? wide : wide - 1;
         dot(g, at(j) + (s > 0 ? 1 : -w) + shake, up(j) + (s === side ? 0 : 1), c.leaf, w, 1);
         if (rand(j + p.seed) > 0.62) dot(g, at(j) + s * w + shake, up(j) - 1, c.bright);
       }
     }
-    dot(g, at(h), up(h) - 1, c.leaf, 1, 2);
+    dot(g, at(h), up(h) - 1, c.dry ? c.shade : c.leaf, 1, 2);
   }) as Draw,
   cable: ((f, p, x, y) => {
     const len = (p.len ?? 3) * TILE;
