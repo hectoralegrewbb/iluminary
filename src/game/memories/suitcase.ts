@@ -1,4 +1,3 @@
-import { drawFlyer } from "@/game/cast/flyerArt";
 import { ease, type G } from "@/game/cutKit";
 import { box, type Metal } from "@/game/decor/forge";
 import { dot } from "@/game/decor/kit";
@@ -13,7 +12,8 @@ import { MEMORY_TEXTS } from "@/game/memories/texts";
 
 /**
  * Una sola valija. Doce cosas en la cama y lugar para la mitad: no hay forma de llevarse todo, y lo que
- * queda es lo que cuenta. El osito siempre termina en la cama: b10s lo encuentra ahí.
+ * queda es lo que cuenta. El osito siempre termina en la cama: b10s lo encuentra ahí. El volador ya no está:
+ * se quedó en el andén (ticket.ts), y la luz queda prendida por él.
  */
 
 const T = MEMORY_TEXTS.suitcase;
@@ -233,12 +233,12 @@ export function createSuitcase({ audio, touch }: Host): Play {
     const names = T.names.split("|");
     const left = KEYS.filter((k) => !of(k).at && k !== "bear").map((k) => names[KEYS.indexOf(k)]);
     const say = left.length > 1 ? `${left.slice(0, -1).join(", ")} y ${left[left.length - 1]}` : left[0];
-    return [...(say ? [put(T.left, { cosas: say })] : []), of("keys").at ? T.end2 : T.end2Keys];
+    return [...(say ? [put(T.left, { cosas: say })] : []), of("keys").at ? T.end2 : T.end2Keys, T.end3];
   }
 
   // ---------- dibujo ----------
 
-  const at = () => ({ mum: mumAt.x, kid: kidAt.x, keeper: keeperAt.x, flyer: { x: shut ? Math.min(DOOR + 2, kidAt.x + 16) : 176, y: 46 + alone * 6 + Math.sin(t * 2.6) * 2 } });
+  const at = () => ({ mum: mumAt.x, kid: kidAt.x, keeper: keeperAt.x });
 
   /** Lo que tiene esa pieza y ninguna otra: la cama, la ventana y la valija abierta arriba. */
   function drawRoom(g: G) {
@@ -320,7 +320,7 @@ export function createSuitcase({ audio, touch }: Host): Play {
     set.stage.props = props.filter((p) => lamp || (p.kind !== "hanging" && p.kind !== "tv"));
     set.draw(g, t, sprites, {
       ambient: lamp ? 0.3 : 0.16,
-      lights: [...(lamp ? [{ x: 117, y: 34, r: 112, a: 0.95, tint: "gold" as const }] : []), { x: 78, y: 36, r: lamp ? 24 : 32, a: lamp ? 0.4 : 0.6, tint: "ember" }, ...(away ? [] : [{ ...pos.flyer, r: 30, a: 0.6, tint: "spark" as const }]), ...(door ? [{ x: DOOR, y: FLOOR - 13, r: 26, a: 0.7, tint: "ember" as const }] : []), ...(visit ? [{ x: pos.keeper, y: FLOOR - 8, r: 30, a: 0.75, tint: "ember" as const }] : [])],
+      lights: [...(lamp ? [{ x: 117, y: 34, r: 112, a: 0.95, tint: "gold" as const }] : []), { x: 78, y: 36, r: lamp ? 24 : 32, a: lamp ? 0.4 : 0.6, tint: "ember" }, ...(door ? [{ x: DOOR, y: FLOOR - 13, r: 26, a: 0.7, tint: "ember" as const }] : []), ...(visit ? [{ x: pos.keeper, y: FLOOR - 8, r: 30, a: 0.75, tint: "ember" as const }] : [])],
       among: (c) => {
         drawRoom(c);
         if (visit) drawPerson(c, keeper, pos.keeper, FLOOR - 1, -1, t, !there(keeperAt));
@@ -328,7 +328,6 @@ export function createSuitcase({ audio, touch }: Host): Play {
         const face = (w: { x: number; to: number }) => (there(w) ? (shut && w === kidAt && bed !== "none" && !asking && w.x < 140 ? -1 : shut ? 1 : -1) : w.to > w.x ? 1 : -1);
         drawPerson(c, mum, pos.mum, FLOOR - 1, asking ? -1 : face(mumAt), t, !there(mumAt));
         drawPerson(c, kid, pos.kid, FLOOR - 1, face(kidAt), t, !there(kidAt) || (held?.key === "bear" && Math.floor(t * 2) % 2 === 0));
-        drawFlyer(c, { ...pos.flyer, lookX: there(kidAt) && !shut ? -0.7 : face(kidAt) * 0.8, lookY: 0.3, eye: "open", light: 0.8, drag: there(kidAt) ? 0 : 0.6, rotors: true }, t);
       },
     });
     g.restore();

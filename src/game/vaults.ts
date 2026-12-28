@@ -98,7 +98,6 @@ export const VAULTS: Record<number, Vault> = {
       p.fill(184, 28, 184, 30, "H");
       p.fill(181, 28, 181, 30, "H");
       p.on("tv", 175, 34);
-      p.on("teddy", 167, 34);
       p.on("potplant", 178, 34);
       p.at("hanging", 171, 28, { len: 2, blink: false });
     },

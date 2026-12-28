@@ -16,8 +16,9 @@ import { put } from "@/game/texts/words";
 import { inRect } from "@/game/ui";
 
 /**
- * Unidad 10. La mamá del cuarto B arma robots en la nave. A la décima le falta el núcleo, y le pone lo único
- * que le quedó de la valija: la luz de noche de su hija. De ahí sale la luz de b10s, y su nombre.
+ * Unidad 10. La mamá del cuarto B arma lámparas b10s en la nave, hasta que Alba cambia el pedido por máquinas
+ * de guerra y dice por qué. A la última b10s le falta el núcleo, y le pone lo único que le quedó de la valija:
+ * la luz de noche de su hija. De ahí sale la luz de b10s, y lo que su chapa quiere decir.
  */
 
 const T = MEMORY_TEXTS.unit;
@@ -68,6 +69,9 @@ export function createUnit({ audio, touch }: Host): Play {
   let covered = 0;
   let caught = 0;
   let clean = 0;
+  /** Alba ya dijo la cuenta: la luz del taller cambia. */
+  let sentence = 0;
+  let sentenceTo = 0;
   let end: string[] | null = null;
 
   const pads = () => KEYS.map((_, i) => ({ x: 86 + i * 30, y: 125, w: 26, h: 22 }));
@@ -88,17 +92,27 @@ export function createUnit({ audio, touch }: Host): Play {
     round++;
     beats.start([
       { until: (s) => s > 0.7 }, travel(STAGE_W + 16),
+      ...(round < RUN.length ? [{ run: () => { audio.low(); talk.say("voice", round === 1 ? T.order1 : T.order2); } }] : peace()),
       { run: () => { ux = -14; made = 0; unit = RUN[round] ?? 10; if (unit === 10) phase = "ten"; } },
       travel(SPOT), ...(round < RUN.length ? [] : tenth()),
     ]);
   }
 
+  /** El momento en que se decide todo. No levanta la voz. */
+  const peace = (): Beat[] => [
+    { wait: 0.6, run: () => { sentenceTo = 1; audio.low(); }, until: (s) => s > 1.6 },
+    { run: () => talk.say("voice", T.peace1) },
+    { wait: 0.5, run: () => { audio.stomp(0.3); talk.say("voice", T.peace2); } },
+    { until: (s) => s > 2.2 },
+    { run: () => (sentenceTo = 0.35), until: (s) => s > 0.8 },
+  ];
   const tenth = (): Beat[] => [
     { wait: 0.6, run: () => { audio.low(); talk.say("voice", T.core); } },
     { until: (s) => s > 0.8 }, wait("no"),
     { run: () => talk.say("mum", T.no) },
     { wait: 0.4, run: () => (hand0 = true), until: (s) => s > 1 },
-    { run: () => talk.say("mum", T.lamp) }, wait("lamp"),
+    { run: () => talk.say("mum", T.lamp) },
+    { wait: 0.3, run: () => talk.say("mum", T.safe) }, wait("lamp"),
     { run: () => { hand0 = false; litTo = 1; audio.wake(); }, until: (s) => s > 1.6 },
     { run: () => (eye = "front"), until: (s) => s > 1.2 },
     { run: () => { eye = "up"; talk.say("mum", T.wake); } },
@@ -152,6 +166,7 @@ export function createUnit({ audio, touch }: Host): Play {
     talk.step(dt, acts(hand) && phase !== "make" && phase !== "scan");
     ux = goTo(ux, to, dt * (phase === "gone" ? 26 : 88 + round * 22));
     lit = goTo(lit, litTo, dt * 0.7);
+    sentence = goTo(sentence, sentenceTo, dt * 0.8);
     if (ask) {
       if (acts(hand) && talk.quiet()) ask = "";
       return;
@@ -196,8 +211,23 @@ export function createUnit({ audio, touch }: Host): Play {
     g.drawImage(s, 0, s.height - h, s.width, h, Math.round(x - s.width / 2), Math.round(feet - h + 1), s.width, h);
   }
 
+  /** Lo que pidió después: muchas patas y ninguna cara. */
+  function drawWarrior(g: G, x: number, feet: number, share: number) {
+    for (const [i, k] of [-11, -5, 4, 10].entries()) {
+      if (share * 4 < i) continue;
+      dot(g, x + k * 0.6, feet - 9, PAL.void, 3, 5);
+      dot(g, x + k, feet - 5, PAL.metalDark, 2, 5);
+      dot(g, x + k - 1, feet - 1, PAL.metal, 4, 1);
+    }
+    if (share < 0.5) return;
+    box(g, x - 8, feet - 17, 17, 9, [PAL.metalLight, PAL.metalDark, PAL.roomDark], 0.03);
+    dot(g, x - 5, feet - 13, PAL.void, 11, 2);
+    if (share >= 1) dot(g, x - 5 + ((t * 9) % 9), feet - 13, PAL.rose, 2, 2);
+  }
+
   function draw(g: G, sprites: SpriteBank) {
-    const lights: Light[] = [{ x: 128, y: 60, r: 120, a: phase === "scan" ? 0.4 : litTo ? 0.55 : 0.95, tint: "gold" }, { x: 128, y: BELT, r: 60, a: phase === "scan" ? 0.3 : 0.7, tint: "gold" }, { x: 24, y: 104, r: 34, a: 0.5, tint: "spark" }];
+    const lights: Light[] = [{ x: 128, y: 60, r: 120, a: (phase === "scan" ? 0.4 : litTo ? 0.55 : 0.95) * (1 - sentence * 0.85), tint: "gold" }, { x: 128, y: BELT, r: 60, a: phase === "scan" ? 0.3 : 0.7, tint: "gold" }, { x: 24, y: 104, r: 34, a: 0.5, tint: "spark" }];
+    if (sentence) for (const k of [30, 128, 226]) lights.push({ x: k, y: 58, r: 92, a: sentence, tint: "rose" });
     if (hand0) lights.push({ x: MUM_X + 9, y: MUM_Y - 9, r: 44, a: 0.95, tint: "gold" });
     if (lit) lights.push({ x: ux, y: BELT - 8, r: 10 + (covered ? 4 : 44) * lit + Math.sin(t * 2.6) * 1.5, a: 0.95 * lit, tint: "ember" });
     if (phase === "scan" && beam > -20) lights.push({ x: beam, y: 70, r: 34, a: 0.8, tint: "rose" });
@@ -216,7 +246,8 @@ export function createUnit({ audio, touch }: Host): Play {
         }
         drawBelt(c);
         const full = phase === "make" ? made / ORDERS[unit].length : 1;
-        if (ux > -12) drawBody(c, ux, BELT, phase === "make" ? 0.35 + full * 0.65 : 1, phase === "make" ? "closed" : eye);
+        if (ux > -12 && unit !== 1 && unit !== 10) drawWarrior(c, ux, BELT, full);
+        else if (ux > -12) drawBody(c, ux, BELT, phase === "make" ? 0.35 + full * 0.65 : 1, phase === "make" ? "closed" : eye);
         if (phase !== "make" && !lit && !litTo) dot(c, ux - 1, BELT - 6, PAL.void, 3, 3);
         if (lit) dot(c, ux - 1, BELT - 6, lit > 0.5 ? PAL.emberHot : PAL.ember, 3, 3);
         // las manos encima

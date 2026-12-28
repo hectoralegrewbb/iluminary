@@ -26,10 +26,11 @@ export const WORDS = {
   },
   death: { short: "Cortocircuito", dark: "Tu luz se apagó", giant: "El gigante te alcanzó", fire: "El derrumbe te alcanzó", fall: "Caíste a la oscuridad", water: "El agua te apagó" },
   log: {
-    here: "Este lugar", life: "Vida", robots: "Robots", moments: "Lo que pasó", notes: "Carteles", discs: "Memorias", tapes: "Cintas", achievements: "Logros",
+    here: "Este lugar", life: "Vida", robots: "Robots", moments: "Lo que pasó", notes: "Carteles", traces: "Rastros", discs: "Memorias", tapes: "Cintas", achievements: "Logros",
     awake: "Vida despierta", flies: "Luciérnagas", notesToday: "Carteles leídos hoy", tapeHere: "Cinta de música",
     signal: "Hay señal", noSignal: "Sin señal", have: "Ya la tenés", oneHere: "Hay una",
     disc: "Memoria {n}", discText: "Está entera. La laptop la reconoce, pero todavía no la puede abrir.", discReady: "Es de otra persona: {quien}. Todavía tiene algo para contar.", discSeen: "Es de {quien}. Ya la viste. Se puede volver a mirar.", remember: "Recordar", keysDiscs: "Flechas: mirar  Z: recordar  X: apagar",
+    traceMissing: "Falta. Es algo de la gente que vivía acá.",
     discMissing: "Falta. Las memorias no alumbran, pero se escuchan de cerca.",
     tapeMissing: "Falta. Las cintas no suenan, pero brillan un poco en los rincones.", unseen: "Todavía no lo viste.", stillPlaying: "Sigue sonando mientras jugás.",
     keys: "Flechas: mirar  Z: otra solapa  X: apagar", keysTapes: "Flechas: mirar  Z: escuchar  X: apagar", keysAlone: "Flechas: mirar  X: volver",

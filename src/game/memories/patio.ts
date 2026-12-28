@@ -1,10 +1,10 @@
 import { drawFlyer } from "@/game/cast/flyerArt";
-import { type G } from "@/game/cutKit";
+import { ease, span, type G } from "@/game/cutKit";
 import { box, type Metal } from "@/game/decor/forge";
-import { dot } from "@/game/decor/kit";
+import { dot, rand } from "@/game/decor/kit";
 import type { Light } from "@/game/lighting";
 import { createBeats } from "@/game/memories/beats";
-import { COUPLE, DEAF, GIRL, KIDS, PIANIST, SEEDS, STAGE_W, acts, button, choose, createTalk, drawButton, drawPerson, drawSpeech, stepWalker, type Hand, type Host, type Person, type Play, type Walker } from "@/game/memories/kit";
+import { COUPLE, DEAF, GIRL, KIDS, PIANIST, SEEDS, STAGE_W, acts, button, choose, createTalk, drawButton, drawPerson, drawSpeech, goTo, person, stepWalker, type Hand, type Host, type Person, type Play, type Walker } from "@/game/memories/kit";
 import { createSet, type SetSpec } from "@/game/memories/set";
 import { MEMORY_TEXTS } from "@/game/memories/texts";
 import { PAL } from "@/game/palette";
@@ -13,7 +13,8 @@ import { inRect } from "@/game/ui";
 
 /**
  * Ocho compases. El pianista de la portera, en el patio. Cada compás trae a alguien; en la segunda vuelta,
- * cada compás se lleva a alguien. Errar una nota no corta nada: suena más bajito y se sigue.
+ * cada compás se lleva a alguien y suma una nave que tapa el cielo. Errar una nota no corta nada: suena más
+ * bajito y se sigue. Al final traen la primera b10s, para los que se quedan abajo.
  */
 
 const T = MEMORY_TEXTS.patio;
@@ -25,6 +26,8 @@ const TRAVEL = 2.1;
 const LINE = 78;
 const TRACK = { x: 66, y: 8, w: 182, row: 12 };
 const NEAR = 0.3;
+/** Dónde queda la lámpara, al lado del brote. */
+const LAMP = 92;
 
 const YARD: SetSpec = {
   look: { theme: "ruins", seed: 19 },
@@ -76,6 +79,10 @@ export function createPatio({ audio, touch }: Host): Play {
   let cold = 0;
   let told = false;
   const pick = { sel: 1 };
+  /** El que trae la lámpara; `lamp` es cuánto alumbra, y -1 si todavía no está. */
+  const tech: Walker = { p: person("man", { hair: PAL.woodDark, coat: PAL.bone, low: PAL.roof, x: PAL.spark }), x: STAGE_W + 14, to: STAGE_W + 14, dir: -1 };
+  let lamp = -1;
+  let lampTo = 0;
   let end: string[] | null = null;
   const pads = () => KEYS.map((_, i) => ({ x: 74 + i * 38, y: 126, w: 32, h: 20 }));
   const answers = () => [button(T.play, 84, 130, 74), button(T.keep, 172, 130, 74)];
@@ -108,14 +115,15 @@ export function createPatio({ audio, touch }: Host): Play {
     clock += dt;
     playing = Math.max(0, playing - dt);
     flash = flash.map((f) => Math.max(0, f - dt));
-    for (const w of crowd) stepWalker(w, 40 * dt);
+    for (const w of [...crowd, tech]) stepWalker(w, 40 * dt);
+    if (lamp >= 0) lamp = goTo(lamp, lampTo, dt * 0.4);
     talk.step(dt);
     if (asking) {
       const n = choose(hand, answers(), pick, audio);
       if (n === null) return;
       asking = false;
       if (!n) audio.key(12);
-      beats.start([{ wait: 2.6, run: () => (end = [n ? T.endKeep : T.endPlay, T.end2]) }]);
+      beats.start([{ wait: n ? 1.6 : 0.5, run: () => { lampTo = 1; audio.wake(); }, until: (s) => s > 4.6 }, { run: () => (end = [n ? T.endKeep : T.endPlay, T.end2]) }]);
       return;
     }
     if (beats.busy() || end) return beats.step(dt);
@@ -137,7 +145,12 @@ export function createPatio({ audio, touch }: Host): Play {
       told = true;
       talk.say("me", T.winter);
     }
-    if (clock > finish) beats.start([{ wait: 0.4, run: () => talk.say("me", T.last) }, { wait: 0.2, run: () => (asking = true) }]);
+    if (clock > finish) beats.start([
+      { wait: 0.6, run: () => (tech.to = LAMP + 12), until: () => tech.x === tech.to },
+      { wait: 0.3, run: () => { lamp = 0; audio.land(); talk.say(tech, T.tech1); } },
+      { wait: 0.2, run: () => talk.say(tech, T.tech2) },
+      { run: () => (tech.to = STAGE_W + 14), until: () => tech.x === tech.to },
+      { wait: 0.4, run: () => talk.say("me", T.last) }, { wait: 0.2, run: () => (asking = true) }]);
   }
 
   // ---------- dibujo ----------
@@ -157,6 +170,43 @@ export function createPatio({ audio, touch }: Host): Play {
   /** Una soga con lamparitas que se van apagando. */
   const bulbs = Array.from({ length: 8 }, (_, i) => ({ x: 36 + i * 28, y: 58 + Math.round(Math.sin((i / 7) * Math.PI) * 9) }));
   const lit = (i: number) => i < Math.round(8 * (1 - cold));
+
+  /** El cielo del patio: una nave más por cada compás de la segunda vuelta. */
+  function drawFleet(g: G) {
+    dot(g, 16, 48, PAL.skyTop, 224, 62);
+    // los techos de la cuadra, detrás de la medianera
+    for (let i = 0; i < 13; i++) dot(g, 16 + i * 17, 92 - rand(i + 60) * 12, PAL.void, 18, 30);
+    const from = clock - 2.6 - second;
+    for (let i = 0; i < 11; i++) {
+      // las tres primeras ya estaban
+      const k = i < 3 ? 1 : ease(span(from, (i - 3) * BAR, (i - 3) * BAR + 5));
+      if (k <= 0) continue;
+      const w = 34 + rand(i) * 26;
+      const x = 128 + (rand(i + 4) - 0.5) * 190 + (1 - k) * (i % 2 ? 170 : -170) + Math.sin(t * 0.2 + i) * 3;
+      const y = 50 + ((i * 7) % 31);
+      dot(g, x - w / 2, y, PAL.void, w, 6);
+      dot(g, x - w / 2 + 1, y + 1, PAL.room, w - 2, 3);
+      dot(g, x - w / 4, y - 3, PAL.roomDark, w / 2, 4);
+      for (let q = 4; q < w - 4; q += 5) if (rand(q + i) > 0.3) dot(g, x - w / 2 + q, y + 2, PAL.gold);
+      if (Math.sin(t * 3 + i) > 0) dot(g, x + w / 2 - 2, y + 5, PAL.ember, 2, 1);
+    }
+  }
+  /** La primera de todas. Tiene los mismos ojos. */
+  function drawLamp(g: G) {
+    const y = FLOOR;
+    dot(g, LAMP - 3, y - 2, PAL.void, 7, 2);
+    dot(g, LAMP, y - 9, PAL.metalLight, 1, 8);
+    dot(g, LAMP - 5, y - 17, PAL.void, 11, 9);
+    dot(g, LAMP - 4, y - 16, PAL.metalLight, 9, 7);
+    dot(g, LAMP - 3, y - 14, PAL.void, 7, 4);
+    for (const k of [-2, 1]) dot(g, LAMP + k, y - 13, lamp > 0.3 ? PAL.emberHot : lamp > 0.05 ? PAL.emberDeep : PAL.stoneDark, 2, 2);
+    dot(g, LAMP, y - 19, PAL.metal, 1, 2);
+    // el brote de la maceta le contesta
+    const h = Math.round(lamp * 13);
+    for (let i = 0; i < h; i++) dot(g, 77 + Math.round(i * 0.35), FLOOR - 13 - i, PAL.mossLight, 1, 1);
+    for (let i = 3; i < h; i += 4) dot(g, 77 + Math.round(i * 0.35) + (i % 8 > 3 ? 1 : -2), FLOOR - 13 - i, PAL.leaf, 2, 1);
+    if (h > 11) for (const [a, b] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) dot(g, 82 + a, FLOOR - 27 + b, PAL.gold);
+  }
 
   function drawTrack(g: G) {
     const { x, y, w, row } = TRACK;
@@ -184,8 +234,11 @@ export function createPatio({ audio, touch }: Host): Play {
     const lights: Light[] = [{ x: 42, y: FLOOR - 22, r: 44, a: 0.95, tint: "ember" }, ...bulbs.filter((_, i) => lit(i)).map((b) => ({ x: b.x, y: b.y + 26, r: 58, a: 0.72, tint: "gold" as const }))];
     const kid = crowd.find((w) => w.p === girl);
     if (kid) lights.push({ x: kid.x + 12, y: FLOOR - 24, r: 24, a: 0.6, tint: "spark" });
+    if (tech.x < STAGE_W + 10) lights.push({ x: tech.x, y: FLOOR - 9, r: 30, a: 0.8, tint: "gold" });
+    if (lamp >= 0) lights.push({ x: LAMP, y: FLOOR - 12, r: 17, a: 0.55, tint: "spark" });
+    if (lamp > 0) lights.push({ x: LAMP, y: FLOOR - 13, r: 12 + lamp * 46 + Math.sin(t * 2.6) * 1.5, a: lamp, tint: "ember" });
     set.draw(g, t, sprites, {
-      ambient: 0.24, lights,
+      ambient: 0.24 - cold * 0.06, lights, behind: drawFleet,
       among: (c) => {
         bulbs.forEach((b, i) => {
           const n = bulbs[i + 1];
@@ -202,6 +255,8 @@ export function createPatio({ audio, touch }: Host): Play {
           dot(c, x + 3, FLOOR - 12, PAL.wood, 1, 7);
         }
         drawPiano(c);
+        if (lamp >= 0) drawLamp(c);
+        if (tech.x < STAGE_W + 10) drawPerson(c, tech.p, tech.x, FLOOR - 1, tech.x === tech.to ? -1 : tech.dir, t, tech.x !== tech.to);
         drawPerson(c, me, 60, FLOOR - 1 - (playing > 0.2 ? 1 : 0), -1, t);
         for (const w of crowd) drawPerson(c, w.p, w.x, FLOOR - 1 - (w.x === w.to ? (Math.sin(t * 4.4 + w.to) > 0.4 && clock < finish ? 1 : 0) : 0), w.x === w.to ? -1 : w.dir, t, w.x !== w.to);
         if (kid) drawFlyer(c, { x: kid.x + 12, y: FLOOR - 24 + Math.sin(t * 3) * 2, lookX: -0.8, lookY: 0.1, eye: "open", light: 0.8, drag: kid.x === kid.to ? 0 : 0.5, rotors: true }, t);

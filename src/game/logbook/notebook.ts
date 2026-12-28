@@ -5,7 +5,7 @@ import type { Fx } from "@/game/fx";
 import type { Mood } from "@/game/hero/mood";
 import { discover } from "@/game/logbook/discover";
 import { stepDiscs } from "@/game/logbook/discs";
-import { discName, LIFE, MOMENTS, ROBOTS } from "@/game/logbook/entries";
+import { discName, LIFE, MOMENTS, ROBOTS, TRACES } from "@/game/logbook/entries";
 import { stepTapes } from "@/game/logbook/tapes";
 import { BOOTS, laptopAt, stepLaptops, type Laptop } from "@/game/logbook/laptop";
 import { PAL } from "@/game/palette";
@@ -22,7 +22,7 @@ import { WORDS, put } from "@/game/texts/words";
 
 type Host = { save: SaveData; fx: Fx; audio: Sfx; trial: boolean; persist: () => void; say: (text: string) => void; open: () => void };
 
-const NAMES = new Map([...LIFE, ...ROBOTS, ...MOMENTS].map((e) => [e.id, e.name]));
+const NAMES = new Map([...LIFE, ...ROBOTS, ...MOMENTS, ...TRACES].map((e) => [e.id, e.name]));
 /** Cada cuánto mira alrededor, en segundos. */
 const LOOKS = 0.3;
 const SHOWS = 2.2;

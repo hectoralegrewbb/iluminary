@@ -145,6 +145,12 @@ export function drawSpeech(g: G, s: Speech, x: number, y: number, voice: Voice =
   });
 }
 
+/** Un cielo de noche: rayitas cada vez más juntas hacia el horizonte, sin bandas. */
+export function drawNight(g: G, x: number, y: number, w: number, h: number, top: string, low: string) {
+  dot(g, x, y, top, w, h);
+  for (let k = h * 0.35, gap = 9; k < h; k += gap, gap = Math.max(2, gap * 0.82)) dot(g, x, y + Math.round(k), low, w, 1);
+}
+
 // ---------- elegir ----------
 
 export type Button = Rect & { label: string };

@@ -99,6 +99,7 @@ export function createRoutine({ audio, touch }: Host): Play {
     { wait: 0.2, run: () => { audio.glass(); glitch = 3; darker = 1; }, until: () => dark >= 1 },
     { wait: 1, run: () => { awake = true; x = 236; dir = -1; darker = 0; audio.tube(); }, until: () => dark <= 0.1 },
     { wait: 1, run: () => talk.say("voice", T.awake) },
+    { wait: 0.8, run: () => talk.say("voice", T.awake2) },
     { until: () => x < PHOTO + 8 },
     { run: () => talk.say("me", T.photo) },
     { until: () => x < MINE + 8 },

@@ -94,8 +94,30 @@ export const MOMENTS: Entry[] = [
   of("machine", "La máquina", "Mira para arriba. Le faltaban cosas. Las encontré todas menos una."),
 ];
 
+/** Los rastros (decor/keepsakes.ts), en su orden. Con la memoria ya vista, b10s entiende qué está mirando. */
+type Trace = Entry & { /** La memoria, por su número en la partida. */ memory: number; after: string };
+const trace = (n: number, memory: number, name: string, text: string, after: string): Trace => ({ id: keepId(n), memory, name, text, after, icon: { kind: "keepsake", variant: n } });
+export const TRACES: Trace[] = [
+  trace(0, 0, "Una radio", "Cuenta para atrás. Llega a dos y vuelve a empezar.", "Es la noche de la primera ciudad. Acá todavía no subió."),
+  trace(1, 1, "Un piano", "Tiene la tapa levantada. Le falta tocar una nota.", "Ocho compases y una promesa. Le hice compañía un rato."),
+  trace(2, 2, "Un robot roto", "Lo rompieron a golpes. No sé qué hizo.", "Traía una lámpara. Miré dos veces que no fuera D33."),
+  trace(3, 3, "El osito tapado", "Alguien lo arropó hasta la nariz.", "Tenía que avisar que subieron. Le dije que ya avisé yo."),
+  trace(4, 4, "Una lata con agujeros", "Me acerqué y se llenó de estrellas.", "La más grande no tiene nombre. Le puse el mío."),
+  trace(5, 5, "Un balde", "Tiene rayitas marcadas. Las conté: treinta y una.", "Una raya por noche. Ninguna se quedó sin alguien."),
+  trace(6, 6, "Un guardapolvo", "Puesto 36. En el bolsillo hay un dibujo: dos personas y un volador.", "Es de la que me puso la luz. Le acomodé el cuello."),
+  trace(7, 7, "Una mesa puesta", "El desayuno está caliente. No hay nadie.", "Nadie tiene hambre. Alba igual lo sirve."),
+  trace(8, 8, "El cartel del 10", "Me vio y se prendió.", "Tarda, pero pasa. Le hice señas."),
+  trace(9, 9, "Un abrigo amarillo", "Es chiquito. Está colgado para que alguien lo vea.", "Se lo dejó puesto al árbol, por si él la buscaba por el color."),
+  trace(10, 3, "Una valija", "Abierta. Una sola, para dos.", "Falta la luz de noche. Ya sé quién la tiene."),
+];
+
 /** Lo que alcanza con ver de cerca para anotarlo. */
 export const ON_SIGHT: ReadonlySet<string> = new Set([...LIFE, ...ROBOTS, ...MOMENTS].map((e) => e.id).filter((id) => !id.includes(":")));
+
+/** Un rastro, por su número. */
+export function keepId(n: number) {
+  return `keep:${n}`;
+}
 
 /** Lo que se anota al escuchar al juntador o a la operadora en un nivel. */
 export const meetId = (kind: string, level: number) => `${kind}@${level}`;

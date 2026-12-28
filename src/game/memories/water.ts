@@ -1,4 +1,3 @@
-import { drawFlyer } from "@/game/cast/flyerArt";
 import { type G } from "@/game/cutKit";
 import { box } from "@/game/decor/forge";
 import { dot } from "@/game/decor/kit";
@@ -130,7 +129,7 @@ export function createWater({ audio, touch }: Host): Play {
     { run: () => talk.say(queue[queue.length - 7], T.now2) },
     { run: () => talk.say(queue.find((w) => w.p === kids[0] && w.to < STAGE_W)!, T.now3) },
     { until: (s) => s > 3 },
-    { run: () => (end = [T.end1, T.end2]) },
+    { run: () => (end = [T.end1, T.end2, T.end3]) },
   ];
 
   function step(hand: Hand, dt: number) {
@@ -234,7 +233,6 @@ export function createWater({ audio, touch }: Host): Play {
   function draw(g: G, sprites: SpriteBank) {
     const last = phase === "last";
     const lights: Light[] = [{ x: 100, y: 50, r: 92, a: 0.9, tint: "gold" }, { x: 196, y: 54, r: 74, a: 0.85, tint: "gold" }, { x: irma.x, y: FLOOR - 9, r: 36, a: 0.7, tint: "ember" }, { x: 222, y: FLOOR - 14, r: 50, a: 0.8, tint: "gold" }, { x: 130, y: FLOOR - 12, r: 58, a: phase === "pipes" ? 0.3 : 0.7, tint: "gold" }];
-    if (girl.x < STAGE_W) lights.push({ x: girl.x + 12, y: FLOOR - 26, r: 28, a: 0.7, tint: "spark" });
     set.draw(g, t, sprites, {
       ambient: 0.3, lights,
       among: (c) => {
@@ -252,7 +250,6 @@ export function createWater({ audio, touch }: Host): Play {
         drawPerson(c, irma.p, irma.x, FLOOR - 1 + (last ? 0 : work(irma)), phase === "pipes" || last ? 1 : irma.x === irma.to ? -1 : irma.dir, t, irma.x !== irma.to);
         if (girl.x > STAGE_W + 8) return;
         drawPerson(c, girl.p, girl.x, FLOOR - 1 + (hands.length ? work(girl) : 0), -1, t, girl.x !== girl.to);
-        drawFlyer(c, { x: girl.x + 12, y: FLOOR - 26 + Math.sin(t * 3) * 2, lookX: -0.8, lookY: 0.2, eye: "open", light: 0.8, drag: girl.x === girl.to ? 0 : 0.5, rotors: true }, t);
       },
     });
     if (phase === "pipes" && !beats.busy() && !touch()) {

@@ -1,4 +1,4 @@
-import { fade, span, type G } from "@/game/cutKit";
+import { fade, type G } from "@/game/cutKit";
 import { drawFlyer } from "@/game/cast/flyerArt";
 import { dot } from "@/game/decor/kit";
 import { drawText, drawTextCentered } from "@/game/font";
@@ -8,13 +8,14 @@ import type { SpriteBank } from "@/game/sprites";
 import { GIRL, STAGE_H, STAGE_W, button, choose, drawButton, drawPerson, drawSpeech, isRead, person, speech, stepSpeech, type Hand, type Host, type Person, type Play, type Speech } from "@/game/memories/kit";
 import { createBeats, type Beat } from "@/game/memories/beats";
 import { drawAsleep, drawHome, type Kind } from "@/game/memories/homes";
+import { RISES, ROOF, createLaunch } from "@/game/memories/launch";
 import { createSet, type SetSpec } from "@/game/memories/set";
 import { MEMORY_TEXTS } from "@/game/memories/texts";
 
 /**
- * La última ventana. El revés de b10s: hay que apagar un edificio, puerta por puerta, antes de que pasen
- * los aviones. Nadie pierde: los aviones esperan a que quede una sola. Después se cuenta a oscuras entre
- * todos, se vuelve a prender puerta por puerta, y un mes más tarde no queda a quién golpearle.
+ * La última ventana. El revés de b10s: hay que apagar un edificio, puerta por puerta, para ver subir la primera
+ * ciudad aérea. Se cuenta a oscuras entre todos, se la mira desde la terraza (launch.ts), se vuelve a prender
+ * puerta por puerta, y años más tarde no queda a quién golpearle.
  */
 
 const T = MEMORY_TEXTS.doorkeeper;
@@ -42,11 +43,13 @@ const BUILDING: SetSpec = {
     p.on("tv", 5, 16);
     p.on("teddy", 26, 6);
     p.on("mailbox", 14, 16);
+    // en esa época barrían solos
+    p.at("sweeper", 17, 15, { amp: 1 });
   },
 };
 
-/** Apagar, contar con la nena, volver a prender, la mesa y el edificio vacío. */
-type Phase = "off" | "count" | "on" | "table" | "alone";
+/** Apagar, contar con la nena, mirar desde la terraza, volver a prender, la mesa y el edificio vacío. */
+type Phase = "off" | "count" | "roof" | "on" | "table" | "alone";
 type Flat = { floor: number; side: -1 | 1; kind: Kind; lit: boolean; /** Cuántas veces ya le golpearon. */ knocks: number; /** Lo que alumbra su voz en la oscuridad. */ voice: number; /** Lo que tarda en apagar después de contestar. */ wait: number; done: boolean };
 const flat = (floor: number, side: -1 | 1, kind: Kind): Flat => ({ floor, side, kind, lit: true, knocks: 0, voice: 0, wait: -1, done: false });
 
@@ -76,14 +79,14 @@ export function createDoorkeeper({ audio, touch }: Host): Play {
   const flats = [flat(2, -1, "old"), flat(2, 1, "couple"), flat(1, -1, "kids"), flat(1, 1, "music"), flat(0, -1, "seeds"), flat(0, 1, "girl")];
   const me = { x: 128, y: FLOORS[2], floor: 2, dir: 1 as 1 | -1, moving: false, climb: 0 };
   let goal: { x: number; floor: number; flat: Flat | null } | null = null;
-  let talk: { who: Flat | "me"; s: Speech } | null = null;
+  /** `alba`: la voz que sale de todos los parlantes. */
+  let talk: { who: Flat | "me" | "alba"; s: Speech } | null = null;
   let t = 0;
   let busy = 0;
   /** Qué se eligió con la última, y desde cuándo. */
   let asking = false;
   const pick = { sel: 1 };
   let kept: boolean | null = null;
-  let siren = 3;
   let end: string[] | null = null;
   let phase: Phase = "off";
   const beats = createBeats(() => !talk);
@@ -93,8 +96,10 @@ export function createDoorkeeper({ audio, touch }: Host): Play {
   let seat: number | null = null;
   /** Falta que quien juega cuente. */
   let counting = false;
-  /** Desde cuándo pasan los aviones. */
-  let planes = -1;
+  /** Desde cuándo tiembla todo: los motores arrancan antes de que se la vea. */
+  let engines = -1;
+  /** Desde cuándo se la ve subir. */
+  let risen = -1;
   let glow = 0;
   let dark = 0;
   let darker = 0;
@@ -109,7 +114,7 @@ export function createDoorkeeper({ audio, touch }: Host): Play {
   const rest = () => flats.filter((f) => f !== girl && !f.done).length;
   const answers = () => [button(T.off, 78, 132, 76), button(T.keep, 178, 132, 84)];
   const flatAt = () => flats.find((f) => f.floor === me.floor && Math.abs(doorX(f) - me.x) < 14 && !me.climb) ?? null;
-  const say = (who: Flat | "me", text: string) => (talk = { who, s: speech(text) });
+  const say = (who: Flat | "me" | "alba", text: string) => (talk = { who, s: speech(text) });
 
   function knock(f: Flat) {
     if (phase === "alone") {
@@ -226,11 +231,11 @@ export function createDoorkeeper({ audio, touch }: Host): Play {
       { wait: 1, run: () => { glow = 0.01; say(girl, T.flyer); } },
       { wait: 0.3, run: () => say(girl, T.selfLit) },
     ]),
-    { wait: 0.7, run: () => audio.siren(), until: (s: number) => s > 1.6 },
+    { wait: 0.7, run: () => { audio.chime(1); say("alba", T.alba2); } },
     { run: () => say(girl, T.scared) },
     inside(middle(girl) - 15),
     { wait: 0.3, run: () => say("me", T.together) },
-    { wait: 0.3, run: () => { planes = 0; audio.planes(); }, until: (s) => s > 1.4 },
+    { wait: 0.3, run: () => { engines = 0; audio.planes(); }, until: (s) => s > 1.4 },
     { run: () => say(girl, T.n1), until: (s) => s > 1.1 },
     { run: () => say("me", T.n2), until: (s) => s > 1.1 },
     ...count(T.n3),
@@ -238,10 +243,18 @@ export function createDoorkeeper({ audio, touch }: Host): Play {
     { wait: 0.9, run: () => (talk = null) },
     answer("old", T.n5), answer("music", T.n6), answer("kids", T.n7), answer("seeds", T.n8), answer("couple", T.n9),
     { wait: 0.5, run: () => { talk = null; chorus = []; flats.forEach((f) => voice(f, T.n10)); }, until: (s) => s > 2.6 },
-    { wait: 2, run: () => { chorus = []; audio.allClear(); }, until: (s) => s > 2.6 },
+    { wait: 0.8, run: () => { chorus = []; say(flats.find((f) => f.kind === "kids")!, T.up); } },
+    { run: () => (darker = 1), until: () => dark >= 1 },
+    { run: () => { change("roof"); risen = 0; darker = 0; audio.leave(); }, until: () => risen > 6.6 },
+    ...([["kids", T.r1], ["seeds", T.r2], ["couple", T.r3]] as const).map(([kind, text]): Beat => ({ wait: 0.5, run: () => say(flats.find((f) => f.kind === kind)!, text) })),
+    { until: () => risen > RISES * 0.8 },
+    { run: () => say(girl, T.r4) },
+    { wait: 0.7, run: () => say("me", T.r5) },
+    { until: (s) => s > 1.6 },
+    { run: () => (darker = 1), until: () => dark >= 1 },
+    { run: () => { change("count"); darker = 0; engines = -1; Object.assign(me, { x: HALL.b - 9, dir: -1 }); }, until: () => dark <= 0.1 },
     { run: () => say(flats[0], T.oldLate) },
     { wait: 0.4, run: () => say("me", T.over) },
-    inside(HALL.b - 9),
     { run: () => { change("on"); girl.done = true; for (const f of flats) if (f !== girl) f.done = false; } },
   ];
 
@@ -276,7 +289,7 @@ export function createDoorkeeper({ audio, touch }: Host): Play {
     say(f, f.kind === "old" ? T.oldOn : f.kind === "seeds" ? T.seedsOn : T.musicOn);
   }
 
-  /** Un mes después. Queda ella, y queda el osito. */
+  /** Muchos años después. Queda ella, y queda el osito. */
   function empty() {
     change("alone");
     tv(false);
@@ -296,6 +309,8 @@ export function createDoorkeeper({ audio, touch }: Host): Play {
     ]);
   }
 
+  say("alba", T.alba);
+
   /** Los pasos que da sola, adentro de una casa. */
   function stepSeat(dt: number) {
     me.moving = seat !== null && Math.abs(seat - me.x) >= 1;
@@ -314,12 +329,8 @@ export function createDoorkeeper({ audio, touch }: Host): Play {
       f.lit = true;
       audio.switch();
     }
-    siren -= dt;
-    if (siren <= 0 && kept === null) {
-      audio.siren();
-      siren = 6.5;
-    }
-    if (planes >= 0) planes += dt;
+    if (engines >= 0) engines += dt;
+    if (risen >= 0) risen += dt;
     if (glow) glow = Math.min(1, glow + dt * 0.5);
     dark += Math.max(-dt * 0.8, Math.min(dt * 0.8, darker - dark));
     for (const f of flats) f.voice = Math.max(0, f.voice - dt * 0.3);
@@ -367,7 +378,7 @@ export function createDoorkeeper({ audio, touch }: Host): Play {
 
   // ---------- dibujo ----------
 
-  /** Los reflectores buscan desde abajo, y al final pasan los aviones. */
+  /** Los reflectores de la fiesta. */
   function drawSky(g: G) {
     for (const [k, x] of [[0, 6], [1.7, 250]]) {
       const a = Math.sin(t * 0.45 + k) * 0.5 - Math.PI / 2;
@@ -376,20 +387,8 @@ export function createDoorkeeper({ audio, touch }: Host): Play {
       g.globalAlpha = 1;
     }
   }
-  function drawPlanes(g: G) {
-    const fly = span(planes, 3, 15);
-    if (fly <= 0 || fly >= 1) return;
-    for (let i = 0; i < 7; i++) {
-      const x = Math.round(-20 + fly * (STAGE_W + 130) - Math.abs(i - 3) * 15);
-      const y = 3 + i;
-      dot(g, x, y, PAL.stone, 11, 2);
-      dot(g, x + 5, y - 2, PAL.stone, 3, 6);
-      dot(g, x, y - 1, PAL.stone, 2, 4);
-      if (Math.floor(t * 2 + i) % 3 === 0) dot(g, x + 10, y, PAL.ember);
-    }
-  }
-  /** Cuánto tiembla el edificio con los aviones encima. */
-  const quake = () => Math.max(0, 1 - Math.abs(planes - 9) / 5);
+  /** Cuánto tiembla el edificio con los motores. */
+  const quake = () => (engines < 0 ? 0 : Math.max(0, 1 - Math.abs(engines - 12) / 6));
   function drawDust(g: G) {
     if (quake() <= 0) return;
     for (let i = 0; i < 26; i++) {
@@ -449,7 +448,27 @@ export function createDoorkeeper({ audio, touch }: Host): Play {
     return out;
   }
 
+  /** En la terraza están todos, de izquierda a derecha. */
+  const ROW: [Kind, number][] = [["seeds", 34], ["old", 56], ["kids", 78], ["kids", 92], ["couple", 172], ["couple", 186], ["music", 212]];
+  const seen: Partial<Record<Kind, number>> = {};
+  const launch = createLaunch([
+    ...ROW.map(([kind, x]) => {
+      const n = seen[kind] ?? 0;
+      seen[kind] = n + 1;
+      return { p: people[kind][n], x };
+    }),
+    { p: people.girl[0], x: 116 }, { p: nelida, x: 136 },
+  ], 104);
+  const roofX = (who: Flat | "me" | "alba") => (who === "me" ? 136 : who === "alba" ? 128 : who === girl ? 116 : ROW.find(([kind]) => kind === who.kind)![1]);
+
+  function drawRoof(g: G, sprites: SpriteBank) {
+    launch.draw(g, risen, t, sprites);
+    if (talk) drawSpeech(g, talk.s, roofX(talk.who), ROOF - 20);
+    fade(g, STAGE_W, STAGE_H, dark);
+  }
+
   function draw(g: G, sprites: SpriteBank) {
+    if (phase === "roof") return drawRoof(g, sprites);
     g.save();
     g.translate(Math.round(Math.sin(t * 47) * quake() * 0.9), 0);
     // sentada en la cama o a la mesa queda detrás del mueble
@@ -465,7 +484,6 @@ export function createDoorkeeper({ audio, touch }: Host): Play {
         drawDust(c);
       },
     });
-    drawPlanes(g);
     const free = !beats.busy() && !asking;
     const pending = (f: Flat) => phase === "off" ? f === flatAt() && !talk && f.wait < 0 && !f.done : !f.done && !(f.kind === "couple" && f.lit && rest() > 1);
     for (const f of flats) {
@@ -481,6 +499,7 @@ export function createDoorkeeper({ audio, touch }: Host): Play {
     if (talk) {
       const f = talk.who;
       if (f === "me") drawSpeech(g, talk.s, me.x, me.y - 19);
+      else if (f === "alba") drawSpeech(g, talk.s, 128, 30, "city");
       else drawSpeech(g, talk.s, f === girl ? middle(f) - 5 : middle(f), FLOORS[f.floor] - 19, talk.s.text === T.flyer ? "d33" : "folk");
     }
     if (asking && talk!.s.age > 0.6) answers().forEach((b, i) => drawButton(g, b, i === pick.sel || touch()));
@@ -489,6 +508,6 @@ export function createDoorkeeper({ audio, touch }: Host): Play {
     fade(g, STAGE_W, STAGE_H, dark);
   }
 
-  const song = () => (phase === "off" ? "apagon" : phase === "count" ? "apagon~" : phase === "alone" ? "valija~" : "vecinos");
+  const song = () => (phase === "off" ? "apagon" : phase === "count" ? "apagon~" : phase === "roof" ? "vecinos" : phase === "alone" ? "valija~" : "vecinos");
   return { step, draw, song, ending: () => end };
 }
