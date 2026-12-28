@@ -2,31 +2,36 @@ import type { Sfx } from "@/game/audio";
 import type { G } from "@/game/cutKit";
 import { dot, rand } from "@/game/decor/kit";
 import type { Flyer } from "@/game/memories/flight/flyer";
-import { GROUND, MAP_H } from "@/game/memories/parcels/block";
 import { PAL } from "@/game/palette";
 
-/** Lo que se mueve en la manzana: otros repartidores, la ropa tendida y el aire caliente del pasaje. */
+/** Lo que se mueve entre los edificios: otros repartidores, la ropa tendida y el aire caliente de los pasajes. */
 
-const LANES = [{ x: 622, up: true }, { x: 660, up: false }];
-const LINES = [{ x: 383, to: 436, y: 236 }, { x: 383, to: 436, y: 306 }];
-const VENT = { x: 398, w: 34, top: 160 };
+export type StreetPlan = {
+  h: number;
+  ground: number;
+  /** Carriles de los otros repartidores, para arriba o para abajo. */
+  lanes: { x: number; up: boolean }[];
+  /** Sogas con ropa: `from` es la pared, `x` donde empieza la ropa. */
+  lines: { from: number; x: number; to: number; y: number }[];
+  vents: { x: number; w: number; top: number }[];
+};
 const CLOTH = [PAL.cream, PAL.paint, PAL.spark, PAL.bone, PAL.kiosk];
 
-export function createStreet(audio: Sfx) {
-  const drones = LANES.flatMap((l, i) => [0, 1, 2].map((k) => ({ ...l, y: k * 150 + i * 70, off: 0, cool: 0 })));
-  const cloths = LINES.flatMap((l, j) => [0, 1, 2, 3].map((k) => ({ x: l.x + 5 + k * 12, y: l.y + 2, h: 10 + rand(k + j * 5) * 7, c: CLOTH[(k + j * 2) % 5], bend: 0, vel: 0, cool: 0 })));
+export function createStreet(audio: Sfx, { h, ground, lanes, lines, vents }: StreetPlan) {
+  const drones = lanes.flatMap((l, i) => Array.from({ length: Math.ceil(h / 150) }, (_, k) => ({ ...l, y: k * 150 + i * 70, off: 0, cool: 0 })));
+  const cloths = lines.flatMap((l, j) => [0, 1, 2, 3].map((k) => ({ x: l.x + 5 + k * 12, y: l.y + 2, h: 10 + rand(k + j * 5) * 7, c: CLOTH[(k + j * 2) % 5], bend: 0, vel: 0, cool: 0 })));
   let t = 0;
 
   function step(d: Flyer, dt: number) {
     t += dt;
     const load = d.load();
     const bodies = load ? [d.body, load] : [d.body];
-    for (const b of bodies) if (b.x > VENT.x && b.x < VENT.x + VENT.w && b.y > VENT.top) b.vy -= (b === d.body ? 95 : 60) * dt;
+    for (const v of vents) for (const b of bodies) if (b.x > v.x && b.x < v.x + v.w && b.y > v.top) b.vy -= (b === d.body ? 95 : 60) * dt;
 
     for (const q of drones) {
       q.y += (q.up ? -34 : 34) * dt;
-      if (q.y < -20) q.y = MAP_H - 40;
-      if (q.y > MAP_H - 40) q.y = -20;
+      if (q.y < -20) q.y = h - 40;
+      if (q.y > h - 40) q.y = -20;
       q.off *= Math.exp(-2 * dt);
       q.cool -= dt;
       for (const b of bodies) {
@@ -58,16 +63,18 @@ export function createStreet(audio: Sfx) {
   }
 
   function draw(g: G) {
-    for (let i = 0; i < 12; i++) {
-      const k = (t * (0.22 + rand(i) * 0.16) + rand(i + 9)) % 1;
-      g.globalAlpha = 0.32 * (1 - k);
-      const s = 3 + Math.floor(k * 7);
-      dot(g, VENT.x + 6 + rand(i + 4) * (VENT.w - 14) + Math.sin(t + i) * 3, GROUND - 4 - k * 230, PAL.ash, s, s - 1);
+    for (const v of vents) {
+      for (let i = 0; i < 12; i++) {
+        const k = (t * (0.22 + rand(i) * 0.16) + rand(i + 9)) % 1;
+        g.globalAlpha = 0.32 * (1 - k);
+        const s = 3 + Math.floor(k * 7);
+        dot(g, v.x + 6 + rand(i + 4) * (v.w - 14) + Math.sin(t + i) * 3, ground - 4 - k * 230, PAL.ash, s, s - 1);
+      }
+      g.globalAlpha = 1;
+      dot(g, v.x, ground - 3, PAL.metalDark, v.w, 4);
+      for (let i = 2; i < v.w; i += 4) dot(g, v.x + i, ground - 2, PAL.void, 2, 2);
     }
-    g.globalAlpha = 1;
-    dot(g, VENT.x, GROUND - 3, PAL.metalDark, VENT.w, 4);
-    for (let i = 2; i < VENT.w; i += 4) dot(g, VENT.x + i, GROUND - 2, PAL.void, 2, 2);
-    for (const l of LINES) dot(g, l.x - 11, l.y, PAL.creamDark, l.to - l.x + 11, 1);
+    for (const l of lines) dot(g, l.from, l.y, PAL.creamDark, l.to - l.from, 1);
     for (const c of cloths) for (let j = 0; j < c.h; j++) {
       const s = Math.round(c.bend * j * 0.7);
       dot(g, c.x + s, c.y + j, j === 0 ? PAL.woodDark : c.c, 8, 1);

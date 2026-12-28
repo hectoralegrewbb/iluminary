@@ -4,11 +4,13 @@ import type { Light } from "@/game/lighting";
 import { createBeats, type Beat } from "@/game/memories/beats";
 import { createCamera } from "@/game/memories/flight/camera";
 import { aimOf, createFlyer, type Load } from "@/game/memories/flight/flyer";
-import { STAGE_H, STAGE_W, acts, createTalk, drawPerson, drawSpeech, person, type Hand, type Host, type Person, type Play } from "@/game/memories/kit";
-import { BLOCK_LIGHTS, MAP_H, MAP_W, SOLIDS, drawBlock, drawRails } from "@/game/memories/parcels/block";
+import { drawGoal } from "@/game/memories/flight/goal";
+import { STAGE_H, STAGE_W, acts, createTalk, drawPerson, drawSpeech, type Hand, type Host, type Person, type Play } from "@/game/memories/kit";
+import { BLOCK_LIGHTS, GROUND, MAP_H, MAP_W, SOLIDS, drawBlock, drawRails } from "@/game/memories/parcels/block";
 import { CARGO, type CargoKind } from "@/game/memories/parcels/cargo";
 import { drawShipyard } from "@/game/memories/parcels/shipyard";
-import { createStreet } from "@/game/memories/parcels/street";
+import { createStreet } from "@/game/memories/town/street";
+import { PEOPLE } from "@/game/memories/town/people";
 import { MEMORY_TEXTS } from "@/game/memories/texts";
 import { PAL } from "@/game/palette";
 
@@ -25,17 +27,20 @@ export function createParcels(host: Host): Play {
   const T = MEMORY_TEXTS.parcels;
   const { audio } = host;
   const stops: Stop[] = [
-    { x: 78, y: 310, who: 58, dir: 1, p: person("man", { hair: PAL.void, coat: PAL.kiosk, x: PAL.gold, low: PAL.stoneDark }), gives: "box", thanks: [T.start] },
-    { x: 228, y: 318, who: 246, dir: -1, p: person("old", { hair: PAL.ash, coat: PAL.petalDark, x: PAL.cream, low: PAL.stoneDark }), gives: "plant", thanks: [T.box, T.plant] },
-    { x: 522, y: 118, who: 542, dir: -1, p: person("woman", { hair: PAL.rust, coat: PAL.barkLight, x: PAL.cream, low: PAL.woodDark }), gives: "radio", thanks: [T.roof, T.radio] },
-    { x: 396, y: 350, who: 380, dir: 1, p: person("man", { hair: PAL.woodDark, coat: PAL.brickLight, x: PAL.cream, low: PAL.stoneDark, skin: PAL.wood }), gives: "cake", thanks: [T.works, T.cake] },
-    { x: 697, y: 322, who: 714, dir: -1, p: person("woman", { hair: PAL.void, coat: PAL.paint, x: PAL.gold, low: PAL.cobble }), gives: "gift", thanks: [T.party, T.gift] },
-    { x: 308, y: 196, who: 326, dir: -1, p: person("kid", { hair: PAL.woodDark, coat: PAL.gold, low: PAL.paint, x: PAL.emberHot }), thanks: [] },
+    { x: 78, y: 310, who: 58, dir: 1, p: PEOPLE.clerk(), gives: "box", thanks: [T.start] },
+    { x: 228, y: 318, who: 246, dir: -1, p: PEOPLE.granny(), gives: "plant", thanks: [T.box, T.plant] },
+    { x: 522, y: 118, who: 542, dir: -1, p: PEOPLE.gardener(), gives: "radio", thanks: [T.roof, T.radio] },
+    { x: 396, y: 350, who: 380, dir: 1, p: PEOPLE.mechanic(), gives: "cake", thanks: [T.works, T.cake] },
+    { x: 697, y: 322, who: 714, dir: -1, p: PEOPLE.baker(), gives: "gift", thanks: [T.party, T.gift] },
+    { x: 308, y: 196, who: 326, dir: -1, p: PEOPLE.girl(), thanks: [] },
   ];
   const d = createFlyer({ x: 100, y: 270, solids: SOLIDS, bounds: { x: 0, y: 20, w: MAP_W, h: MAP_H } });
   const cam = createCamera(MAP_W, MAP_H);
   cam.jump(d.body.x, d.body.y);
-  const street = createStreet(audio);
+  const street = createStreet(audio, {
+    h: MAP_H, ground: GROUND, lanes: [{ x: 622, up: true }, { x: 660, up: false }],
+    lines: [{ from: 372, x: 383, to: 436, y: 236 }, { from: 372, x: 383, to: 436, y: 306 }], vents: [{ x: 398, w: 34, top: 160 }],
+  });
   const talk = createTalk<Who>(audio);
   const beats = createBeats(talk.quiet);
 
@@ -126,23 +131,6 @@ export function createParcels(host: Host): Play {
   /** Dónde hay que ir ahora: a dejar el que lleva o a buscar el que espera. */
   const goal = () => (waiting ? { x: waiting.x, y: waiting.y - 18 } : d.load() && !beats.busy() ? { x: stops[to].x, y: stops[to].y - 22 } : null);
 
-  function drawGoal(g: G) {
-    const p = goal();
-    if (!p) return;
-    const hop = Math.round(Math.abs(Math.sin(t * 4)) * 3);
-    const [x, y] = [p.x - cam.at.x, p.y - cam.at.y - hop];
-    if (x > 6 && x < STAGE_W - 6 && y > 6 && y < STAGE_H - 4) {
-      for (let i = 0; i < 4; i++) dot(g, x - 3 + i, y + i, PAL.gold, 7 - i * 2, 1);
-      return;
-    }
-    // afuera de la pantalla: una flecha en el borde, para el lado que es
-    const [cx, cy] = [STAGE_W / 2, STAGE_H / 2];
-    const a = Math.atan2(y - cy, x - cx);
-    const k = Math.min((cx - 9) / Math.abs(Math.cos(a) || 0.001), (cy - 9) / Math.abs(Math.sin(a) || 0.001));
-    const [ex, ey] = [cx + Math.cos(a) * k, cy + Math.sin(a) * k];
-    for (let i = 0; i < 7; i++) for (let j = -i / 2; j <= i / 2; j++) dot(g, ex - Math.cos(a) * i - Math.sin(a) * j, ey - Math.sin(a) * i + Math.cos(a) * j, i ? PAL.gold : PAL.emberHot);
-  }
-
   function world(g: G) {
     drawBlock(g);
     stops.forEach((s, i) => {
@@ -165,7 +153,7 @@ export function createParcels(host: Host): Play {
     const load = d.load();
     if (load) boxed(kind, load.x, load.y + load.h / 2, d.lean());
     const glad = look >= 0 || talk.now()?.who === "d33";
-    d.draw(g, t, { ...(glad && { eye: "happy" as const }), ...(look >= 0 && { lookX: 0.4, lookY: -1 }) });
+    d.draw(g, t, { bare: true, ...(glad && { eye: "happy" as const }), ...(look >= 0 && { lookX: 0.4, lookY: -1 }) });
     drawRails(g);
   }
 
@@ -174,7 +162,7 @@ export function createParcels(host: Host): Play {
     const lights: Light[] = [...BLOCK_LIGHTS, ...street.lights(), { x: d.body.x, y: d.body.y, r: 26, a: 0.7, tint: "spark" }];
     if (p) lights.push({ x: p.x, y: p.y + 12, r: 34, a: 0.6 + Math.sin(t * 6) * 0.2, tint: "gold" });
     cam.draw(g, { far: (q, x, y) => drawShipyard(q, x, y, built, t), world, lights, ambient: mix(0.82, 0.9, span(look, 0, 3)) });
-    drawGoal(g);
+    drawGoal(g, goal(), cam.at, t);
     // los que ya entregó, contados como cuenta él
     dot(g, STAGE_W - 47, 3, PAL.void, 43, 11);
     for (let i = 0; i < 5; i++) {
