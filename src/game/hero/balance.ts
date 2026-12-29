@@ -87,5 +87,12 @@ export function teeterPose(b: Teeter, facing: 1 | -1): { stance: Stance; lean: L
   return { stance: ahead ? "edge" : "heel", lean, eye: k > 0.6 ? "camera" : looks };
 }
 
+/** Lo que lleva en la cabeza llega tarde al vaivén. */
+const LAGS = 0.16;
+export const topSway = (b: Teeter) => sway({ ...b, t: Math.max(0, b.t - LAGS) }) - sway(b);
+
+/** Cuánto se corre la rueda, en píxeles: retrocede cuando el cuerpo se va para el vacío, y vuelve. */
+export const rolled = (b: Teeter) => -sway(b) * 1.6;
+
 /** Ángulo de cada brazo: aletean para lados opuestos. */
 export const armAngle = (b: Teeter, side: number) => 0.35 + sway(b) * side * (b.side || 1) * 0.75 + Math.sin(b.t * PACE.hands + side) * 0.18;

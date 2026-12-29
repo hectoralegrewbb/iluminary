@@ -95,9 +95,6 @@ function say(m: Mood, kind: Emote) {
   m.emote = { kind, age: 0 };
 }
 
-/** Se le cortó la liana. */
-export const startle = (m: Mood) => say(m, "wow");
-
 /** Se terminó la calma: suelta todo. */
 function rouse(m: Mood, out: MoodSound[]) {
   if (m.calm <= 0) return;

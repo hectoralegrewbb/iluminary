@@ -2,7 +2,6 @@ import { TAPES } from "@/audio/tapes";
 import type { Sfx } from "@/game/audio";
 import { drawText } from "@/game/font";
 import type { Fx } from "@/game/fx";
-import type { NatureEvent } from "@/game/nature/events";
 import type { Mood } from "@/game/hero/mood";
 import { discover } from "@/game/logbook/discover";
 import { stepDiscs } from "@/game/logbook/discs";
@@ -27,8 +26,6 @@ const NAMES = new Map([...LIFE, ...ROBOTS, ...MOMENTS].map((e) => [e.id, e.name]
 /** Cada cuánto mira alrededor, en segundos. */
 const LOOKS = 0.3;
 const SHOWS = 2.2;
-/** Lo que le pasa con las plantas y merece una ficha. */
-const FELT: Partial<Record<NatureEvent["type"], string>> = { yield: "m:branch", grab: "m:liana" };
 /** Con esto en `seen` ya sabe cómo se prende. */
 const KNOWS = "laptop";
 
@@ -37,7 +34,6 @@ export function createNotebook(host: Host) {
   let look = 0;
   let booting: { lap: Laptop; left: number } | null = null;
   let told = false;
-  let toldLiana = false;
   let toast: { text: string; color: string; left: number }[] = [];
 
   /** Anota algo, si es nuevo. En una prueba del editor no se guarda nada. */
@@ -52,15 +48,6 @@ export function createNotebook(host: Host) {
     booting = null;
     told = false;
     toast = [];
-  }
-
-  /** Pasó algo con una planta. La primera vez que roza una liana sin agarrarse, le cuenta cómo. */
-  function felt(type: NatureEvent["type"]) {
-    const id = FELT[type];
-    if (id) note(id);
-    if (type !== "brush" || toldLiana || save.seen.includes("m:liana")) return;
-    toldLiana = true;
-    host.say(WORDS.play.liana);
   }
 
   /** b10s hace fuerza con su luz. Devuelve si la usó una laptop. */
@@ -132,5 +119,5 @@ export function createNotebook(host: Host) {
     drawText(g, top.text, 6, 25, top.color, 1, PAL.void);
   }
 
-  return { note, felt, reset, charge, step, draw, isBooting: () => booting !== null };
+  return { note, reset, charge, step, draw, isBooting: () => booting !== null };
 }

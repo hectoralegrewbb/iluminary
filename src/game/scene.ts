@@ -11,7 +11,6 @@ import { drawLaptopCue, drawLaptops, laptopLights } from "@/game/logbook/laptop"
 import { chaseLights, deviceLights, drawBeams, drawBelts, drawChase, drawDevices, drawSentinels, drawTimer } from "@/game/devicesDraw";
 import { drawCrumbles, drawCurtains, drawOrbs, drawSprings, drawWind, gadgetLights } from "@/game/gadgetsDraw";
 import { drawLife, lifeLights } from "@/game/life";
-import { drawLianas } from "@/game/nature/lianas";
 import type { Light } from "@/game/lighting";
 import { drawNature, drawNatureFront } from "@/game/nature";
 import { drawEffects, drawProps, propLights, type Frame } from "@/game/props";
@@ -59,7 +58,6 @@ export function drawScene(v: draw.View, stage: Stage) {
   draw.drawCheckpoints(v, stage);
   draw.drawPortal(v, stage);
   drawLife(v.g, stage.life, v.sprites, v.camX, v.camY, v.t, v.w, v.h);
-  drawLianas(f, stage.life, stage.nature.lianas);
   draw.drawFireflies(v, stage);
   drawFoes(f, stage.foes, stage.theme.id);
   drawSentinels(f, stage.sentinels);

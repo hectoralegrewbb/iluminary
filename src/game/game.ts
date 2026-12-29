@@ -29,7 +29,7 @@ import { touchesFoe } from "@/game/foes";
 import { heroFeedback, heroTrail } from "@/game/heroPlay";
 import { hintAlpha, hintTime, hintWords } from "@/game/hint";
 import { drawGhosts, drawHero, type Ghost, type HeroLook } from "@/game/hero/heroDraw";
-import { createMood, hasCompany, startle, stepMood } from "@/game/hero/mood";
+import { createMood, hasCompany, stepMood } from "@/game/hero/mood";
 import { COMPANY_DRAIN, restsAtLamp } from "@/game/hero/rest";
 import { newSkins, wardrobe, wornSkin } from "@/game/hero/wardrobe";
 import { moveInGrid } from "@/game/hero/wardrobeView";
@@ -428,16 +428,14 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
       dt,
     );
     events.forEach(onEvent);
-    const lookY = (input.held("down") ? 1 : 0) - (input.held("up") ? 1 : 0);
-    stepPeek(cam, player, lookY, moveX !== 0, dt);
+    stepPeek(cam, player, (input.held("down") ? 1 : 0) - (input.held("up") ? 1 : 0), moveX !== 0, dt);
     look.gaze = isPeeking(cam) ? Math.sign(cam.peek) : 0;
     const strong = strongLightOf(fx.flashes);
     lifeFound += playStage(stage, player, dt, strong, fx, audio, say);
-    for (const e of stepNature(stage, player, events, { x: moveX, y: lookY }, mood.calm, shineOf(feet(), glow(), strong), dt)) {
+    for (const e of stepNature(stage, player, events, moveX, mood.calm, shineOf(feet(), glow(), strong), dt)) {
       natureFeedback(e, stage.theme, t);
       if (e.type === "slip") slipT += dt;
-      notebook.felt(e.type);
-      if (e.type === "cut") startle(mood);
+      if (e.type === "yield") notebook.note("m:branch");
     }
     if (slipT > 0.5 && !slipTold) {
       slipTold = true;
@@ -817,7 +815,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
     if (withHero) {
       if (opening) drawAwakeningBack(view, opening);
       drawGhosts(view, ghosts);
-      if (deathT <= 0) drawHero(view, player, look, mood, { sink: stage.nature.sink, grip: stage.nature.lianas.grip });
+      if (deathT <= 0) drawHero(view, player, look, mood, stage.nature.sink);
       drawSceneFront(view, stage);
       if (opening) drawAwakeningFront(view, opening);
     }

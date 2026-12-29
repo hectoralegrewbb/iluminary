@@ -7,7 +7,7 @@ import { bake, type ColorMap, type Sprite } from "@/game/pixelArt";
  */
 
 export type Eye = "front" | "up" | "back" | "backUp" | "closed" | "happy" | "camera";
-export type Legs = "stand" | "tap" | "sit" | "runA" | "runB" | "runC" | "jump" | "fall" | "feel" | "edge" | "slip" | "heel" | "twig" | "hangA" | "hangB";
+export type Legs = "stand" | "tap" | "sit" | "runA" | "runB" | "runC" | "jump" | "fall" | "feel" | "edge" | "slip" | "heel" | "twig";
 export type Stance = Legs | "sunk";
 /** Hacia dónde se asoma la cabeza, según a dónde mira el cuerpo. */
 export type Lean = -1 | 0 | 1;
@@ -16,7 +16,7 @@ export type Lean = -1 | 0 | 1;
  * Todo mide 10 de ancho. En la cabeza, `v` es el visor y `e`, `b` el ojo (claro y oscuro).
  * La cabeza lleva 8 filas, el torso 2 y las patas 4 (sentado, 2).
  */
-export type Suit = { head: string[]; torso: [string, string]; legs?: Partial<Record<Legs, string[]>>; colors: ColorMap; /** Brazo y mano. */ arm: [string, string] };
+export type Suit = { head: string[]; torso: [string, string]; legs?: Partial<Record<Legs, string[]>>; colors: ColorMap; /** Filas de arriba que son adorno (antena, sombrero, hojas): se bambolean un poco después que la cabeza. */ top?: number; /** Anda en rueda: hace equilibrio yendo y viniendo. */ rolls?: boolean; /** Brazo y mano. */ arm: [string, string] };
 
 const BLANK = "..........";
 
@@ -36,9 +36,6 @@ const LEGS: Record<Legs, string[]> = {
   heel: [".ksssssk..", ".kd..dk...", "kd...dk...", "k...kkk..."],
   // los dos pies en la misma línea
   twig: [".ksssssk..", "..kddk....", "..kdkd....", ".kkkkkk..."],
-  // colgado: patalea
-  hangA: [".ksssssk..", "..kd.dk...", ".kd...dk..", ".k.....k.."],
-  hangB: [".ksssssk..", "..kd.dk...", "..kd.dk...", "...k..k..."],
 };
 
 type Cell = { x: number; y: number; c: string };

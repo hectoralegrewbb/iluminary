@@ -155,7 +155,7 @@ export function buildProps(store: Store, act: Actions) {
         const x = Math.floor(l.x / 8);
         const y = l.kind === "vine" || l.kind === "moth" || l.kind === "fish" ? Math.floor(l.y / 8) : Math.floor(l.y / 8) - 1;
         if (y < 0 || d.things.some((t) => t.x === x && t.y === y && isRole(t.kind, "plant"))) continue;
-        d.things.push({ kind: l.kind, x, y, variant: l.variant, ...(l.kind === "vine" ? { len: Math.max(1, Math.round(l.len / 8)) } : {}) });
+        d.things.push({ kind: l.kind, x, y, variant: l.variant, ...(l.kind === "vine" ? { len: 1 } : {}) });
       }
     });
     act.say("Listo: ahora cada planta y bichito se puede mover o borrar.");

@@ -31,7 +31,7 @@ export const SKINS: Skin[] = [
     suit: {
       head: ["....k.....", "...kyk....", "....k.....", ".kkkkkkk..", "kllllllsk.", "klvvvvvsk.", "klvvvebsk.", "kllllllsk."],
       torso: [".kssyrsk..", ".ksdrydk.."],
-      colors: STEEL, arm: [PAL.metal, PAL.metalLight],
+      colors: STEEL, top: 3, arm: [PAL.metal, PAL.metalLight],
     },
   },
   {
@@ -39,7 +39,7 @@ export const SKINS: Skin[] = [
     suit: {
       head: ["..k.......", ".kyk......", "..kk......", ".kkkkkkk..", "kllMlllsk.", "klvvvvvsk.", "kMvvvebsk.", "kllllMgsk."],
       torso: [".kMsyrsk..", ".ksdrygk.."],
-      colors: { ...STEEL, l: PAL.rustLight, s: PAL.rust, d: PAL.brick, M: PAL.metal, g: PAL.mossLight, e: PAL.emberHot, b: PAL.gold }, arm: [PAL.rust, PAL.rustLight],
+      colors: { ...STEEL, l: PAL.rustLight, s: PAL.rust, d: PAL.brick, M: PAL.metal, g: PAL.mossLight, e: PAL.emberHot, b: PAL.gold }, top: 3, arm: [PAL.rust, PAL.rustLight],
     },
   },
   {
@@ -47,7 +47,7 @@ export const SKINS: Skin[] = [
     suit: {
       head: [".gg..gg...", "..ggggg...", "....G.....", "kkkkkkkkk.", "ktttttlsk.", ".kvvvvvk..", ".kvvvebk..", ".kllllsk.."],
       torso: ["..klssk...", "..kssdk..."],
-      colors: { ...STEEL, t: PAL.copper, l: PAL.rustLight, s: PAL.rust, d: PAL.brick, g: PAL.leaf, G: PAL.mossLight, e: PAL.firefly, b: PAL.leaf }, arm: [PAL.moss, PAL.leaf],
+      colors: { ...STEEL, t: PAL.copper, l: PAL.rustLight, s: PAL.rust, d: PAL.brick, g: PAL.leaf, G: PAL.mossLight, e: PAL.firefly, b: PAL.leaf }, top: 3, arm: [PAL.moss, PAL.leaf],
     },
   },
   {
@@ -55,7 +55,7 @@ export const SKINS: Skin[] = [
     suit: {
       head: ["....k.....", "...kck....", "..kkkkk...", ".kcCCcck..", "kcCvvvcdk.", "kCvvvvvdk.", "kCvvvebdk.", "kcdvvvddk."],
       torso: [".kkcccdk..", ".kttTttk.."],
-      colors: { ...STEEL, c: PAL.copper, C: PAL.emberHot, d: PAL.goldDark, s: PAL.sparkDark, t: PAL.sparkDark, T: PAL.gold, v: PAL.deep }, arm: [PAL.sparkDark, PAL.copper],
+      colors: { ...STEEL, c: PAL.copper, C: PAL.emberHot, d: PAL.goldDark, s: PAL.sparkDark, t: PAL.sparkDark, T: PAL.gold, v: PAL.deep }, top: 2, arm: [PAL.sparkDark, PAL.copper],
     },
   },
   {
@@ -63,8 +63,8 @@ export const SKINS: Skin[] = [
     suit: {
       head: ["..k...k...", "...k.k....", ".kkkkkkk..", "kaaaaaack.", "kavvvvvck.", "kavvvvvck.", "kavvvebck.", "kkkkkkkkk."],
       torso: ["..wwwww...", ".wkkkkkw.."],
-      legs: { stand: WHEEL, tap: WHEEL_TURN, sit: WHEEL.slice(2), runA: WHEEL, runB: WHEEL_TURN, runC: WHEEL, jump: WHEEL_TURN, fall: WHEEL },
-      colors: { ...STEEL, a: PAL.mossGlowDark, c: PAL.bark, w: PAL.ash, d: PAL.ashDark, g: PAL.gold, e: PAL.emberHot, b: PAL.gold }, arm: [PAL.ashDark, PAL.mossGlowDark],
+      legs: { stand: WHEEL, tap: WHEEL_TURN, sit: WHEEL.slice(2), runA: WHEEL, runB: WHEEL_TURN, runC: WHEEL, jump: WHEEL_TURN, fall: WHEEL, feel: WHEEL, edge: WHEEL, slip: WHEEL, heel: WHEEL, twig: WHEEL },
+      colors: { ...STEEL, a: PAL.mossGlowDark, c: PAL.bark, w: PAL.ash, d: PAL.ashDark, g: PAL.gold, e: PAL.emberHot, b: PAL.gold }, top: 2, rolls: true, arm: [PAL.ashDark, PAL.mossGlowDark],
     },
   },
   {
@@ -80,7 +80,7 @@ export const SKINS: Skin[] = [
     suit: {
       head: ["..ppp.....", ".pPpppp...", ".PkkkkPp..", ".kllllsk..", "klllllssk.", "kkvvvvvkk.", "klvvvebsk.", ".ksksksk.."],
       torso: [".ksPpPsk..", ".ksPgPsk.."],
-      colors: { ...STEEL, p: PAL.rose, P: PAL.roseDark, g: PAL.gold, e: PAL.emberHot, b: PAL.gold }, arm: [PAL.metal, PAL.metalLight],
+      colors: { ...STEEL, p: PAL.rose, P: PAL.roseDark, g: PAL.gold, e: PAL.emberHot, b: PAL.gold }, top: 3, arm: [PAL.metal, PAL.metalLight],
     },
   },
   {
@@ -88,7 +88,7 @@ export const SKINS: Skin[] = [
     suit: {
       head: ["......k...", "....kVk...", "...kpVVk..", "..kVgVVk..", "kkkkkkkkk.", ".kvvvvvk..", ".kvvvebk..", ".kwwwwwk.."],
       torso: [".kVwwwVk..", ".kVVwVVk.."],
-      colors: { ...STEEL, V: PAL.violetDark, p: PAL.violet, g: PAL.gold, w: PAL.bone, s: PAL.violetDark, d: PAL.violetDark, e: PAL.firefly, b: PAL.leaf }, arm: [PAL.violetDark, PAL.bone],
+      colors: { ...STEEL, V: PAL.violetDark, p: PAL.violet, g: PAL.gold, w: PAL.bone, s: PAL.violetDark, d: PAL.violetDark, e: PAL.firefly, b: PAL.leaf }, top: 4, arm: [PAL.violetDark, PAL.bone],
     },
   },
   {
@@ -104,7 +104,7 @@ export const SKINS: Skin[] = [
     suit: {
       head: ["..........", "......r...", "..kkkkkk..", ".kwwwwwk..", "kwvvvvvak.", "kwvvvvvak.", "kwvvvebak.", ".kwwwaak.."],
       torso: ["kwkwrwakk.", "kwkwwaakk."],
-      colors: { ...STEEL, w: PAL.bone, a: PAL.ash, s: PAL.ash, d: PAL.bone, v: PAL.goldDark, e: PAL.sun, b: PAL.gold }, arm: [PAL.bone, PAL.ash],
+      colors: { ...STEEL, w: PAL.bone, a: PAL.ash, s: PAL.ash, d: PAL.bone, v: PAL.goldDark, e: PAL.sun, b: PAL.gold }, top: 2, arm: [PAL.bone, PAL.ash],
     },
   },
   {
@@ -112,7 +112,7 @@ export const SKINS: Skin[] = [
     suit: {
       head: [".F.....F..", "..k...k...", "..kkkkk...", ".knnnnnk..", "knvvvvvsk.", "knvvvebsk.", ".knnnssk..", ".wkkkkkw.."],
       torso: ["wkfFFFfkw.", ".kfFFFfk.."],
-      colors: { ...STEEL, n: PAL.stoneEdge, s: PAL.stoneLight, d: PAL.stone, f: PAL.fireflyDark, F: PAL.firefly, w: PAL.hullEdge, e: PAL.bone, b: PAL.firefly }, arm: [PAL.stoneLight, PAL.stoneEdge],
+      colors: { ...STEEL, n: PAL.stoneEdge, s: PAL.stoneLight, d: PAL.stone, f: PAL.fireflyDark, F: PAL.firefly, w: PAL.hullEdge, e: PAL.bone, b: PAL.firefly }, top: 2, arm: [PAL.stoneLight, PAL.stoneEdge],
     },
   },
   {
@@ -120,7 +120,7 @@ export const SKINS: Skin[] = [
     suit: {
       head: ["....y.....", ".y..y..y..", "..y.y.y...", ".kkkkkkk..", "kllllllsk.", "klvvvvvsk.", "klvvvebsk.", "kllllllsk."],
       torso: [".kssyrsk..", ".ksdrydk.."],
-      colors: { ...STEEL, l: PAL.emberHot, s: PAL.gold, d: PAL.goldDark, y: PAL.sun, r: PAL.ember, v: PAL.emberDeep, e: PAL.bone, b: PAL.skyLow }, arm: [PAL.gold, PAL.emberHot],
+      colors: { ...STEEL, l: PAL.emberHot, s: PAL.gold, d: PAL.goldDark, y: PAL.sun, r: PAL.ember, v: PAL.emberDeep, e: PAL.bone, b: PAL.skyLow }, top: 3, arm: [PAL.gold, PAL.emberHot],
     },
   },
 ];

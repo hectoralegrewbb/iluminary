@@ -269,7 +269,7 @@ export const ELEMENTS = {
   flower: plant("Flor", "Tiene tres colores.", { fields: [{ type: "select", key: "variant", label: "Color", options: [["0", "Rojo"], ["1", "Ámbar"], ["2", "Celeste"]], base: "0" }] }),
   mushroom: plant("Hongo", "Al despertar da una luz celeste."),
   fern: plant("Helecho", "Despierta con la luz. Cuenta como vida descubierta."),
-  vine: plant("Enredadera", "Cuelga de un techo. Desde dos casillas de largo es una liana: b10s se cuelga sosteniendo arriba, y al ratito se corta.", { anchor: "hang", fields: [range("len", "Largo", [1, 10, 1], 1)] }),
+  vine: plant("Enredadera", "Cuelga de un techo.", { anchor: "hang", fields: [range("len", "Largo", [1, 4, 1], 1)] }),
   mouse: plant("Ratón", "Se escapa si te acercás."),
   snail: plant("Caracol", "Pasea despacio."),
   moth: plant("Polilla", "Revolotea en su lugar.", { anchor: "float" }),

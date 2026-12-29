@@ -8,7 +8,7 @@ import type { Theme } from "@/game/themes";
 /** Partículas, sonido y vibración de lo que se mueve al pasar. */
 
 /** Lo mínimo entre dos sonidos iguales, en segundos. */
-const PAUSE: Record<NatureEvent["type"], number> = { rustle: 0.13, petals: 0.1, spores: 0.1, chime: 0.12, leaves: 0.12, beam: 0.05, flutter: 0.07, clink: 0.15, slip: 0.09, zap: 0.08, clang: 0.1, splinter: 0.1, dust: 0.1, snap: 0.05, yield: 0.05, fill: 0.2, glow: 0.2, brush: 0, grab: 0.05, cut: 0.05 };
+const PAUSE: Record<NatureEvent["type"], number> = { rustle: 0.13, petals: 0.1, spores: 0.1, chime: 0.12, leaves: 0.12, beam: 0.05, flutter: 0.07, clink: 0.15, slip: 0.09, zap: 0.08, clang: 0.1, splinter: 0.1, dust: 0.1, snap: 0.05, yield: 0.05, fill: 0.2, glow: 0.2 };
 
 /** Lo que sueltan las vigas al recibir un golpe. */
 const SHED: Record<Theme["id"], string[]> = { ruins: [PAL.rust, PAL.ashDark], subway: [PAL.metal, PAL.rust], sewer: [PAL.limeDark, PAL.metalDark], avenue: [PAL.metal, PAL.ashDark], office: [PAL.wood, PAL.woodDark], roof: [PAL.metal, PAL.rust], city: [PAL.sparkLight, PAL.hullEdge], forest: [PAL.mossGlowDark, PAL.mossGlow, PAL.barkLight] };
@@ -97,19 +97,6 @@ export function createNatureFeedback(fx: Fx, audio: Sfx) {
         audio.creak(false, 1);
         audio.rustle(1);
         fx.haptic(10);
-        break;
-      case "brush":
-        break;
-      case "grab":
-        drift(e.x, e.y, theme.litter, 3, 8, 24);
-        audio.rustle(0.8);
-        fx.haptic(6);
-        break;
-      case "cut":
-        drift(e.x, e.y, [PAL.moss, PAL.mossLight, PAL.leaf], 10, 8, 60);
-        audio.snap();
-        audio.rustle(1);
-        fx.haptic(12);
         break;
       case "snap":
         fx.burst(e.x, e.y, PAL.metalLight, 4, 60, 160);

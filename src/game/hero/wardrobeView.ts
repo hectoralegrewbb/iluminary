@@ -1,4 +1,5 @@
 import { drawText, drawTextCentered, textWidth, wrapText, LINE_H } from "@/game/font";
+import { drawTeetering } from "@/game/hero/heroDraw";
 import { SKINS } from "@/game/hero/skins";
 import type { Eye, Stance } from "@/game/hero/suit";
 import type { Status } from "@/game/hero/wardrobe";
@@ -48,9 +49,15 @@ function shade(s: Sprite): HTMLCanvasElement {
   return c;
 }
 
+/** Una vuelta de la vidriera, y desde cuándo hace equilibrio en el borde de la tarima. */
+const SHOW = 11;
+const TEETERS = 8;
+/** Lugar para los brazos abiertos. */
+const STUDIO = { w: 34, h: 18 };
+let studio: HTMLCanvasElement | null = null;
+
 /** Lo que hace en la vidriera: corre, mira, se alegra y se sienta. */
-function showPose(t: number): [Eye, Stance] {
-  const k = t % 8;
+function showPose(k: number): [Eye, Stance] {
   if (k < 2.6) return ["front", (["runA", "runB", "runC", "runB"] as const)[Math.floor(k * 9) % 4]];
   if (k < 3.6) return ["camera", "stand"];
   if (k < 4.6) return ["back", "stand"];
@@ -89,13 +96,23 @@ export function drawWardrobe(g: G, w: number, h: number, list: Status[], sel: nu
   const s = list[Math.min(sel, list.length - 1)];
   const cx = p.x + Math.round((gx - p.x) / 2);
   const floor = gy + rows * CELL - 14;
-  px(g, cx - 19, floor, PAL.stoneLight, 38, 1);
-  px(g, cx - 17, floor + 1, PAL.stoneDark, 34, 2);
-  const [eye, stance] = showPose(t);
+  const k = t % SHOW;
+  const teeters = s.open && k > TEETERS;
+  // para el equilibrio la tarima se corta debajo de él
+  const wide = teeters ? 18 : 38;
+  px(g, cx - 19, floor, PAL.stoneLight, wide, 1);
+  px(g, cx - 17, floor + 1, PAL.stoneDark, wide - 4, 2);
+  const [eye, stance] = showPose(k);
   const art = bodyOf(s.skin).pose(s.open ? eye : "front", s.open ? stance : "stand");
   const zoom = 3;
   g.imageSmoothingEnabled = false;
-  g.drawImage(s.open ? art.right : shade(art), cx - Math.floor((art.w * zoom) / 2) + 2, floor - art.h * zoom, art.w * zoom, art.h * zoom);
+  if (teeters) {
+    studio ??= Object.assign(document.createElement("canvas"), { width: STUDIO.w, height: STUDIO.h });
+    const own = studio.getContext("2d")!;
+    own.clearRect(0, 0, STUDIO.w, STUDIO.h);
+    drawTeetering(own, bodyOf(s.skin), k - TEETERS, STUDIO.w / 2, STUDIO.h);
+    g.drawImage(studio, cx - (STUDIO.w / 2) * zoom + 2, floor - STUDIO.h * zoom, STUDIO.w * zoom, STUDIO.h * zoom);
+  } else g.drawImage(s.open ? art.right : shade(art), cx - Math.floor((art.w * zoom) / 2) + 2, floor - art.h * zoom, art.w * zoom, art.h * zoom);
 
   const y = gy + rows * CELL + 1;
   const back = sel === BACK;
