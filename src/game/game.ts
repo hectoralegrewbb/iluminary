@@ -42,6 +42,7 @@ import { touchesGiant } from "@/game/giant/touch";
 import { drawTally } from "@/game/machine/repairDraw";
 import { touchesHazard } from "@/game/hazards";
 import { SOFT, shineOf, strongLightOf } from "@/game/strongLight";
+import { restoreCanvases } from "@/game/keptCanvas";
 import { DASH_LEVEL, LAST_LEVEL, LEVELS, TILE, staticGrid } from "@/game/levels";
 import { createLighting, type Light } from "@/game/lighting";
 import { PAL } from "@/game/palette";
@@ -973,6 +974,8 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
   function onVisibility() {
     if (document.hidden && mode === "play") openPause();
     audio.sleep(document.hidden);
+    // mientras estaba afuera el navegador pudo vaciar los dibujos
+    if (!document.hidden) restoreCanvases();
   }
 
   resize();

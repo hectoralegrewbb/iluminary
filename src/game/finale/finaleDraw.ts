@@ -10,6 +10,7 @@ import { drawPlace, stepPlace } from "@/game/finale/place";
 import { drawTextCentered } from "@/game/font";
 import { drawEmote, stretchArm } from "@/game/hero/heroDraw";
 import type { Eye, Stance } from "@/game/hero/suit";
+import { keptCanvas } from "@/game/keptCanvas";
 import type { Light } from "@/game/lighting";
 import { HEART, drawMachine, drawRay, machineLights, wholeMachine, type MachineState } from "@/game/machine/machineArt";
 import { PAL } from "@/game/palette";
@@ -48,7 +49,7 @@ const dims = new WeakMap<HTMLCanvasElement, HTMLCanvasElement>();
 function unlit(img: HTMLCanvasElement): HTMLCanvasElement {
   let c = dims.get(img);
   if (!c) {
-    c = document.createElement("canvas");
+    c = keptCanvas();
     Object.assign(c, { width: img.width, height: img.height });
     const g = c.getContext("2d")!;
     g.drawImage(img, 0, 0);

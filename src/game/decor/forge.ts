@@ -1,4 +1,5 @@
 import { rand } from "@/game/decor/kit";
+import { keptCanvas } from "@/game/keptCanvas";
 import { PAL } from "@/game/palette";
 import type { Sprite } from "@/game/pixelArt";
 
@@ -14,11 +15,11 @@ const px = (g: G, x: number, y: number, c: string, w = 1, h = 1) => {
 };
 
 export function forge(w: number, h: number, paint: (g: G) => void): Sprite {
-  const right = document.createElement("canvas");
+  const right = keptCanvas();
   right.width = w;
   right.height = h;
   paint(right.getContext("2d")!);
-  const left = document.createElement("canvas");
+  const left = keptCanvas();
   left.width = w;
   left.height = h;
   const g = left.getContext("2d")!;

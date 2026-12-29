@@ -1,4 +1,5 @@
 import { dot, rand } from "@/game/decor/kit";
+import { keptCanvas } from "@/game/keptCanvas";
 import { NEON, PAL } from "@/game/palette";
 
 /** Los pedazos de la nave y sus explosiones, dibujados una vez y después movidos como imágenes. */
@@ -6,7 +7,7 @@ import { NEON, PAL } from "@/game/palette";
 type G = CanvasRenderingContext2D;
 
 function bake(w: number, h: number, paint: (g: G) => void): HTMLCanvasElement {
-  const c = Object.assign(document.createElement("canvas"), { width: w, height: h });
+  const c = keptCanvas(w, h);
   paint(c.getContext("2d")!);
   return c;
 }

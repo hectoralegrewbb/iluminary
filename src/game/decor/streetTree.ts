@@ -1,4 +1,5 @@
 import { rand } from "@/game/decor/kit";
+import { keptCanvas } from "@/game/keptCanvas";
 import { PAL } from "@/game/palette";
 
 /**
@@ -165,7 +166,7 @@ function changed(tall: number, step: number, n: number): Tree {
 }
 
 function sheet(tall: number): [HTMLCanvasElement, G, number, number] {
-  const c = document.createElement("canvas");
+  const c = keptCanvas();
   c.width = WIDE;
   c.height = tall + HEAD + ROOT;
   return [c, c.getContext("2d")!, WIDE / 2, tall + HEAD - 1];

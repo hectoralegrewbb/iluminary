@@ -1,6 +1,7 @@
 import { FOREST } from "@/game/decor/forest";
 import { dot, rand } from "@/game/decor/kit";
 import { baked, frameAt, loose, type G } from "@/game/cutKit";
+import { keptCanvas } from "@/game/keptCanvas";
 import { PAL } from "@/game/palette";
 import { paintPlates } from "@/game/themes/backdrops/forest";
 import { disc } from "@/game/themes/backdrops/kit";
@@ -13,7 +14,7 @@ const SUN = { x: 0.7, y: 0.34 };
 
 /** Un árbol del bosque hecho mancha. */
 function shade(c: G, x: number, ground: number, tall: number, n: number, tone: string) {
-  const own = document.createElement("canvas");
+  const own = keptCanvas();
   Object.assign(own, { width: 110, height: 190 });
   const g = own.getContext("2d")!;
   FOREST.glowtree(frameAt(g, 110, 190, 0), loose({ kind: "glowtree", h: tall, seed: n }), 55, 188);

@@ -1,4 +1,5 @@
 import type { KindOf } from "@/game/elements";
+import { keptCanvas } from "@/game/keptCanvas";
 import { TILE, T_SOLID, cellAt, type Grid, type ThemeId } from "@/game/levelTypes";
 
 /** Lo que define el aspecto de una etapa, y las herramientas de dibujo que comparten los temas. */
@@ -89,7 +90,7 @@ export function dither(g: G, w: number, h: number, key: string, bandAt: (y: numb
   const id = `${h}:${key}`;
   let strip = strips.get(id);
   if (!strip) {
-    strip = document.createElement("canvas");
+    strip = keptCanvas();
     strip.width = 4;
     strip.height = Math.max(1, h);
     const s = strip.getContext("2d")!;

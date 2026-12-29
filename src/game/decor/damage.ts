@@ -1,5 +1,6 @@
 import { dot } from "@/game/decor/kit";
 import type { Prop } from "@/game/decor/kit";
+import { keptCanvas } from "@/game/keptCanvas";
 import { PAL } from "@/game/palette";
 import type { Sprite } from "@/game/pixelArt";
 
@@ -78,7 +79,7 @@ export function limitOf(p: Prop): number {
 }
 
 const newCanvas = (w: number, h: number) => {
-  const c = document.createElement("canvas");
+  const c = keptCanvas();
   c.width = w;
   c.height = h;
   return c;

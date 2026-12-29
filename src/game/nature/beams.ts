@@ -1,4 +1,5 @@
 import type { Frame } from "@/game/decor/kit";
+import { keptCanvas } from "@/game/keptCanvas";
 import { T_ONEWAY, TILE, cellAt, type Grid } from "@/game/levelTypes";
 import type { NatureEvent } from "@/game/nature/events";
 import { NEAR_X, NEAR_Y } from "@/game/nature/gusts";
@@ -38,7 +39,7 @@ export function createBeams(grid: Grid, theme: Theme): Beam[] {
       if (cellAt(grid, x, y) !== T_ONEWAY) continue;
       const x0 = x;
       while (x + 1 < grid.w && cellAt(grid, x + 1, y) === T_ONEWAY) x++;
-      const art = document.createElement("canvas");
+      const art = keptCanvas();
       art.width = (x - x0 + 1) * TILE;
       art.height = ART_H;
       const g = art.getContext("2d")!;

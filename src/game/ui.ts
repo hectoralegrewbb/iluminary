@@ -1,5 +1,6 @@
 import { LINE_H, drawText, drawTextCentered, textWidth, wrapText } from "@/game/font";
 import type { Stick, TouchZone } from "@/game/input";
+import { keptCanvas } from "@/game/keptCanvas";
 import { PAL } from "@/game/palette";
 import { WORDS, put } from "@/game/texts/words";
 
@@ -167,7 +168,7 @@ function circle(g: CanvasRenderingContext2D, cx: number, cy: number, r: number, 
   const key = `${r}${c}${ring}`;
   let img = circles.get(key);
   if (!img) {
-    img = document.createElement("canvas");
+    img = keptCanvas();
     img.width = img.height = r * 2 + 1;
     const own = img.getContext("2d")!;
     for (let y = -r; y <= r; y++) {

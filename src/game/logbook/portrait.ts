@@ -1,3 +1,4 @@
+import { keptCanvas } from "@/game/keptCanvas";
 import { PLACE_OF } from "@/game/places/groups";
 import { drawCastSpots } from "@/game/cast/castDraw";
 import { defaultsOf, specOf, type ThingProps } from "@/game/elements";
@@ -21,7 +22,7 @@ const CITY = ["ciudad", "artificial", "capsulas"];
 
 const faces = new Map<string, HTMLCanvasElement>();
 
-const canvas = (w: number, h: number) => Object.assign(document.createElement("canvas"), { width: w, height: h });
+const canvas = (w: number, h: number) => keptCanvas(w, h);
 
 /** El que ya está hecho, o null: así la pantalla puede repartir el trabajo entre cuadros. */
 export const madePortrait = (id: string) => faces.get(id) ?? null;

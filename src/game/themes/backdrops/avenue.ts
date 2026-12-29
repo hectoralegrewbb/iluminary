@@ -1,3 +1,4 @@
+import { keptCanvas } from "@/game/keptCanvas";
 import { PAL } from "@/game/palette";
 import { rope, spread, type Backdrop, type G } from "@/game/themes/backdrops/kit";
 import { bands, hash, px } from "@/game/themes/kit";
@@ -83,7 +84,7 @@ const boulevard: Backdrop = {
   theme: "avenue",
   paint: (g, w, h, seed, layer) => {
     if (layer === "far") {
-      const c = document.createElement("canvas");
+      const c = keptCanvas();
       c.width = w;
       c.height = h;
       const front = c.getContext("2d")!;

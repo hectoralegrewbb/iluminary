@@ -1,4 +1,5 @@
 import { dot, rand, type Frame } from "@/game/decor/kit";
+import { repaintedCanvas } from "@/game/keptCanvas";
 import { T_ONEWAY, T_SOLID, TILE, cellAt, type Grid, type LevelDef } from "@/game/levelTypes";
 import type { Light } from "@/game/lighting";
 import { NEON, PAL } from "@/game/palette";
@@ -182,13 +183,13 @@ export function bakeMid(def: LevelDef, grid: Grid): { mid: HTMLCanvasElement | n
   const jets: Jet[] = [];
   const mid = MIDS[theme];
   if (!mid && theme !== "city" && theme !== "forest") return { mid: null, jets };
-  const c = document.createElement("canvas");
-  c.width = def.w * TILE;
-  c.height = def.h * TILE;
-  const g = c.getContext("2d")!;
-  if (theme === "city") cityMid(g, def, grid, jets);
-  else if (mid) mid(g, def, grid);
-  else forestMid(g, def, grid);
+  const c = repaintedCanvas(def.w * TILE, def.h * TILE, (g) => {
+    // si se vuelve a pintar, los propulsores ya están anotados
+    jets.length = 0;
+    if (theme === "city") cityMid(g, def, grid, jets);
+    else if (mid) mid(g, def, grid);
+    else forestMid(g, def, grid);
+  });
   return { mid: c, jets };
 }
 

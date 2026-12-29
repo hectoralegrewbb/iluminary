@@ -1,3 +1,5 @@
+import { keptCanvas } from "@/game/keptCanvas";
+
 /** Convierte una matriz de caracteres en un canvas. Cada letra es un color. */
 
 export type ColorMap = Record<string, string>;
@@ -7,7 +9,7 @@ export type Sprite = { right: HTMLCanvasElement; left: HTMLCanvasElement; w: num
 export function bake(rows: string[], colors: ColorMap): Sprite {
   const h = rows.length;
   const w = Math.max(...rows.map((r) => r.length));
-  const right = document.createElement("canvas");
+  const right = keptCanvas();
   right.width = w;
   right.height = h;
   const g = right.getContext("2d")!;
@@ -19,7 +21,7 @@ export function bake(rows: string[], colors: ColorMap): Sprite {
       g.fillRect(x, y, 1, 1);
     }
   }
-  const left = document.createElement("canvas");
+  const left = keptCanvas();
   left.width = w;
   left.height = h;
   const lg = left.getContext("2d")!;

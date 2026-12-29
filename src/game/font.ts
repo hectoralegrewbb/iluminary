@@ -1,3 +1,5 @@
+import { keptCanvas } from "@/game/keptCanvas";
+
 /** Fuente pixel propia de 5 filas, ancho variable. Todo el texto del juego pasa por acá. */
 
 const GLYPHS: Record<string, string[]> = {
@@ -122,7 +124,7 @@ function paint(g: CanvasRenderingContext2D, t: string, x: number, y: number, col
   const key = `${s}${color}${t}`;
   let c = texts.get(key);
   if (!c) {
-    c = document.createElement("canvas");
+    c = keptCanvas();
     c.width = w;
     c.height = (FONT_H + ACCENT_H) * s;
     etch(c.getContext("2d")!, t, 0, ACCENT_H * s, color, s);

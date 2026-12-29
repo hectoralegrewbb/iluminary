@@ -3,6 +3,7 @@ import { torn } from "@/game/decor/damage";
 import { dot, rand, shorted, stutter, type Draw, type Frame, type Prop } from "@/game/decor/kit";
 import { remainArt, type RemainArt } from "@/game/decor/remainsArt";
 import { LINE_H, drawText, textWidth, wrapText } from "@/game/font";
+import { keptCanvas } from "@/game/keptCanvas";
 import { NEON, PAL, TINT_COLOR } from "@/game/palette";
 
 /** Restos de la guerra: el dibujo quieto sale de remainsArt.ts y acá se le suma lo que todavía se mueve. */
@@ -47,7 +48,7 @@ export function fallenLetter(p: Prop, n: number): HTMLCanvasElement | null {
   const text = (p.text || "HOTEL").toUpperCase();
   const c = text[text.length - 1 - n];
   if (!c || c === " ") return null;
-  const img = document.createElement("canvas");
+  const img = keptCanvas();
   img.width = textWidth(c);
   img.height = 6;
   drawText(img.getContext("2d")!, c, 0, 0, PAL.stoneEdge);

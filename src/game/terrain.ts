@@ -1,3 +1,4 @@
+import { repaintedCanvas } from "@/game/keptCanvas";
 import { T_SPIKE, T_THORN, TILE, cellAt, type Grid, type LevelDef } from "@/game/levelTypes";
 import { themeOf, type Theme } from "@/game/themes";
 import { backdropOf } from "@/game/themes/backdrops";
@@ -6,11 +7,7 @@ import { isSolid, px } from "@/game/themes/kit";
 /** Hornea el terreno y los fondos en canvases, una sola vez por nivel. El dibujo lo pone cada tema. */
 
 export function bakeTiles(def: LevelDef, grid: Grid): HTMLCanvasElement {
-  const c = document.createElement("canvas");
-  c.width = def.w * TILE;
-  c.height = def.h * TILE;
-  drawTiles(c.getContext("2d")!, themeOf(def), grid, 0, 0, grid.w, grid.h);
-  return c;
+  return repaintedCanvas(def.w * TILE, def.h * TILE, (g) => drawTiles(g, themeOf(def), grid, 0, 0, grid.w, grid.h));
 }
 
 /** Pared lisa: una lámina brillante con reflejos cruzados, para que se vea de lejos que ahí no hay agarre. */
@@ -52,9 +49,6 @@ export function drawTiles(g: CanvasRenderingContext2D, theme: Theme, grid: Grid,
 
 /** Fondo de una capa, más ancho que el nivel porque se mueve más despacio que la cámara. */
 export function bakeBackground(def: LevelDef, pxW: number, pxH: number, factor: number, layer: "far" | "near"): HTMLCanvasElement {
-  const c = document.createElement("canvas");
-  c.width = Math.ceil(pxW * factor + 480);
-  c.height = Math.ceil(pxH * factor + 300);
-  backdropOf(def).paint(c.getContext("2d")!, c.width, c.height, def.id * 101 + (layer === "far" ? 0 : 7), layer);
-  return c;
+  const [w, h] = [Math.ceil(pxW * factor + 480), Math.ceil(pxH * factor + 300)];
+  return repaintedCanvas(w, h, (g) => backdropOf(def).paint(g, w, h, def.id * 101 + (layer === "far" ? 0 : 7), layer));
 }

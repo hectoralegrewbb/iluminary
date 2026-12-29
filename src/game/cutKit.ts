@@ -1,4 +1,5 @@
 import { dot, type Frame, type Prop } from "@/game/decor/kit";
+import { keptCanvas } from "@/game/keptCanvas";
 import { PAL } from "@/game/palette";
 
 /** Lo que comparten las escenas de paso. */
@@ -12,7 +13,7 @@ export function baked(key: string, w: number, h: number, paint: (g: G) => void):
   const id = `${key}:${w}x${h}`;
   let c = cache.get(id);
   if (!c) {
-    c = document.createElement("canvas");
+    c = keptCanvas();
     c.width = w;
     c.height = h;
     paint(c.getContext("2d")!);

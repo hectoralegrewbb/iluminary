@@ -3,6 +3,7 @@ import { drawTeetering } from "@/game/hero/heroDraw";
 import { SKINS } from "@/game/hero/skins";
 import type { Eye, Stance } from "@/game/hero/suit";
 import type { Status } from "@/game/hero/wardrobe";
+import { keptCanvas } from "@/game/keptCanvas";
 import { PAL } from "@/game/palette";
 import type { Sprite } from "@/game/pixelArt";
 import { bodyOf } from "@/game/sprites";
@@ -37,7 +38,7 @@ const shades = new Map<Sprite, HTMLCanvasElement>();
 function shade(s: Sprite): HTMLCanvasElement {
   let c = shades.get(s);
   if (!c) {
-    c = document.createElement("canvas");
+    c = keptCanvas();
     c.width = s.w;
     c.height = s.h;
     const g = c.getContext("2d")!;

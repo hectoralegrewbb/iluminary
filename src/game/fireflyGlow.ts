@@ -1,4 +1,5 @@
 import { dot, rand } from "@/game/decor/kit";
+import { keptCanvas } from "@/game/keptCanvas";
 import { PAL } from "@/game/palette";
 import type { View } from "@/game/render";
 import type { Firefly, Stage } from "@/game/stage";
@@ -22,7 +23,7 @@ const halos = new Map<number, HTMLCanvasElement>();
 function halo(r: number): HTMLCanvasElement {
   let c = halos.get(r);
   if (!c) {
-    c = Object.assign(document.createElement("canvas"), { width: r * 2 + 1, height: r * 2 + 1 });
+    c = keptCanvas(r * 2 + 1, r * 2 + 1);
     const g = c.getContext("2d")!;
     for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) {
       const d = Math.hypot(x, y) / r;

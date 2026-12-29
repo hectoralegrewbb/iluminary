@@ -1,6 +1,7 @@
 import { bar, box, disc, forge, type Metal } from "@/game/decor/forge";
 import { rand } from "@/game/decor/kit";
 import { corrode, px, shots, smashed } from "@/game/decor/wear";
+import { keptCanvas } from "@/game/keptCanvas";
 import { PAL } from "@/game/palette";
 
 /** Lo que quedó en los andenes. */
@@ -12,7 +13,7 @@ const YELLOW: Metal = ["#ffd98a", PAL.line, PAL.lineDark];
 /** Un coche fuera de la vía, vencido hacia un lado. */
 const wagon = () => forge(116, 46, (g) => {
   const lean = (x: number) => Math.round((x / 116) * 7);
-  const body = document.createElement("canvas");
+  const body = keptCanvas();
   body.width = 116;
   body.height = 40;
   const b = body.getContext("2d")!;
