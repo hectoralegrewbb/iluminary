@@ -6,6 +6,7 @@ import { PAL } from "@/game/palette";
 import { IS_TEST } from "@/game/save";
 import { MENU_ROW, drawMenu, drawPanel, drawTitle, type Hit, type MenuItem } from "@/game/ui";
 import { WORDS } from "@/game/texts/words";
+import { builtAt } from "@/pwa";
 
 /** Dibujo de los menús: inicio, niveles, opciones, pausa, vestuario y el cartel de nivel terminado. */
 
@@ -65,5 +66,6 @@ export function drawMenuScreen(g: CanvasRenderingContext2D, v: MenuView): Hit[] 
       drawText(g, value, panel.x + panel.w - 12 - textWidth(value), y, i > 3 ? PAL.gold : PAL.bone);
     });
   }
+  if (mode === "options" && builtAt) drawTextCentered(g, `${WORDS.menu.version} ${builtAt}`, cx, panel.y + panel.h + 5, PAL.ash);
   return drawMenu(g, items, sel, cx, panel.y + 20 + extra, t, width, rows);
 }

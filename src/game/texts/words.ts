@@ -7,7 +7,7 @@
 
 export const WORDS = {
   menu: {
-    play: "Jugar", resumeGame: "Seguir", levels: "Niveles", wardrobe: "Vestuario", tapes: "Cintas", achievements: "Logros", options: "Opciones", install: "Instalar app", back: "Volver",
+    play: "Jugar", resumeGame: "Seguir", levels: "Niveles", wardrobe: "Vestuario", tapes: "Cintas", achievements: "Logros", options: "Opciones", version: "Versión", install: "Instalar app", back: "Volver",
     slogan: "La luz nace de cada paso", controls: "Flechas: mover  Z: salto  X: luz  Esc: pausa", controlsTouch: "Stick a la izquierda. Salto y luz a la derecha",
     music: "Música", tape: "Cinta", noTapes: "Todavía ninguna", levelMusic: "La del nivel", sounds: "Sonidos", ambient: "Ambiente", haptics: "Vibración", shake: "Temblor",
     camera: "Cámara", near: "Cerca", far: "Lejos", ownLevels: "Mis niveles", yes: "SÍ", no: "NO",

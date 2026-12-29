@@ -42,7 +42,6 @@ import { touchesGiant } from "@/game/giant/touch";
 import { drawTally } from "@/game/machine/repairDraw";
 import { touchesHazard } from "@/game/hazards";
 import { SOFT, shineOf, strongLightOf } from "@/game/strongLight";
-import { restoreCanvases } from "@/game/keptCanvas";
 import { DASH_LEVEL, LAST_LEVEL, LEVELS, TILE, staticGrid } from "@/game/levels";
 import { createLighting, type Light } from "@/game/lighting";
 import { PAL } from "@/game/palette";
@@ -66,6 +65,7 @@ import { createTheater } from "@/game/theater";
 import { titleLights } from "@/game/titleLights";
 import { drawHint, drawHud, drawTouch, formatTime, inRect, touchLayout, type Hit, type Rect } from "@/game/ui";
 import { WORDS, put } from "@/game/texts/words";
+import { takeUpdate } from "@/pwa";
 
 type Mode = "title" | "levels" | "options" | "wardrobe" | "play" | "pause" | "log" | "win" | "show";
 
@@ -765,6 +765,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
     if (next === "title") stage = createStage(LEVELS[0], 0, save.levels[0].sparks);
     if (next === "levels") menus.showChapter(mode !== "title" ? (stage.def.chapter ?? 0) : 0);
     mode = next;
+    update();
     sel = 0;
     audio.ui();
   }
@@ -971,11 +972,11 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
     });
   }
 
+  const update = () => void (mode === "title" && takeUpdate(() => mode === "title"));
   function onVisibility() {
     if (document.hidden && mode === "play") openPause();
     audio.sleep(document.hidden);
-    // mientras estaba afuera el navegador pudo vaciar los dibujos
-    if (!document.hidden) restoreCanvases();
+    if (!document.hidden) update();
   }
 
   resize();

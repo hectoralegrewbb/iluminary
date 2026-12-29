@@ -1,4 +1,3 @@
-import { keptCanvas } from "@/game/keptCanvas";
 import { PLACE_OF } from "@/game/places/groups";
 import type { Item } from "@/editor/catalog";
 import { drawCastSpots } from "@/game/cast/castDraw";
@@ -54,7 +53,7 @@ function sample(item: Item): LevelDoc {
 }
 
 export function thumb(item: Item): HTMLCanvasElement {
-  const c = keptCanvas();
+  const c = document.createElement("canvas");
   c.width = W;
   c.height = H;
   const g = c.getContext("2d")!;
@@ -72,7 +71,7 @@ export function thumb(item: Item): HTMLCanvasElement {
   const zoom = item.type === "thing" && item.kind === "tube" ? 1 : tall;
   const vw = W * zoom;
   const vh = H * zoom;
-  const big = keptCanvas();
+  const big = document.createElement("canvas");
   big.width = vw;
   big.height = vh;
   const view: View = { g: big.getContext("2d")!, w: vw, h: vh, camX: Math.round(7.5 * TILE - vw / 2 - (item.type === "tile" ? 4 : 0)), camY: spec?.anchor === "hang" ? 5 * TILE + 4 : FLOOR * TILE + 2 * zoom - vh, t: 0.35, sprites };
@@ -106,7 +105,7 @@ export function thumb(item: Item): HTMLCanvasElement {
 
 /** Plano en miniatura de un nivel o de una sala. */
 export function miniMap(part: Pick<Clip, "map" | "things">, scale = 2): HTMLCanvasElement {
-  const c = keptCanvas();
+  const c = document.createElement("canvas");
   c.width = part.map[0].length * scale;
   c.height = part.map.length * scale;
   const g = c.getContext("2d")!;

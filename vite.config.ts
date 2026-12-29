@@ -43,10 +43,13 @@ function saveEdits({ url, key, file }: (typeof SAVES)[number]): Plugin {
   };
 }
 
+/** Día y hora de esta versión, en hora argentina. */
+const builtAt = () => new Date().toLocaleString("es-AR", { timeZone: "America/Argentina/Buenos_Aires", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false }).replace(",", "");
+
 /** `--mode prueba`: la misma página, con su propia partida guardada, para probar algo sin tocar lo publicado. */
 export default defineConfig(({ mode }) => ({
   base: "./",
-  define: mode === "prueba" ? { "import.meta.env.VITE_SAVE_KEY": JSON.stringify("iluminary-prueba-cloacas") } : {},
+  define: { __BUILT__: JSON.stringify(builtAt()), ...(mode === "prueba" ? { "import.meta.env.VITE_SAVE_KEY": JSON.stringify("iluminary-prueba-cloacas") } : {}) },
   plugins: SAVES.map(saveEdits),
   resolve: { alias: { "@": at("./src") } },
   worker: { format: "es" },
