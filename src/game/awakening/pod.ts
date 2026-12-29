@@ -20,6 +20,8 @@ export type Pod = {
   /** Rebote de los cables cuando se queda sin peso. */
   sway: number;
   swayV: number;
+  /** Suelta, sin los cables de los que cuelga. */
+  loose?: boolean;
 };
 
 const W = 24;
@@ -68,8 +70,10 @@ const at = (v: View, p: Pod) => ({ x: Math.round(p.x - v.camX) + podShift(p, v.t
 export function drawPodBack(v: View, p: Pod) {
   const { x, y } = at(v, p);
   const left = x - W / 2;
-  cable(v, x - 6, y - H, x - 16);
-  cable(v, x + 5, y - H, x + 9);
+  if (!p.loose) {
+    cable(v, x - 6, y - H, x - 16);
+    cable(v, x + 5, y - H, x + 9);
+  }
   dot(v.g, left + 4, y - H + CAP, PAL.hullVoid, W - 8, H - CAP - 1);
   // resplandor de adentro: franjas que suben desde la base
   const rows = Math.round((H - CAP - 2) * p.power);
