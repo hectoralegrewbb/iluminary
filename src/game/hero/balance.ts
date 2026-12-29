@@ -16,8 +16,10 @@ const HANGS_OUT = 3;
 /** Un escalón más bajo que esto no asusta a nadie. */
 const DROP = 2 * TILE;
 /** Lo que dura el susto de recién llegado y cada cuánto se vuelve a pasar. */
-const SCARE = 0.9;
-const SLIP_EVERY = 2.8;
+const SCARE = 1.3;
+const SLIP_EVERY = 3.8;
+/** Vaivén del cuerpo en el borde y en la ramita, y aleteo de las manos, en radianes por segundo. */
+const PACE = { edge: 4.8, twig: 6, hands: 9 };
 
 /** Hacia dónde se le va el pie, si está en un borde o en una ramita. */
 export function footing(stage: Stage, p: Player): Omit<Teeter, "t"> | null {
@@ -39,8 +41,8 @@ export function footing(stage: Stage, p: Player): Omit<Teeter, "t"> | null {
 /** Cuánto se está yendo: 1 hacia el vacío (o hacia adelante en la ramita), -1 hacia atrás. */
 export function sway({ twig, t }: Teeter): number {
   const beat = t % SLIP_EVERY;
-  const scare = twig ? 0.75 + Math.min(0.25, t * 0.3) : t < SCARE ? 1 : beat < 0.7 ? 0.85 : 0.4;
-  return Math.sin(t * (twig ? 9 : 7.5)) * scare;
+  const scare = twig ? 0.75 + Math.min(0.25, t * 0.3) : t < SCARE ? 1 : beat < 1.1 ? 0.85 : 0.4;
+  return Math.sin(t * (twig ? PACE.twig : PACE.edge)) * scare;
 }
 
 export function teeterPose(b: Teeter, facing: 1 | -1): { stance: Stance; lean: Lean; eye: Eye } {
@@ -53,4 +55,4 @@ export function teeterPose(b: Teeter, facing: 1 | -1): { stance: Stance; lean: L
 }
 
 /** Ángulo de cada brazo: aletean para lados opuestos. */
-export const armAngle = (b: Teeter, side: number) => 0.35 + sway(b) * side * (b.side || 1) * 0.75 + Math.sin(b.t * 17 + side) * 0.18;
+export const armAngle = (b: Teeter, side: number) => 0.35 + sway(b) * side * (b.side || 1) * 0.75 + Math.sin(b.t * PACE.hands + side) * 0.18;

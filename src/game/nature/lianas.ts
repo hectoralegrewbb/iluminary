@@ -21,7 +21,7 @@ const WARNS = 0.5;
 /** Lo que se estira justo antes de cortarse, en píxeles. */
 const STRETCH = 4;
 /** De los pies a la mano levantada, y del centro del cuerpo a esa mano. */
-export const HAND = { up: 16, side: 4 };
+export const HAND = { up: 13, side: 4 };
 const REACH = { x: 9, up: 4, down: 9 };
 /** Lo que queda pegado al techo después del corte, en parte del largo. */
 const STUB = 0.12;

@@ -26,7 +26,7 @@ function spriteFor(v: View, p: Player, look: HeroLook, mood: Mood, grip: Grip | 
   const { hero, body } = v.sprites;
   if (look.dashing) return hero.jump;
   // colgado mira la liana, y cuando empieza a ceder mira a cámara
-  if (grip) return body.pose(look.blink ? "closed" : grip.load > 0.6 ? "camera" : "up", Math.sin(v.t * (grip.load > 0.5 ? 15 : 6)) > 0 ? "hangA" : "hangB");
+  if (grip) return body.pose(look.blink ? "closed" : grip.load > 0.6 ? "camera" : "up", Math.sin(v.t * (grip.load > 0.5 ? 9 : 4)) > 0 ? "hangA" : "hangB");
   if (!p.grounded) return p.vy < -20 ? hero.jump : hero.fall;
   const eye = look.blink ? "closed" : mood.eye;
   if (Math.abs(p.vx) > 12) {
@@ -80,9 +80,12 @@ export function drawEmote(v: View, x: number, y: number, { kind, age }: NonNulla
 /** Filas del dibujo que son patas. */
 const LEG_ROWS = 4;
 
+/** Largo del brazo haciendo equilibrio, sin contar la mano. */
+const OPEN_ARM = 3;
+
 /** Los dos brazos abiertos, uno por lado. `shift` acompaña la inclinación del cuerpo. */
 function drawTeeterArms(v: View, cx: number, feetY: number, b: Teeter, shift: number) {
-  for (const side of [-1, 1]) stretchArm(v, cx + shift, feetY, side, 5, armAngle(b, side));
+  for (const side of [-1, 1]) stretchArm(v, cx + shift, feetY, side, OPEN_ARM, armAngle(b, side));
 }
 
 /** Lo que el entorno le hace: `sink` lo baja lo que cede la viga que pisa; `grip`, la liana de la que cuelga. */
@@ -112,7 +115,7 @@ export function drawHero(v: View, p: Player, look: HeroLook, mood: Mood, { sink,
   } else {
     g.drawImage(img, left, feetY - h, w, h);
     if (grip) stretchArm(v, cx, feetY, grip.side, HAND.up - 5, Math.PI / 2);
-    if (grip) stretchArm(v, cx, feetY, -grip.side, 4, grip.load > 0.5 ? 0.9 + Math.sin(v.t * 20) * 0.6 : -0.5);
+    if (grip) stretchArm(v, cx, feetY, -grip.side, OPEN_ARM, grip.load > 0.5 ? 0.9 + Math.sin(v.t * 11) * 0.6 : -0.5);
     if (p.grounded) drawArm(v, cx, feetY, mood);
   }
   if (mood.emote) drawEmote(v, feetX, feetY - v.sprites.body.crown.up, mood.emote);
