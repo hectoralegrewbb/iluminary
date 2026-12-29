@@ -21,6 +21,7 @@ export const WORDS = {
     level: "Nivel {n}", chapter: "Capítulo {n}", chapterExtra: "Capítulo extra", newLevels: "Nuevos", learn: "Aprendés: {idea}", life: "vida {n}",
     skip: "Salto: saltear", skipTouch: "Tocá para saltear", jumpButton: "SALTO", lightButton: "LUZ",
     slick: "Esa pared brilla: es lisa y no hay de dónde agarrarse.",
+    liana: "De una liana te podés colgar: en el aire, sostené {arriba}. Aguanta poco.",
     laptop: "Todavía tiene batería para un rato. Con {luz} le das energía.", tapeFound: "Una cinta de música. Se escucha en la laptop.", tapeToast: "Cinta: {nombre}",
     part: "Una pieza. Llevala hasta la máquina.", whole: "Está entera. Ahora le falta luz.",
   },

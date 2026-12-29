@@ -1,3 +1,4 @@
+import { footing, teeterPose, type Teeter } from "@/game/hero/balance";
 import { isSeated, noGuests, stepGuests, type Guests, type Seat, type Spot } from "@/game/hero/guests";
 import { interestsNear, pickInterest, type Interest } from "@/game/hero/interests";
 import type { Eye, HeroArt, Lean, Stance } from "@/game/hero/suit";
@@ -27,6 +28,8 @@ export type Mood = {
   stretch: number;
   /** Tiembla: se está por apagar. */
   cold: boolean;
+  /** Hace equilibrio. */
+  teeter: Teeter | null;
   emote: { kind: Emote; age: number } | null;
   act: Act | null;
   actT: number;
@@ -57,11 +60,13 @@ const ACT_TIME: Record<Act, number> = { tap: 1.8, hum: 3.2, stretch: 1.3, wave: 
 const PLAYS = 3.4;
 const SITS = 11;
 const NAPS = 20;
+/** Lo que dudan de más las visitas si lo ven tambalear. */
+const WARY = 1.4;
 export const EMOTE_TIME = 1.3;
 /** Lo mínimo entre dos comentarios. */
 const CHATTY = 5;
 
-export const createMood = (): Mood => ({ calm: 0, eye: "front", lean: 0, stance: "stand", arm: 0, armSide: 1, waving: false, stretch: 0, cold: false, emote: null, act: null, actT: 0, next: 0, look: null, lookT: 0, seen: new Map(), quiet: 0, guests: noGuests() });
+export const createMood = (): Mood => ({ calm: 0, eye: "front", lean: 0, stance: "stand", arm: 0, armSide: 1, waving: false, stretch: 0, cold: false, teeter: null, emote: null, act: null, actT: 0, next: 0, look: null, lookT: 0, seen: new Map(), quiet: 0, guests: noGuests() });
 
 /** Con alguien posado encima la luz le dura más. */
 export const hasCompany = (m: Mood) => isSeated(m.guests.hand) || isSeated(m.guests.head);
@@ -89,6 +94,9 @@ function gazeAt(m: Mood, p: Player, to: Spot) {
 function say(m: Mood, kind: Emote) {
   m.emote = { kind, age: 0 };
 }
+
+/** Se le cortó la liana. */
+export const startle = (m: Mood) => say(m, "wow");
 
 /** Se terminó la calma: suelta todo. */
 function rouse(m: Mood, out: MoodSound[]) {
@@ -176,7 +184,7 @@ export function stepMood(m: Mood, c: MoodInput): MoodSound[] {
 
   if (!c.resting) rouse(m, out);
   else m.calm += dt;
-  const landed = stepGuests(m.guests, c.stage, hero, seatsOf(m, p, c.crown), m.calm, dt);
+  const landed = stepGuests(m.guests, c.stage, hero, seatsOf(m, p, c.crown), m.teeter ? m.calm - WARY : m.calm, dt);
   if (landed) {
     say(m, "heart");
     out.push("happy");
@@ -184,7 +192,15 @@ export function stepMood(m: Mood, c: MoodInput): MoodSound[] {
   const { hand, head } = m.guests;
   if (hand && m.arm < 0.05) m.armSide = hand.x < hero.x ? -1 : 1;
 
-  if (c.resting) {
+  // en un borde hace equilibrio hasta que se sienta o alguien se le posa; en una ramita, siempre
+  const foot = c.resting || p.rideId ? footing(c.stage, p) : null;
+  const shaky = foot && (foot.twig || (c.resting && !isSeated(hand) && m.calm < SITS && m.act !== "sit"));
+  m.teeter = shaky ? { ...foot, t: m.teeter && m.teeter.twig === foot.twig ? m.teeter.t + dt : 0 } : null;
+  if (m.teeter) {
+    m.act = m.look = null;
+    Object.assign(m, teeterPose(m.teeter, p.facing));
+    if (c.cold && c.resting) m.cold = true;
+  } else if (c.resting) {
     if (m.act && (m.actT += dt) > ACT_TIME[m.act]) m.act = null;
     if (m.act === "sit" && m.calm > NAPS) m.act = null;
     stepLook(m, c, hero, out);

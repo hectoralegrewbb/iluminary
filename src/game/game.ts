@@ -27,8 +27,9 @@ import { caught, startChase } from "@/game/chase";
 import { resetDevices, touchesLaser } from "@/game/devices";
 import { touchesFoe } from "@/game/foes";
 import { heroFeedback, heroTrail } from "@/game/heroPlay";
+import { hintAlpha, hintTime, hintWords } from "@/game/hint";
 import { drawGhosts, drawHero, type Ghost, type HeroLook } from "@/game/hero/heroDraw";
-import { createMood, hasCompany, stepMood } from "@/game/hero/mood";
+import { createMood, hasCompany, startle, stepMood } from "@/game/hero/mood";
 import { COMPANY_DRAIN, restsAtLamp } from "@/game/hero/rest";
 import { newSkins, wardrobe, wornSkin } from "@/game/hero/wardrobe";
 import { moveInGrid } from "@/game/hero/wardrobeView";
@@ -71,7 +72,6 @@ const BRASA_DRAIN = 1 / 3;
 const BRASA_GRACE = 0.35;
 /** Antes de recordar el estallido, el botón de luz solo late: alumbra y vuelve en este tiempo. */
 const PULSE_COOL = 0.9;
-const HINT_TIME = 5;
 /** Hasta qué profundidad, en píxeles, se filtra el amanecer del último nivel. */
 const DAWN_REACH = 54 * TILE;
 /** Cada cuántas caídas seguidas en el mismo tramo se vuelve a mostrar la ayuda. */
@@ -233,13 +233,9 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
 
   /** Muestra un consejo con los nombres de los controles que se están usando. */
   function say(text: string) {
-    const touch = isTouch();
-    hintText = text
-      .replace("{luz}", touch ? WORDS.play.lightButton : "X")
-      .replace("{salto}", touch ? WORDS.play.jumpButton : "Z")
-      .replace("{abajo}", "abajo")
-      .replace("{arriba}", "arriba");
-    hintT = hintText ? HINT_TIME : 0;
+    hintText = hintWords(text, isTouch());
+    // el cartel del nivel lo tapa: el tiempo cuenta desde que se ve
+    hintT = hintText ? hintTime(hintText) + Math.max(0, introT) : 0;
   }
 
   /** El robot recuerda el estallido en el Subte. Después lo tiene también al volver a niveles anteriores. */
@@ -432,14 +428,16 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
       dt,
     );
     events.forEach(onEvent);
-    stepPeek(cam, player, (input.held("down") ? 1 : 0) - (input.held("up") ? 1 : 0), moveX !== 0, dt);
+    const lookY = (input.held("down") ? 1 : 0) - (input.held("up") ? 1 : 0);
+    stepPeek(cam, player, lookY, moveX !== 0, dt);
     look.gaze = isPeeking(cam) ? Math.sign(cam.peek) : 0;
     const strong = strongLightOf(fx.flashes);
     lifeFound += playStage(stage, player, dt, strong, fx, audio, say);
-    for (const e of stepNature(stage, player, events, moveX, mood.calm, shineOf(feet(), glow(), strong), dt)) {
+    for (const e of stepNature(stage, player, events, { x: moveX, y: lookY }, mood.calm, shineOf(feet(), glow(), strong), dt)) {
       natureFeedback(e, stage.theme, t);
       if (e.type === "slip") slipT += dt;
-      if (e.type === "yield") notebook.note("m:branch");
+      notebook.felt(e.type);
+      if (e.type === "cut") startle(mood);
     }
     if (slipT > 0.5 && !slipTold) {
       slipTold = true;
@@ -819,7 +817,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
     if (withHero) {
       if (opening) drawAwakeningBack(view, opening);
       drawGhosts(view, ghosts);
-      if (deathT <= 0) drawHero(view, player, look, mood, stage.nature.sink);
+      if (deathT <= 0) drawHero(view, player, look, mood, { sink: stage.nature.sink, grip: stage.nature.lianas.grip });
       drawSceneFront(view, stage);
       if (opening) drawAwakeningFront(view, opening);
     }
@@ -918,7 +916,7 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
         drawTextCentered(g, stage.def.name, W / 2, y + 10, PAL.emberHot, 2, PAL.void);
         if (stage.def.fresh) drawTextCentered(g, put(WORDS.play.learn, { idea: stage.def.fresh }), W / 2, y + 27, PAL.sparkLight, 1, PAL.void);
       }
-    } else if (hintT > 0) drawHint(g, W, hintText, Math.min(1, hintT));
+    } else if (hintT > 0) drawHint(g, W, hintText, hintAlpha(hintT));
     if (deathT > 0 && deathMsg) drawTextCentered(g, deathMsg, W / 2, Math.round(fit.bandH * 0.42), PAL.emberLight, 1, PAL.void);
     g.restore();
   }

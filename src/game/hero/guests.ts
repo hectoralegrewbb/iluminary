@@ -18,8 +18,9 @@ export type Guests = {
 };
 
 /** Quieto este tiempo, se animan a venir. */
-const TRUST = 0.55;
-const TRUST_HEAD = 2.2;
+const TRUST = 1.3;
+const TRUST_HEAD = 3.2;
+const TRUST_AROUND = 1.7;
 const REACH = 105;
 const ARRIVE = 1 / 1.1;
 const LEAVE = 1 / 0.7;
@@ -64,7 +65,7 @@ export function stepGuests(g: Guests, stage: Stage, hero: Spot, seats: Record<Se
   if (!g.hand && !g.head && calm > TRUST) g.hand = nearest(stage, hero, []);
   if (g.hand && !g.head && calm > TRUST_HEAD) g.head = nearest(stage, hero, [g.hand]);
   if (g.hand && !g.head && g.held > CLIMB) [g.head, g.hand, g.held] = [g.hand, null, 0];
-  if (calm > 1 && !g.around.length) {
+  if (calm > TRUST_AROUND && !g.around.length) {
     g.around = stage.life.filter((l) => l.kind === "jelly" && l.awake && !l.pull && Math.hypot(l.x - hero.x, l.y - hero.y) < REACH).slice(0, 2);
   }
   g.around.forEach((f, i) => approach(f, { x: hero.x + (i ? -21 : 15), y: hero.y - 20 - i * 5 }, 0.9, dt));

@@ -1,6 +1,7 @@
 import { T_EMPTY, T_SOLID, TILE, cellAt, type Grid, type LevelDef, type PlantDef } from "@/game/levelTypes";
 import { intensityAt, type Light } from "@/game/lighting";
 import { PAL } from "@/game/palette";
+import { LIANA, lianaLength } from "@/game/nature/lianas";
 import { isRooted } from "@/game/nature/plants";
 import { still, type Bend } from "@/game/nature/bend";
 import { flownTo, type Pull } from "@/game/nature/pull";
@@ -32,13 +33,15 @@ export type Life = Bend & {
   hide: number;
   /** Espera antes de volver a sonar o soltar algo. */
   cool: number;
+  /** Segundos que le faltan para volver a crecer (nature/lianas.ts). */
+  cut: number;
   /** Las que vuelan pueden ir con el robot. */
   pull: Pull | null;
   /** Por dónde nada (peces). */
   swim?: Swim;
 };
 
-const calm = () => ({ ...still(), squash: 0, hide: 0, cool: 0, pull: null });
+const calm = () => ({ ...still(), squash: 0, hide: 0, cool: 0, cut: 0, pull: null });
 
 /** Lo que un bichito del piso sabe del robot. */
 export type Visitor = { x: number; y: number; /** Segundos que lleva tranquilo. */ calm: number };
@@ -90,6 +93,9 @@ function settle(l: Life, grid: Grid) {
   if (step) l.x += step;
 }
 
+/** Casillas entre una liana y otra. */
+const LIANA_GAP = 9;
+
 /** La vida que crece sola sobre los pisos y bajo los techos. */
 function growWild(def: LevelDef, grid: Grid): Life[] {
   const theme = themeOf(def);
@@ -98,6 +104,7 @@ function growWild(def: LevelDef, grid: Grid): Life[] {
   const seed = def.id * 977;
   let lastX = -10;
   let lastY = -10;
+  let hung = -99;
   const reserved = [def.spawn, def.goal, ...def.checkpoints];
   const nearReserved = (tx: number, ty: number) => reserved.some((r) => Math.abs(r.x - tx) < 2 && Math.abs(r.y - ty) < 2);
   for (let ty = 1; ty < grid.h; ty++) {
@@ -130,7 +137,10 @@ function growWild(def: LevelDef, grid: Grid): Life[] {
       }
       const under = ty + 3 < grid.h && cellAt(grid, tx, ty) === T_SOLID && isOpen(grid, tx, ty + 1) && isOpen(grid, tx, ty + 2);
       if (under && theme.hangs && hash(tx + 11, ty + seed) < 0.14) {
-        list.push({ kind: theme.hangs, x: tx * TILE + 2 + Math.floor(h * 4), y: (ty + 1) * TILE, variant: 0, awake: false, grow: 0, phase: h * 10, ox: 0, dir: 1, len: 4 + Math.floor(hash(ty, tx) * 9), ...calm() });
+        // algunas crecen hasta quedar a tiro de un salto: de esas se puede colgar
+        const long = theme.hangs === "vine" && Math.abs(tx - hung) >= LIANA_GAP && !reserved.some((r) => Math.abs(r.x - tx) < 4) ? lianaLength(grid, tx, ty + 1, hash(tx + 5, ty + seed)) : 0;
+        if (long) hung = tx;
+        list.push({ kind: theme.hangs, x: tx * TILE + 2 + Math.floor(h * 4), y: (ty + 1) * TILE, variant: 0, awake: false, grow: 0, phase: h * 10, ox: 0, dir: 1, len: long || 4 + Math.floor(hash(ty, tx) * 9), ...calm() });
       }
     }
   }
@@ -246,6 +256,7 @@ export function drawLife(g: CanvasRenderingContext2D, list: Life[], sprites: Spr
     const sx = l.x - camX;
     const sy = l.y - camY;
     if (sx < -20 || sx > viewW + 20 || sy < -40 || sy > viewH + 40) continue;
+    if (l.kind === "vine" && l.len >= LIANA) continue;
     if (l.kind === "vine") {
       const len = l.awake ? Math.round(l.len * l.grow) : 2;
       for (let i = 0; i < len; i++) {

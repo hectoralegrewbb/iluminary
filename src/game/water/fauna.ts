@@ -41,7 +41,7 @@ export function fishFor(def: LevelDef, w: Water, grid: Grid, life: Life[] = []):
       const tx = cols[Math.floor(((i + 0.2 + hash(i + def.id, pool.x0) * 0.6) / n) * cols.length)];
       const deep = depthAt(grid, tx, pool);
       const y = pool.surface + deep * (0.45 + hash(pool.x0 + i, def.id) * 0.35);
-      return { kind: "fish", x: tx * TILE + 1, y, variant: 0, awake: false, grow: 0, phase: hash(tx, i) * 20, ox: 0, dir: 1, len: 0, ...still(), squash: 0, hide: 0, cool: 0, pull: null, swim: swimAt(grid, pool, tx, y) };
+      return { kind: "fish", x: tx * TILE + 1, y, variant: 0, awake: false, grow: 0, phase: hash(tx, i) * 20, ox: 0, dir: 1, len: 0, ...still(), squash: 0, hide: 0, cool: 0, cut: 0, pull: null, swim: swimAt(grid, pool, tx, y) };
     });
   });
 }

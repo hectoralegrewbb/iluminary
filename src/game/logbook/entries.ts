@@ -79,6 +79,7 @@ export const MOMENTS: Entry[] = [
   of("watertank", "Un tanque", "Le queda una gota. La va soltando de a poco."),
   of("walker", "Máquina de guerra", "Era enorme. Ahora anidan pájaros.", { flip: false }),
   moment("branch", "Una rama", "Aguantó hasta que no aguantó más. Ella volvió a su lugar. Yo caí.", "branch"),
+  moment("liana", "Una liana", "Me colgué. Fuimos felices un segundo y medio. Peso más de lo que creía.", "vine", { len: 2 }),
   moment("company", "Visita", "Se me posó una mariposa. No me moví por las dudas.", "butterfly"),
   moment("sewer", "Las cloacas", "Toda el agua de arriba termina acá. Nadie bajó a preguntar si sobraba.", "pipe"),
   moment("spill", "Agua de color", "Brillaba lindo y me apagaba. Las dos cosas a la vez.", "tube", { mode: "broken", tint: "life" }),

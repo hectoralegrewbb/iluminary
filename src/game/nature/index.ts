@@ -14,6 +14,7 @@ import { createBats, drawBats, stepBats, type Bat } from "@/game/nature/bats";
 import { createCats, drawCats, stepCats, type Cat } from "@/game/nature/cats";
 import { createFrogs, drawFrogs, stepFrogs, type Frog } from "@/game/nature/frogs";
 import { stepBranches } from "@/game/nature/branches";
+import { drawStrand, noLianas, stepLianas, type Lianas } from "@/game/nature/lianas";
 import { stepProps } from "@/game/nature/hanging";
 import { drawPieces, stepKnocks, type Piece } from "@/game/nature/knocks";
 import { createLitter, drawLitter, stepLitter, type Flake } from "@/game/nature/litter";
@@ -27,8 +28,8 @@ import { themeOf } from "@/game/themes";
 export type { NatureEvent } from "@/game/nature/events";
 
 /**
- * El entorno que responde al robot. Todo es dibujo y sonido: no toca la física ni a los enemigos, así
- * que los niveles se juegan igual. Cada cosa vive en su archivo; acá se juntan.
+ * El entorno que responde al robot. Todo es dibujo y sonido, salvo ramas y lianas, que nunca hacen falta
+ * para pasar: los niveles se juegan igual. Cada cosa vive en su archivo; acá se juntan.
  */
 export type Nature = {
   meadow: Tuft[];
@@ -39,6 +40,8 @@ export type Nature = {
   cats: Cat[];
   bats: Bat[];
   frogs: Frog[];
+  /** De cuál cuelga b10s, y lo que se cortó. */
+  lianas: Lianas;
   /** Partes que se les cayeron a las cosas. */
   pieces: Piece[];
   gusts: Gust[];
@@ -48,7 +51,7 @@ export type Nature = {
 };
 
 export function createNature(def: LevelDef, still: Grid, life: Life[]): Nature {
-  return { meadow: createMeadow(def, still), beams: createBeams(still, themeOf(def)), litter: createLitter(def, still), birds: createBirds(def, still), butterflies: createButterflies(def, life), cats: createCats(def), bats: createBats(def, still), frogs: createFrogs(def, still), pieces: [], gusts: [], seen: new Map(), sink: 0 };
+  return { meadow: createMeadow(def, still), beams: createBeams(still, themeOf(def)), litter: createLitter(def, still), birds: createBirds(def, still), butterflies: createButterflies(def, life), cats: createCats(def), bats: createBats(def, still), frogs: createFrogs(def, still), lianas: noLianas(), pieces: [], gusts: [], seen: new Map(), sink: 0 };
 }
 
 /** Todo crecido, como lo muestra el editor. */
@@ -65,7 +68,7 @@ function slipsOn(p: Player, grid: Grid, moveX: number): boolean {
   return cellAt(grid, tx, ty) === T_SOLID && !canGrip(grid, tx, ty);
 }
 
-export function stepNature(stage: Stage, p: Player, events: PhysEvent[], moveX: number, calm: number, shine: Shine, dt: number): NatureEvent[] {
+export function stepNature(stage: Stage, p: Player, events: PhysEvent[], steer: { x: number; y: number }, calm: number, shine: Shine, dt: number): NatureEvent[] {
   const n = stage.nature;
   const ev: NatureEvent[] = [];
   const hero = { x: p.x + HERO_W / 2, y: p.y + HERO_H / 2, calm };
@@ -80,6 +83,7 @@ export function stepNature(stage: Stage, p: Player, events: PhysEvent[], moveX: 
   const touch = heroTouch(p, events);
   stepPlants(stage.life, n.gusts, touch, hero, steady, dt, ev);
   stepProps(stage.props, touch, hero, steady, dt, ev);
+  stepLianas(n.lianas, stage.life, p, events, steer, stage.grid, dt, ev);
   stepBlooms(stage.props, hero, shine, dt, ev);
   stepCats(n.cats, hero, Math.hypot(p.vx, p.vy), stage.grid, dt);
   stepBats(n.bats, hero, shine, dt);
@@ -89,7 +93,7 @@ export function stepNature(stage: Stage, p: Player, events: PhysEvent[], moveX: 
   stepBirds(n.birds, n.gusts, hero, stage.grid, dt, ev);
   stepButterflies(n.butterflies, hero, Math.hypot(p.vx, p.vy), stage.t, dt);
   n.sink = stepBeams(n.beams, p, events, stage.theme.id === "forest", dt, ev) || stepBranches(stage.props, p, dt, ev);
-  if (slipsOn(p, stage.grid, moveX)) ev.push({ type: "slip", x: moveX > 0 ? p.x + HERO_W : p.x, y: hero.y, power: 1 });
+  if (slipsOn(p, stage.grid, steer.x)) ev.push({ type: "slip", x: steer.x > 0 ? p.x + HERO_W : p.x, y: hero.y, power: 1 });
   return ev;
 }
 
@@ -108,6 +112,7 @@ export function drawNature(f: Frame, n: Nature) {
 
 /** Delante del robot: el pasto donde camina y las mariposas que se le posan. */
 export function drawNatureFront(f: Frame, n: Nature) {
+  drawStrand(f, n.lianas.strand);
   drawMeadow(f, n.meadow, true);
   drawButterflies(f, n.butterflies, true);
 }
