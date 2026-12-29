@@ -71,7 +71,7 @@ export const createMood = (): Mood => ({ calm: 0, eye: "front", lean: 0, stance:
 /** Con alguien posado encima la luz le dura más. */
 export const hasCompany = (m: Mood) => isSeated(m.guests.hand) || isSeated(m.guests.head);
 
-const ARM = { x: 9, y: 11 };
+const ARM = { x: 7, y: 7 };
 
 /** Dónde se posan, en píxeles del nivel. Baja con él si se sienta. */
 function seatsOf(m: Mood, p: Player, crown: HeroArt["crown"]): Record<Seat, Spot> {

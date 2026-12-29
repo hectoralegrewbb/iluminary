@@ -47,22 +47,25 @@ export function drawGhosts(v: View, ghosts: Ghost[]) {
   g.globalAlpha = 1;
 }
 
+/** Largo del brazo que ofrece o saluda, sin contar la mano. mood.ts sabe dónde queda (ARM). */
+const GIVES = 2;
+
 /** Del hombro a la mano. `cx` es el centro del cuerpo. */
 function drawArm(v: View, cx: number, feetY: number, mood: Mood) {
-  const reach = Math.round(mood.arm * 5);
+  const reach = Math.round(mood.arm * GIVES);
   if (reach < 1) return;
   // ofrece la mano en diagonal; para saludar la levanta y la mueve
   stretchArm(v, cx, feetY, mood.armSide, reach, mood.waving ? 1.25 + Math.sin(v.t * 11) * 0.4 : 0.8);
 }
 
 /** Un brazo de `reach` píxeles hacia `side`. `angle`: 0 al costado, 1.57 para arriba. Devuelve dónde quedó la mano. */
-export function stretchArm(v: View, cx: number, feetY: number, side: number, reach: number, angle: number) {
+export function stretchArm(v: View, cx: number, feetY: number, side: number, reach: number, angle: number, palm = 2) {
   const [arm, hand] = v.sprites.body.suit.arm;
   const at = (i: number) => ({ x: cx + side * (4 + Math.cos(angle) * i), y: feetY - 5 - Math.sin(angle) * i });
   for (let i = 0; i <= reach; i++) dot(v.g, at(i).x, at(i).y + 1, PAL.void);
   for (let i = 0; i < reach; i++) dot(v.g, at(i).x, at(i).y, arm);
   const tip = at(reach);
-  dot(v.g, tip.x - (side < 0 ? 1 : 0), tip.y, hand, 2, 1);
+  dot(v.g, tip.x - (side < 0 ? palm - 1 : 0), tip.y, hand, palm, 1);
   return tip;
 }
 
@@ -80,12 +83,12 @@ export function drawEmote(v: View, x: number, y: number, { kind, age }: NonNulla
 /** Filas del dibujo que son patas. */
 const LEG_ROWS = 4;
 
-/** Largo del brazo haciendo equilibrio, sin contar la mano. */
-const OPEN_ARM = 3;
+/** Brazo haciendo equilibrio: cortito, con la mano de un píxel. */
+const OPEN_ARM = 1;
 
 /** Los dos brazos abiertos, uno por lado. `shift` acompaña la inclinación del cuerpo. */
 function drawTeeterArms(v: View, cx: number, feetY: number, b: Teeter, shift: number) {
-  for (const side of [-1, 1]) stretchArm(v, cx + shift, feetY, side, OPEN_ARM, armAngle(b, side));
+  for (const side of [-1, 1]) stretchArm(v, cx + shift, feetY, side, OPEN_ARM, armAngle(b, side), 1);
 }
 
 /** Lo que el entorno le hace: `sink` lo baja lo que cede la viga que pisa; `grip`, la liana de la que cuelga. */
@@ -115,7 +118,7 @@ export function drawHero(v: View, p: Player, look: HeroLook, mood: Mood, { sink,
   } else {
     g.drawImage(img, left, feetY - h, w, h);
     if (grip) stretchArm(v, cx, feetY, grip.side, HAND.up - 5, Math.PI / 2);
-    if (grip) stretchArm(v, cx, feetY, -grip.side, OPEN_ARM, grip.load > 0.5 ? 0.9 + Math.sin(v.t * 11) * 0.6 : -0.5);
+    if (grip) stretchArm(v, cx, feetY, -grip.side, OPEN_ARM, grip.load > 0.5 ? 0.9 + Math.sin(v.t * 11) * 0.6 : -0.5, 1);
     if (p.grounded) drawArm(v, cx, feetY, mood);
   }
   if (mood.emote) drawEmote(v, feetX, feetY - v.sprites.body.crown.up, mood.emote);
