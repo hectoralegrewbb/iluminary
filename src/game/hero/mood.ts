@@ -1,4 +1,4 @@
-import { footing, teeterPose, type Teeter } from "@/game/hero/balance";
+import { CALMS, footing, teeterPose, type Teeter } from "@/game/hero/balance";
 import { isSeated, noGuests, stepGuests, type Guests, type Seat, type Spot } from "@/game/hero/guests";
 import { interestsNear, pickInterest, type Interest } from "@/game/hero/interests";
 import type { Eye, HeroArt, Lean, Stance } from "@/game/hero/suit";
@@ -71,7 +71,7 @@ export const createMood = (): Mood => ({ calm: 0, eye: "front", lean: 0, stance:
 /** Con alguien posado encima la luz le dura más. */
 export const hasCompany = (m: Mood) => isSeated(m.guests.hand) || isSeated(m.guests.head);
 
-const ARM = { x: 7, y: 7 };
+const ARM = { x: 9, y: 11 };
 
 /** Dónde se posan, en píxeles del nivel. Baja con él si se sienta. */
 function seatsOf(m: Mood, p: Player, crown: HeroArt["crown"]): Record<Seat, Spot> {
@@ -184,7 +184,7 @@ export function stepMood(m: Mood, c: MoodInput): MoodSound[] {
 
   if (!c.resting) rouse(m, out);
   else m.calm += dt;
-  const landed = stepGuests(m.guests, c.stage, hero, seatsOf(m, p, c.crown), m.teeter ? m.calm - WARY : m.calm, dt);
+  const landed = stepGuests(m.guests, c.stage, hero, seatsOf(m, p, c.crown), m.teeter && !m.teeter.out ? m.calm - WARY : m.calm, dt);
   if (landed) {
     say(m, "heart");
     out.push("happy");
@@ -195,8 +195,11 @@ export function stepMood(m: Mood, c: MoodInput): MoodSound[] {
   // en un borde hace equilibrio hasta que se sienta o alguien se le posa; en una ramita, siempre
   const foot = c.resting || p.rideId ? footing(c.stage, p) : null;
   const shaky = foot && (foot.twig || (c.resting && !isSeated(hand) && m.calm < SITS && m.act !== "sit"));
-  m.teeter = shaky ? { ...foot, t: m.teeter && m.teeter.twig === foot.twig ? m.teeter.t + dt : 0 } : null;
-  if (m.teeter) {
+  const was = m.teeter;
+  // al calmarse baja los brazos de a poco
+  const fades = was && p.grounded && was.out + dt < CALMS;
+  m.teeter = shaky ? { ...foot, t: was?.twig === foot.twig ? was.t + dt : 0, out: 0 } : fades ? { ...was, t: was.t + dt, out: was.out + dt } : null;
+  if (m.teeter && !m.teeter.out) {
     m.act = m.look = null;
     Object.assign(m, teeterPose(m.teeter, p.facing));
     if (c.cold && c.resting) m.cold = true;

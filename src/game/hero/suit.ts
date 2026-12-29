@@ -7,7 +7,7 @@ import { bake, type ColorMap, type Sprite } from "@/game/pixelArt";
  */
 
 export type Eye = "front" | "up" | "back" | "backUp" | "closed" | "happy" | "camera";
-export type Legs = "stand" | "tap" | "sit" | "runA" | "runB" | "runC" | "jump" | "fall" | "edge" | "heel" | "twig" | "hangA" | "hangB";
+export type Legs = "stand" | "tap" | "sit" | "runA" | "runB" | "runC" | "jump" | "fall" | "feel" | "edge" | "slip" | "heel" | "twig" | "hangA" | "hangB";
 export type Stance = Legs | "sunk";
 /** Hacia dónde se asoma la cabeza, según a dónde mira el cuerpo. */
 export type Lean = -1 | 0 | 1;
@@ -29,7 +29,9 @@ const LEGS: Record<Legs, string[]> = {
   runC: [".ksssssk..", "...kd.kd..", "..kd...kd.", "..kk...kk."],
   jump: [".ksssssk..", ".kdk.kdk..", "..kk.kk...", BLANK],
   fall: [".ksssssk..", "kd.....dk.", "kd.....dk.", "k.......k."],
-  // en el borde, un pie firme y el otro buscando piso: adelante o atrás
+  // en el borde, un pie firme y el otro buscando piso, adelante o atrás; `feel` y `slip` son el paso previo
+  feel: [".ksssssk..", "..kd.kd...", "..kd..kd..", ".kkk..kk.."],
+  slip: [".ksssssk..", "..kd.dk...", ".kd..dk...", ".kk.kkk..."],
   edge: [".ksssssk..", "..kd..kd..", "..kd...kd.", ".kkk....k."],
   heel: [".ksssssk..", ".kd..dk...", "kd...dk...", "k...kkk..."],
   // los dos pies en la misma línea

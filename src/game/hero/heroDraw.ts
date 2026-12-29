@@ -1,5 +1,5 @@
 import { dot } from "@/game/decor/kit";
-import { armAngle, sway, type Teeter } from "@/game/hero/balance";
+import { armAngle, armsOpen, sway, type Teeter } from "@/game/hero/balance";
 import { EMOTE_TIME, type Emote, type Mood } from "@/game/hero/mood";
 import { HAND, type Grip } from "@/game/nature/lianas";
 import { PAL } from "@/game/palette";
@@ -48,7 +48,7 @@ export function drawGhosts(v: View, ghosts: Ghost[]) {
 }
 
 /** Largo del brazo que ofrece o saluda, sin contar la mano. mood.ts sabe dónde queda (ARM). */
-const GIVES = 2;
+const GIVES = 5;
 
 /** Del hombro a la mano. `cx` es el centro del cuerpo. */
 function drawArm(v: View, cx: number, feetY: number, mood: Mood) {
@@ -59,13 +59,13 @@ function drawArm(v: View, cx: number, feetY: number, mood: Mood) {
 }
 
 /** Un brazo de `reach` píxeles hacia `side`. `angle`: 0 al costado, 1.57 para arriba. Devuelve dónde quedó la mano. */
-export function stretchArm(v: View, cx: number, feetY: number, side: number, reach: number, angle: number, palm = 2) {
+export function stretchArm(v: View, cx: number, feetY: number, side: number, reach: number, angle: number) {
   const [arm, hand] = v.sprites.body.suit.arm;
   const at = (i: number) => ({ x: cx + side * (4 + Math.cos(angle) * i), y: feetY - 5 - Math.sin(angle) * i });
   for (let i = 0; i <= reach; i++) dot(v.g, at(i).x, at(i).y + 1, PAL.void);
   for (let i = 0; i < reach; i++) dot(v.g, at(i).x, at(i).y, arm);
   const tip = at(reach);
-  dot(v.g, tip.x - (side < 0 ? palm - 1 : 0), tip.y, hand, palm, 1);
+  dot(v.g, tip.x - (side < 0 ? 1 : 0), tip.y, hand, 2, 1);
   return tip;
 }
 
@@ -83,12 +83,14 @@ export function drawEmote(v: View, x: number, y: number, { kind, age }: NonNulla
 /** Filas del dibujo que son patas. */
 const LEG_ROWS = 4;
 
-/** Brazo haciendo equilibrio: cortito, con la mano de un píxel. */
-const OPEN_ARM = 1;
+/** Largo del brazo haciendo equilibrio, sin contar la mano. */
+const OPEN_ARM = 3;
 
 /** Los dos brazos abiertos, uno por lado. `shift` acompaña la inclinación del cuerpo. */
 function drawTeeterArms(v: View, cx: number, feetY: number, b: Teeter, shift: number) {
-  for (const side of [-1, 1]) stretchArm(v, cx + shift, feetY, side, OPEN_ARM, armAngle(b, side), 1);
+  const open = armsOpen(b);
+  if (open < 0.15) return;
+  for (const side of [-1, 1]) stretchArm(v, cx + shift, feetY, side, Math.round(open * OPEN_ARM), armAngle(b, side));
 }
 
 /** Lo que el entorno le hace: `sink` lo baja lo que cede la viga que pisa; `grip`, la liana de la que cuelga. */
@@ -115,10 +117,11 @@ export function drawHero(v: View, p: Player, look: HeroLook, mood: Mood, { sink,
     g.drawImage(img, 0, 0, s.w, torso, left + shift, feetY - h, w, h - legs);
     g.drawImage(img, 0, torso, s.w, LEG_ROWS, left, feetY - legs, w, legs);
     drawTeeterArms(v, cx, feetY, b, shift);
+    if (b.out) drawArm(v, cx, feetY, mood);
   } else {
     g.drawImage(img, left, feetY - h, w, h);
     if (grip) stretchArm(v, cx, feetY, grip.side, HAND.up - 5, Math.PI / 2);
-    if (grip) stretchArm(v, cx, feetY, -grip.side, OPEN_ARM, grip.load > 0.5 ? 0.9 + Math.sin(v.t * 11) * 0.6 : -0.5, 1);
+    if (grip) stretchArm(v, cx, feetY, -grip.side, OPEN_ARM, grip.load > 0.5 ? 0.9 + Math.sin(v.t * 11) * 0.6 : -0.5);
     if (p.grounded) drawArm(v, cx, feetY, mood);
   }
   if (mood.emote) drawEmote(v, feetX, feetY - v.sprites.body.crown.up, mood.emote);
