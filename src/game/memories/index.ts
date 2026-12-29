@@ -7,6 +7,7 @@ import { createFactory } from "@/game/memories/factory";
 import { createFlood } from "@/game/memories/flood";
 import { createRaid } from "@/game/memories/raid";
 import { createRemedy } from "@/game/memories/remedy";
+import { createRescue } from "@/game/memories/rescue";
 import { MEMORY_TEXTS } from "@/game/memories/texts";
 
 /**
@@ -24,5 +25,6 @@ export const MEMORIES: Partial<Record<number, Memory>> = {
   8: { key: "flood", song: "bombeo", create: createFlood },
   3: { key: "chase", song: "gigante", create: createChase },
   4: { key: "factory", song: "capsulas", create: createFactory },
+  6: { key: "rescue", song: "compuerta", create: createRescue },
 };
 export const textOf = (m: Memory) => MEMORY_TEXTS[m.key];

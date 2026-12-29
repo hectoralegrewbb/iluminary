@@ -6,8 +6,9 @@ import { CITY, GARDENER, GUARD, KEEPER, LOOKOUT, MOSSY, MUSICIAN, POSTMAN, SWEEP
  * Quién aparece en cada nivel y qué dice.
  *
  * D33 no acompaña: se cruza con b10s un momento en cada nivel, siempre en otra cosa, y sigue viaje. Su
- * hilo: jugaba a las escondidas con una nena. Ella subió en un tren y le dijo "contá, y después buscame".
- * Al volador no lo dejaron subir, y desde entonces cuenta. Nunca se cuenta a sí mismo, hasta que alguien
+ * hilo es el de las memorias (memories/): jugaba a las escondidas con una nena, en la guerra no llegó a tiempo
+ * con el remedio, y desde entonces cuenta. Que ella no sobrevivió no lo dice nadie: apenas se entiende. Ni si él
+ * era de ella o de su mamá. Después encontró una cápsula, la perdió, y la busca. Nunca se cuenta a sí mismo, hasta que alguien
  * lo encuentra a él. No se explica todo junto: cada encuentro suelta una parte, o nada.
  *
  * Su voz: frases cortas; cuenta todo y a veces pierde la cuenta; se tapa el miedo con números; si algo
@@ -39,11 +40,11 @@ export const SCRIPT: Record<number, Thing[]> = {
   14: [d33(192, 15, "¿Sabés cuántas luces había en esta avenida? Yo sí.|Ahora hay una. Me gusta más.")],
   15: [d33(13, 10, "¿Leíste los carteles? A mí me los leía una nena.|Después jugábamos a las escondidas. Yo siempre contaba.", { need: "notes", count: 2, other: "Hay carteles viejos por ahí. A mí me los leía una nena.|Después jugábamos a las escondidas. Yo siempre contaba." })],
   16: [note(88, 14, "ANDÉN 2. Solo ida.")],
-  17: [folk(GUARD, 71, 17, "Boleto, por favor. Es un chiste. El último lo corté hace cuarenta años.|Era una nena con un volador. Al volador no lo dejé subir. Era la regla.")],
+  17: [folk(GUARD, 71, 17, "Boleto, por favor. Es un chiste. El último lo corté hace cuarenta años.|Una nena venía siempre con un volador. A él no le cobraba.|Después empezó a venir él solo.")],
   18: [sleep(9, 15, "Cinco minutos más. ¿Qué? ¿Quién habló?")],
   19: [note(130, 15, "D33: no vale espiar. Contá bien. (Está escrito con crayón.)")],
   20: [sit(57, 58, "Se cayó todo. Lo anoté así: todo.")],
-  21: [d33(121, 34, "Ella subió acá. Me dijo: vos contá, y después buscame.|Voy por mil cuatrocientos millones. Más o menos.")],
+  21: [d33(121, 34, "Acá jugábamos cuando llovía. Ella decía: vos contá, y después buscame.|Voy por mil cuatrocientos millones. Más o menos.")],
 
   // cierra Escombros: de acá se baja al subte
   201: [

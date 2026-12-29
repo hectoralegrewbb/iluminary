@@ -164,6 +164,23 @@ export const MEMORY_TEXTS: Record<string, MemoryText> = {
     end1: "Nueve apagados, y uno que no.",
     end2: "Esta vez no iba a llegar tarde.",
   },
+  rescue: {
+    title: "Vos quedate ahí",
+    who: "D33",
+    open: "Pesaba más que una radio. Más que todo lo que llevé en mi vida.",
+    how: "Flechas: volar. La cápsula pesa: usala para empujarlos. Que no te toquen a vos.",
+    howTouch: "Arrastrá el dedo para volar. La cápsula pesa: usala para empujarlos. Que no te toquen a vos.",
+    start: "Agarrate fuerte, Diez.",
+    out: "Eso de ahí es afuera. Ya lo vas a ver.",
+    talk: "¿Sabés jugar a las escondidas?",
+    safe: "¡Los perdimos! ¡Diez, los perdimos!",
+    creak: "¿Qué hace ese ruido?",
+    no: "No. No, no, no.",
+    stay: "¡Diez! ¡Quedate ahí!",
+    seek: "¡Yo cuento, y después te busco!",
+    end1: "Conté. Conté muchísimo.",
+    end2: "Y después salí a buscarlo.",
+  },
 };
 
 export const MEMORY_WORDS = { next: "Seguir", leave: "Esc: salir", leaveTouch: "Salir", tag: "Memoria {n}", retake: "No. No fue así.", light: "Luz" };
