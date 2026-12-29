@@ -121,11 +121,12 @@ export function createRescue(host: Host): Play {
     if (d.body.x < PIT.x - 40) return;
     phase = "safe";
     war.clear();
+    guards = [];
     beats.start([
       { wait: 0.8, ...say(T.safe) }, { wait: 0.7, run: () => { fray = 0.01; audio.creak(); talk.say("d33", T.creak); } },
       { wait: 0.3, run: () => { audio.creak(); talk.say("d33", T.no); } },
       { run: () => { d.release(); phase = "drop"; audio.snap(); pod.vx = 0; pod.vy = 0; }, until: () => hung > 1.6 },
-      say(T.stay), { run: () => { shut = 0; audio.crumble(true); }, until: () => shut > 1.2 }, say(T.seek), { wait: 2, run: () => void (over = true) },
+      say(T.stay), { run: () => { shut = 0; audio.crumble(true); }, until: () => shut > 1.2 }, say(T.seek), { wait: 0.8, run: () => void (over = true) },
     ]);
   }
 
