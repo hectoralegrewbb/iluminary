@@ -8,7 +8,7 @@ import { STAGE_H, STAGE_W, type Hand, type Play } from "@/game/memories/kit";
 import { MEMORY_WORDS } from "@/game/memories/texts";
 import { discNumber } from "@/game/logbook/places";
 import { NEON, PAL } from "@/game/palette";
-import { drawStick, inRect, type Rect } from "@/game/ui";
+import { drawKnob, drawStick, inRect, type Rect } from "@/game/ui";
 import type { SpriteBank } from "@/game/sprites";
 import { put } from "@/game/texts/words";
 
@@ -141,8 +141,12 @@ export function createViewer(host: Host) {
     drawText(g, out, off.x + STAGE_W - ow, top, PAL.stoneEdge);
     exit = { x: off.x + STAGE_W - ow - 8, y: top - 8, w: ow + 14, h: 18 };
     if (phase !== "play" || !play?.flies || !controls) return;
-    controls.setZones([{ action: "back", ...exit }], { x: 0, y: 0, w, h });
-    if (host.touch()) drawStick(g, controls.stick);
+    const size = Math.round(Math.min(w, h) * 0.22);
+    const knob = { x: w - size - 8, y: h - size - 10, w: size, h: size };
+    controls.setZones([{ action: "back", ...exit }, ...(play.button ? [{ action: "dash" as const, ...knob }] : [])], { x: 0, y: 0, w, h });
+    if (!host.touch()) return;
+    drawStick(g, controls.stick);
+    if (play.button) drawKnob(g, knob, play.button, controls.held("dash"));
   }
 
   /** Lo que suena mientras se mira. */

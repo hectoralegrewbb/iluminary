@@ -17,6 +17,20 @@ export type StreetPlan = {
 };
 const CLOTH = [PAL.cream, PAL.paint, PAL.spark, PAL.bone, PAL.kiosk];
 
+/** Uno de los otros repartidores, con su caja. */
+export function drawCarrier(g: G, cx: number, cy: number, t: number) {
+  const [x, y] = [Math.round(cx), Math.round(cy)];
+  dot(g, x - 6, y - 4, PAL.void, 13, 8);
+  dot(g, x - 5, y - 3, PAL.metal, 11, 6);
+  dot(g, x - 5, y - 3, PAL.metalLight, 11, 1);
+  dot(g, x - 2, y - 1, PAL.night, 5, 3);
+  dot(g, x, y - 1, PAL.gold, 2, 2);
+  const wide = [4, 3, 1, 3][Math.floor(t * 24 + x * 0.1) & 3];
+  for (const s of [-7, 7]) dot(g, x + s - wide, y - 6, PAL.metalLight, wide * 2 + 1, 1);
+  dot(g, x - 4, y + 6, PAL.woodDark, 9, 6);
+  dot(g, x - 3, y + 6, PAL.wood, 7, 5);
+}
+
 export function createStreet(audio: Sfx, { h, ground, lanes, lines, vents }: StreetPlan) {
   const drones = lanes.flatMap((l, i) => Array.from({ length: Math.ceil(h / 150) }, (_, k) => ({ ...l, y: k * 150 + i * 70, off: 0, cool: 0 })));
   const cloths = lines.flatMap((l, j) => [0, 1, 2, 3].map((k) => ({ x: l.x + 5 + k * 12, y: l.y + 2, h: 10 + rand(k + j * 5) * 7, c: CLOTH[(k + j * 2) % 5], bend: 0, vel: 0, cool: 0 })));
@@ -80,18 +94,7 @@ export function createStreet(audio: Sfx, { h, ground, lanes, lines, vents }: Str
       dot(g, c.x + s, c.y + j, j === 0 ? PAL.woodDark : c.c, 8, 1);
       if (j > 0) dot(g, c.x + s + 6, c.y + j, PAL.creamDark, 2, 1);
     }
-    for (const q of drones) {
-      const [x, y] = [Math.round(q.x + q.off), Math.round(q.y)];
-      dot(g, x - 6, y - 4, PAL.void, 13, 8);
-      dot(g, x - 5, y - 3, PAL.metal, 11, 6);
-      dot(g, x - 5, y - 3, PAL.metalLight, 11, 1);
-      dot(g, x - 2, y - 1, PAL.night, 5, 3);
-      dot(g, x + (q.up ? 0 : -1), y + (q.up ? -1 : 0), PAL.gold, 2, 2);
-      const wide = [4, 3, 1, 3][Math.floor(t * 24 + q.x) % 4];
-      for (const s of [-7, 7]) dot(g, x + s - wide, y - 6, PAL.metalLight, wide * 2 + 1, 1);
-      dot(g, x - 4, y + 6, PAL.woodDark, 9, 6);
-      dot(g, x - 3, y + 6, PAL.wood, 7, 5);
-    }
+    for (const q of drones) drawCarrier(g, q.x + q.off, q.y, t);
   }
   const lights = () => drones.map((q) => ({ x: q.x, y: q.y, r: 16, a: 0.5, tint: "gold" as const }));
   return { step, draw, lights };

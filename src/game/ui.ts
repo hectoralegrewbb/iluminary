@@ -229,6 +229,17 @@ export function drawTouch(g: CanvasRenderingContext2D, lay: TouchLayout, stick: 
   drawStick(g, stick);
 }
 
+/** Un botón redondo suelto, con los colores de la luz. */
+export function drawKnob(g: CanvasRenderingContext2D, r: Rect, label: string, held: boolean) {
+  const [cx, cy, radius] = [Math.round(r.x + r.w / 2), Math.round(r.y + r.h / 2), Math.floor(r.w / 2) - 1];
+  g.globalAlpha = held ? 0.8 : 0.42;
+  circle(g, cx, cy, radius, held ? PAL.spark : PAL.sparkDark);
+  g.globalAlpha = 0.85;
+  circle(g, cx, cy, radius, PAL.sparkLight, true);
+  drawTextCentered(g, label, cx, cy - 2, PAL.bone);
+  g.globalAlpha = 1;
+}
+
 /** La palanca flotante, donde se apoyó el dedo. */
 export function drawStick(g: CanvasRenderingContext2D, stick: Stick) {
   if (!stick.active) return;

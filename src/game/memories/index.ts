@@ -2,6 +2,10 @@ import type { ThemeId } from "@/audio/themes";
 import type { Host, Play } from "@/game/memories/kit";
 import { createLaunch } from "@/game/memories/launch";
 import { createParcels } from "@/game/memories/parcels";
+import { createChase } from "@/game/memories/chase";
+import { createFlood } from "@/game/memories/flood";
+import { createRaid } from "@/game/memories/raid";
+import { createRemedy } from "@/game/memories/remedy";
 import { MEMORY_TEXTS } from "@/game/memories/texts";
 
 /**
@@ -14,5 +18,9 @@ export type Memory = { /** Su lugar en MEMORY_TEXTS. */ key: string; song: Theme
 export const MEMORIES: Partial<Record<number, Memory>> = {
   0: { key: "parcels", song: "vecinos", create: createParcels },
   1: { key: "launch", song: "piedraLibre", create: createLaunch },
+  2: { key: "remedy", song: "semaforo", create: createRemedy },
+  5: { key: "raid", song: "escape", create: createRaid },
+  8: { key: "flood", song: "bombeo", create: createFlood },
+  3: { key: "chase", song: "gigante", create: createChase },
 };
 export const textOf = (m: Memory) => MEMORY_TEXTS[m.key];

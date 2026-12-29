@@ -3,9 +3,10 @@ import { dot } from "@/game/decor/kit";
 import type { Light } from "@/game/lighting";
 import { createBeats, type Beat } from "@/game/memories/beats";
 import { createCamera } from "@/game/memories/flight/camera";
-import { aimOf, createFlyer, type Load } from "@/game/memories/flight/flyer";
+import { aimOf, createFlyer, steerTo, type Load } from "@/game/memories/flight/flyer";
+import { drawOther } from "@/game/memories/flight/bubble";
 import { drawGoal } from "@/game/memories/flight/goal";
-import { STAGE_H, STAGE_W, acts, createTalk, drawPerson, drawSpeech, type Hand, type Host, type Person, type Play } from "@/game/memories/kit";
+import { STAGE_W, acts, createTalk, drawPerson, drawSpeech, type Hand, type Host, type Person, type Play } from "@/game/memories/kit";
 import { BLOCK_LIGHTS, GROUND, MAP_H, MAP_W, SOLIDS, drawBlock, drawRails } from "@/game/memories/parcels/block";
 import { CARGO, type CargoKind } from "@/game/memories/parcels/cargo";
 import { drawShipyard } from "@/game/memories/parcels/shipyard";
@@ -111,8 +112,7 @@ export function createParcels(host: Host): Play {
     let aim = aimOf(h);
     if (to === 5 && !d.load() && !waiting) {
       // ya está en casa: se queda al lado de ella
-      const [dx, dy] = [292 - d.body.x, 172 - d.body.y];
-      aim = { x: Math.max(-0.5, Math.min(0.5, dx / 30 - d.body.vx / 90)), y: Math.max(-0.5, Math.min(0.5, dy / 30 - d.body.vy / 90)) };
+      aim = steerTo(d.body, 292, 172);
     }
     const hit = d.step(aim, dt);
     quietFor -= dt;
@@ -153,7 +153,7 @@ export function createParcels(host: Host): Play {
     const load = d.load();
     if (load) boxed(kind, load.x, load.y + load.h / 2, d.lean());
     const glad = look >= 0 || talk.now()?.who === "d33";
-    d.draw(g, t, { bare: true, ...(glad && { eye: "happy" as const }), ...(look >= 0 && { lookX: 0.4, lookY: -1 }) });
+    d.draw(g, t, { ...(glad && { eye: "happy" as const }), ...(look >= 0 && { lookX: 0.4, lookY: -1 }) });
     drawRails(g);
   }
 
@@ -175,10 +175,7 @@ export function createParcels(host: Host): Play {
     if (now.who === "d33") return drawSpeech(g, now.s, d.body.x - cam.at.x, d.body.y - cam.at.y - 9, "d33");
     const s = stops[now.who];
     const [x, y] = [s.who - cam.at.x, s.y - s.p.stand.h - cam.at.y - 2];
-    // si él está donde iría el globo, el globo se corre más arriba
-    const [dx, dy] = [d.body.x - cam.at.x - x, d.body.y - cam.at.y - y];
-    const top = dy > -42 && dy < 6 && Math.abs(dx) < 72 && y + dy > 42 ? y + dy - 9 : y;
-    drawSpeech(g, now.s, x, Math.max(24, Math.min(STAGE_H - 8, top)));
+    drawOther(g, now.s, { x, y }, { x: d.body.x - cam.at.x, y: d.body.y - cam.at.y });
   }
 
   return { step, draw, flies: true, ending: () => (over ? [T.end1, T.end2] : null) };

@@ -9,7 +9,7 @@ import { PAL } from "@/game/palette";
 
 /** Lo que cuelga: `len` es el largo del cable y `mass`, cuánto le cuesta (0 nada, 1 es otro D33). */
 export type Load = Body & { len: number; mass: number; resting: boolean };
-export type FlightSpec = { x: number; y: number; solids: Solid[]; /** Hasta dónde puede volar. */ bounds: Solid; push?: number; drag?: number };
+export type FlightSpec = { x: number; y: number; solids: Solid[]; /** Hasta dónde puede volar. */ bounds: Solid; push?: number; drag?: number; /** Lo que cae solo: 0 si flota. */ sink?: number };
 
 const GRAVITY = 300;
 /** El cable sale de la panza. */
@@ -22,19 +22,27 @@ export const aimOf = (h: Hand) => {
   return { x: x * k, y: y * k };
 };
 
+/** Lo lleva solo hasta un punto, sin apuro. */
+export const steerTo = (b: Body, x: number, y: number) => {
+  const pull = (d: number, v: number) => Math.max(-0.5, Math.min(0.5, d / 30 - v / 90));
+  return { x: pull(x - b.x, b.vx), y: pull(y - b.y, b.vy) };
+};
+
 export function createFlyer(spec: FlightSpec) {
-  const { solids, bounds, push = 380, drag = 3.6 } = spec;
+  const { solids, bounds } = spec;
+  /** Se puede cambiar en marcha. */
+  const tune = { push: spec.push ?? 380, drag: spec.drag ?? 3.6, sink: spec.sink ?? 0 };
   const body: Body = { x: spec.x, y: spec.y, vx: 0, vy: 0, w: 11, h: 9 };
   let load: Load | null = null;
   let taut = 0;
   let bump = 0;
 
   /** Devuelve con qué fuerza chocó algo, para el ruido. */
-  function step(aim: { x: number; y: number }, dt: number): { self: number; load: number } {
+  function step(aim: { x: number; y: number }, dt: number): { self: number; load: number; /** Está apoyado. */ floor: boolean } {
     const heavy = 1 + (load ? load.mass : 0);
-    body.vx += (aim.x * push * dt) / heavy;
-    body.vy += (aim.y * push * dt) / heavy;
-    const slow = Math.exp(-drag * dt);
+    body.vx += (aim.x * tune.push * dt) / heavy;
+    body.vy += (aim.y * tune.push * dt) / heavy + tune.sink * dt;
+    const slow = Math.exp(-tune.drag * dt);
     body.vx *= slow;
     body.vy *= slow;
     const own = moveBody(body, solids, dt, 0.35);
@@ -42,7 +50,7 @@ export function createFlyer(spec: FlightSpec) {
     body.y = Math.max(bounds.y + 8, Math.min(bounds.y + bounds.h, body.y));
     if (own.power > 40) bump = 0.35;
     bump = Math.max(0, bump - dt);
-    return { self: own.power, load: load ? hang(load, dt) : 0 };
+    return { self: own.power, load: load ? hang(load, dt) : 0, floor: own.floor };
   }
 
   /** El péndulo: cae, y el cable no lo deja irse más lejos que su largo. */
@@ -111,6 +119,6 @@ export function createFlyer(spec: FlightSpec) {
     }, t);
   }
 
-  return { body, step, attach, release, draw, lean, load: () => load };
+  return { body, tune, step, attach, release, draw, lean, load: () => load };
 }
 export type Flyer = ReturnType<typeof createFlyer>;

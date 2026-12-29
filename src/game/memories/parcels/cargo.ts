@@ -5,7 +5,7 @@ import { PAL } from "@/game/palette";
 
 /** Lo que reparte: cuánto mide, cuánto pesa, qué tan largo es el cable y cómo se ve. */
 
-export type CargoKind = "box" | "plant" | "radio" | "cake" | "gift";
+export type CargoKind = "box" | "plant" | "radio" | "cake" | "gift" | "remedy";
 type Cargo = { w: number; h: number; mass: number; len: number; draw: (g: G, lean: number) => void };
 
 const WOOD: [string, string, string] = [PAL.woodLight, PAL.wood, PAL.woodDark];
@@ -40,6 +40,11 @@ export const CARGO: Record<CargoKind, Cargo> = {
     box(g, -4 + s, -11, 8, 5, [PAL.bone, PAL.cream, PAL.creamDark], 0);
     dot(g, s, -14, PAL.sparkLight, 1, 3);
     dot(g, s, -15, PAL.emberHot);
+  } },
+  remedy: { w: 9, h: 7, mass: 0.08, len: 9, draw: (g) => {
+    box(g, -4, -7, 9, 7, [PAL.bone, PAL.cream, PAL.creamDark], 0);
+    dot(g, 0, -6, PAL.paint, 1, 5);
+    dot(g, -2, -4, PAL.paint, 5, 1);
   } },
   gift: { w: 11, h: 9, mass: 0.1, len: 14, draw: (g) => {
     box(g, -5, -9, 11, 9, [PAL.sparkLight, PAL.spark, PAL.sparkDark], 0);

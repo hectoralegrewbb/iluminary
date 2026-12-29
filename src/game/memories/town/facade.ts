@@ -9,7 +9,7 @@ import { PAL } from "@/game/palette";
 /** Hasta dónde baja la pared y a qué altura está la vereda. */
 export type Street = { ground: number; h: number };
 export type Paint = { wall: string; hi: string; lo: string; trim: string };
-export type Tower = { x: number; w: number; top: number; paint: Paint; seed: number };
+export type Tower = { x: number; w: number; top: number; paint: Paint; seed: number; /** Cuántas ventanas están apagadas, de 0 a 1. */ dim?: number; /** La guerra le pasó por encima. */ ruin?: boolean };
 export const BRICK: Paint = { wall: PAL.room, hi: PAL.roomLight, lo: PAL.roomDark, trim: PAL.creamDark };
 export const TEAL: Paint = { wall: PAL.kioskDark, hi: PAL.kiosk, lo: PAL.tileDark, trim: PAL.tileEdge };
 export const SLATE: Paint = { wall: PAL.road, hi: PAL.roadLight, lo: PAL.roadDark, trim: PAL.roadEdge };
@@ -25,7 +25,7 @@ export function windowsOf(t: Tower, ground: number) {
   const gap = (t.w - n * 11) / (n + 1);
   for (let y = t.top + 14; y < ground - 26; y += 24) for (let i = 0; i < n; i++) {
     const k = rand(i * 7 + y + t.seed * 31);
-    out.push({ x: Math.round(t.x + gap + i * (11 + gap)), y, on: k > 0.24, k });
+    out.push({ x: Math.round(t.x + gap + i * (11 + gap)), y, on: k > (t.dim ?? 0.24), k });
   }
   return out;
 }
@@ -68,6 +68,7 @@ export function drawTower(g: G, t: Tower, { ground, h: bottom }: Street) {
   dot(g, x, top + 2, p.hi, w, 3);
   for (let i = 3; i < w - 3; i += 7) dot(g, x + i, top + 5, p.trim, 3, 2);
   windowsOf(t, ground).forEach((q) => drawWindow(g, q.x, q.y, q.on, q.k, p));
+  if (t.ruin) breakTower(g, t, ground);
 }
 
 export function drawTank(g: G, k: Slab) {
@@ -100,17 +101,37 @@ export function drawBalcony(g: G, b: Balcony) {
   for (let i = 0; i < 6; i++) dot(g, b.x + 5 + i, b.y + 5 + i, PAL.metalDark, 2, 1);
 }
 
+/** Agujeros por donde se ve el cielo, marcas de fuego y el borde de arriba comido. */
+function breakTower(g: G, t: Tower, ground: number) {
+  const n = Math.round((t.w * (ground - t.top)) / 3600);
+  for (let i = 0; i < n; i++) {
+    const [cx, cy] = [t.x + 14 + rand(i + t.seed * 7) * (t.w - 28), t.top + 22 + rand(i * 3 + t.seed) * (ground - t.top - 56)];
+    const r = 5 + rand(i + t.seed) * 9;
+    for (let j = -r - 3; j <= r + 3; j++) {
+      const half = Math.sqrt(Math.max(0, (r + 3) ** 2 - j * j)) + rand(j + i * 9) * 3;
+      dot(g, cx - half, cy + j, PAL.void, half * 2, 1);
+    }
+    for (let j = -r; j <= r; j++) {
+      const half = Math.max(0, Math.sqrt(Math.max(0, r * r - j * j)) - rand(j * 2 + i) * 3);
+      g.clearRect(Math.round(cx - half), Math.round(cy + j), Math.round(half * 2), 1);
+    }
+    // el hollín que subió
+    for (let k = 0; k < 12; k++) dot(g, cx - r + rand(k + i) * r * 2, cy - r - 2 - rand(k * 3 + i) * 16, PAL.void, 2, 3);
+  }
+  for (let x = 0; x < t.w; x += 3) if (rand(x + t.seed * 13) > 0.45) g.clearRect(t.x + x, t.top - 1, 3, 1 + Math.floor(rand(x * 3 + t.seed) * 6));
+}
+
 /** Los barrotes van adelante de la gente. */
 export function drawRail(g: G, b: Balcony) {
   dot(g, b.x, b.y - 9, PAL.metal, b.w, 1);
   for (let i = 0; i < b.w; i += 5) dot(g, b.x + i, b.y - 8, PAL.metalDark, 1, 8);
 }
 
-export function drawShops(g: G, towers: Tower[], ground: number) {
+export function drawShops(g: G, towers: Tower[], ground: number, shut = 0.35) {
   for (const t of towers) {
     dot(g, t.x, ground - 26, PAL.void, t.w, 26);
     for (let i = 4, k = 0; i < t.w - 24; i += 29, k++) {
-      const lit = rand(k + t.seed * 5) > 0.35;
+      const lit = rand(k + t.seed * 5) > shut;
       dot(g, t.x + i, ground - 20, lit ? PAL.gold : PAL.stoneDark, 24, 20);
       if (lit) {
         dot(g, t.x + i, ground - 20, PAL.emberHot, 24, 4);

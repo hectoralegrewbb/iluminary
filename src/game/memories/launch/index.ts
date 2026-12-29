@@ -4,13 +4,13 @@ import { drawText } from "@/game/font";
 import type { Light } from "@/game/lighting";
 import { createBeats, type Beat } from "@/game/memories/beats";
 import { createCamera } from "@/game/memories/flight/camera";
-import { aimOf, createFlyer } from "@/game/memories/flight/flyer";
+import { aimOf, createFlyer, steerTo } from "@/game/memories/flight/flyer";
+import { drawOther } from "@/game/memories/flight/bubble";
 import { drawGoal } from "@/game/memories/flight/goal";
 import { STAGE_H, STAGE_W, acts, createTalk, drawPerson, drawSpeech, goTo, type Hand, type Host, type Play } from "@/game/memories/kit";
 import { LANTERNS, createLanterns } from "@/game/memories/launch/lanterns";
 import { COVER, drawLaunchSky } from "@/game/memories/launch/sky";
 import { BALCONIES, GROUND, HIDES, HOME, MAP_H, MAP_W, MIDDLE, SOLIDS, TOP, TOWER_LIGHTS, drawHides, drawRails, drawTowers, moveParts } from "@/game/memories/launch/tower";
-import { CARGO } from "@/game/memories/parcels/cargo";
 import { PEOPLE } from "@/game/memories/town/people";
 import { createStreet } from "@/game/memories/town/street";
 import { MEMORY_TEXTS } from "@/game/memories/texts";
@@ -64,8 +64,6 @@ export function createLaunch(host: Host): Play {
   /** Segundos desde que prenden los motores. */
   let fly = -1;
   let glow = 0;
-  let gift = false;
-  let tagged = false;
   let gust = 0;
   let over = false;
 
@@ -94,10 +92,7 @@ export function createLaunch(host: Host): Play {
       say("girl", T.look, { until: () => fly > 15 }),
       say("girl", T.moon), say("d33", T.behind), say("girl", T.dark),
       { wait: 0.3, run: () => { glow = 0.01; audio.wake(); }, until: () => glow > 0.9 },
-      say("d33", T.glow),
-      { wait: 0.5, run: () => { gift = true; talk.say("girl", T.open2); } },
-      { run: () => { gift = false; tagged = true; audio.collect(3); talk.say("d33", T.tag); } },
-      say("girl", T.lost), { wait: 1.8, run: () => void (over = true) },
+      say("d33", T.glow), { wait: 2.6, run: () => void (over = true) },
     ],
   ];
 
@@ -152,10 +147,7 @@ export function createLaunch(host: Host): Play {
     eyes = goTo(eyes, shut ? 1 : 0, dt * 3);
     let aim = aimOf(h);
     if (shut) aim = { x: 0, y: 0 };
-    if (stop === 3) {
-      const [dx, dy] = [girl.x - 17 - d.body.x, TOP - 22 - d.body.y];
-      aim = { x: Math.max(-0.5, Math.min(0.5, dx / 30 - d.body.vx / 90)), y: Math.max(-0.5, Math.min(0.5, dy / 30 - d.body.vy / 90)) };
-    }
+    if (stop === 3) aim = steerTo(d.body, girl.x - 17, TOP - 22);
     const hit = d.step(aim, dt);
     if (hit.self > 45) audio.knock();
     else if (hit.load > 70) audio.land(false);
@@ -218,18 +210,12 @@ export function createLaunch(host: Host): Play {
     }
     if (!d.load()) drawGirl(g);
     drawHides(g, shake, t);
-    if (gift) {
-      g.save();
-      g.translate(Math.round(girl.x - 9), girl.y);
-      CARGO.gift.draw(g, 0);
-      g.restore();
-    }
     const spot = d.load() && !beats.busy() && STOPS[stop];
     if (spot) for (const s of [-1, 1]) dot(g, spot.x + s * (NEAR - 2) - 1, spot.y - 2, Math.sin(t * 6) > 0 ? PAL.emberHot : PAL.goldDark, 3, 2);
     street.draw(g);
     if (d.load()) drawGirl(g);
     const glad = talk.now()?.who === "d33";
-    d.draw(g, t, { bare: !tagged, ...(glad && { eye: "happy" as const }), ...(shut && { eye: "closed" as const }), ...(fly >= 0 && glow === 0 && { lookX: -0.8, lookY: -1 }) });
+    d.draw(g, t, { ...(glad && { eye: "happy" as const }), ...(shut && { eye: "closed" as const }), ...(fly >= 0 && glow === 0 && { lookX: -0.8, lookY: -1 }) });
     drawRails(g);
     for (let i = 0; i < 16; i++) {
       const k = (t * 0.5 + rand(i)) % 1;
@@ -271,9 +257,7 @@ export function createLaunch(host: Host): Play {
     if (!now) return;
     if (now.who === "d33") return drawSpeech(g, now.s, self.x, self.y, "d33");
     const who = now.who === "girl" ? { x: girl.x, y: girl.y - 17 } : { x: fans[now.who].x, y: fans[now.who].y - 20 };
-    const [x, y] = [who.x - cam.at.x, who.y - cam.at.y];
-    const [dx, dy] = [self.x - x, self.y + 9 - y];
-    drawSpeech(g, now.s, x, Math.max(24, Math.min(STAGE_H - 8, dy > -42 && dy < 6 && Math.abs(dx) < 72 && y + dy > 42 ? y + dy - 9 : y)));
+    drawOther(g, now.s, { x: who.x - cam.at.x, y: who.y - cam.at.y }, { x: self.x, y: self.y + 9 });
   }
 
   return { step, draw, flies: true, song: () => (glow > 0 ? "piedraLibre" : fly > 9 ? "piedraLibre~" : "piedraLibre"), ending: () => (over ? [T.end1, T.end2] : null) };

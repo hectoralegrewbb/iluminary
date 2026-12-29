@@ -41,8 +41,6 @@ export type FlyerLook = {
   /** Para dónde se inclina la cola al volar. */
   drag: number;
   rotors: boolean;
-  /** Sin la chapita dorada de la cola: se la dan en la memoria 2. */
-  bare?: boolean;
 };
 
 export function drawFlyer(g: CanvasRenderingContext2D, l: FlyerLook, t: number) {
@@ -51,8 +49,8 @@ export function drawFlyer(g: CanvasRenderingContext2D, l: FlyerLook, t: number) 
   const left = Math.round(l.x) - 6;
   const top = Math.round(l.y) - 5;
   // cola de cable con una fichita en la punta
-  if (!l.rotors) for (let i = 0; i < 5; i++) dot(g, left - i, top + FLYER_H - (i ? 1 : 2), i === 4 && !l.bare ? PAL.gold : PAL.metalDark);
-  else for (let i = 0; i < 6; i++) dot(g, left + 6 - l.drag * i * 0.7 + Math.sin(t * 4 + i * 0.7) * (l.light > 0.05 ? i * 0.16 : 0), top + FLYER_H - 1 + i, i === 5 && !l.bare ? PAL.gold : PAL.metalDark);
+  if (!l.rotors) for (let i = 0; i < 5; i++) dot(g, left - i, top + FLYER_H - (i ? 1 : 2), i === 4 ? PAL.gold : PAL.metalDark);
+  else for (let i = 0; i < 6; i++) dot(g, left + 6 - l.drag * i * 0.7 + Math.sin(t * 4 + i * 0.7) * (l.light > 0.05 ? i * 0.16 : 0), top + FLYER_H - 1 + i, i === 5 ? PAL.gold : PAL.metalDark);
   g.drawImage((l.light < 0.05 ? cold : body).right, left, top);
   if (l.light < 0.05) dot(g, left + 5, top + 8, PAL.stoneDark, 3, 1);
   else if (l.light < 0.35) dot(g, left + 5, top + 8, PAL.sparkDark, 3, 1);
