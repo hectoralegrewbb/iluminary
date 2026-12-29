@@ -16,7 +16,7 @@ export function baked(key: string, w: number, h: number, paint: (g: G) => void):
     c.width = w;
     c.height = h;
     paint(c.getContext("2d")!);
-    if (cache.size > 14) cache.clear();
+    if (cache.size > 44) cache.clear();
     cache.set(id, c);
   }
   return c;

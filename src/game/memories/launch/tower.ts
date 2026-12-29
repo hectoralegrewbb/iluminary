@@ -2,7 +2,9 @@ import { baked, type G } from "@/game/cutKit";
 import { box } from "@/game/decor/forge";
 import { dot, rand } from "@/game/decor/kit";
 import type { Solid } from "@/game/memories/flight/body";
-import { BRICK, PLUM, TEAL, drawBalcony, drawPavement, drawPlanter, drawRail, drawShops, drawTank, drawTower, drawUnit, townLights, type Tower } from "@/game/memories/town/facade";
+import { BRICK, NAVY, OCHRE, drawTower, townLights, type Tower } from "@/game/memories/town/facade";
+import { drawBalcony, drawPavement, drawPlanter, drawRail, drawTank, drawUnit } from "@/game/memories/town/props";
+import { drawShops } from "@/game/memories/town/shops";
 import { PAL } from "@/game/palette";
 
 /** El hueco entre dos edificios por donde suben, desde la terraza de casa hasta la más alta. */
@@ -16,9 +18,9 @@ export const MIDDLE = 430;
 export const TOP = 130;
 
 const TOWERS: Tower[] = [
-  { x: 0, w: 130, top: MIDDLE, paint: PLUM, seed: 11 },
-  { x: 290, w: 130, top: TOP, paint: TEAL, seed: 12 },
-  { x: 130, w: 78, top: HOME, paint: BRICK, seed: 13 },
+  { x: 0, w: 130, top: MIDDLE, paint: OCHRE, seed: 11, made: "stucco" },
+  { x: 290, w: 130, top: TOP, paint: NAVY, seed: 12, made: "deco" },
+  { x: 130, w: 78, top: HOME, paint: BRICK, seed: 13, made: "brick" },
 ];
 const LAMPS = [226, 270];
 export const BALCONIES = [

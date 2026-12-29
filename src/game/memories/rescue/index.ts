@@ -191,7 +191,7 @@ export function createRescue(host: Host): Play {
     if (phase === "run") lights.push({ x: pack, y: d.body.y, r: 60, a: 0.6, tint: "rose" });
     g.save();
     g.translate(0, war.quake(t));
-    cam.draw(g, { far: (q, x, y) => drawLateSky(q, x * 0.3, y, t), world, lights, ambient: phase === "drop" ? 0.5 - span(shut, 0, 2) * 0.2 : 0.62 });
+    cam.draw(g, { far: (q, x, y) => drawLateSky(q, x * 0.3, y, t), world, lights, ambient: phase === "drop" ? 0.5 - span(shut, 0, 2) * 0.2 : 0.7 });
     g.translate(-Math.round(cam.at.x), -Math.round(cam.at.y));
     war.draw(g, { x: cam.at.x, y: cam.at.y, w: STAGE_W, h: STAGE_H }, t);
     // el cable se va abriendo, hebra por hebra

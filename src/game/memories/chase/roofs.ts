@@ -4,7 +4,8 @@ import { dot, rand } from "@/game/decor/kit";
 import type { Light } from "@/game/lighting";
 import type { Solid } from "@/game/memories/flight/body";
 import { STAGE_H, STAGE_W } from "@/game/memories/kit";
-import { BRICK, PLUM, SLATE, TEAL, drawAntenna, drawTank, drawTower, type Tower } from "@/game/memories/town/facade";
+import { drawTower, styleAt, type Tower } from "@/game/memories/town/facade";
+import { drawAntenna, drawTank } from "@/game/memories/town/props";
 import { drawStars } from "@/game/memories/town/flyingCity";
 import { drawArk } from "@/game/memories/war/fleet";
 import { NEON, PAL } from "@/game/palette";
@@ -17,11 +18,10 @@ export const MAP_H = 240;
 export const LID = 640;
 export const GLASS = { x: 3610, w: 90, y: 166 };
 
-const PAINTS = [SLATE, BRICK, TEAL, PLUM];
 const TOWERS: Tower[] = [];
 for (let x = 0, i = 0; x < GLASS.x - 30; i++) {
   const w = i ? 150 + Math.floor(rand(i * 7) * 130) : 420;
-  TOWERS.push({ x, w: Math.min(w, GLASS.x - 14 - x), top: i ? 160 + Math.floor(rand(i * 3) * 14) : 184, paint: PAINTS[i % 4], seed: 90 + i, dim: 2, ruin: false });
+  TOWERS.push({ x, w: Math.min(w, GLASS.x - 14 - x), top: i ? 160 + Math.floor(rand(i * 3) * 14) : 184, ...styleAt(i, 4), seed: 90 + i, dim: 2 });
   x += w + 26 + Math.floor(rand(i) * 22);
 }
 const roofAt = (x: number) => TOWERS.find((t) => x >= t.x && x < t.x + t.w)?.top ?? 204;

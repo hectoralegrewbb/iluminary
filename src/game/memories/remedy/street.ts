@@ -4,8 +4,10 @@ import { dot, rand } from "@/game/decor/kit";
 import type { Light } from "@/game/lighting";
 import { STAGE_H, STAGE_W } from "@/game/memories/kit";
 import type { Solid } from "@/game/memories/flight/body";
-import { BRICK, PLUM, SLATE, TEAL, drawPavement, drawShops, drawTower, townLights, type Tower } from "@/game/memories/town/facade";
-import { skyline } from "@/game/memories/town/flyingCity";
+import { BRICK, drawTower, styleAt, townLights, type Tower } from "@/game/memories/town/facade";
+import { drawPavement } from "@/game/memories/town/props";
+import { drawCurb, drawShops } from "@/game/memories/town/shops";
+import { drawRow, drawVeil } from "@/game/memories/town/flyingCity";
 import { drawArk } from "@/game/memories/war/fleet";
 import { PAL } from "@/game/palette";
 
@@ -17,11 +19,10 @@ export const GROUND = 214;
 export const HOME = { x: 34, y: 150 };
 export const SHOP = 2316;
 
-const PAINTS = [BRICK, SLATE, PLUM, TEAL];
-const TOWERS: Tower[] = [{ x: 0, w: 124, top: 66, paint: BRICK, seed: 13, dim: 0.97 }];
+const TOWERS: Tower[] = [{ x: 0, w: 124, top: 66, paint: BRICK, made: "brick", seed: 13, dim: 0.97 }];
 for (let x = 132, i = 1; x < SHOP - 60; i++) {
   const w = 92 + Math.floor(rand(i * 3) * 62);
-  TOWERS.push({ x, w: Math.min(w, SHOP - 50 - x), top: 34 + Math.floor(rand(i * 5) * 78), paint: PAINTS[(i * 3) % 4], seed: 30 + i, dim: 0.84 });
+  TOWERS.push({ x, w: Math.min(w, SHOP - 50 - x), top: 34 + Math.floor(rand(i * 5) * 78), ...styleAt(i), seed: 30 + i, dim: 0.84, roof: true });
   x += w + (i % 3 ? 4 : 26);
 }
 export const LAMPS = Array.from({ length: 14 }, (_, i) => 190 + i * 158);
@@ -65,12 +66,19 @@ const still = () => baked("remedio-calle", MAP_W, MAP_H, (g) => {
   }
   drawPharmacy(g);
   drawPavement(g, MAP_W, GROUND, []);
+  drawCurb(g, 130, SHOP - 50, GROUND + 1, 3);
 });
 
 function drawPharmacy(g: G) {
   const x = SHOP - 42;
   box(g, x, 84, 126, GROUND - 84, [PAL.glaze, PAL.glazeDark, PAL.tile], 0);
   for (let j = 92; j < GROUND; j += 8) for (let i = (j / 8) % 2 ? 4 : 10; i < 120; i += 12) dot(g, x + i, j, PAL.tileLight, 10, 1);
+  // pilastras, una moldura y las vidrieras de los costados
+  for (const k of [0, 20, 90, 112]) { dot(g, x + k + 1, 100, PAL.glaze, 5, GROUND - 100); dot(g, x + k + 6, 100, PAL.tileDark, 2, GROUND - 100); }
+  dot(g, x + 1, 96, PAL.cream, 124, 2);
+  dot(g, x + 1, 98, PAL.tileDark, 124, 2);
+  for (const k of [9, 99]) { dot(g, x + k, GROUND - 46, PAL.void, 11, 34); dot(g, x + k + 1, GROUND - 45, PAL.goldDark, 9, 32); for (let j = 0; j < 3; j++) { dot(g, x + k + 1, GROUND - 36 + j * 10, PAL.wood, 9, 1); dot(g, x + k + 3, GROUND - 40 + j * 10, j % 2 ? PAL.spark : PAL.cream, 3, 4); } }
+  for (let i = 0; i < 9; i++) dot(g, x + 24 + i * 7, GROUND - 60, i % 2 ? PAL.cream : PAL.spark, 7, 6);
   dot(g, x + 26, GROUND - 52, PAL.void, 60, 52);
   dot(g, x + 28, GROUND - 50, PAL.gold, 56, 50);
   dot(g, x + 28, GROUND - 50, PAL.emberHot, 56, 8);
@@ -115,7 +123,9 @@ export function drawFarSky(g: G, camX: number, t: number) {
     drawArk(g, x, 22 + (i % 3) * 17, 210 + (i % 3) * 50, i % 4);
   }
   fade(g, STAGE_W, STAGE_H, 0.42);
-  g.drawImage(skyline(1), -Math.round((camX * 0.2) % 260), 26);
+  drawRow(g, 1, camX * 0.2, 8);
+  drawVeil(g, 70, PAL.stoneLight, 0.4);
+  drawRow(g, 2, camX * 0.42, 20);
   fade(g, STAGE_W, STAGE_H, 0.3);
 }
 export const drawStreet = (g: G) => g.drawImage(still(), 0, 0);

@@ -1,9 +1,13 @@
 import { baked, type G } from "@/game/cutKit";
-import { box, gear, moss } from "@/game/decor/forge";
+import { box, moss } from "@/game/decor/forge";
 import { dot, rand } from "@/game/decor/kit";
 import { remainArt } from "@/game/decor/remainsArt";
+import { drawHall } from "@/game/memories/factory/hall";
 import type { Solid } from "@/game/memories/flight/body";
-import { BRICK, PLUM, SLATE, TEAL, drawPavement, drawTower, type Tower } from "@/game/memories/town/facade";
+import { CLAY, OCHRE, SAGE, SLATE, drawTower, styleAt, type Tower } from "@/game/memories/town/facade";
+import { drawPavement } from "@/game/memories/town/props";
+import { drawWall } from "@/game/memories/town/walls";
+import { drawShops } from "@/game/memories/town/shops";
 import { drawFire, drawRubble } from "@/game/memories/war/fleet";
 import { PAL } from "@/game/palette";
 
@@ -29,26 +33,24 @@ export const SOLIDS: Solid[] = [
 /** Los que se cruzan en el camino. */
 export const PICKETS = [[566, 118], [742, 92], [912, 168], [1090, 104], [1268, 96], [1440, 112], [1606, 162], [1790, 102], [1962, 100], [2140, 130]] as const;
 
-const PAINTS = [SLATE, BRICK, PLUM, TEAL];
 const TOWERS: Tower[] = [];
 for (let x = DOOR + 46, i = 0; x < PIT.x - 60; i++) {
   const w = 86 + Math.floor(rand(i * 5) * 66);
-  TOWERS.push({ x, w: Math.min(w, PIT.x - 20 - x), top: 92 + Math.floor(rand(i * 3) * 58), paint: PAINTS[i % 4], seed: 140 + i, dim: 2, ruin: true });
+  TOWERS.push({ x, w: Math.min(w, PIT.x - 20 - x), top: 92 + Math.floor(rand(i * 3) * 58), ...styleAt(i, 1), seed: 140 + i, dim: 2, ruin: true, roof: true });
   x += w + 24 + Math.floor(rand(i) * 40);
 }
 const FIRES = [612, 1010, 1300, 1640, 1900, 2190];
 
 const still = () => baked("rescate-calle", MAP_W, 244, (g) => {
   TOWERS.forEach((t) => drawTower(g, t, { ground: GROUND, h: 244 }));
+  drawShops(g, TOWERS, GROUND, 2);
   g.globalCompositeOperation = "source-atop";
-  g.globalAlpha = 0.4;
+  g.globalAlpha = 0.24;
   dot(g, 0, 0, PAL.void, MAP_W, 244);
   g.globalAlpha = 1;
   g.globalCompositeOperation = "source-over";
   // adentro de la fábrica
-  dot(g, 0, 0, PAL.hullDeep, DOOR, 244);
-  for (let x = 0; x < DOOR; x += 38) for (let y = 18; y < GROUND; y += 32) { dot(g, x, y, rand(x + y) > 0.75 ? PAL.hullVoid : PAL.hullDeep, 37, 31); dot(g, x, y, PAL.hullDark, 37, 1); dot(g, x, y, PAL.hullDark, 1, 31); }
-  for (const [x, y, r] of [[110, 140, 22], [250, 96, 16], [400, 150, 24]]) gear(g, x, y, r, [PAL.hullLight, PAL.hull, PAL.hullDark]);
+  drawHall(g, 0, DOOR, 20, GROUND, 4);
   dot(g, 0, 0, PAL.hull, DOOR, 20);
   dot(g, 0, 18, PAL.hullLight, DOOR, 2);
   drawPavement(g, MAP_W, GROUND, []);
@@ -62,8 +64,15 @@ const still = () => baked("rescate-calle", MAP_W, 244, (g) => {
       for (let k = 0; k < 4; k++) dot(g, b.x + 4 + k * 7, b.y + b.h, PAL.metalDark, 1, 4 + (k * 5) % 9);
       return;
     }
-    box(g, b.x, b.y, b.w, b.h, b.x < DOOR ? [PAL.hullEdge, PAL.hullLight, PAL.hull] : [PAL.brickLight, PAL.brick, PAL.roomDark], 0.08);
-    if (b.x > DOOR) for (let k = 0; k < b.w; k += 4) if (rand(k + i) > 0.4) dot(g, b.x + k, b.y - 3 - rand(k) * 4, PAL.brick, 4, 5);
+    if (b.x < DOOR) return box(g, b.x, b.y, b.w, b.h, [PAL.hullEdge, PAL.hullLight, PAL.hull], 0.08);
+    // lo que quedó de una casa: ladrillo o piedra, el borde comido, una ventana sin nada atrás y los hierros
+    const S = [CLAY, OCHRE, SAGE, SLATE][i % 4];
+    dot(g, b.x - 1, b.y - 1, PAL.void, b.w + 2, b.h + 1);
+    drawWall(g, i % 2 ? "brick" : "stucco", b, { ...S, wall: S.hi, lo: S.wall }, i * 3);
+    dot(g, b.x, b.y, S.trim, b.w, 1);
+    for (let k = 0; k < b.w - 3; k += 4) { const up = 1 + Math.floor(rand(k + i) * 6); dot(g, b.x + k - 1, b.y - up - 1, PAL.void, 6, up + 1); dot(g, b.x + k, b.y - up, S.hi, 4, up); dot(g, b.x + k, b.y - up, S.trim, 4, 1); }
+    for (const k of [6, b.w - 9]) for (let j = 0; j < 9; j++) dot(g, b.x + k + j * 0.3, b.y - 5 - j, PAL.rustLight);
+    if (b.h > 50) { dot(g, b.x + b.w / 2 - 8, b.y + 14, S.trim, 16, 20); dot(g, b.x + b.w / 2 - 6, b.y + 16, PAL.void, 12, 18); dot(g, b.x + b.w / 2 - 6, b.y + 24, PAL.woodDark, 12, 2); }
   });
   for (let i = 0; i < 12; i++) drawRubble(g, DOOR + 60 + i * 150, GROUND + 1, 24 + rand(i) * 26, i + 20);
   const s = remainArt("sitting");

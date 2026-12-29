@@ -1,9 +1,9 @@
 import { baked, type G } from "@/game/cutKit";
-import { box, gear, type Metal } from "@/game/decor/forge";
+import { box, type Metal } from "@/game/decor/forge";
 import { dot, rand } from "@/game/decor/kit";
 import { remainArt } from "@/game/decor/remainsArt";
+import { drawHall } from "@/game/memories/factory/hall";
 import type { Solid } from "@/game/memories/flight/body";
-import { STAGE_H, STAGE_W } from "@/game/memories/kit";
 import { PAL } from "@/game/palette";
 
 /** La planta de b10s, rota y a oscuras: dos pisos, tabiques con pasos y máquinas para esconderse. */
@@ -37,16 +37,15 @@ export const PODS = [
 ];
 
 const still = () => baked("fabrica-planta", MAP_W, MAP_H, (g) => {
-  // el fondo: chapas, ventanas de control rotas y engranajes parados
-  dot(g, 0, 0, PAL.hullDeep, MAP_W, MAP_H);
-  for (let x = 0; x < MAP_W; x += 38) for (let y = 18; y < MAP_H; y += 32) {
-    const r = rand(x * 0.3 + y);
-    dot(g, x, y, r > 0.8 ? PAL.hullVoid : PAL.hullDeep, 37, 31);
-    dot(g, x, y, PAL.hullDark, 37, 1);
-    dot(g, x, y, PAL.hullDark, 1, 31);
-    if (r > 0.86) for (let i = 0; i < 4; i++) dot(g, x + 6, y + 6 + i * 5, i % 2 ? PAL.hullDark : PAL.stoneDark, 26, 3);
-  }
-  for (let i = 0; i < 11; i++) gear(g, 90 + i * 142, i % 2 ? 236 : 92, 15 + (i % 3) * 5, DARK);
+  // el fondo, un tramo distinto entre columna y columna; arriba y abajo no coinciden
+  drawHall(g, 0, MAP_W, 18, DECK, 2);
+  drawHall(g, -40, MAP_W, DECK + 9, FLOOR, 9);
+  g.fillStyle = PAL.void;
+  g.globalCompositeOperation = "source-atop";
+  g.globalAlpha = 0.28;
+  g.fillRect(0, 0, MAP_W, MAP_H);
+  g.globalAlpha = 1;
+  g.globalCompositeOperation = "source-over";
   // caños
   for (const y of [34, 190]) for (let x = 0; x < MAP_W; x += 60) { box(g, x, y, 61, 8, DARK, 0.08); dot(g, x + 28, y - 1, PAL.hullLight, 4, 10); }
   // la cinta de montaje, cortada
@@ -80,9 +79,6 @@ export const drawPlant = (g: G) => g.drawImage(still(), 0, 0);
 export function drawGate(g: G, open: number) {
   const h = Math.round(GATE.h * (1 - open));
   if (h > 2) box(g, GATE.x, 237, GATE.w, h, [PAL.line, PAL.lineDark, PAL.brick], 0);
-}
-export function drawOutside(g: G) {
-  dot(g, 0, 0, PAL.hullDark, STAGE_W, STAGE_H);
 }
 
 /** Hay algo sólido entre los dos puntos. */

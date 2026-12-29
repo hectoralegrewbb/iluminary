@@ -1,6 +1,8 @@
 import { baked, type G } from "@/game/cutKit";
 import type { Solid } from "@/game/memories/flight/body";
-import { BRICK, PLUM, SLATE, TEAL, drawAntenna, drawBalcony, drawPavement, drawPlanter, drawRail, drawShops, drawTank, drawTower, drawUnit, townLights, type Tower } from "@/game/memories/town/facade";
+import { BRICK, CLAY, NAVY, TEAL, drawTower, townLights, type Tower } from "@/game/memories/town/facade";
+import { drawAntenna, drawBalcony, drawPavement, drawPlanter, drawRail, drawTank, drawUnit } from "@/game/memories/town/props";
+import { drawShops } from "@/game/memories/town/shops";
 
 /** La manzana donde reparte D33: cuatro edificios con gente adentro, un pasaje angosto y una avenida. */
 
@@ -9,10 +11,10 @@ export const MAP_H = 420;
 export const GROUND = 404;
 
 const TOWERS: Tower[] = [
-  { x: 0, w: 124, top: 310, paint: PLUM, seed: 1 },
-  { x: 254, w: 118, top: 196, paint: BRICK, seed: 2 },
-  { x: 448, w: 126, top: 118, paint: SLATE, seed: 3 },
-  { x: 722, w: 158, top: 236, paint: TEAL, seed: 4 },
+  { x: 0, w: 124, top: 310, paint: CLAY, seed: 1, made: "stucco" },
+  { x: 254, w: 118, top: 196, paint: BRICK, seed: 2, made: "brick" },
+  { x: 448, w: 126, top: 118, paint: NAVY, seed: 3, made: "deco" },
+  { x: 722, w: 158, top: 236, paint: TEAL, seed: 4, made: "panel" },
 ];
 
 const BALCONIES = [

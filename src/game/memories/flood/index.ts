@@ -142,7 +142,7 @@ export function createFlood(host: Host): Play {
   function draw(g: G) {
     const lights: Light[] = [{ x: d.body.x, y: d.body.y, r: awake * (24 + power * 34), a: 0.85, tint: "spark" }];
     const up = 1 - span(d.body.y, 200, 420);
-    cam.draw(g, { far: (q, x, y) => drawLateSky(q, x, y, t), world, lights, ambient: awake * mix(0.34, 0.44, up) });
+    cam.draw(g, { far: (q, x, y) => drawLateSky(q, x, y, t), world, lights, ambient: awake * mix(0.42, 0.54, up) });
     if (out && !given && !beats.busy()) drawGoal(g, { x: SILL.x, y: SILL.y - 20 }, cam.at, t);
     // la fuerza que le queda, al lado
     if (free && !given && power < 0.99) {

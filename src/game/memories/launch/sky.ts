@@ -1,7 +1,7 @@
 import type { G } from "@/game/cutKit";
 import { dot, rand } from "@/game/decor/kit";
 import { STAGE_H } from "@/game/memories/kit";
-import { DEPTH, HALF, drawHull, drawMoon, drawStars, drawTowers, horizon, skyline } from "@/game/memories/town/flyingCity";
+import { DEPTH, HALF, drawHull, drawMoon, drawStars, drawTowers, drawRow, horizon } from "@/game/memories/town/flyingCity";
 import { PAL } from "@/game/palette";
 
 /** La ciudad terminada, lista para salir. `up` es cuánto subió y `thrust`, la fuerza de los motores. */
@@ -53,7 +53,8 @@ export function drawLaunchSky(g: G, camX: number, camY: number, { up, thrust, ag
   g.save();
   // casi no sube con la cámara: desde abajo la tapan los edificios de adelante
   g.translate(-Math.round(camX * 0.1), -Math.round(camY * 0.03));
-  g.drawImage(skyline(0), 0, 58);
+  drawRow(g, 0, 0, 58);
+  drawRow(g, 0, -260, 68);
   // los reflectores de la fiesta
   for (const [x, s] of [[-30, 0.3], [250, -0.24]]) {
     const a = -Math.PI / 2 + Math.sin(t * Math.abs(s) + x) * 0.5 + s;
@@ -72,5 +73,6 @@ export function drawLaunchSky(g: G, camX: number, camY: number, { up, thrust, ag
   for (let i = -HALF + 40; i < HALF - 40; i += 16) dot(g, CX + i, DECK - up + DEPTH - 5, Math.sin(t * 2 + i) > 0 ? PAL.ember : PAL.emberDark, 2, 1);
   drawSmoke(g, DECK + 40, age, t);
   g.restore();
-  g.drawImage(skyline(1), -Math.round(camX * 0.25), STAGE_H - 8 - Math.round(camY * 0.165));
+  drawRow(g, 1, camX * 0.25, STAGE_H - 8 - camY * 0.15);
+  drawRow(g, 2, camX * 0.36, STAGE_H + 44 - camY * 0.22);
 }

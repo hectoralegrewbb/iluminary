@@ -1,7 +1,7 @@
 import type { G } from "@/game/cutKit";
 import { dot, rand } from "@/game/decor/kit";
 import { STAGE_H } from "@/game/memories/kit";
-import { DEPTH, drawHull, drawMoon, drawStars, drawTowers, horizon, skyline } from "@/game/memories/town/flyingCity";
+import { DEPTH, drawHull, drawMoon, drawStars, drawTowers, drawRow, horizon } from "@/game/memories/town/flyingCity";
 import { PAL } from "@/game/palette";
 
 /**
@@ -55,7 +55,8 @@ export function drawShipyard(g: G, camX: number, camY: number, built: number, t:
   drawMoon(g, Math.round(64 - camX * 0.05), Math.round(40 - camY * 0.12));
   g.save();
   g.translate(-Math.round(camX * 0.2), -Math.round(camY * 0.3));
-  g.drawImage(skyline(0), 0, 34);
+  drawRow(g, 0, 0, 34);
+  drawRow(g, 0, -260, 44);
   drawLegs(g, t);
   drawHull(g, CX, DECK, built);
   drawTowers(g, CX, DECK, built, t);
@@ -67,5 +68,6 @@ export function drawShipyard(g: G, camX: number, camY: number, built: number, t:
     dot(g, i % 2 ? x : 440 - x, y, Math.sin(t * 6 + i) > 0 ? PAL.ember : PAL.metalLight, 2, 1);
   }
   g.restore();
-  g.drawImage(skyline(1), -Math.round(camX * 0.45), STAGE_H - 14 - Math.round(camY * 0.5));
+  drawRow(g, 1, camX * 0.33, STAGE_H - 34 - camY * 0.4);
+  drawRow(g, 2, camX * 0.5, STAGE_H + 26 - camY * 0.56);
 }

@@ -4,8 +4,10 @@ import { dot, rand } from "@/game/decor/kit";
 import { remainArt } from "@/game/decor/remainsArt";
 import { STAGE_H, STAGE_W } from "@/game/memories/kit";
 import type { Solid } from "@/game/memories/flight/body";
-import { BRICK, SLATE, drawPavement, drawTower } from "@/game/memories/town/facade";
-import { skyline } from "@/game/memories/town/flyingCity";
+import { drawStrata, wallAt } from "@/game/memories/flood/strata";
+import { BRICK, SLATE, drawTower } from "@/game/memories/town/facade";
+import { drawPavement } from "@/game/memories/town/props";
+import { drawRow, drawVeil } from "@/game/memories/town/flyingCity";
 import { drawArk, drawRubble } from "@/game/memories/war/fleet";
 import { PAL } from "@/game/palette";
 
@@ -35,29 +37,25 @@ export const SOLIDS: Solid[] = [
 export const LAMP = { x: 232, y: 334 };
 const SPOUTS = [{ x: 104, y: 640, s: 1 }, { x: 246, y: 540, s: -1 }, { x: 104, y: 372, s: 1 }];
 
-const layer = (k: number): [string, string, string] => (k < 110 ? [PAL.brickLight, PAL.brick, PAL.roomDark] : k < 290 ? [PAL.tileLight, PAL.tile, PAL.tileDark] : k < 520 ? [PAL.sewLight, PAL.sew, PAL.sewDark] : [PAL.stoneLight, PAL.stone, PAL.stoneDark]);
-
 const still = () => baked("agua-pozo", MAP_W, MAP_H, (g) => {
-  // la pared del fondo, y las de los costados
-  for (let y = STREET; y < MAP_H; y++) {
-    const [hi, mid, lo] = layer(y - STREET);
-    dot(g, 0, y, lo, MAP_W, 1);
-    const a = LEFT - Math.round(rand(Math.floor(y / 6)) * 4);
-    const b = RIGHT + Math.round(rand(Math.floor(y / 5) + 7) * 4);
-    dot(g, 0, y, mid, a, 1);
-    dot(g, b, y, mid, MAP_W - b, 1);
-    dot(g, a - 2, y, hi, 2, 1);
-    dot(g, b, y, hi, 2, 1);
-  }
-  for (let j = STREET + 6; j < MAP_H; j += 7) for (let i = (j / 7) % 2 ? 0 : 9; i < MAP_W; i += 18) {
-    const r = rand(i * 5 + j);
-    if (r > 0.5) dot(g, i, j, r > 0.8 ? layer(j - STREET)[1] : PAL.void, 14, 1);
-    if (r > 0.93) dot(g, i, j, layer(j - STREET)[2], 14, 6);
-  }
+  // el corte de la tierra; el hueco del cráter queda más hundido que los costados
+  drawStrata(g, MAP_W);
   g.fillStyle = PAL.void;
-  g.globalAlpha = 0.35;
+  g.globalAlpha = 0.46;
   g.fillRect(LEFT, STREET, RIGHT - LEFT, MAP_H);
   g.globalAlpha = 1;
+  for (let y = STREET; y < MAP_H; y++) {
+    const [hi, mid] = wallAt(y);
+    const a = LEFT - Math.round(rand(Math.floor(y / 6)) * 5);
+    const b = RIGHT + Math.round(rand(Math.floor(y / 5) + 7) * 5);
+    // el borde roto, y la sombra que hace sobre el fondo
+    dot(g, a, y, PAL.void, LEFT - a, 1);
+    dot(g, a - 3, y, mid, 3, 1);
+    dot(g, a - 2, y, hi, 2, 1);
+    dot(g, b, y, hi, 2, 1);
+    dot(g, b + 2, y, mid, 2, 1);
+    for (let i = 0; i < 14; i++) if ((i + y) % 2 === 0 || i < 6) { dot(g, LEFT + i, y, PAL.void); dot(g, RIGHT - 1 - i, y, PAL.void); }
+  }
   // raíces que bajaron a buscar agua
   for (let i = 0; i < 9; i++) {
     let x = LEFT + 8 + rand(i) * 134;
@@ -67,7 +65,7 @@ const still = () => baked("agua-pozo", MAP_W, MAP_H, (g) => {
   LEDGES.forEach((l, i) => {
     dot(g, l.x - 1, l.y - 1, PAL.void, l.w + 2, 8);
     if (l.kind === "slab") {
-      box(g, l.x, l.y, l.w, 7, [layer(l.y - STREET)[0], layer(l.y - STREET)[1], PAL.stoneDark], 0.08);
+      box(g, l.x, l.y, l.w, 7, [wallAt(l.y)[0], wallAt(l.y)[1], PAL.stoneDark], 0.08);
       moss(g, l.x + 6 + rand(i) * 10, l.y, 14);
     } else if (l.kind === "pipe") {
       box(g, l.x, l.y, l.w, 7, [PAL.metal, PAL.metalDark, PAL.stoneDark], 0.25);
@@ -93,8 +91,8 @@ const still = () => baked("agua-pozo", MAP_W, MAP_H, (g) => {
   // la cuadra
   g.clearRect(0, 0, MAP_W, STREET);
   const place = { ground: STREET, h: STREET + 2 };
-  drawTower(g, { x: 0, w: 100, top: 58, paint: BRICK, seed: 13, dim: 2, ruin: true }, place);
-  drawTower(g, { x: 258, w: 82, top: 96, paint: SLATE, seed: 71, dim: 2, ruin: true }, place);
+  drawTower(g, { x: 0, w: 100, top: 58, paint: BRICK, made: "brick", seed: 12, dim: 2, ruin: true }, place);
+  drawTower(g, { x: 258, w: 82, top: 96, paint: SLATE, made: "panel", seed: 71, dim: 2, ruin: true, roof: true }, place);
   g.globalCompositeOperation = "source-atop";
   fade(g, MAP_W, STREET, 0.2);
   g.globalCompositeOperation = "source-over";
@@ -109,7 +107,7 @@ const still = () => baked("agua-pozo", MAP_W, MAP_H, (g) => {
   dot(g, x - 6, SILL.y, PAL.cream, 38, 1);
   drawPavement(g, MAP_W, STREET, []);
   g.clearRect(LEFT, STREET - 1, RIGHT - LEFT, 2);
-  for (let i = LEFT; i < RIGHT; i++) { const [, , lo] = layer(0); dot(g, i, STREET, lo, 1, 20); }
+  for (let i = LEFT; i < RIGHT; i++) { const [, , lo] = wallAt(STREET); dot(g, i, STREET, lo, 1, 20); }
   g.globalAlpha = 0.35;
   dot(g, LEFT, STREET, PAL.void, RIGHT - LEFT, 20);
   g.globalAlpha = 1;
@@ -146,6 +144,9 @@ export function drawLateSky(g: G, camX: number, camY: number, t: number) {
   dot(g, 0, 50, PAL.hullVoid, STAGE_W, STAGE_H);
   for (let i = 0; i < 5; i++) drawArk(g, ((i * 150 + t * 1.2) % 640) - 150 - camX * 0.05, 20 + (i % 2) * 18 - camY * 0.1, 250 + (i % 3) * 40, i % 4);
   fade(g, STAGE_W, STAGE_H, 0.3);
-  g.drawImage(skyline(1), -60, 34 - Math.round(camY * 0.3));
-  fade(g, STAGE_W, STAGE_H, 0.45);
+  drawVeil(g, 62 - camY * 0.2, PAL.hull, 0.6);
+  drawRow(g, 1, 60 + camX * 0.1, 40 - camY * 0.3);
+  drawVeil(g, 84 - camY * 0.3, PAL.stoneLight, 0.45);
+  drawRow(g, 2, 20 + camX * 0.3, 62 - camY * 0.5);
+  fade(g, STAGE_W, STAGE_H, 0.2);
 }

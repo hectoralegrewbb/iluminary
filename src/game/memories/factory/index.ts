@@ -2,7 +2,8 @@ import { ease, fade, span, type G } from "@/game/cutKit";
 import { dot } from "@/game/decor/kit";
 import type { Light } from "@/game/lighting";
 import { createBeats, type Beat } from "@/game/memories/beats";
-import { FLOOR, GATE, MAP_H, MAP_W, PODS, SOLIDS, drawGate, drawOutside, drawPlant } from "@/game/memories/factory/plant";
+import { FLOOR, GATE, MAP_H, MAP_W, PODS, SOLIDS, drawGate, drawPlant } from "@/game/memories/factory/plant";
+import { drawFoundry } from "@/game/memories/factory/hall";
 import { createWatch } from "@/game/memories/factory/watch";
 import { drawOther } from "@/game/memories/flight/bubble";
 import { createCamera } from "@/game/memories/flight/camera";
@@ -129,7 +130,7 @@ export function createFactory(host: Host): Play {
   function draw(g: G) {
     const ten = PODS[LAST];
     const lights: Light[] = [{ x: d.body.x, y: d.body.y, r: 15 + glow * 58, a: 0.5 + glow * 0.4, tint: "spark" }, ...watch.lights(), { x: 62, y: 20, r: 46, a: 0.5, tint: "spark" }, { x: ten.x, y: ten.y - 13, r: 20 + warm * 60 + Math.sin(t * 2) * 3, a: 0.5 + warm * 0.45, tint: "ember" }];
-    cam.draw(g, { far: drawOutside, world, lights, ambient: 0.29 });
+    cam.draw(g, { far: drawFoundry, world, lights, ambient: 0.35 });
     g.save();
     g.translate(-Math.round(cam.at.x), -Math.round(cam.at.y));
     watch.drawCones(g, cam.at.x, cam.at.x + STAGE_W);

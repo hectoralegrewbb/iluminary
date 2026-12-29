@@ -4,8 +4,10 @@ import { remainArt } from "@/game/decor/remainsArt";
 import type { Light } from "@/game/lighting";
 import { STAGE_H, STAGE_W, drawPerson } from "@/game/memories/kit";
 import type { Solid } from "@/game/memories/flight/body";
-import { BRICK, PLUM, SLATE, TEAL, drawPavement, drawTower, type Tower } from "@/game/memories/town/facade";
-import { skyline } from "@/game/memories/town/flyingCity";
+import { BRICK, drawTower, styleAt, type Tower } from "@/game/memories/town/facade";
+import { drawPavement } from "@/game/memories/town/props";
+import { drawShops } from "@/game/memories/town/shops";
+import { drawRow, drawVeil } from "@/game/memories/town/flyingCity";
 import { PEOPLE } from "@/game/memories/town/people";
 import { drawArk, drawFire, drawRubble } from "@/game/memories/war/fleet";
 import { drawShot, drawTrooper } from "@/game/memories/war/hunters";
@@ -20,11 +22,10 @@ export const HOME = { x: 34, y: 66 };
 /** El cráter que queda en la puerta de casa. */
 export const HOLE = { x: 134, w: 74, floor: 690 };
 
-const PAINTS = [TEAL, PLUM, BRICK, SLATE];
-const TOWERS: Tower[] = [{ x: 0, w: 124, top: 20, paint: BRICK, seed: 13, dim: 2 }];
+const TOWERS: Tower[] = [{ x: 0, w: 124, top: 20, paint: BRICK, made: "brick", seed: 13, dim: 2 }];
 for (let x = 214, i = 1; x < MAP_W; i++) {
   const w = 90 + Math.floor(rand(i * 4) * 60);
-  TOWERS.push({ x, w, top: 14 + Math.floor(rand(i * 6) * 62), paint: PAINTS[(i * 3) % 4], seed: 60 + i, dim: 0.97, ruin: true });
+  TOWERS.push({ x, w, top: 14 + Math.floor(rand(i * 6) * 62), ...styleAt(i, 2), seed: 60 + i, dim: 0.97, ruin: true, roof: true });
   x += w + (i % 2 ? 6 : 40);
 }
 export const solids = (broken: boolean): Solid[] => (broken
@@ -36,8 +37,9 @@ const RUBBLE = Array.from({ length: 24 }, (_, i) => ({ x: 260 + i * 114 + rand(i
 
 const still = () => baked("cien-calle", MAP_W, 152, (g) => {
   TOWERS.forEach((t) => drawTower(g, t, { ground: GROUND, h: 152 }));
+  drawShops(g, TOWERS, GROUND, 2);
   g.globalCompositeOperation = "source-atop";
-  fade(g, MAP_W, 152, 0.34);
+  fade(g, MAP_W, 152, 0.1);
   g.globalCompositeOperation = "source-over";
   RUBBLE.forEach((r, i) => drawRubble(g, r.x, GROUND, r.w, i));
   [520, 1180, 1890, 2480].forEach((x, i) => { const s = remainArt(i % 2 ? "sitting" : "walker"); g.drawImage(s.right, x, GROUND - s.h + 2); });
@@ -87,7 +89,10 @@ export function drawWarSky(g: G, camX: number, t: number) {
     if (k < 0.16) { dot(g, x + 20 * (i % 3) - 20, 50, NEON.rose[1], 3, 110); dot(g, x + 20 * (i % 3) - 19, 50, PAL.bone, 1, 110); }
     if (k > 0.1 && k < 0.3) { g.globalAlpha = 0.5; dot(g, x + 20 * (i % 3) - 34, 112, PAL.emberLight, 32, 30); g.globalAlpha = 1; }
   }
-  g.drawImage(skyline(0), -Math.round((((camX * 0.16) % 260) + 260) % 260), 6);
+  drawRow(g, 1, camX * 0.16, 18);
+  drawVeil(g, 44, PAL.emberDark, 0.8);
+  drawRow(g, 2, camX * 0.4, 40);
+  drawVeil(g, 74, PAL.emberDeep, 0.9);
   fade(g, STAGE_W, STAGE_H, 0.12);
 }
 

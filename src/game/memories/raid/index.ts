@@ -155,7 +155,7 @@ export function createRaid(host: Host): Play {
     if (struck < 0) lights.push({ x: HOME.x + 13, y: HOME.y + 11, r: 62, a: 0.9, tint: "gold" });
     g.save();
     g.translate(0, war.quake(t) + (struck >= 0 && struck < 1 ? Math.round(Math.sin(t * 60) * 3 * (1 - struck)) : 0));
-    cam.draw(g, { far: (q, x) => drawWarSky(q, x, t), world, lights, ambient: struck < 0 ? 0.5 : mix(0.4, 0.05, span(struck, 1, 4)) });
+    cam.draw(g, { far: (q, x) => drawWarSky(q, x, t), world, lights, ambient: struck < 0 ? 0.6 : mix(0.4, 0.05, span(struck, 1, 4)) });
     // los avisos van por encima de la luz: se tienen que ver siempre
     g.translate(-Math.round(cam.at.x), -Math.round(cam.at.y));
     war.draw(g, { x: scroll, y: 0, w: STAGE_W, h: STAGE_H }, t);
