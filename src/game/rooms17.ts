@@ -183,11 +183,10 @@ export const ROOMS17: Record<string, Chunk> = {
     p.pit(10, 105, 25);
     for (const phase of [0, 0.5]) bus(p, -23, 14, 72, 7, phase, 20);
     // el diez dobla acá: hay que bajarse en el toldo
-    p.fill(48, 13, 51, 24);
+    p.fill(47, 12, 51, 24);
     p.at("awning", 52, 15, { w: 5 });
     p.slab(68, 71, 8, 1);
-    for (const phase of [0.25, 0.75]) bus(p, 107, 12, 60, 7, phase, 18, true);
-    p.fill(47, 13, 51, 24);
+    for (const phase of [0.0222, 0.3556, 0.6889]) bus(p, 124, 12, 90, 10.5, phase, 18, true);
     p.ground(106, 115, 10);
     p.fill(29, 0, 31, 9, "%");
     p.fly(69, 3);

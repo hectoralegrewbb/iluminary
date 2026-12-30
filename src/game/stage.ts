@@ -197,7 +197,7 @@ export function createStage(def: LevelDef, index: number, takenMask: number, art
     circuits: createCircuits(still, themeOf(def).trace),
     water,
     street: createStreet(def),
-    rigs: createRigs(def),
+    rigs: createRigs(def, still),
     chase: startChase(def, def.spawn.x * TILE, true),
     giant: createGiant(def),
     fists: createFists(def.giants),

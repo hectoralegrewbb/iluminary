@@ -225,7 +225,10 @@ export function stepPlayer(p: Player, inp: PlayerInput, grid: Grid, plats: Platf
   if (p.rideId) {
     const pl = plats.find((item) => item.id === p.rideId);
     if (pl) {
-      p.x += pl.dx;
+      // lo que lo lleva no lo mete en una pared: el tren sigue por el túnel y b10s se queda afuera
+      const { vx } = p;
+      moveX(p, grid, pl.dx);
+      p.vx = vx;
       p.y += pl.dy;
     } else p.rideId = null;
   }

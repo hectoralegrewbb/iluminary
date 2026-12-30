@@ -111,7 +111,7 @@ export class LevelSim {
     this.paths = new Set([...this.valves, ...(def.streets ?? []).flatMap((s) => (s.channel ? [s.channel] : []))]);
     this.fists = createFists(def.giants);
     this.street = createStreet(def);
-    this.rigs = createRigs(def);
+    this.rigs = createRigs(def, this.grid);
     this.stage = { movers: this.movers, crystals: this.crystals, foes: this.foes, water: this.water, devices: this.devices, street: this.street, rigs: this.rigs, gadgets: this.gadgets, t: 0 } as unknown as Stage;
   }
 

@@ -20,7 +20,7 @@ export function discover(stage: Stage, mood: Mood): string[] {
   for (const a of stage.automata) see(a.kind, a.x + a.ox, a.y + a.oy);
   for (const f of stage.foes) see(f.kind, f.x, f.y);
   // al que llega viajando se lo anota arriba, no donde arrancó
-  for (const v of stage.rigs.trains) see("train", Math.max(v.x, Math.min(hero.x, v.x + v.w)), v.y);
+  for (const v of stage.rigs.trains) if (v.w > 0) see("train", Math.max(v.x, Math.min(hero.x, v.x + v.w)), v.y);
   for (const h of stage.rigs.hoists) if (h.b) see("hoist", h.a.x + h.a.w / 2, h.a.y);
   for (const c of stage.rigs.chutes) see("chute", c.x, c.y);
   for (const v of stage.rigs.vanes) see("vane", v.x, v.y - 20);

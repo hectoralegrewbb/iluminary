@@ -196,10 +196,10 @@ export const ELEMENTS = {
   awning: el("street", "calle", "Toldo", "Devuelve lo que le cae encima y lo tira para el lado en que baja la tela. Devuelve también el salto y el estallido.", { anchor: "area", size: [5, 2], fields: [range("w", "Ancho", [3, 10, 1], 5), flip] }),
 
   // Transporte
-  train: el("rig", "aparejos", "Tren", "Pasa de largo y vuelve a empezar. Se viaja en el techo. En la avenida es un colectivo; en la ciudad, un carguero.", {
+  train: el("rig", "aparejos", "Tren", "Pasa de largo y vuelve a empezar. Se viaja en el techo. Sale del bloque macizo más cercano a cada punta, o del borde del nivel, y ahí se esconde. En la avenida es un colectivo; en la ciudad, un carguero.", {
     anchor: "area",
     size: [8, 4],
-    fields: [range("w", "Largo", [3, 40, 1], 14), range("amp", "Cuánto recorre", [8, 160, 1], 40), range("period", "Un viaje", [1.5, 16, 0.1], 6, "segundos"), phase, flip],
+    fields: [range("w", "Largo", [3, 40, 1], 14), range("amp", "Cuánto recorre", [8, 260, 1], 40), range("period", "Un viaje", [1.5, 24, 0.1], 6, "segundos"), phase, flip],
   }),
   hoist: el("rig", "aparejos", "Contrapeso", "Baja con b10s arriba y sube a su pareja. Sin pareja es una soga que cede y vuelve.", {
     anchor: "area",

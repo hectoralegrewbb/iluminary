@@ -146,11 +146,12 @@ export const ROOMS15: Record<string, Chunk> = {
     p.pit(10, 85, 21);
     p.ground(86, 95, 14);
     for (const phase of [0, 0.5]) train(p, 16, 96, 10, phase, 22);
-    // el de vuelta pasa por arriba y trae las luces
+    // el de vuelta pasa por arriba y trae las luces: sale de la pared que cuelga sobre el andén
     p.fill(20, 11, 21, 12, "%");
     p.fill(48, 9, 49, 20);
-    p.fill(72, 0, 73, 4, "%");
-    for (const phase of [0.25, 0.75]) p.at("train", 97, 8, { w: 16, amp: 114, period: 10, phase, flip: true });
+    p.fill(72, 0, 73, 3, "%");
+    p.fill(86, 0, 95, 10, "@");
+    for (const phase of [0.19, 0.69]) p.at("train", 90, 7, { w: 16, amp: 114, period: 10, phase, flip: true });
     p.fly(37, 4);
     p.on("signal", 5, 14);
     p.on("signal", 90, 14, { flip: true });
@@ -190,9 +191,9 @@ export const ROOMS15: Record<string, Chunk> = {
     p.ground(0, 9, 14);
     p.pit(10, 77, 23);
     p.ground(78, 87, 14);
-    // dos vías: una viene cuando la otra se va
+    // dos vías: una viene cuando la otra se va. La de arriba no para acá: sigue de largo por toda la sala que viene
     p.at("train", -21, 16, { w: 20, amp: 110, period: 9, phase: 0 });
-    p.at("train", -21, 9, { w: 20, amp: 110, period: 9, phase: 0.5 });
+    for (const phase of [0.1375, 0.3875, 0.6375, 0.8875]) p.at("train", -28, 10, { w: 20, amp: 240, period: 19.2, phase });
     p.fill(36, 11, 37, 15, "%");
     p.fill(36, 16, 37, 22);
     p.fill(60, 0, 61, 5, "%");
@@ -204,10 +205,8 @@ export const ROOMS15: Record<string, Chunk> = {
     p.ground(0, 9, 18);
     p.pit(10, 87, 29);
     p.ground(88, 97, 13);
-    p.at("train", -21, 21, { w: 20, amp: 120, period: 9.6, phase: 0 });
-    p.at("train", -21, 14, { w: 20, amp: 120, period: 9.6, phase: 0.9 });
-    p.at("train", -21, 21, { w: 20, amp: 120, period: 9.6, phase: 0.5 });
-    p.at("train", -21, 14, { w: 20, amp: 120, period: 9.6, phase: 0.4 });
+    // por la vía de arriba, en la fila 14, pasan los que vienen de la sala anterior
+    for (const phase of [0, 0.5]) p.at("train", -21, 21, { w: 20, amp: 120, period: 9.6, phase });
     p.fill(34, 17, 35, 28, "%");
     p.fill(58, 0, 59, 13, "%");
     p.fly(60, 19);
