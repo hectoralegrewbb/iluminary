@@ -5,9 +5,9 @@ import { setupPwa } from "@/pwa";
 
 setupPwa();
 applyTexts();
-const canvas = document.getElementById("screen") as HTMLCanvasElement | null;
+const screen = document.getElementById("screen");
 const trial = readTrial();
-if (canvas) startGame(canvas, trial);
+if (screen) startGame(screen, trial);
 if (trial) window.addEventListener("keydown", (e) => {
   if (e.code === "KeyE") exitTrial();
 });

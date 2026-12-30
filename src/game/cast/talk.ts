@@ -1,4 +1,4 @@
-import { LINE_H, drawText, textWidth, wrapText } from "@/game/font";
+import { LINE_H, drawTyped, textWidth, wrapText } from "@/game/font";
 import { dot } from "@/game/decor/kit";
 import { PAL } from "@/game/palette";
 
@@ -89,8 +89,7 @@ export function drawTalk(g: CanvasRenderingContext2D, t: Talk, x: number, y: num
   if (open < 1) return;
   let left2type = Math.floor(t.age * SPEED);
   rows.forEach((r, i) => {
-    const part = r.slice(0, Math.max(0, left2type));
+    drawTyped(g, r, left2type, left + MARGIN, top + MARGIN + i * LINE_H, style.ink);
     left2type -= r.length + 1;
-    if (part) drawText(g, part, left + MARGIN, top + MARGIN + i * LINE_H, style.ink);
   });
 }

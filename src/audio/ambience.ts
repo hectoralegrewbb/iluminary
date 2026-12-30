@@ -192,6 +192,7 @@ export function createAmbience() {
   let zone: Zone = "silence";
   let running: Running | null = null;
   let windBed: { g: GainNode } | null = null;
+  let blowing = 0;
   let fallBed: { g: GainNode } | null = null;
   let pouring = -1;
   return {
@@ -214,7 +215,9 @@ export function createAmbience() {
     /** Ráfaga cerca del jugador cuando está dentro de una corriente de aire (0 a 1). */
     wind(amount: number) {
       const e = getEngine();
-      if (!e) return;
+      // se llama en cada cuadro: solo hay algo que hacer si el viento cambió
+      if (!e || amount === blowing) return;
+      blowing = amount;
       if (!windBed) {
         const src = e.ctx.createBufferSource();
         src.buffer = e.noiseWhite;

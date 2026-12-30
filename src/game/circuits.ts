@@ -14,9 +14,11 @@ import { hash } from "@/game/themes/kit";
 export type TraceStyle = "circuit" | "root";
 
 /** Un tramo de piso, de borde a borde. `heat` guarda el calor cada 2 píxeles, de 0 a 1. */
-type Run = { x: number; y: number; n: number; tint: Tint; seed: number; heat: Float32Array; drops: Drop[] };
+type Run = { x: number; y: number; n: number; tint: Tint; seed: number; heat: Float32Array; drops: Drop[]; path: Path };
 /** Derivación que baja por adentro del bloque. */
-type Drop = { at: number; n: number; heat: Float32Array };
+type Drop = { at: number; n: number; heat: Float32Array; /** Desvío de cada escalón, y del último. */ bend: Int8Array };
+/** Por dónde va la pista: su desvío en cada punto, y dónde tiene contactos. No cambia nunca. */
+type Path = { off: Int8Array; knot: Uint8Array };
 type Pulse = { run: Run; at: number; dir: 1 | -1; left: number };
 export type Circuits = { style: TraceStyle; runs: Run[]; pulses: Pulse[]; standing: boolean; vy: number; next: number };
 
@@ -45,10 +47,11 @@ export function createCircuits(grid: Grid, style: TraceStyle | null): Circuits |
           let deep = 0;
           while (deep < 9 && solid(k, ty + 1 + deep) && solid(k - 1, ty + 1 + deep) && solid(k + 1, ty + 1 + deep)) deep++;
           const n = Math.floor((deep * (0.4 + hash(ty, k) * 0.6) * TILE) / STEP);
-          if (n > 3) drops.push({ at: ((k - tx) * TILE) / STEP, n, heat: new Float32Array(n) });
+          const at = ((k - tx) * TILE) / STEP;
+          if (n > 3) drops.push({ at, n, heat: new Float32Array(n), bend: bendOf(style, at, n, seed) });
         }
         const n = (len * TILE) / STEP;
-        runs.push({ x: tx * TILE, y: ty * TILE, n, tint: list[Math.floor(hash(seed, 4) * list.length)], seed, heat: new Float32Array(n), drops });
+        runs.push({ x: tx * TILE, y: ty * TILE, n, tint: list[Math.floor(hash(seed, 4) * list.length)], seed, heat: new Float32Array(n), drops, path: pathOf(style, seed, n) });
       }
       tx = end;
     }
@@ -121,6 +124,27 @@ function wander(style: TraceStyle, seed: number, i: number) {
   return a === b || k < 10 ? a : (a + b) / 2;
 }
 
+function pathOf(style: TraceStyle, seed: number, n: number): Path {
+  const off = new Int8Array(n);
+  const knot = new Uint8Array(n);
+  for (let i = 0; i < n; i++) {
+    off[i] = wander(style, seed, i);
+    // contactos de la pista, o yemas de la raíz
+    knot[i] = i % 12 === 5 && hash(i, seed) > 0.35 ? 1 : 0;
+  }
+  return { off, knot };
+}
+
+function bendOf(style: TraceStyle, at: number, n: number, seed: number): Int8Array {
+  const out = new Int8Array(n + 1);
+  let bend = 0;
+  for (let i = 0; i <= n; i++) {
+    if (style === "circuit" && i < n && i % 9 === 8) bend += hash(i, at + seed) > 0.5 ? 2 : -2;
+    out[i] = style === "root" ? Math.round(Math.sin(i * 0.3 + at) * 2.4) : bend;
+  }
+  return out;
+}
+
 export function drawCircuits(f: Frame, c: Circuits | null) {
   if (!c) return;
   const { g } = f;
@@ -137,23 +161,27 @@ export function drawCircuits(f: Frame, c: Circuits | null) {
     const tone = (h: number) => (h > 0.86 ? ramp[3] : h > 0.5 ? ramp[2] : h > 0.12 ? ramp[1] : ramp[0]);
     const from = Math.max(1, Math.floor(-x0 / STEP));
     const to = Math.min(r.n - 1, Math.ceil((f.w - x0) / STEP));
-    for (let i = from; i < to; i++) {
-      const h = r.heat[i];
-      put(x0 + i * STEP, y + wander(c.style, r.seed, i), tone(h), STEP, 1);
-      // contactos de la pista, o yemas de la raíz
-      if (i % 12 === 5 && hash(i, r.seed) > 0.35) put(x0 + i * STEP - 1, y - 1 + wander(c.style, r.seed, i), tone(h * 0.9), 3, 3);
+    const { off, knot } = r.path;
+    // lo seguido del mismo tono y a la misma altura va en un solo trazo
+    for (let i = from; i < to; ) {
+      const color = tone(r.heat[i]);
+      let end = i + 1;
+      while (end < to && !knot[end - 1] && off[end] === off[i] && tone(r.heat[end]) === color) end++;
+      put(x0 + i * STEP, y + off[i], color, (end - i) * STEP, 1);
+      if (knot[end - 1]) put(x0 + (end - 1) * STEP - 1, y - 1 + off[end - 1], tone(r.heat[end - 1] * 0.9), 3, 3);
+      i = end;
     }
     for (const d of r.drops) {
       const dx = x0 + d.at * STEP;
       if (dx < -8 || dx > f.w + 8) continue;
-      let bend = 0;
-      for (let i = 0; i < d.n; i++) {
-        if (c.style === "circuit" && i % 9 === 8) bend += hash(i, d.at + r.seed) > 0.5 ? 2 : -2;
-        const bx = c.style === "root" ? Math.round(Math.sin(i * 0.3 + d.at) * 2.4) : bend;
-        put(dx + bx, y + 1 + i * STEP, tone(d.heat[i]), 1, STEP);
+      for (let i = 0; i < d.n; ) {
+        const color = tone(d.heat[i]);
+        let end = i + 1;
+        while (end < d.n && d.bend[end] === d.bend[i] && tone(d.heat[end]) === color) end++;
+        put(dx + d.bend[i], y + 1 + i * STEP, color, 1, (end - i) * STEP);
+        i = end;
       }
-      const end = c.style === "root" ? Math.round(Math.sin(d.n * 0.3 + d.at) * 2.4) : bend;
-      put(dx + end - 1, y + 1 + d.n * STEP, tone(d.heat[d.n - 1]), 3, 3);
+      put(dx + d.bend[d.n] - 1, y + 1 + d.n * STEP, tone(d.heat[d.n - 1]), 3, 3);
     }
   }
 }

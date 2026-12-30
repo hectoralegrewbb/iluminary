@@ -1,4 +1,5 @@
-import { dot, rand, tintOf, type Draw, type Frame } from "@/game/decor/kit";
+import { dot, rand, tintOf, type Draw, type Frame, type Prop } from "@/game/decor/kit";
+import { keptCanvas } from "@/game/keptCanvas";
 import { TILE } from "@/game/levelTypes";
 import { drawMachine, wholeMachine } from "@/game/machine/machineArt";
 import { NEON, PAL } from "@/game/palette";
@@ -45,6 +46,54 @@ const MURALS = [
   [".................y....................", "..........y......y......y.............", "...........y...yyyyy...y..............", "............y.yyyyyyy.y...............", ".............yyyyyyyyy................", "......yyyyyy.yyyyyyyyy.yyyyyy.........", ".............yyyyyyyyy................", "............y.yyyyyyy.y...............", "...........y...yyyyy...y..............", "..........y......y......y.............", "..cc.............y.........cc....cc...", ".cccc.....................cccc..cccc..", "..c........................c......c...", "cccccccccccccccccccccccccccccccccccccc"],
 ];
 
+/** Copas de un árbol con luz: dónde va cada una y su radio, de atrás hacia adelante. */
+const crownsOf = (p: Prop) => {
+  const s = p.flip ? -1 : 1;
+  return [[-16 * s, 8, 13], [15 * s, 4, 14], [0, -6, 17]] as const;
+};
+const treeHeight = (p: Prop) => (p.h ?? 10) * TILE;
+/** Cuánto se corre el tronco a cada altura, de 0 a 1. */
+const trunkLean = (p: Prop, k: number) => Math.sin(k * 2.4 + p.seed) * 5 * (p.flip ? -1 : 1) * k;
+const trunkHalf = (h: number, j: number) => 5 * (1 - j / h) + 2 + Math.max(0, 8 - j) * 0.9;
+
+/** Lo quieto de cada árbol, dibujado una vez: tronco y copas. `ox`, `oy`: su punto de apoyo en la imagen. */
+type Layer = { img: HTMLCanvasElement; ox: number; oy: number };
+const glowtrees = new WeakMap<Prop, { trunk: Layer; crowns: Layer[] }>();
+
+function layer(w: number, h: number, ox: number, oy: number, paint: (g: CanvasRenderingContext2D) => void): Layer {
+  const img = keptCanvas(w, h);
+  paint(img.getContext("2d")!);
+  return { img, ox, oy };
+}
+
+function growTree(p: Prop) {
+  const h = treeHeight(p);
+  const dark = NEON[tintOf(p, "spark")][0];
+  const [mid, foot] = [24, h + 1];
+  const trunk = layer(mid * 2, foot + 1, mid, foot, (g) => {
+    for (let j = 0; j < h; j++) {
+      const half = trunkHalf(h, j);
+      const x = mid + trunkLean(p, j / h);
+      dot(g, x - half, foot - 1 - j, PAL.barkDark, half * 2, 1);
+      dot(g, x - half, foot - 1 - j, PAL.barkLight);
+      if (Math.sin(j * 0.3 + p.seed) > 0.6) dot(g, x - half * 0.3, foot - 1 - j, dark, 1, 1);
+    }
+  });
+  const crowns = crownsOf(p).map(([ox, , r]) => {
+    const [cx, cy] = [r + 12, r + 2];
+    return layer(cx * 2, r * 2 + 4, cx, cy, (g) => {
+      const x = cx + trunkLean(p, 1);
+      for (let j = -r; j <= r * 0.45; j++) {
+        const half = Math.sqrt(r * r - j * j) * 1.25;
+        const wob = Math.sin(j * 0.9 + p.seed + ox) * 2;
+        dot(g, x - half + wob, cy + j, j < -r * 0.5 ? PAL.mossGlowDark : PAL.bark, half * 2, 1);
+      }
+      for (let i = 0; i < r; i++) dot(g, x + (rand(i + ox) - 0.5) * r * 2, cy - r * 0.8 + rand(i + 5 + ox) * r, i % 4 ? PAL.barkLight : PAL.mossGlow, 2, 1);
+    });
+  });
+  return { trunk, crowns };
+}
+
 export const FOREST = {
   tent: ((f, p, x, y) => stamp(f, sprites().tent, x, y, p.flip)) as Draw,
   backpack: ((f, p, x, y) => stamp(f, sprites().backpack, x, y, p.flip)) as Draw,
@@ -88,27 +137,21 @@ export const FOREST = {
 
   glowtree: ((f, p, x, y) => {
     const { g, t } = f;
-    const h = (p.h ?? 10) * TILE;
-    const [dark, base, light, white] = NEON[tintOf(p, "spark")];
-    const s = p.flip ? -1 : 1;
-    const lean = (k: number) => Math.sin(k * 2.4 + p.seed) * 5 * s * k;
+    const h = treeHeight(p);
+    const [, base, light, white] = NEON[tintOf(p, "spark")];
+    let art = glowtrees.get(p);
+    if (!art) glowtrees.set(p, (art = growTree(p)));
+    const put = (l: Layer, px: number, py: number) => g.drawImage(l.img, px - l.ox, py - l.oy);
+    put(art.trunk, x, y);
+    // la luz que sube por el tronco
     for (let j = 0; j < h; j++) {
-      const k = j / h;
-      const half = 5 * (1 - k) + 2 + Math.max(0, 8 - j) * 0.9;
-      dot(g, x + lean(k) - half, y - 1 - j, PAL.barkDark, half * 2, 1);
-      dot(g, x + lean(k) - half, y - 1 - j, PAL.barkLight);
-      if (Math.sin(j * 0.3 + p.seed) > 0.6) dot(g, x + lean(k) - half * 0.3, y - 1 - j, Math.sin(j * 0.12 - t * 1.6) > 0.5 ? light : dark, 1, 1);
+      if (Math.sin(j * 0.12 - t * 1.6) > 0.5 && Math.sin(j * 0.3 + p.seed) > 0.6) dot(g, x + trunkLean(p, j / h) - trunkHalf(h, j) * 0.3, y - 1 - j, light, 1, 1);
     }
     // copas en capas, con frutos que laten
-    const tx = x + lean(1);
+    const tx = x + trunkLean(p, 1);
     const ty = y - h;
-    for (const [ox, oy, r] of [[-16 * s, 8, 13], [15 * s, 4, 14], [0, -6, 17]]) {
-      for (let j = -r; j <= r * 0.45; j++) {
-        const half = Math.sqrt(r * r - j * j) * 1.25;
-        const wob = Math.sin(j * 0.9 + p.seed + ox) * 2;
-        dot(g, tx + ox - half + wob, ty + oy + j, j < -r * 0.5 ? PAL.mossGlowDark : PAL.bark, half * 2, 1);
-      }
-      for (let i = 0; i < r; i++) dot(g, tx + ox + (rand(i + ox) - 0.5) * r * 2, ty + oy - r * 0.8 + rand(i + 5 + ox) * r, i % 4 ? PAL.barkLight : PAL.mossGlow, 2, 1);
+    crownsOf(p).forEach(([ox, oy, r], n) => {
+      put(art.crowns[n], x + ox, ty + oy);
       for (let i = 0; i < 3; i++) {
         const fx = tx + ox + (i - 1) * r * 0.7;
         const len = 6 + Math.round(rand(i + ox + p.seed) * 10);
@@ -119,7 +162,7 @@ export const FOREST = {
         dot(g, fx + sw - 1, ty + oy + r * 0.4 + len, base, 3, 4);
         dot(g, fx + sw, ty + oy + r * 0.4 + len + 1, beat ? white : light, 1, 2);
       }
-    }
+    });
   }) as Draw,
 
   machine: ((f, _p, x, y) => drawMachine(f.g, x, y, f.t, f.machine ?? WHOLE)) as Draw,

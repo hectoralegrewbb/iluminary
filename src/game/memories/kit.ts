@@ -2,7 +2,7 @@ import type { Sfx } from "@/game/audio";
 import { STYLE, type Voice } from "@/game/cast/talk";
 import type { G } from "@/game/cutKit";
 import { dot } from "@/game/decor/kit";
-import { FONT_H, LINE_H, drawText, textWidth, wrapText } from "@/game/font";
+import { FONT_H, LINE_H, drawText, drawTyped, textWidth, wrapText } from "@/game/font";
 import type { Input } from "@/game/input";
 import { bake, type ColorMap, type Sprite } from "@/game/pixelArt";
 import { PAL } from "@/game/palette";
@@ -125,7 +125,7 @@ export function drawSpeech(g: G, s: Speech, x: number, y: number, voice: Voice =
   if (open < 1) return;
   let left2type = Math.floor(s.age * TYPE);
   rows.forEach((r, i) => {
-    drawText(g, r.slice(0, Math.max(0, left2type)), left + 5, top + 4 + i * LINE_H, style.ink);
+    drawTyped(g, r, left2type, left + 5, top + 4 + i * LINE_H, style.ink);
     left2type -= r.length + 1;
   });
 }

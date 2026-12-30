@@ -1,5 +1,6 @@
 import type { Gadgets } from "@/game/gadgets";
 import { TILE } from "@/game/levelTypes";
+import { keptCanvas } from "@/game/keptCanvas";
 import type { Light } from "@/game/lighting";
 import { PAL } from "@/game/palette";
 import type { Theme } from "@/game/themes";
@@ -88,25 +89,47 @@ export function drawCrumbles(g: CanvasRenderingContext2D, gd: Gadgets, camX: num
   }
 }
 
+/** El humo de cada casilla de hollín, y en qué momento de su movimiento se pintó. */
+type Soot = { art: HTMLCanvasElement; painted: string[] };
+const sootOf = new WeakMap<Gadgets, Soot>();
+
+/** Pinta el humo de las casillas pedidas que ya cambió. Se mueve unas pocas veces por segundo: en el medio se copia. */
+function puffSoot(gd: Gadgets, list: number[], t: number, [haze, dim, black]: readonly string[]): HTMLCanvasElement {
+  let soot = sootOf.get(gd);
+  if (!soot) sootOf.set(gd, (soot = { art: keptCanvas(TILE, TILE * gd.curtains.length), painted: [] }));
+  const own = soot.art.getContext("2d")!;
+  const [sx, sy] = [Math.floor(t * 3), Math.floor(t * 5)];
+  const now = `${sx},${sy}`;
+  for (const n of list) {
+    if (soot.painted[n] === now) continue;
+    soot.painted[n] = now;
+    const c = gd.curtains[n];
+    px(own, 0, n * TILE, black, TILE, TILE);
+    for (let j = 0; j < TILE; j++) {
+      for (let i = 0; i < TILE; i++) {
+        const v = hash(c.tx * TILE + i + sx, c.ty * TILE + j - sy);
+        if (v > 0.35) px(own, i, n * TILE + j, v > 0.7 ? haze : dim);
+      }
+    }
+  }
+  return soot.art;
+}
+
 /** Cortina de hollín: humo espeso que se mueve. Abierta, solo deja unas motas. */
 export function drawCurtains(g: CanvasRenderingContext2D, gd: Gadgets, camX: number, camY: number, w: number, h: number, t: number, theme: Theme) {
-  const [haze, dim, black, glint] = theme.skin.curtain;
-  for (const c of gd.curtains) {
-    const wx = c.tx * TILE;
-    const wy = c.ty * TILE;
-    if (!visible(wx, wy, camX, camY, w, h)) continue;
-    const x = wx - camX;
-    const y = wy - camY;
+  const [haze, , , glint] = theme.skin.curtain;
+  const shown = gd.curtains.flatMap((c, n) => (visible(c.tx * TILE, c.ty * TILE, camX, camY, w, h) ? [n] : []));
+  if (!shown.length) return;
+  const soot = puffSoot(gd, shown.filter((n) => gd.curtains[n].open <= 0), t, theme.skin.curtain);
+  for (const n of shown) {
+    const c = gd.curtains[n];
+    const x = c.tx * TILE - camX;
+    const y = c.ty * TILE - camY;
     if (c.open > 0) {
       if (Math.floor(t * 8 + c.tx) % 3 === 0) px(g, x + Math.floor(hash(c.tx, Math.floor(t * 4)) * 8), y + Math.floor(hash(c.ty, Math.floor(t * 5)) * 8), haze);
       continue;
     }
-    for (let j = 0; j < TILE; j++) {
-      for (let i = 0; i < TILE; i++) {
-        const n = hash(wx + i + Math.floor(t * 3), wy + j - Math.floor(t * 5));
-        px(g, x + i, y + j, n > 0.7 ? haze : n > 0.35 ? dim : black);
-      }
-    }
+    g.drawImage(soot, 0, n * TILE, TILE, TILE, x, y, TILE, TILE);
     if (Math.floor(t * 3 + c.tx + c.ty) % 5 === 0) px(g, x + 3, y + 3, glint);
   }
 }

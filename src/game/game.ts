@@ -1,6 +1,6 @@
 import { cameraTarget, createCamera, isPeeking, stepPeek } from "@/game/camera";
 import { STEP, evenStep } from "@/game/clock";
-import { fitScreen } from "@/game/screenFit";
+import { createDisplay } from "@/game/display";
 import { drawIcon } from "@/game/achievements/icon";
 import { createTracker } from "@/game/achievements/tracker";
 import { createAudio } from "@/game/audio";
@@ -81,12 +81,10 @@ const ALL_FLIES = (LAST_LEVEL + 1) * 3;
 const ALL_NOTES = LEVELS.reduce((n, l) => n + (l.props ?? []).filter((p) => p.kind === "note").length, 0);
 
 /** Con `trial` juega solo ese nivel, sin guardar nada, y al salir vuelve al editor. */
-export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null) {
-  const sctx = screen.getContext("2d", { alpha: false })!;
-  const scene = document.createElement("canvas");
-  const g = scene.getContext("2d")!;
-  const worldC = document.createElement("canvas");
-  const wg = worldC.getContext("2d", { alpha: false })!;
+export function startGame(root: HTMLElement, trial: Trial | null = null) {
+  const display = createDisplay(root);
+  /** Los menús y el mundo, cada uno en su lienzo. */
+  const { ui: g, world: wg } = display;
   const sprites = buildSprites();
   const lighting = createLighting();
   const fx = createFx();
@@ -107,12 +105,10 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
   let slipT = 0;
   let slipTold = false;
 
-  let W = 320;
-  let H = 180;
-  let fit = fitScreen(320, 180, false);
-  let dpr = 1;
+  let fit = display.resize(false);
+  let { w: W, h: H } = fit;
 
-  const input = createInput(screen, (cx, cy) => ({ x: (cx * dpr - fit.offX) / fit.scale, y: (cy * dpr - fit.offY) / fit.scale }));
+  const input = createInput(root, display.toLogical);
   input.onFirstGesture(() => audio.unlock());
 
   let mode: Mode = "title";
@@ -167,20 +163,9 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
   // ---------- Pantalla ----------
 
   function resize() {
-    dpr = Math.min(3, window.devicePixelRatio || 1);
-    const cw = Math.floor(window.innerWidth * dpr);
-    const ch = Math.floor(window.innerHeight * dpr);
-    screen.width = cw;
-    screen.height = ch;
-    fit = fitScreen(cw, ch, save.near ?? isTouch());
-    W = fit.w;
-    H = fit.h;
-    scene.width = W;
-    scene.height = H;
-    worldC.width = fit.viewW;
-    worldC.height = fit.viewH;
+    fit = display.resize(save.near ?? isTouch());
+    ({ w: W, h: H } = fit);
     lighting.resize(fit.viewW, fit.viewH);
-    sctx.imageSmoothingEnabled = false;
   }
 
   // ---------- Niveles ----------
@@ -863,29 +848,16 @@ export function startGame(screen: HTMLCanvasElement, trial: Trial | null = null)
     if (mode === "log") logbook.draw(g, W, H);
     const touch = isTouch();
     if (mode === "play" && touch && !opening?.running) {
-      const lay = touchLayout(W, H, 4, screen.width / fit.scale);
+      const lay = touchLayout(W, H, 4, display.fullWidth());
       input.setZones(lay.zones, lay.stickArea);
       drawTouch(g, lay, input.stick, input.held("jump"), input.held("dash"), lightReady());
     } else input.setZones([], null);
     present(true);
   }
 
-  /** Primero el mundo, a su escala; encima, los menús a la suya. */
-  function present(world = false) {
+  function present(withWorld = false) {
     tracker?.draw(g, W, H);
-    sctx.fillStyle = PAL.void;
-    sctx.fillRect(0, 0, screen.width, screen.height);
-    sctx.imageSmoothingEnabled = false;
-    const { offX, offY, scale, zoom, bandY, bandH } = fit;
-    if (world) {
-      sctx.save();
-      sctx.beginPath();
-      sctx.rect(offX, offY + bandY * scale, W * scale, bandH * scale);
-      sctx.clip();
-      sctx.drawImage(worldC, offX, offY + bandY * scale, fit.viewW * zoom, fit.viewH * zoom);
-      sctx.restore();
-    }
-    sctx.drawImage(scene, offX, offY, W * scale, H * scale);
+    display.present(withWorld);
   }
 
   function renderPlayUi() {

@@ -1,5 +1,6 @@
 import type { ThemeId } from "@/game/levelTypes";
 import { NEON, type Tint } from "@/game/palette";
+import { stamp } from "@/game/stamps";
 import { hash } from "@/game/themes/kit";
 
 /**
@@ -53,7 +54,15 @@ export function taper(g: G, x: number, y: number, h: number, w0: number, w1: num
   }
 }
 
+/** Radio, color y hueco: los mismos se repiten en cada cuadro. */
 export function disc(g: G, x: number, y: number, r: number, color: string, hole = 0) {
+  if (r <= 0) return;
+  if (!Number.isInteger(r)) return ring(g, x, y, r, color, hole);
+  const img = stamp(`disc:${r}:${hole}:${color}`, r * 2, r * 2 + 1, (own) => ring(own, r, r, r, color, hole));
+  g.drawImage(img, Math.round(x) - r, Math.round(y) - r);
+}
+
+function ring(g: G, x: number, y: number, r: number, color: string, hole: number) {
   g.fillStyle = color;
   for (let j = -r; j <= r; j++) {
     const half = Math.floor(Math.sqrt(r * r - j * j));
@@ -79,11 +88,20 @@ export function rope(g: G, x0: number, y0: number, x1: number, y1: number, sag: 
 /** Haz de luz con tramado, de arriba hacia abajo. */
 export function shaft(g: G, x: number, y: number, h: number, w0: number, w1: number, lean: number, color: string, alpha: number) {
   g.globalAlpha = alpha;
+  // los que no se inclinan de a poco son siempre el mismo dibujo, más o menos fuerte
+  if (Number.isInteger(lean) && Number.isInteger(w0) && Number.isInteger(w1)) {
+    const left = Math.ceil(w0 / 2 + w1 / 2 + Math.abs(lean)) + 1;
+    const img = stamp(`shaft:${h}:${w0}:${w1}:${lean}:${color}`, left * 2, Math.ceil(h), (own) => beam(own, left, 0, h, w0, w1, lean, color));
+    g.drawImage(img, Math.round(x) - left, Math.round(y));
+  } else beam(g, x, y, h, w0, w1, lean, color);
+  g.globalAlpha = 1;
+}
+
+function beam(g: G, x: number, y: number, h: number, w0: number, w1: number, lean: number, color: string) {
   g.fillStyle = color;
   for (let i = 0; i < h; i += 2) {
     const k = i / h;
     const w = w0 + (w1 - w0) * k;
     g.fillRect(Math.round(x + lean * k - w / 2), Math.round(y + i), Math.round(w), 1);
   }
-  g.globalAlpha = 1;
 }

@@ -48,7 +48,7 @@ export type Input = {
 };
 
 export function createInput(
-  canvas: HTMLCanvasElement,
+  area: HTMLElement,
   toLogical: (clientX: number, clientY: number) => { x: number; y: number },
 ): Input {
   const keys = new Set<Action>();
@@ -102,7 +102,7 @@ export function createInput(
     gesture();
     if (e.pointerType === "touch") usedTouch = true;
     const p = toLogical(e.clientX, e.clientY);
-    canvas.setPointerCapture?.(e.pointerId);
+    area.setPointerCapture?.(e.pointerId);
     const z = zoneAt(p.x, p.y);
     if (z) {
       touch.set(e.pointerId, z.action);
@@ -149,11 +149,11 @@ export function createInput(
   window.addEventListener("keydown", onKeyDown);
   window.addEventListener("keyup", onKeyUp);
   window.addEventListener("blur", onBlur);
-  canvas.addEventListener("pointerdown", onPointerDown);
-  canvas.addEventListener("pointermove", onPointerMove);
-  canvas.addEventListener("pointerup", onPointerUp);
-  canvas.addEventListener("pointercancel", onPointerUp);
-  canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+  area.addEventListener("pointerdown", onPointerDown);
+  area.addEventListener("pointermove", onPointerMove);
+  area.addEventListener("pointerup", onPointerUp);
+  area.addEventListener("pointercancel", onPointerUp);
+  area.addEventListener("contextmenu", (e) => e.preventDefault());
 
   function stickDir(): { x: number; y: number } {
     if (!stick.active) return { x: 0, y: 0 };

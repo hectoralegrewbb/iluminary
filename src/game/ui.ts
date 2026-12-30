@@ -1,4 +1,4 @@
-import { LINE_H, drawText, drawTextCentered, textWidth, wrapText } from "@/game/font";
+import { LINE_H, drawText, drawTextCentered, drawTicking, textWidth, wrapText } from "@/game/font";
 import type { Stick, TouchZone } from "@/game/input";
 import { keptCanvas } from "@/game/keptCanvas";
 import { PAL } from "@/game/palette";
@@ -147,7 +147,8 @@ export function drawHud(g: CanvasRenderingContext2D, w: number, hud: HudState, t
     px(g, sx + 1, 15, c, 3, 1);
     px(g, sx + 2, 16, c);
   });
-  drawText(g, formatTime(hud.time), w - 24 - textWidth(formatTime(hud.time)), 20, PAL.ashDark);
+  const time = formatTime(hud.time);
+  drawTicking(g, time, w - 24 - textWidth(time), 20, PAL.ashDark);
   return pause;
 }
 

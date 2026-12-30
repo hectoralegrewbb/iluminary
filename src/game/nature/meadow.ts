@@ -110,10 +110,23 @@ export function drawMeadow(f: Frame, list: Tuft[], front: boolean) {
     for (const b of m.blades) {
       if (b.front !== front) continue;
       const h = Math.max(1, Math.round(b.h * m.grow));
+      const stem = b.tip ? h - 1 : h;
+      // la parte de la hoja que cae en la misma columna va en un solo trazo
+      let col = 0, low = 0, high = 0;
       for (let j = 0; j < h; j++) {
         const k = (j + 1) / h;
-        dot(f.g, x + b.ox + lean * h * 0.95 * k * k, y - 1 - j * (1 - Math.abs(lean) * 0.42 * k), b.tip && j === h - 1 ? b.tip : b.tone);
+        const px = Math.round(x + b.ox + lean * h * 0.95 * k * k);
+        const py = Math.round(y - 1 - j * (1 - Math.abs(lean) * 0.42 * k));
+        if (j === stem) {
+          if (j) dot(f.g, col, high, b.tone, 1, low - high + 1);
+          dot(f.g, px, py, b.tip!);
+        } else if (j && px === col) high = py;
+        else {
+          if (j) dot(f.g, col, high, b.tone, 1, low - high + 1);
+          [col, low, high] = [px, py, py];
+        }
       }
+      if (stem === h) dot(f.g, col, high, b.tone, 1, low - high + 1);
     }
   }
 }

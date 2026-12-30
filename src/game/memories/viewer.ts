@@ -1,7 +1,7 @@
 import type { Sfx } from "@/game/audio";
 import { fade, span, type G } from "@/game/cutKit";
 import { dot } from "@/game/decor/kit";
-import { LINE_H, drawText, drawTextCentered, textWidth, wrapText } from "@/game/font";
+import { LINE_H, drawText, drawTextCentered, drawTyped, textWidth, wrapText } from "@/game/font";
 import type { Input } from "@/game/input";
 import { MEMORIES, textOf, type Memory } from "@/game/memories";
 import { STAGE_H, STAGE_W, type Hand, type Play } from "@/game/memories/kit";
@@ -103,7 +103,7 @@ export function createViewer(host: Host) {
       clock -= l.length / TYPE + 0.9;
       let left = shown;
       for (const r of wrapText(l, 200)) {
-        drawText(g, r.slice(0, Math.max(0, left)), 28, y, PAL.bone);
+        drawTyped(g, r, left, 28, y, PAL.bone);
         left -= r.length + 1;
         y += LINE_H + 1;
       }

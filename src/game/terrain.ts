@@ -1,3 +1,4 @@
+import { createBrush } from "@/game/brush";
 import { keptCanvas } from "@/game/keptCanvas";
 import { T_SPIKE, T_THORN, TILE, cellAt, type Grid, type LevelDef } from "@/game/levelTypes";
 import { themeOf, type Theme } from "@/game/themes";
@@ -10,7 +11,16 @@ export function bakeTiles(def: LevelDef, grid: Grid): HTMLCanvasElement {
   const c = keptCanvas();
   c.width = def.w * TILE;
   c.height = def.h * TILE;
-  drawTiles(c.getContext("2d")!, themeOf(def), grid, 0, 0, grid.w, grid.h);
+  const g = c.getContext("2d")!;
+  const paint = (to: CanvasRenderingContext2D) => drawTiles(to, themeOf(def), grid, 0, 0, grid.w, grid.h);
+  try {
+    const brush = createBrush(c.width, c.height);
+    paint(brush.g);
+    brush.stampOn(g);
+  } catch {
+    // un tema que dibuja con algo más que rectángulos lisos: tarda más, pero sale igual
+    paint(g);
+  }
   return c;
 }
 
