@@ -104,7 +104,8 @@ export const ROOMS10: Record<string, Chunk> = {
     p.row(14, 16, 13, "C");
     p.fill(20, 3, 21, 8, "%");
     p.row(25, 28, 11, "C");
-    p.row(37, 39, 13, "C");
+    // un tocón firme a mitad de camino
+    p.slab(36, 40, 13, 1);
     p.fill(43, 9, 44, 14, "%");
     p.row(48, 51, 11, "C");
     p.at("debris", 55, 1, { period: 1.8 });
@@ -121,7 +122,7 @@ export const ROOMS10: Record<string, Chunk> = {
     p.at("orb", 14, 11);
     p.fill(18, 12, 19, 17, "%");
     p.at("orb", 24, 8);
-    p.row(32, 35, 13, "C");
+    p.slab(32, 35, 13, 1);
     p.fill(39, 2, 40, 7, "%");
     p.ground(45, 48, 14);
     p.on("sentinel", 47, 14, { amp: 2 });
@@ -138,7 +139,7 @@ export const ROOMS10: Record<string, Chunk> = {
     p.at("mover", 14, 15, { w: 3, axis: "x", amp: 5, period: 4 });
     p.fill(22, 0, 23, 9);
     p.fill(22, 10, 23, 13, "%");
-    p.row(29, 31, 17, "C");
+    p.slab(29, 32, 17, 1);
     p.on("spring", 39, 19);
     p.ground(38, 40, 19);
     p.fill(43, 12, 44, 17, "%");

@@ -48,10 +48,10 @@ export const ROOMS11: Record<string, Chunk> = {
   aguaPozo: sketch(62, 22, (p) => {
     p.ground(0, 5, 12);
     deep(p, 6, 55, 20, 7.5);
-    p.fill(14, 11, 16, 19);
-    p.fill(25, 10, 27, 19);
-    p.fill(37, 11, 39, 19);
-    p.fill(47, 9, 49, 19);
+    p.fill(13, 11, 17, 19);
+    p.fill(24, 10, 28, 19);
+    p.fill(36, 11, 40, 19);
+    p.fill(46, 9, 50, 19);
     p.ground(56, 61, 11);
     p.fly(32, 17);
     p.at("pipe", 7, 15);
@@ -79,11 +79,11 @@ export const ROOMS11: Record<string, Chunk> = {
   aguaCisterna: sketch(70, 24, (p) => {
     p.ground(0, 4, 14);
     deep(p, 5, 60, 22, 7);
-    p.fill(12, 13, 14, 21);
-    p.fill(23, 11, 25, 21);
+    p.fill(11, 13, 15, 21);
+    p.fill(22, 11, 26, 21);
     p.fill(29, 0, 30, 6, "%");
-    p.fill(35, 13, 37, 21);
-    p.fill(46, 10, 48, 21);
+    p.fill(34, 13, 38, 21);
+    p.fill(45, 10, 49, 21);
     p.ground(61, 69, 11);
     p.fly(54, 5);
     p.at("pipe", 59, 16, { flip: true });
@@ -417,7 +417,7 @@ export const ROOMS11: Record<string, Chunk> = {
     p.row(12, 17, 30, "=");
     p.mark("F", 7, 30);
     // la única manera de subir es dejarse llevar
-    p.at("raft", 12, 25, { w: 5 });
+    p.at("raft", 11, 25, { w: 7 });
     p.row(12, 16, 26, "=");
     // lo que se afloja arriba cae sobre la tabla: hay que correrse
     p.at("debris", 12, 3, { period: 3.4 });

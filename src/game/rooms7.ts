@@ -26,10 +26,10 @@ export const ROOMS7: Record<string, Chunk> = {
     p.on("tube", 5, 14, { mode: "wake", inside: "none", tint: "life", h: 6 });
     p.on("tube", 15, 14, { mode: "wake", inside: "shadow", tint: "gold", h: 8 });
     p.at("press", 9, 4, { w: 4, amp: 12, period: 2.6 });
-    p.slab(28, 31, 12);
+    p.slab(27, 32, 12);
     p.at("press", 28, 2, { w: 4, amp: 12, period: 2.8, phase: 0.4 });
     p.at("drone", 37, 8, { axis: "y", amp: 4, period: 2.4 });
-    p.slab(42, 45, 10);
+    p.slab(41, 46, 10);
     p.on("crawler", 43, 10, { period: 4 });
     p.slab(55, 69, 12);
     p.at("press", 58, 2, { w: 4, amp: 12, period: 2.4 });
@@ -39,7 +39,7 @@ export const ROOMS7: Record<string, Chunk> = {
   ciudadAscensor: sketch(64, 25, (p) => {
     p.slab(0, 5, 21);
     p.at("mover", 11, 17, { w: 3, axis: "y", amp: 4, period: 3.2 });
-    p.slab(20, 23, 13);
+    p.slab(19, 24, 13);
     p.on("crawler", 21, 13, { period: 3.8 });
     p.at("mover", 30, 12, { w: 3, axis: "x", amp: 3, period: 3 });
     p.fill(37, 0, 38, 7, "%");
@@ -101,10 +101,10 @@ export const ROOMS7: Record<string, Chunk> = {
     p.row(12, 16, 15, ")");
     p.fill(9, 11, 10, 16, "%");
     p.at("drone", 21, 10, { axis: "y", amp: 4, period: 2.2, phase: 0.5 });
-    p.row(28, 32, 10, "(");
+    p.row(27, 33, 10, "(");
     p.at("press", 28, 0, { w: 4, amp: 12, period: 2.4 });
-    p.fill(37, 6, 38, 11, "%");
-    p.slab(45, 55, 7);
+    p.fill(37, 9, 38, 11, "%");
+    p.slab(43, 55, 7);
     p.on("tube", 51, 7, { mode: "wake", inside: "shadow", tint: "life", h: 5 });
     p.fly(38, 3);
   }),

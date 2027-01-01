@@ -9,7 +9,7 @@ import { LevelSim, type Solution, type World } from "@/sim/simulador";
  * validador, que solo dice si se puede, esto sirve para comparar un nivel con otro.
  */
 
-const TRIES = 60;
+const TRIES = 80;
 /** Error de tiempo de cada botón, en cuadros. */
 const SLIP = 3.2;
 const NOWHERE = { x: -999, y: -999, r: 1 };
@@ -31,7 +31,8 @@ function parts(sim: LevelSim, start: World, route: Solution): Part[] {
     if (!r) break;
     w = r.w;
     list.push(m);
-    if (!sim.isFirm(w)) air++;
+    // parado sobre algo que lo lleva (tabla, tren, chapa) también es apoyo: ahí se puede esperar
+    if (!sim.isFirm(w) && !(w.p.grounded && w.p.rideId)) air++;
     else if (air > 0) {
       out.push({ from, moves: list, to: w });
       from = w;
@@ -82,6 +83,8 @@ export function levelCost(i: number, dash = i >= DASH_LEVEL): { tries: number[];
       const route = sim.solve(s, to, { ...opt, t0, dash });
       if (!route) continue;
       const rates = parts(sim, sim.start(s.x, s.y, t0), route).map((p) => {
+        // cada salto con la misma suerte: así un tramo no cambia porque cambió otro
+        seed = 7;
         let win = 0;
         for (let n = 0; n < TRIES; n++) if (attempt(sim, p)) win++;
         return Math.max(0.5, win) / TRIES;

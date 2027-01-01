@@ -68,8 +68,9 @@ export const ROOMS17: Record<string, Chunk> = {
     p.ground(0, 75, 12);
     p.fill(10, 0, 66, 4);
     [0, 0.18, 0.36].forEach((phase, i) => shutter(p, 17 + i * 16, 5, 12, 2.2, phase, 6));
-    p.row(27, 29, 11, "^");
-    p.row(43, 45, 11, "^");
+    // donde estaban las baldosas flojas, un hueco
+    for (const x of [25, 41]) p.fill(x, 12, x + 5, 15, ".");
+    for (const x of [25, 41]) p.row(x, x + 5, 15, "^");
     p.fly(35, 6);
     p.on("newsstand", 13, 12);
     p.on("cat", 70, 12, { variant: 2 });
@@ -92,8 +93,8 @@ export const ROOMS17: Record<string, Chunk> = {
     p.fill(8, 0, 49, 2);
     shutter(p, 14, 23, 30, 2.1, 0, 6);
     shutter(p, 27, 23, 30, 2.1, 0.5, 6);
-    p.row(21, 25, 29, "^");
-    p.row(34, 38, 29, "^");
+    p.row(20, 26, 29, "^");
+    p.row(33, 39, 29, "^");
     p.slab(50, 53, 25, 1);
     p.fill(54, 13, 57, 29);
     shutter(p, 34, 13, 20, 2.1, 0.2, 6);
@@ -196,7 +197,9 @@ export const ROOMS17: Record<string, Chunk> = {
 
   // ----- Autopista -----
   autopistaRampa: sketch(96, 30, (p) => {
-    ([[0, 17, 26], [18, 33, 23], [34, 49, 20], [50, 65, 17], [66, 95, 14]] as const).forEach(([a, b, y]) => p.ground(a, b, y));
+    ([[0, 17, 26], [18, 33, 23], [34, 49, 20], [50, 62, 17], [69, 95, 14]] as const).forEach(([a, b, y]) => p.ground(a, b, y));
+    // el último tramo de rampa se vino abajo
+    p.pit(63, 68, 29);
     for (const phase of [0, 0.06, 0.33, 0.39, 0.67, 0.73]) p.on("tire", 86, 14, { flip: true, amp: 78, period: 6.4, phase });
     p.fill(28, 18, 30, 22);
     p.row(46, 48, 14, "=");
@@ -238,11 +241,11 @@ export const ROOMS17: Record<string, Chunk> = {
     p.on("car", 20, 42);
   }),
   autopistaBajada: sketch(110, 30, (p) => {
-    p.ground(0, 19, 8);
-    p.pit(20, 33, 29);
-    p.ground(34, 59, 13);
-    p.pit(60, 75, 29);
-    p.ground(76, 109, 19);
+    p.ground(0, 18, 8);
+    p.pit(19, 35, 29);
+    p.ground(36, 57, 13);
+    p.pit(58, 76, 29);
+    p.ground(77, 109, 19);
     // ahora vienen de atrás
     for (const phase of [0, 0.33, 0.67]) p.on("tire", 2, 8, { amp: 40, period: 3.6, phase });
     for (const phase of [0, 0.33, 0.67]) p.on("tire", 38, 13, { amp: 40, period: 4.2, phase });

@@ -160,9 +160,9 @@ export const ROOMS19: Record<string, Chunk> = {
   rayoUno: sketch(76, 18, (p) => {
     roof(p, 0, 75, 13);
     for (const [x, phase] of [[17, 0], [31, 0.33], [45, 0.66], [59, 0]] as const) bolt(p, x, phase);
-    p.row(23, 26, 12, "^");
-    p.row(37, 40, 12, "^");
-    p.row(51, 54, 12, "^");
+    // el techo se hundió entre rayo y rayo
+    for (const x of [20, 34, 48]) p.fill(x, 13, x + 8, 17, ".");
+    for (const x of [20, 34, 48]) p.row(x, x + 8, 17, "^");
     p.on("antenna", 9, 13);
     p.on("dish", 68, 13);
     p.fly(38, 6);

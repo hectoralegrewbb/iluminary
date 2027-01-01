@@ -35,10 +35,10 @@ export const ROOMS15: Record<string, Chunk> = {
   boletaMolinetes: sketch(70, 18, (p) => {
     // techo bajo: el salto solo no alcanza
     p.ground(0, 9, 12);
-    p.pit(10, 23, 17);
-    p.ground(24, 33, 12);
-    p.pit(34, 48, 17);
-    p.ground(49, 69, 11);
+    p.pit(10, 24, 17);
+    p.ground(25, 33, 12);
+    p.pit(34, 49, 17);
+    p.ground(50, 69, 11);
     p.fill(12, 0, 22, 7);
     p.fill(37, 0, 46, 6);
     p.on("turnstile", 5, 12);
@@ -51,8 +51,8 @@ export const ROOMS15: Record<string, Chunk> = {
     // la mecánica se frenó a la mitad
     p.ground(0, 9, 8);
     for (let i = 0; i < 6; i++) p.ground(10 + i * 3, 12 + i * 3, 9 + i * 2);
-    p.pit(28, 41, 25);
-    p.ground(42, 61, 18);
+    p.pit(28, 44, 25);
+    p.ground(45, 61, 18);
     p.fill(33, 0, 35, 10);
     p.fly(17, 5);
     p.on("signal", 46, 18);

@@ -42,8 +42,8 @@ export const ROOMS18: Record<string, Chunk> = {
   }),
   cuartoBalcon: sketch(58, 20, (p) => {
     p.ground(0, 13, 12);
-    p.pit(14, 27, 19);
-    p.ground(28, 57, 11);
+    p.pit(14, 30, 19);
+    p.ground(31, 57, 11);
     p.fill(19, 0, 21, 4);
     p.on("potplant", 5, 12);
     p.on("clothes", 40, 11);

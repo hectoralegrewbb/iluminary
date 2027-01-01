@@ -328,7 +328,8 @@ export const ROOMS8: Record<string, Chunk> = {
     p.at("orb", 64, 7);
     p.at("debris", 68, 0, { period: 1.7, phase: 0.5 });
     p.row(73, 76, 10, "C");
-    p.row(83, 86, 13, "C");
+    // un pedazo de piso que todavía aguanta
+    p.slab(83, 86, 13, 1);
     p.at("debris", 90, 4, { period: 1.6 });
     p.row(93, 96, 14, "C");
     p.slab(105, 115, 13);
@@ -373,7 +374,7 @@ export const ROOMS8: Record<string, Chunk> = {
     p.at("orb", 68, 9);
     p.row(76, 79, 12, "C");
     p.at("debris", 82, 1, { period: 1.5 });
-    p.row(86, 89, 10, "C");
+    p.slab(86, 89, 10, 1);
     p.on("spring", 97, 14);
     p.slab(96, 98, 14);
     p.at("orb", 107, 6);

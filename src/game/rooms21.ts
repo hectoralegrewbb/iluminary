@@ -160,6 +160,9 @@ export const ROOMS21: Record<string, Chunk> = {
     sweep(p, 43, 3, 6, 4);
     p.fill(53, 11, 55, 13);
     sweep(p, 65, 3, 6, 3.8);
+    // vidrieras rotas: abajo quedaron los vidrios
+    for (const x of [35, 57]) p.fill(x, 14, x + 4, 17, ".");
+    for (const x of [35, 57]) p.row(x, x + 4, 17, "^");
     p.row(41, 45, 13, "^");
     p.on("holo", 12, 14);
     p.on("holo", 60, 14);
@@ -187,11 +190,11 @@ export const ROOMS21: Record<string, Chunk> = {
     // los rayos acostados suben y bajan
     p.at("laser", 4, 29, { dir: "right", on: 1, off: 0, amp: 6, period: 3.6 });
     p.at("laser", 45, 15, { dir: "left", on: 1, off: 0, amp: 6, period: 3.2 });
-    p.slab(12, 18, 33, 1);
-    p.slab(26, 32, 28, 1);
-    p.slab(12, 18, 23, 1);
-    p.slab(26, 32, 18, 1);
-    p.slab(12, 18, 13, 1);
+    p.slab(13, 17, 33, 1);
+    p.slab(27, 31, 28, 1);
+    p.slab(13, 17, 23, 1);
+    p.slab(27, 31, 18, 1);
+    p.slab(13, 17, 13, 1);
     p.slab(26, 31, 9, 1);
     p.fly(7, 9);
     p.on("holo", 44, 8);

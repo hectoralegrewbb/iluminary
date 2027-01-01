@@ -175,6 +175,9 @@ export const ROOMS20: Record<string, Chunk> = {
     p.on("guard", 57, 13, { amp: 6, period: 2.2, phase: 0.5 });
     p.at("drone", 57, 8, { axis: "x", amp: 6, period: 2.6 });
     p.fill(66, 11, 68, 12);
+    // el piso se abrió donde no patrulla nadie
+    p.fill(70, 13, 76, 16, ".");
+    p.row(70, 76, 16, "^");
     p.fly(57, 6);
     p.on("screens", 84, 13);
   }),
@@ -201,13 +204,13 @@ export const ROOMS20: Record<string, Chunk> = {
   turnoRelevo: sketch(94, 22, (p) => {
     p.slab(0, 6, 15);
     for (const [x, y, phase] of [[14, 14, 0], [30, 12, 0.3], [46, 14, 0.6], [62, 11, 0.1]] as const) {
-      p.slab(x, x + 8, y);
-      p.on("guard", x + 4, y, { amp: 4, period: 2.2, phase });
+      p.slab(x + 1, x + 7, y);
+      p.on("guard", x + 4, y, { amp: 3, period: 2.2, phase });
     }
     p.at("drone", 27, 9, { axis: "y", amp: 4, period: 2.6 });
     p.at("drone", 58, 8, { axis: "y", amp: 4, period: 2.6, phase: 0.5 });
     p.at("orb", 77, 9);
-    p.slab(85, 93, 10);
+    p.slab(87, 93, 10);
     p.fly(42, 6);
   }),
 
