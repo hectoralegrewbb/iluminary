@@ -22,7 +22,8 @@ import { WORDS, put } from "@/game/texts/words";
 
 type Host = { save: SaveData; fx: Fx; audio: Sfx; trial: boolean; persist: () => void; say: (text: string) => void; open: () => void };
 
-const NAMES = new Map([...LIFE, ...ROBOTS, ...MOMENTS].map((e) => [e.id, e.name]));
+/** La ficha, no su nombre: el nombre se lee al anotar, así sale en el idioma elegido. */
+const ENTRIES = new Map([...LIFE, ...ROBOTS, ...MOMENTS].map((e) => [e.id, e]));
 /** Cada cuánto mira alrededor, en segundos. */
 const LOOKS = 0.3;
 const SHOWS = 2.2;
@@ -40,7 +41,7 @@ export function createNotebook(host: Host) {
   function note(id: string) {
     if (host.trial || save.seen.includes(id)) return;
     save.seen.push(id);
-    const name = NAMES.get(id);
+    const name = ENTRIES.get(id)?.name;
     if (name) toast.push({ text: `+ ${name}`, color: PAL.sparkLight, left: SHOWS });
   }
 
