@@ -9,7 +9,7 @@ export type Light = { x: number; y: number; r: number; a: number; tint: Tint };
 
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 const BAND_ALPHA = [250, 178, 96, 0];
-const TINTS: Tint[] = ["ember", "spark", "gold", "rose", "life"];
+const TINTS: Tint[] = ["ember", "spark", "gold", "rose", "life", "violet", "sky", "rust"];
 
 export type Lighting = {
   resize: (w: number, h: number) => void;

@@ -4,6 +4,7 @@ import { PAL } from "@/game/palette";
 import { HERO_H, HERO_W, type PhysEvent, type Player } from "@/game/player";
 import type { HeroLook } from "@/game/hero/heroDraw";
 import type { Aura, Origin } from "@/game/hero/auras";
+import type { Light } from "@/game/lighting";
 
 /** Desde dónde suelta lo suyo la apariencia puesta. */
 function originOf(p: Player): Origin {
@@ -21,6 +22,15 @@ export function heroTrail(p: Player, brasa: number, aura: Aura, fx: Fx) {
   if (Math.random() > (moving ? aura.rate : aura.idle ? aura.rate * 0.15 : 0)) return;
   const bit = aura.bit(originOf(p));
   if (bit) fx.particles.push(bit);
+}
+
+/** La luz de b10s con el ritmo de su apariencia, más sus luces chicas. Con poca luz (rosada) queda pelada: es el aviso. */
+export function heroLights(base: Light, aura: Aura, p: Player, t: number): Light[] {
+  if (base.tint === "rose") return [base];
+  const feet = p.y + HERO_H;
+  const lit = { ...base, a: base.a * (aura.beat?.(t) ?? 1) };
+  const lamps = aura.lamps?.({ x: base.x, y: base.y, feet, facing: p.facing, moving: Math.abs(p.vx) > 30, grounded: p.grounded, t, reach: base.r }) ?? [];
+  return [lit, ...lamps.map((l) => ({ ...l, a: l.a * Math.min(1, base.a) }))];
 }
 
 /** Un puñado de lo suyo, de golpe, en el doble salto. */

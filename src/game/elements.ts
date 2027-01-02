@@ -10,7 +10,8 @@
 import { TAPES } from "@/audio/tapes";
 
 export type Role = "core" | "device" | "giant" | "water" | "street" | "rig" | "foe" | "plant" | "bot" | "decor" | "effect";
-export type Tint = "ember" | "spark" | "gold" | "rose" | "life";
+/** Los tres últimos son solo de las apariencias de b10s: el editor no los ofrece. */
+export type Tint = "ember" | "spark" | "gold" | "rose" | "life" | "violet" | "sky" | "rust";
 export type Dir = "up" | "down" | "left" | "right";
 export type TubeMode = "lit" | "wake" | "dark" | "breaks" | "broken";
 /** De qué depende lo que dice un personaje. */

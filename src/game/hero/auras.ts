@@ -1,4 +1,5 @@
 import type { Particle } from "@/game/fx";
+import type { Light } from "@/game/lighting";
 import { PAL, type Tint } from "@/game/palette";
 
 /**
@@ -20,8 +21,15 @@ export type Brush = {
   cell: (col: number, row: number) => string;
 };
 
+/** Dónde está b10s para sus luces chicas: centro, pies y coronilla en el mundo. */
+export type LampAt = { x: number; y: number; feet: number; facing: 1 | -1; moving: boolean; grounded: boolean; t: number; /** Radio de su luz principal: las chicas se miden con él y nunca se salen de ella. */ reach: number };
+
 export type Aura = {
   tint: Tint;
+  /** Cómo late su luz: multiplica la intensidad (1 es pareja). Nunca agranda el alcance. */
+  beat?: (t: number) => number;
+  /** Luces chicas propias, que sí alumbran lo que tienen cerca. */
+  lamps?: (at: LampAt) => Light[];
   /** Una partícula de las que suelta. */
   bit: (o: Origin) => Particle | null;
   /** Probabilidad de soltar en cada pasada mientras se mueve. */
@@ -63,6 +71,10 @@ function sweep(b: Brush, k: number, on: (c: string) => boolean, color: string, f
   }
 }
 
+/** Una luz chica corrida del centro; distancias y radio en partes del alcance (adelante es hacia donde mira). */
+const lamp = (at: LampAt, ahead: number, up: number, r: number, a: number, tint: Tint): Light => ({ x: at.x + at.facing * ahead * at.reach, y: at.y - up * at.reach, r: r * at.reach, a, tint });
+const breath = (t: number, speed: number, depth: number) => 1 - depth + depth * Math.sin(t * speed);
+
 /** Ruido que cambia de a saltos, para parpadeos que no sean parejos. */
 const jitter = (n: number) => {
   const s = Math.sin(n * 127.1) * 43758.5453;
@@ -73,6 +85,8 @@ export const AURAS = {
   /** La original: brasas y la lamparita de la antena que late. */
   b10s: {
     tint: "ember",
+    beat: (t) => breath(t, 3, 0.06),
+    lamps: (at) => [lamp(at, 0, 0.35, 0.35, 0.4 + 0.2 * Math.max(0, Math.sin(at.t * 3)), "ember")],
     rate: 1,
     bit: (o) => base(o, { x: o.x - o.facing * 3, vx: -o.facing * 10, vy: -12, life: 0.35, max: 0.4, color: pick([PAL.emberLight, PAL.ember]), grav: -10 }),
     shine(b) {
@@ -84,7 +98,9 @@ export const AURAS = {
   },
   /** Se le caen escamas de óxido y la lamparita anda mal, como toda la ciudad. */
   oxido: {
-    tint: "ember",
+    tint: "rust",
+    // anda mal: de golpe baja y vuelve
+    beat: (t) => (jitter(Math.floor(t * 11)) > 0.82 ? 0.72 : 1),
     rate: 0.6,
     idle: true,
     bit: (o) => base(o, { x: o.x + rnd(-3, 3), y: o.chest + rnd(-4, 2), vx: -o.facing * 6 + rnd(-4, 4), vy: 4, grav: 50, ...lasts(0.7), shape: "leaf", fade: [PAL.rustLight, PAL.rust, PAL.brick] }),
@@ -98,6 +114,8 @@ export const AURAS = {
   /** Suelta hojitas y polen que brilla; una gota de rocío en la hoja de arriba. */
   brote: {
     tint: "life",
+    beat: (t) => breath(t, 1.2, 0.08),
+    lamps: (at) => [lamp(at, 0, 0.4, 0.4, 0.35 + 0.1 * Math.sin(at.t * 1.2), "life")],
     rate: 0.55,
     idle: true,
     bit: (o) =>
@@ -114,7 +132,10 @@ export const AURAS = {
   },
   /** Burbujas que suben tambaleando y un reflejo que cruza el vidrio. */
   buzo: {
-    tint: "spark",
+    tint: "sky",
+    beat: (t) => breath(t + Math.sin(t * 0.7), 2.2, 0.07),
+    // el farol del casco alumbra hacia donde mira
+    lamps: (at) => [lamp(at, 0.45, 0.1, 0.45, 0.55, "sky")],
     rate: 0.55,
     idle: true,
     bit: (o) =>
@@ -133,6 +154,7 @@ export const AURAS = {
   /** La rueda larga chispas contra el piso y el cubo destella al girar. */
   monociclo: {
     tint: "gold",
+    lamps: (at) => (at.moving && at.grounded ? [{ ...lamp(at, -0.35, 0, 0.4, 0.35 + Math.random() * 0.25, "gold"), y: at.feet }] : []),
     rate: 1,
     bit: (o) =>
       o.grounded
@@ -148,6 +170,8 @@ export const AURAS = {
   /** Deja cuadritos que se apagan en los cuatro verdes de la pantalla y un barrido de refresco. */
   portatil: {
     tint: "life",
+    // la pantalla refresca en cuatro escalones
+    beat: (t) => [1, 0.9, 0.95, 0.86][Math.floor(t * 4) % 4],
     rate: 0.7,
     bit: (o) => {
       const x = Math.round((o.x - o.facing * 4 + rnd(-2, 2)) / 2) * 2;
@@ -164,6 +188,7 @@ export const AURAS = {
   /** Se le vuelan plumas del penacho y un brillo de acero le cruza el yelmo. */
   caballero: {
     tint: "gold",
+    lamps: (at) => (every(at.t, 3.5, 0.45, 0.4) >= 0 ? [lamp(at, 0, 0, 0.8, 0.6, "gold")] : []),
     rate: 0.55,
     bit: (o) => base(o, { x: o.x - o.facing * 3, y: o.top + 1, vx: -o.facing * 12, vy: -4, grav: 25, wob: 1, ...lasts(0.7), shape: "leaf", fade: [PAL.rose, PAL.roseDark] }),
     shine(b) {
@@ -175,7 +200,11 @@ export const AURAS = {
   },
   /** Estrellitas de magia y dos luces que le dan vueltas. */
   mago: {
-    tint: "spark",
+    tint: "violet",
+    lamps: (at) => [0, 1].map((i) => {
+      const a = at.t * 3 + i * Math.PI;
+      return lamp(at, Math.cos(a) * 0.5 * at.facing, Math.sin(a) * 0.2, 0.35, 0.6, i ? "violet" : "sky");
+    }),
     rate: 0.9,
     idle: true,
     bit: (o) => base(o, { x: o.x + rnd(-3, 3), y: o.chest + rnd(-6, 0), vx: -o.facing * 8 + rnd(-4, 4), vy: -rnd(10, 18), grav: 6, ...lasts(0.6), glow: true, shape: "star", fade: [PAL.bone, PAL.sparkLight, PAL.violet] }),
@@ -191,6 +220,8 @@ export const AURAS = {
   /** Saltan monedas y las luces del cartel corren como en una sala de juegos. */
   recreativa: {
     tint: "gold",
+    beat: (t) => 0.88 + 0.12 * (Math.floor(t * 8) % 2),
+    lamps: (at) => [lamp(at, 0, 0.45, 0.4, 0.45, Math.floor(at.t * 8) % 2 ? "rose" : "gold")],
     rate: 0.3,
     bit: (o) => base(o, { x: o.x - o.facing * 2, y: o.top + 1, vx: -o.facing * 20 + rnd(-8, 8), vy: -rnd(60, 80), grav: 260, ...lasts(0.55), color: PAL.gold, shape: "coin" }),
     shine(b) {
@@ -202,6 +233,12 @@ export const AURAS = {
   /** Deja estrellas quietas que titilan, como si caminara por el espacio, y un satélite chiquito. */
   astronauta: {
     tint: "spark",
+    lamps: (at) => {
+      const a = at.t * 1.6;
+      const lights = [lamp(at, Math.cos(a) * 0.55 * at.facing, Math.sin(a) * 0.15 + 0.1, 0.3, 0.55, "spark")];
+      if (every(at.t, 1.2, 0.12) >= 0) lights.push(lamp(at, 0.1, 0.35, 0.25, 0.7, "ember"));
+      return lights;
+    },
     rate: 0.5,
     idle: true,
     bit: (o) => base(o, { x: o.x + rnd(-6, 6), y: o.chest + rnd(-8, 2), ...lasts(1), color: pick([PAL.bone, PAL.skyLow]), glow: true, shape: "twinkle" }),
@@ -220,6 +257,8 @@ export const AURAS = {
   /** Como una luciérnaga más: la panza late y otras lo acompañan un rato. */
   luciernaga: {
     tint: "life",
+    beat: (t) => 0.85 + 0.15 * ((Math.sin(t * 2.6) + 1) / 2),
+    lamps: (at) => [lamp(at, 0, 0, 0.6, 0.3 + 0.3 * ((Math.sin(at.t * 2.6) + 1) / 2), "life")],
     rate: 0.35,
     idle: true,
     bit: (o) => base(o, { x: o.x + rnd(-3, 3), y: o.chest, vx: -o.facing * 6 + rnd(-5, 5), vy: -rnd(6, 12), grav: -4, wob: 3, ...lasts(1.3), color: PAL.firefly, glow: true, shape: "blink" }),
@@ -239,6 +278,8 @@ export const AURAS = {
   /** Los rayos de la cabeza laten hacia afuera y suben chispas tibias. */
   amanecer: {
     tint: "gold",
+    beat: (t) => breath(t, 0.9, 0.1),
+    lamps: (at) => [lamp(at, 0, 0.45, 0.5, every(at.t, 4, 0.3, 2) >= 0 ? 0.8 : 0.5, "gold")],
     rate: 0.55,
     idle: true,
     bit: (o) => base(o, { x: o.x + rnd(-4, 4), y: o.top + 1, vx: -o.facing * 4 + rnd(-3, 3), vy: -14, grav: -6, wob: 1, ...lasts(0.8), glow: true, fade: [PAL.sun, PAL.gold, PAL.emberLight] }),

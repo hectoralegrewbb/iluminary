@@ -26,7 +26,7 @@ import { createMenus, type MenuMode } from "@/game/menus";
 import { caught, startChase } from "@/game/chase";
 import { resetDevices, touchesLaser } from "@/game/devices";
 import { touchesFoe } from "@/game/foes";
-import { heroFeedback, heroTrail } from "@/game/heroPlay";
+import { heroFeedback, heroLights, heroTrail } from "@/game/heroPlay";
 import { hintAlpha, hintTime, hintWords } from "@/game/hint";
 import { drawGhosts, drawHero, type Ghost, type HeroLook } from "@/game/hero/heroDraw";
 import { drawShine, type HeroSpot } from "@/game/hero/auraDraw";
@@ -310,9 +310,10 @@ export function startGame(root: HTMLElement, trial: Trial | null = null) {
     return Math.max(stage.theme.light, Math.min(0.75, k * 0.85));
   }
 
-  function worldLights(): Light[] {
+  /** `plain`: la luz de b10s sin lo de su apariencia, para lo que depende de ella (despertar la vida). */
+  function worldLights(plain = false): Light[] {
     const lights = sceneLights(stage, t, cam.x, cam.y, fit.viewW, fit.viewH);
-    if (mode !== "title" && deathT <= 0) lights.push(...(opening?.running ? awakeningLights(opening, player) : [heroLight()]));
+    if (mode !== "title" && deathT <= 0) lights.push(...(opening?.running ? awakeningLights(opening, player) : plain ? [heroLight()] : heroLights(heroLight(), wornSkin(save).aura, player, t)));
     return lights.concat(fx.lights());
   }
 
@@ -561,7 +562,7 @@ export function startGame(root: HTMLElement, trial: Trial | null = null) {
     });
 
     updateFireflies(stage, player.x + HERO_W / 2, player.y + HERO_H / 2, dt);
-    for (const l of updateLife(stage.life, worldLights(), dt, t, { ...feet(), calm: mood.calm }, stage.grid)) {
+    for (const l of updateLife(stage.life, worldLights(true), dt, t, { ...feet(), calm: mood.calm }, stage.grid)) {
       lifeFound++;
       fx.burst(l.x + 2, l.y - 3, l.kind === "mushroom" ? PAL.sparkLight : PAL.firefly, 4, 24, -10);
       if (!HUSHED.has(l.kind)) audio.bloom();

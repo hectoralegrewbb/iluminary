@@ -130,6 +130,9 @@ export const TINT_SHADOW: Record<Tint, [number, number, number]> = {
   gold: [26, 20, 6],
   rose: [30, 6, 14],
   life: [10, 24, 8],
+  violet: [18, 8, 30],
+  sky: [4, 22, 28],
+  rust: [20, 11, 4],
 };
 
 export const TINT_COLOR: Record<Tint, string> = {
@@ -138,6 +141,9 @@ export const TINT_COLOR: Record<Tint, string> = {
   gold: PAL.gold,
   rose: PAL.rose,
   life: PAL.firefly,
+  violet: PAL.violet,
+  sky: PAL.sparkLight,
+  rust: PAL.rustLight,
 };
 
 /** Neones de la ciudad y del bosque: apagado, base, claro y casi blanco. */
@@ -147,6 +153,9 @@ export const NEON: Record<Tint, [string, string, string, string]> = {
   gold: ["#40330f", "#e0b020", "#ffe45c", "#fffbd6"],
   rose: ["#451238", "#e03bb0", "#ff74d8", "#ffe3f7"],
   ember: ["#46210c", "#e8742a", "#ffa455", "#ffecd6"],
+  violet: ["#2a1450", "#7a4fe0", "#a77bff", "#efe3ff"],
+  sky: ["#0c3a44", "#22b8d0", "#7ce8f5", "#e0fbff"],
+  rust: ["#3a1a0c", "#a0522a", "#d87a44", "#ffe2cc"],
 };
 
 export function hexToRgb(hex: string): [number, number, number] {
