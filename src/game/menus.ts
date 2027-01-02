@@ -12,6 +12,7 @@ import { exitTrial } from "@/game/trial";
 import type { MenuItem } from "@/game/ui";
 import { canInstall, installApp } from "@/pwa";
 import { offersPanel } from "@/game/texts/store";
+import { chooseLanguage, currentLanguage, languageLabel, languages, nextLanguage } from "@/game/texts/language";
 import { WORDS, put } from "@/game/texts/words";
 import { platform } from "@/platform";
 
@@ -127,7 +128,10 @@ export function createMenus(host: Host) {
           ...(platform.window ? [{ label: WORDS.menu.full, value: onOff(platform.window.isFull()), run: platform.window.toggleFull }] : []),
           { label: WORDS.menu.camera, value: host.near() ? WORDS.menu.near : WORDS.menu.far, run: () => { save.near = !host.near(); persist(); host.zoom(); } },
           ...(hasLocal && optionsBack === "title" ? [{ label: WORDS.menu.ownLevels, value: onOff(playsLocal), run: toggleLocal }] : []),
-          ...(!host.trial && offersPanel() ? [{ label: "Textos", run: () => void import("@/texts/panel").then((m) => m.openTexts(optionsBack === "pause" ? host.level() : null)) }] : []),
+          // desde el inicio, así no queda a medias lo que ya dijo el nivel que se está jugando
+          ...(languages().length > 1 && optionsBack === "title" ? [{ label: WORDS.menu.language, value: languageLabel(currentLanguage()), run: () => void chooseLanguage(nextLanguage()) }] : []),
+          // el editor de textos corrige el español
+          ...(!host.trial && offersPanel() && currentLanguage().code === "es" ? [{ label: "Textos", run: () => void import("@/texts/panel").then((m) => m.openTexts(optionsBack === "pause" ? host.level() : null)) }] : []),
           { label: WORDS.menu.back, run: () => go(optionsBack) },
         ];
       case "pause":

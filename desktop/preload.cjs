@@ -5,6 +5,7 @@ contextBridge.exposeInMainWorld("iluminaryDesktop", {
   data: ipcRenderer.sendSync("save:all"),
   write: (key, value) => ipcRenderer.send("save:write", key, value),
   unlock: (id) => ipcRenderer.send("steam:unlock", id),
+  language: ipcRenderer.sendSync("steam:language"),
   isFull: () => ipcRenderer.sendSync("window:full"),
   toggleFull: () => ipcRenderer.send("window:toggleFull"),
   quit: () => ipcRenderer.send("window:quit"),

@@ -34,6 +34,7 @@ function start() {
   ipcMain.on("save:all", (e) => (e.returnValue = saves.all()));
   ipcMain.on("save:write", (_, key, value) => saves.write(key, value));
   ipcMain.on("steam:unlock", (_, id) => steam.unlock(id));
+  ipcMain.on("steam:language", (e) => (e.returnValue = steam.language()));
   ipcMain.on("window:full", (e) => (e.returnValue = win?.isFullScreen() ?? false));
   ipcMain.on("window:toggleFull", toggleFull);
   ipcMain.on("window:quit", () => app.quit());

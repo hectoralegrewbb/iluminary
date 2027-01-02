@@ -70,26 +70,62 @@ const GLYPHS: Record<string, string[]> = {
   "#": [".#.#.", "#####", ".#.#.", "#####", ".#.#."],
 };
 
-const ACCENTS: Record<string, string> = { Á: "A", É: "E", Í: "I", Ó: "O", Ú: "U", Ü: "U" };
+/** Letras con trazo propio, que no salen de una base más una marca. */
+const OWN: Record<string, string[]> = {
+  Ł: ["#..", "#.#", "##.", "#..", "###"],
+  Ø: [".##", "#.#", "###", "#.#", "##."],
+  Æ: [".###", "#.#.", "####", "#.#.", "#.##"],
+  Œ: [".###", "#.#.", "#.##", "#.#.", ".###"],
+};
+
+/** Las marcas que se ponen sobre (o bajo) una letra: [columna desde el centro, fila]. Las filas negativas van arriba. */
+const MARKS: Record<string, [number, number][]> = {
+  "\u0301": [[0, -2]], // aguda (la de siempre)
+  "\u0300": [[-1, -2], [0, -1]], // grave
+  "\u0302": [[-1, -1], [0, -2], [1, -1]], // circunflejo
+  "\u0308": [[-1, -2], [1, -2]], // diéresis
+  "\u030C": [[-1, -2], [0, -1], [1, -2]], // caron
+  "\u0306": [[-1, -2], [0, -1], [1, -2]], // breve: a este tamaño es igual al caron
+  "\u0307": [[0, -2]], // punto: a este tamaño es igual a la aguda
+  "\u030A": [[-1, -1], [0, -2], [1, -1]], // anillo: igual al circunflejo
+  "\u0327": [[0, 5], [-1, 6]], // cedilla
+  "\u0328": [[0, 5], [1, 6]], // ogonek
+  "\u0303": [], // virgulilla: se dibuja aparte, pegada al borde
+};
 
 export const FONT_H = 5;
 export const LINE_H = 8;
 
-function glyphOf(ch: string): { rows: string[]; accent: "acute" | "tilde" | null } {
-  if (ch === "Ñ") return { rows: GLYPHS.N, accent: "tilde" };
-  const base = ACCENTS[ch];
-  if (base) return { rows: GLYPHS[base], accent: "acute" };
-  return { rows: GLYPHS[ch] ?? GLYPHS["?"], accent: null };
+type Glyph = { rows: string[]; marks: string[] };
+
+/** Una letra de la fuente, o null si no la tiene. Las que llevan marca se arman con su base: Ê es E más ^. */
+function findGlyph(ch: string): Glyph | null {
+  const rows = GLYPHS[ch] ?? OWN[ch];
+  if (rows) return { rows, marks: [] };
+  const [base, ...marks] = ch.normalize("NFD");
+  if (!marks.length || !GLYPHS[base] || !marks.every((m) => m in MARKS)) return null;
+  return { rows: GLYPHS[base], marks };
+}
+
+const glyphOf = (ch: string): Glyph => findGlyph(ch) ?? { rows: GLYPHS["?"], marks: [] };
+
+/** En qué idioma se pasan a mayúsculas: en turco la i lleva punto. */
+let upperLocale: string | undefined;
+export function setTextLocale(locale: string | undefined) {
+  upperLocale = locale;
+  known.clear();
+  wrapped.clear();
+  texts.clear();
 }
 
 function normalize(text: string): string {
-  return text.replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/[—–]/g, "-").replace(/×/g, "x").toUpperCase().replace(/X(?=\d)/g, "x");
+  const plain = text.normalize("NFC").replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/[—–]/g, "-").replace(/×/g, "x");
+  return (upperLocale ? plain.toLocaleUpperCase(upperLocale) : plain.toUpperCase()).replace(/X(?=\d)/g, "x");
 }
 
 /** Las letras que la fuente no tiene: en el juego saldrían como un signo de pregunta. */
 export function missingGlyphs(text: string): string[] {
-  const known = (ch: string) => ch in GLYPHS || ch in ACCENTS || ch === "Ñ";
-  return [...new Set([...normalize(text)].filter((ch) => !known(ch)))];
+  return [...new Set([...normalize(text)].filter((ch) => !findGlyph(ch)))];
 }
 
 type Known = { plain: string; width: number };
@@ -140,8 +176,9 @@ export function drawTyped(g: CanvasRenderingContext2D, text: string, chars: numb
 
 const texts = new Map<string, HTMLCanvasElement>();
 const MAX_TEXTS = 260;
-/** Filas de arriba reservadas para tildes. */
+/** Filas de arriba reservadas para tildes, y de abajo para la cedilla. */
 const ACCENT_H = 2;
+const BELOW_H = 2;
 
 /** Cada texto se arma una vez y después es una sola imagen. `upTo`: muestra solo ese ancho. */
 function paint(g: CanvasRenderingContext2D, text: string, x: number, y: number, color: string, s: number, upTo?: number) {
@@ -153,7 +190,7 @@ function paint(g: CanvasRenderingContext2D, text: string, x: number, y: number, 
   if (!c) {
     c = keptCanvas();
     c.width = w;
-    c.height = (FONT_H + ACCENT_H) * s;
+    c.height = (FONT_H + ACCENT_H + BELOW_H) * s;
     etch(c.getContext("2d")!, plain, 0, ACCENT_H * s, color, s);
     if (texts.size >= MAX_TEXTS) texts.delete(texts.keys().next().value!);
   } else texts.delete(key);
@@ -170,7 +207,7 @@ function etch(g: CanvasRenderingContext2D, t: string, x: number, y: number, colo
   let cx = Math.round(x);
   const cy = Math.round(y);
   for (const ch of t) {
-    const { rows, accent } = glyphOf(ch);
+    const { rows, marks } = glyphOf(ch);
     for (let r = 0; r < rows.length; r++) {
       const row = rows[r];
       for (let c = 0; c < row.length; c++) {
@@ -178,11 +215,10 @@ function etch(g: CanvasRenderingContext2D, t: string, x: number, y: number, colo
       }
     }
     const mid = Math.floor(rows[0].length / 2);
-    if (accent === "acute") g.fillRect(cx + (mid + 1) * s - s, cy - 2 * s, s, s);
-    if (accent === "tilde") {
-      g.fillRect(cx, cy - 2 * s, s, s);
-      g.fillRect(cx + s, cy - 2 * s + s, s, s);
-      g.fillRect(cx + 2 * s, cy - 2 * s, s, s);
+    for (const m of marks) {
+      // la tilde de la Ñ va pegada al borde izquierdo, como siempre
+      const dots: [number, number][] = m === "\u0303" ? [[-mid, -2], [1 - mid, -1], [2 - mid, -2]] : MARKS[m];
+      for (const [dx, dy] of dots) g.fillRect(cx + (mid + dx) * s, cy + dy * s, s, s);
     }
     cx += (rows[0].length + 1) * s;
   }

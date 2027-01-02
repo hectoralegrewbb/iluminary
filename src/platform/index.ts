@@ -8,12 +8,14 @@ export type Platform = {
   storage: Storage;
   /** Avisa que se ganó un logro. Repetirlo no hace nada. */
   unlock: (id: string) => void;
+  /** El idioma que eligió el jugador en la tienda (Steam: "english", "brazilian"...). */
+  language?: () => string | null;
   /** Solo donde hay una ventana propia: en la web y en el teléfono eso lo maneja el sistema. */
   window?: { isFull: () => boolean; toggleFull: () => void; quit: () => void };
 };
 
 /** Lo que deja a la vista la versión de escritorio (desktop/preload.cjs). */
-type Bridge = { data: Record<string, string>; write: (key: string, value: string | null) => void; unlock: (id: string) => void; isFull: () => boolean; toggleFull: () => void; quit: () => void };
+type Bridge = { data: Record<string, string>; write: (key: string, value: string | null) => void; unlock: (id: string) => void; language?: string | null; isFull: () => boolean; toggleFull: () => void; quit: () => void };
 declare global {
   interface Window {
     iluminaryDesktop?: Bridge;
@@ -45,6 +47,7 @@ function desktop(bridge: Bridge): Platform {
       },
     },
     unlock: bridge.unlock,
+    language: () => bridge.language ?? null,
     window: { isFull: bridge.isFull, toggleFull: bridge.toggleFull, quit: bridge.quit },
   };
 }

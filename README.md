@@ -137,6 +137,10 @@ Los cambios quedan en ese navegador. Para publicarlos, Copiar o Bajar cambios da
 
 `src/game/texts/`: `words.ts` (menús y avisos), `catalog.ts` (la lista de todos los textos, cada uno con su `id` y el objeto donde vive) y `store.ts` (qué corrección se aplica). Cada corrección recuerda el texto que reemplaza (`from`) y, si se retocó al publicarla, cómo había venido (`was`): si ese cambió por otro lado, no se aplica y queda aparte. El panel está en `src/texts/`. `npm run validar -- textos` revisa las correcciones. **Un texto nuevo del código va en `words.ts` o en la lista que corresponda**, no suelto, para que se pueda editar.
 
+## Idiomas
+
+El español es el del código. Cada traducción es un archivo en `src/game/texts/lang/` (`en.json`, `pt-BR.json`...) con los mismos `id` del editor de textos; lo que falta se lee en español. Los idiomas del plan, con su nombre y cómo los llama Steam, están en `langs.ts`; cargarlos y elegir cuál va es `language.ts`. En Opciones aparece Idioma (desde el inicio) apenas hay un archivo; la primera vez arranca en el de Steam o del sistema. `?idioma=en` abre uno sin guardarlo y `?idioma=prueba` estira todos los textos para ver qué no entra. La fuente tiene las letras latinas con marcas (À Â Ã Ä Ç Ę Ł Š...); cirílico y CJK todavía no. `npm run validar -- plantilla en` arma el archivo para traducir y `npm run validar -- idiomas` dice cuánto falta y qué letras no tiene la fuente. Detalle en `src/game/texts/lang/README.md`.
+
 ## Validar los niveles
 
 `npm run validar` juega todos los niveles sin dibujarlos, con la misma física que el juego, y avisa si un tramo o una luciérnaga no se alcanza, si no hay tres luciérnagas, si el nivel se termina sin usar la idea que enseña (sin contar trepar paredes) o si una sala se repite. `npm run validar -- saltos` mide otra cosa: cuántas veces de 100 le sale cada salto de los niveles 43 y 44 a un jugador torpe, con tiempos al azar.

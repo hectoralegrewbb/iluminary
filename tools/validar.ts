@@ -10,6 +10,7 @@ import { showCurve } from "./curva";
 import { checkEditor } from "./editorCheck";
 import { checkCast } from "./personajes";
 import { checkTexts } from "./textos";
+import { checkLanguages, writeTemplate } from "./idiomas";
 import { checkJumps } from "./saltos";
 import { LevelSim, without, type SolveOptions, type Target, type Use } from "@/sim/simulador";
 
@@ -22,6 +23,8 @@ import { LevelSim, without, type SolveOptions, type Target, type Use } from "@/s
  *   npm run validar -- curva 1 62  cuánto le cuesta cada salto a un jugador torpe, nivel por nivel
  *   npm run validar -- trepar 45 62  que ninguna pared suelta se pueda trepar entera
  *   npm run validar -- textos      que las correcciones de texto encuentren su lugar y se puedan leer
+ *   npm run validar -- idiomas     cómo está cada traducción y qué letras le faltan a la fuente (idiomas.ts)
+ *   npm run validar -- plantilla en  arma o completa el archivo de un idioma para traducirlo
  *   npm run validar -- personajes  que cada personaje esté en un lugar seguro
  *   npm run validar -- editor    que todo lo de los registros se pueda poner, guardar, abrir y jugar
  *   npm run validar -- saltos    cuántas veces de 100 le sale cada salto del 43 y 44 a un jugador torpe
@@ -147,6 +150,8 @@ else if (args[0] === "curva") showCurve(Number(args[1] ?? 1), Number(args[2] ?? 
 else if (args[0] === "trepar") process.exitCode = checkClimbs(Number(args[1] ?? levelNumber(36)), Number(args[2] ?? args[1] ?? LEVEL_IDS.length)) ? 0 : 1;
 else if (args[0] === "personajes") process.exitCode = checkCast() ? 0 : 1;
 else if (args[0] === "textos") process.exitCode = checkTexts() ? 0 : 1;
+else if (args[0] === "idiomas") process.exitCode = checkLanguages(args[1]) ? 0 : 1;
+else if (args[0] === "plantilla") process.exitCode = writeTemplate(args[1] ?? "") ? 0 : 1;
 else if (args[0] === "editor") process.exitCode = checkEditor() ? 0 : 1;
 else if (args[0] === "sala" && args[1] === "ciudad") args.slice(2).forEach((id) => console.log(room(id, true)));
 else if (args[0] === "sala") (args.length > 1 ? args.slice(1) : Object.keys(CHUNKS)).filter((id) => !["start", "end", "rest"].includes(id)).forEach((id) => console.log(room(id)));

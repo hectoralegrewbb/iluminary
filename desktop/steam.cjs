@@ -6,7 +6,7 @@ const path = require("node:path");
  * se avisan todos juntos la próxima vez que se abra con Steam.
  */
 function connectSteam({ appId, root, packaged }) {
-  const nothing = { on: false, restart: false, unlock() {}, close() {} };
+  const nothing = { on: false, restart: false, unlock() {}, language: () => null, close() {} };
   if (!appId) return nothing;
   try {
     const { SteamworksSDK } = require("steamworks-ffi-node");
@@ -24,6 +24,14 @@ function connectSteam({ appId, root, packaged }) {
         if (typeof id !== "string" || told.has(id)) return;
         told.add(id);
         if (!(await steam.achievements.unlockAchievement(id))) told.delete(id);
+      },
+      /** El idioma elegido para el juego en Steam: "english", "brazilian", "schinese"... */
+      language() {
+        try {
+          return steam.apps.getCurrentGameLanguage() || null;
+        } catch {
+          return null;
+        }
       },
       close() {
         clearInterval(timer);
