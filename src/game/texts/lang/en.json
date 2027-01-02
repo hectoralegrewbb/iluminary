@@ -1,0 +1,6857 @@
+{
+ "lang": "en",
+ "texts": [
+  {
+   "id": "capitulo.escombros",
+   "where": "Capítulo 1",
+   "from": "Escombros",
+   "to": "Rubble"
+  },
+  {
+   "id": "capitulo.subterraneo",
+   "where": "Capítulo 2",
+   "from": "Subterráneo",
+   "to": "Underground"
+  },
+  {
+   "id": "capitulo.cloacas",
+   "where": "Capítulo 3",
+   "from": "Cloacas",
+   "to": "Sewers"
+  },
+  {
+   "id": "capitulo.avenida",
+   "where": "Capítulo 4",
+   "from": "Avenida",
+   "to": "Avenue"
+  },
+  {
+   "id": "capitulo.edificios",
+   "where": "Capítulo 5",
+   "from": "Edificios en ruinas",
+   "to": "Ruined Buildings"
+  },
+  {
+   "id": "capitulo.cima",
+   "where": "Capítulo 6",
+   "from": "Cima de los edificios",
+   "to": "Rooftops"
+  },
+  {
+   "id": "capitulo.naves",
+   "where": "Capítulo 7",
+   "from": "Naves",
+   "to": "Ships"
+  },
+  {
+   "id": "capitulo.cielos",
+   "where": "Capítulo 8",
+   "from": "Ciudad en los cielos",
+   "to": "City in the Skies"
+  },
+  {
+   "id": "capitulo.bosque",
+   "where": "Capítulo 9",
+   "from": "Bosque",
+   "to": "Forest"
+  },
+  {
+   "id": "nivel.1.nombre",
+   "where": "1 Primer destello: nombre",
+   "from": "Primer destello",
+   "to": "First Spark"
+  },
+  {
+   "id": "nivel.1.inicio",
+   "where": "1 Primer destello: al empezar",
+   "from": "No te quedes quieto, tu brillo es muy útil.",
+   "to": "Don't stand still, your glow is very useful."
+  },
+  {
+   "id": "nivel.1.farol1",
+   "where": "1 Primer destello: farol 1",
+   "from": "Con {luz} tu luz ilumina más fuerte: por un momento ves más lejos.",
+   "to": "With {luz} your light shines brighter: for a moment you see farther."
+  },
+  {
+   "id": "nivel.2.nombre",
+   "where": "2 Segundo aliento: nombre",
+   "from": "Segundo aliento",
+   "to": "Second Wind"
+  },
+  {
+   "id": "nivel.2.inicio",
+   "where": "2 Segundo aliento: al empezar",
+   "from": "Hay lugares donde no llegás con un solo salto, quizás puedas con dos.",
+   "to": "Some places are out of reach with one jump. Maybe two will do."
+  },
+  {
+   "id": "nivel.2.aprende",
+   "where": "2 Segundo aliento: qué se aprende",
+   "from": "doble salto",
+   "to": "double jump"
+  },
+  {
+   "id": "nivel.2.farol1",
+   "where": "2 Segundo aliento: farol 1",
+   "from": "Un segundo salto puede ser la solución.",
+   "to": "A second jump might be the answer."
+  },
+  {
+   "id": "nivel.2.farol2",
+   "where": "2 Segundo aliento: farol 2",
+   "from": "Podés dejarte caer de las tablas finas.",
+   "to": "You can drop down through thin planks."
+  },
+  {
+   "id": "nivel.2.folk0",
+   "where": "2 Segundo aliento: Barrendero",
+   "from": "Barro. El polvo vuelve. Nos llevamos bien.|¿Te quedás sin luz? Arrimate a un farol. O a alguien. Es lo mismo.",
+   "to": "I sweep. The dust comes back. We get along.|Running out of light? Stay close to a lamp. Or to someone. Same thing."
+  },
+  {
+   "id": "nivel.3.nombre",
+   "where": "3 Escalones: nombre",
+   "from": "Escalones",
+   "to": "Steps"
+  },
+  {
+   "id": "nivel.3.inicio",
+   "where": "3 Escalones: al empezar",
+   "from": "Podés mirar hacia arriba y hacia abajo, nunca dejes de mirar.",
+   "to": "You can look up and down. Never stop looking."
+  },
+  {
+   "id": "nivel.3.farol1",
+   "where": "3 Escalones: farol 1",
+   "from": "Practicá tu zigzag saltando.",
+   "to": "Practice your zigzag jumps."
+  },
+  {
+   "id": "nivel.3.d330",
+   "where": "3 Escalones: D33",
+   "from": "¡Uno! Acá hay uno. Hacía mucho que no me daba uno.|Soy D33. Cuento cosas. Es un trabajo. O era.|Yo voy por arriba. Si me ves, saludá.",
+   "to": "One! There's one here. It's been ages since I got a one.|I'm D33. I count things. It's a job. Or it was.|I'll take the high road. If you see me, wave."
+  },
+  {
+   "id": "nivel.4.nombre",
+   "where": "4 Muro vivo: nombre",
+   "from": "Muro vivo",
+   "to": "Living Wall"
+  },
+  {
+   "id": "nivel.4.inicio",
+   "where": "4 Muro vivo: al empezar",
+   "from": "Pegate al muro para frenar y saltá desde ahí para cruzar.",
+   "to": "Stick to the wall to slow down, then jump off it to get across."
+  },
+  {
+   "id": "nivel.4.aprende",
+   "where": "4 Muro vivo: qué se aprende",
+   "from": "deslizar y saltar de la pared",
+   "to": "sliding and wall jumping"
+  },
+  {
+   "id": "nivel.4.farol1",
+   "where": "4 Muro vivo: farol 1",
+   "from": "Frenar, mirar, cruzar. No hay apuro.",
+   "to": "Slow down, look, cross. No rush."
+  },
+  {
+   "id": "nivel.4.farol2",
+   "where": "4 Muro vivo: farol 2",
+   "from": "Lo que esquivás de un lado aparece del otro.",
+   "to": "What you dodge on one side shows up on the other."
+  },
+  {
+   "id": "nivel.4.farol3",
+   "where": "4 Muro vivo: farol 3",
+   "from": "Ahora al revés: de pared a pared, hacia arriba.",
+   "to": "Now the other way: wall to wall, upward."
+  },
+  {
+   "id": "nivel.4.d330",
+   "where": "4 Muro vivo: D33",
+   "from": "¡Otra vez uno! ¿Sos el mismo?",
+   "to": "A one again! Are you the same one?"
+  },
+  {
+   "id": "nivel.5.nombre",
+   "where": "5 Grietas: nombre",
+   "from": "Grietas",
+   "to": "Cracks"
+  },
+  {
+   "id": "nivel.5.inicio",
+   "where": "5 Grietas: al empezar",
+   "from": "Rebotá entre dos paredes para subir.",
+   "to": "Bounce between two walls to climb."
+  },
+  {
+   "id": "nivel.5.aprende",
+   "where": "5 Grietas: qué se aprende",
+   "from": "subir por las paredes",
+   "to": "climbing walls"
+  },
+  {
+   "id": "nivel.5.farol1",
+   "where": "5 Grietas: farol 1",
+   "from": "Bajar también es camino. Puede haber un lugar seguro en la oscuridad.",
+   "to": "Going down is a way too. There may be a safe spot in the dark."
+  },
+  {
+   "id": "nivel.5.d330",
+   "where": "5 Grietas: D33",
+   "from": "Shh. Ladrillos. Voy por la mitad.",
+   "to": "Shh. Bricks. I'm halfway."
+  },
+  {
+   "id": "nivel.5.note0",
+   "where": "5 Grietas: Cartel para leer",
+   "from": "AVISO: baje al refugio. Volverá a ver el sol en 3 días.",
+   "to": "NOTICE: go down to the shelter. You will see the sun again in 3 days."
+  },
+  {
+   "id": "nivel.6.nombre",
+   "where": "6 Vigas: nombre",
+   "from": "Vigas",
+   "to": "Beams"
+  },
+  {
+   "id": "nivel.6.inicio",
+   "where": "6 Vigas: al empezar",
+   "from": "Las vigas se atraviesan desde abajo. Saltá sin miedo a golpearte.",
+   "to": "You can pass through beams from below. Jump without fear of bumping your head."
+  },
+  {
+   "id": "nivel.6.aprende",
+   "where": "6 Vigas: qué se aprende",
+   "from": "vigas",
+   "to": "beams"
+  },
+  {
+   "id": "nivel.6.farol1",
+   "where": "6 Vigas: farol 1",
+   "from": "Parado en una viga, {abajo} y {salto} te deja caer.",
+   "to": "Standing on a beam, {abajo} and {salto} lets you drop."
+  },
+  {
+   "id": "nivel.6.folk0",
+   "where": "6 Vigas: Músico",
+   "from": "Antes la bailaba todo el edificio.|Ahora la toco bajito, por si alguno duerme.",
+   "to": "The whole building used to dance to this.|Now I play it softly, in case someone is sleeping."
+  },
+  {
+   "id": "nivel.6.collector0",
+   "where": "6 Vigas: Juntador",
+   "from": "Extraño a mi amada.|No sé qué significa eso.",
+   "to": "I miss my beloved.|I don't know what that means."
+  },
+  {
+   "id": "nivel.7.nombre",
+   "where": "7 Sótano: nombre",
+   "from": "Sótano",
+   "to": "Basement"
+  },
+  {
+   "id": "nivel.7.inicio",
+   "where": "7 Sótano: al empezar",
+   "from": "Techos bajos: cuidado con la cabeza.",
+   "to": "Low ceilings: mind your head."
+  },
+  {
+   "id": "nivel.7.farol1",
+   "where": "7 Sótano: farol 1",
+   "from": "Paredes y vigas en el mismo cuarto. Ya sabés las dos.",
+   "to": "Walls and beams in the same room. You know both."
+  },
+  {
+   "id": "nivel.7.farol2",
+   "where": "7 Sótano: farol 2",
+   "from": "Una pared sola también se sube: saltá, volvé y agarrate más arriba.",
+   "to": "A single wall can be climbed too: jump, come back and grab higher."
+  },
+  {
+   "id": "nivel.7.d330",
+   "where": "7 Sótano: D33",
+   "from": "¡No dormía! Contaba para adentro.",
+   "to": "I wasn't sleeping! I was counting on the inside."
+  },
+  {
+   "id": "nivel.8.nombre",
+   "where": "8 Cables pelados: nombre",
+   "from": "Cables pelados",
+   "to": "Bare Wires"
+  },
+  {
+   "id": "nivel.8.inicio",
+   "where": "8 Cables pelados: al empezar",
+   "from": "Los cables chispean, eso nunca es bueno.",
+   "to": "The wires are sparking. That's never good."
+  },
+  {
+   "id": "nivel.8.aprende",
+   "where": "8 Cables pelados: qué se aprende",
+   "from": "cables",
+   "to": "wires"
+  },
+  {
+   "id": "nivel.8.farol1",
+   "where": "8 Cables pelados: farol 1",
+   "from": "Hay un camino por arriba y otro por abajo.",
+   "to": "There's a way over the top and a way underneath."
+  },
+  {
+   "id": "nivel.8.farol2",
+   "where": "8 Cables pelados: farol 2",
+   "from": "El de arriba tiene premio.",
+   "to": "The top one has a prize."
+  },
+  {
+   "id": "nivel.8.note0",
+   "where": "8 Cables pelados: Cartel para leer",
+   "from": "Volverá a ver el sol en 3 días. (Alguien tachó el 3 y escribió 30. Después, 300.)",
+   "to": "You will see the sun again in 3 days. (Someone crossed out the 3 and wrote 30. Then 300.)"
+  },
+  {
+   "id": "nivel.9.nombre",
+   "where": "9 Deriva: nombre",
+   "from": "Deriva",
+   "to": "Adrift"
+  },
+  {
+   "id": "nivel.9.inicio",
+   "where": "9 Deriva: al empezar",
+   "from": "Las chapas flotan en la oscuridad. Subite y seguí caminando.",
+   "to": "Metal sheets float in the dark. Hop on and keep walking."
+  },
+  {
+   "id": "nivel.9.aprende",
+   "where": "9 Deriva: qué se aprende",
+   "from": "chapas",
+   "to": "metal sheets"
+  },
+  {
+   "id": "nivel.9.farol1",
+   "where": "9 Deriva: farol 1",
+   "from": "Esta va más lejos. Esperá a que venga.",
+   "to": "This one goes farther. Wait for it to come."
+  },
+  {
+   "id": "nivel.9.d330",
+   "where": "9 Deriva: D33, con 12 luciérnagas o más",
+   "from": "Te siguen {luces} luciérnagas. A mí me sigue una hélice que hace ruido.|Cuidalas. La última luz es siempre la que falta.",
+   "to": "{luces} fireflies follow you. I'm followed by a noisy propeller.|Take care of them. The last light is always the one missing."
+  },
+  {
+   "id": "nivel.9.d330.si-no",
+   "where": "9 Deriva: D33, si no",
+   "from": "Hay tres luciérnagas por lugar. Las vi escondidas.|Juntalas. La última luz es siempre la que falta.",
+   "to": "There are three fireflies in every place. I saw them hiding.|Gather them. The last light is always the one missing."
+  },
+  {
+   "id": "nivel.10.nombre",
+   "where": "10 Resortes: nombre",
+   "from": "Resortes",
+   "to": "Springs"
+  },
+  {
+   "id": "nivel.10.inicio",
+   "where": "10 Resortes: al empezar",
+   "from": "Los resortes son útiles, pero cuidado a dónde apuntan.",
+   "to": "Springs are useful, but watch where they point."
+  },
+  {
+   "id": "nivel.10.aprende",
+   "where": "10 Resortes: qué se aprende",
+   "from": "resortes",
+   "to": "springs"
+  },
+  {
+   "id": "nivel.10.farol1",
+   "where": "10 Resortes: farol 1",
+   "from": "Después del rebote te queda el salto en el aire.",
+   "to": "After the bounce you still have your air jump."
+  },
+  {
+   "id": "nivel.10.folk0",
+   "where": "10 Resortes: Cartero",
+   "from": "Carta para el cuarto B. Ya no hay cuarto. Ya no hay B.|La llevo igual. Una carta se entrega.",
+   "to": "A letter for room B. There's no room anymore. There's no B.|I'm taking it anyway. A letter gets delivered."
+  },
+  {
+   "id": "nivel.11.nombre",
+   "where": "11 Rebote largo: nombre",
+   "from": "Rebote largo",
+   "to": "Long Bounce"
+  },
+  {
+   "id": "nivel.11.inicio",
+   "where": "11 Rebote largo: al empezar",
+   "from": "Corré antes de pisar el resorte: la carrera se va con vos.",
+   "to": "Run before you hit the spring: your speed goes with you."
+  },
+  {
+   "id": "nivel.11.farol1",
+   "where": "11 Rebote largo: farol 1",
+   "from": "Cada rebote deja más alto el que sigue.",
+   "to": "Each bounce sets up a higher one."
+  },
+  {
+   "id": "nivel.11.farol2",
+   "where": "11 Rebote largo: farol 2",
+   "from": "Bajo las marañas, no uses el segundo salto.",
+   "to": "Under the tangles, skip the second jump."
+  },
+  {
+   "id": "nivel.11.d330",
+   "where": "11 Rebote largo: D33",
+   "from": "Trescientos cuatro resortes. Ninguno me devolvió el saludo.",
+   "to": "Three hundred and four springs. Not one waved back."
+  },
+  {
+   "id": "nivel.11.collector0",
+   "where": "11 Rebote largo: Juntador",
+   "from": "Esta tuerca brilla. La guardo para ella.|No sé quién es ella.",
+   "to": "This nut shines. I'll keep it for her.|I don't know who she is."
+  },
+  {
+   "id": "nivel.12.nombre",
+   "where": "12 Semáforos: nombre",
+   "from": "Semáforos",
+   "to": "Traffic Lights"
+  },
+  {
+   "id": "nivel.12.inicio",
+   "where": "12 Semáforos: al empezar",
+   "from": "Las chapas tienen su ritmo.",
+   "to": "The metal sheets have their own rhythm."
+  },
+  {
+   "id": "nivel.12.farol1",
+   "where": "12 Semáforos: farol 1",
+   "from": "Las que suben te dejan más alto.",
+   "to": "The rising ones take you higher."
+  },
+  {
+   "id": "nivel.12.note0",
+   "where": "12 Semáforos: Cartel para leer",
+   "from": "SE BUSCAN VOLUNTARIOS para la ciudad de arriba. Hay luz. Hay agua. No hay preguntas.",
+   "to": "VOLUNTEERS WANTED for the city above. There is light. There is water. There are no questions."
+  },
+  {
+   "id": "nivel.201.nombre",
+   "where": "13 Boca de subte: nombre",
+   "from": "Boca de subte",
+   "to": "Subway Entrance"
+  },
+  {
+   "id": "nivel.201.inicio",
+   "where": "13 Boca de subte: al empezar",
+   "from": "Lo que aprendiste, de a dos.",
+   "to": "What you learned, two at a time."
+  },
+  {
+   "id": "nivel.201.farol1",
+   "where": "13 Boca de subte: farol 1",
+   "from": "De pared en pared. Arriba te espera una chapa.",
+   "to": "Wall to wall. A metal sheet waits above."
+  },
+  {
+   "id": "nivel.201.farol2",
+   "where": "13 Boca de subte: farol 2",
+   "from": "Mirá qué cuelga abajo antes de soltarte.",
+   "to": "Look at what hangs below before you let go."
+  },
+  {
+   "id": "nivel.201.farol3",
+   "where": "13 Boca de subte: farol 3",
+   "from": "Último tramo a cielo abierto. Después, para abajo.",
+   "to": "Last stretch in the open air. Then, down we go."
+  },
+  {
+   "id": "nivel.201.folk0",
+   "where": "13 Boca de subte: Barrendero",
+   "from": "Desde acá se ve todo lo que falta barrer.|Tranquilo. Empiezo el lunes.",
+   "to": "From up here you can see everything left to sweep.|Relax. I'll start on Monday."
+  },
+  {
+   "id": "nivel.201.note0",
+   "where": "13 Boca de subte: Cartel para leer",
+   "from": "SUBTE. Bajada clausurada. (La reja está abierta. Desde adentro.)",
+   "to": "SUBWAY. Entrance closed. (The gate is open. From the inside.)"
+  },
+  {
+   "id": "nivel.201.d330",
+   "where": "13 Boca de subte: D33",
+   "from": "Abajo hay vías. Y oscuridad de la buena.|No es miedo. Es que ahí perdí la cuenta una vez.",
+   "to": "There are tracks down there. And the good kind of dark.|It's not fear. I just lost count there once."
+  },
+  {
+   "id": "nivel.15.nombre",
+   "where": "14 Estallido: nombre",
+   "from": "Estallido",
+   "to": "Burst"
+  },
+  {
+   "id": "nivel.15.inicio",
+   "where": "14 Estallido: al empezar",
+   "from": "Tu luz recordó cómo empujar. En el aire, {luz} te lanza de costado, derecho y sin caer.",
+   "to": "Your light remembered how to push. In the air, {luz} launches you sideways, straight and without falling."
+  },
+  {
+   "id": "nivel.15.aprende",
+   "where": "14 Estallido: qué se aprende",
+   "from": "el estallido",
+   "to": "the burst"
+  },
+  {
+   "id": "nivel.15.d330",
+   "where": "14 Estallido: D33, con 2 carteles leídos o más",
+   "from": "¿Leíste los carteles? A mí me los leía una nena.|Después jugábamos a las escondidas. Yo siempre contaba.",
+   "to": "Did you read the signs? A little girl used to read them to me.|Then we'd play hide and seek. I was always the one counting."
+  },
+  {
+   "id": "nivel.15.d330.si-no",
+   "where": "14 Estallido: D33, si no",
+   "from": "Hay carteles viejos por ahí. A mí me los leía una nena.|Después jugábamos a las escondidas. Yo siempre contaba.",
+   "to": "There are old signs around. A little girl used to read them to me.|Then we'd play hide and seek. I was always the one counting."
+  },
+  {
+   "id": "nivel.206.nombre",
+   "where": "15 Boletería: nombre",
+   "from": "Boletería",
+   "to": "Ticket Office"
+  },
+  {
+   "id": "nivel.206.inicio",
+   "where": "15 Boletería: al empezar",
+   "from": "El estallido va derecho: por abajo de un techo bajo llega donde el salto no.",
+   "to": "The burst goes straight: under a low ceiling it reaches where a jump can't."
+  },
+  {
+   "id": "nivel.206.farol1",
+   "where": "15 Boletería: farol 1",
+   "from": "Saltá, y a mitad de camino estallá. No al revés.",
+   "to": "Jump, and burst halfway. Not the other way around."
+  },
+  {
+   "id": "nivel.206.farol2",
+   "where": "15 Boletería: farol 2",
+   "from": "La escalera mecánica se quedó esperando. Bajá tranquilo.",
+   "to": "The escalator is still waiting. Go down easy."
+  },
+  {
+   "id": "nivel.206.folk0",
+   "where": "15 Boletería: Guarda",
+   "from": "Sin boleto no se pasa. Con boleto tampoco: no hay tren.|Bueno, pasá. Pero no corras en la escalera.",
+   "to": "No ticket, no entry. With a ticket, no entry either: there's no train.|Fine, go ahead. But no running on the stairs."
+  },
+  {
+   "id": "nivel.206.note0",
+   "where": "15 Boletería: Cartel para leer",
+   "from": "PLANO DE LA RED. Usted está acá. (La flecha señala todo el mapa.)",
+   "to": "NETWORK MAP. You are here. (The arrow points at the whole map.)"
+  },
+  {
+   "id": "nivel.17.nombre",
+   "where": "16 Andén: nombre",
+   "from": "Andén",
+   "to": "Platform"
+  },
+  {
+   "id": "nivel.17.inicio",
+   "where": "16 Andén: al empezar",
+   "from": "Las losas se desmoronan si te quedás arriba.",
+   "to": "Slabs crumble if you stand on them."
+  },
+  {
+   "id": "nivel.17.aprende",
+   "where": "16 Andén: qué se aprende",
+   "from": "losas",
+   "to": "slabs"
+  },
+  {
+   "id": "nivel.17.folk0",
+   "where": "16 Andén: Guarda",
+   "from": "Boleto, por favor. Es un chiste. El último lo corté hace cuarenta años.|Una nena venía siempre con un volador. A él no le cobraba.|Después empezó a venir él solo.",
+   "to": "Ticket, please. Just kidding. I punched the last one forty years ago.|A little girl always came with a flying one. I never charged him.|Then he started coming alone."
+  },
+  {
+   "id": "nivel.16.nombre",
+   "where": "17 Recargas: nombre",
+   "from": "Recargas",
+   "to": "Recharges"
+  },
+  {
+   "id": "nivel.16.inicio",
+   "where": "17 Recargas: al empezar",
+   "from": "Los cristales te devuelven el impulso y el salto. Tocalos.",
+   "to": "Crystals give you back your push and your jump. Touch them."
+  },
+  {
+   "id": "nivel.16.aprende",
+   "where": "17 Recargas: qué se aprende",
+   "from": "recargas",
+   "to": "recharges"
+  },
+  {
+   "id": "nivel.16.farol1",
+   "where": "17 Recargas: farol 1",
+   "from": "Un cristal detrás de otro.",
+   "to": "One crystal after another."
+  },
+  {
+   "id": "nivel.16.note0",
+   "where": "17 Recargas: Cartel para leer",
+   "from": "ANDÉN 2. Solo ida.",
+   "to": "PLATFORM 2. One way only."
+  },
+  {
+   "id": "nivel.208.nombre",
+   "where": "18 Andén cerrado: nombre",
+   "from": "Andén cerrado",
+   "to": "Closed Platform"
+  },
+  {
+   "id": "nivel.208.inicio",
+   "where": "18 Andén cerrado: al empezar",
+   "from": "No hay luz, pero hay esferas. Donde brilla una, hay camino.",
+   "to": "There's no light, but there are orbs. Where one shines, there's a path."
+  },
+  {
+   "id": "nivel.208.farol1",
+   "where": "18 Andén cerrado: farol 1",
+   "from": "También hay para arriba.",
+   "to": "Some go up, too."
+  },
+  {
+   "id": "nivel.208.farol2",
+   "where": "18 Andén cerrado: farol 2",
+   "from": "Desde cada una se ve la que sigue. Si no la ves, esperá.",
+   "to": "From each one you can see the next. If you can't, wait."
+  },
+  {
+   "id": "nivel.208.d330",
+   "where": "18 Andén cerrado: D33",
+   "from": "¿Está oscuro o cerré los ojos?|No me digas. Así cuento mejor.",
+   "to": "Is it dark, or did I close my eyes?|Don't tell me. I count better this way."
+  },
+  {
+   "id": "nivel.18.nombre",
+   "where": "19 Túnel: nombre",
+   "from": "Túnel",
+   "to": "Tunnel"
+  },
+  {
+   "id": "nivel.18.inicio",
+   "where": "19 Túnel: al empezar",
+   "from": "Con el techo electrificado no hay salto alto que valga. Estallá derecho.",
+   "to": "With an electrified ceiling, no high jump will do. Burst straight."
+  },
+  {
+   "id": "nivel.18.farol1",
+   "where": "19 Túnel: farol 1",
+   "from": "Los cristales están a mitad de camino.",
+   "to": "The crystals are halfway."
+  },
+  {
+   "id": "nivel.18.d330",
+   "where": "19 Túnel: D33",
+   "from": "Cinco minutos más. ¿Qué? ¿Quién habló?",
+   "to": "Five more minutes. What? Who said that?"
+  },
+  {
+   "id": "nivel.207.nombre",
+   "where": "20 Último vagón: nombre",
+   "from": "Último vagón",
+   "to": "Last Car"
+  },
+  {
+   "id": "nivel.207.inicio",
+   "where": "20 Último vagón: al empezar",
+   "from": "Subite al techo. Si algo cuelga, no saltes; si algo asoma, sí.",
+   "to": "Get on the roof. If something hangs, don't jump; if something sticks up, do."
+  },
+  {
+   "id": "nivel.207.aprende",
+   "where": "20 Último vagón: qué se aprende",
+   "from": "trenes",
+   "to": "trains"
+  },
+  {
+   "id": "nivel.207.farol1",
+   "where": "20 Último vagón: farol 1",
+   "from": "Uno de abajo, uno de arriba. Mirá para adelante, no a tus pies.",
+   "to": "One low, one high. Look ahead, not at your feet."
+  },
+  {
+   "id": "nivel.207.farol2",
+   "where": "20 Último vagón: farol 2",
+   "from": "Este se mete en el túnel. Bajate en la columna y tomá el próximo.",
+   "to": "This one goes into the tunnel. Get off at the column and take the next one."
+  },
+  {
+   "id": "nivel.207.note0",
+   "where": "20 Último vagón: Cartel para leer",
+   "from": "PROHIBIDO VIAJAR EN EL TECHO. (Adentro no abren las puertas.)",
+   "to": "NO RIDING ON THE ROOF. (The doors don't open inside.)"
+  },
+  {
+   "id": "nivel.207.d330",
+   "where": "20 Último vagón: D33",
+   "from": "Ocho vagones. Pasajeros: cero. Los conté por las ventanas.|Ella iba en el tercero. Este tren no tiene tercero.",
+   "to": "Eight cars. Passengers: zero. I counted them through the windows.|She rode in the third one. This train has no third."
+  },
+  {
+   "id": "nivel.20.nombre",
+   "where": "21 Derrumbe: nombre",
+   "from": "Derrumbe",
+   "to": "Cave-in"
+  },
+  {
+   "id": "nivel.20.inicio",
+   "where": "21 Derrumbe: al empezar",
+   "from": "Todo se cae y el camino es hacia arriba.",
+   "to": "Everything is falling and the way is up."
+  },
+  {
+   "id": "nivel.20.farol2",
+   "where": "21 Derrumbe: farol 2",
+   "from": "Dos esferas y ningún piso. Mirá la segunda antes de saltar.",
+   "to": "Two orbs and no floor. Look at the second before you jump."
+  },
+  {
+   "id": "nivel.20.d330",
+   "where": "21 Derrumbe: D33",
+   "from": "Se cayó todo. Lo anoté así: todo.",
+   "to": "Everything fell. I wrote it down like that: everything."
+  },
+  {
+   "id": "nivel.209.nombre",
+   "where": "22 Cruce: nombre",
+   "from": "Cruce",
+   "to": "Crossing"
+  },
+  {
+   "id": "nivel.209.inicio",
+   "where": "22 Cruce: al empezar",
+   "from": "Uno va y otro vuelve. Cambiate cuando se crucen.",
+   "to": "One goes and the other comes back. Switch when they cross."
+  },
+  {
+   "id": "nivel.209.farol1",
+   "where": "22 Cruce: farol 1",
+   "from": "De ida, de vuelta, de ida. Cada uno pasa más arriba.",
+   "to": "There, back, there. Each one passes higher."
+  },
+  {
+   "id": "nivel.209.farol2",
+   "where": "22 Cruce: farol 2",
+   "from": "Ganale al que viene en contra: caminá por el techo.",
+   "to": "Beat the one coming at you: walk on the roof."
+  },
+  {
+   "id": "nivel.209.folk0",
+   "where": "22 Cruce: Barrendero",
+   "from": "Uno va y el otro vuelve. Llevan el mismo polvo.|Les hago señas. Un día va a frenar uno.",
+   "to": "One goes and the other comes back. They carry the same dust.|I wave at them. One day one will stop."
+  },
+  {
+   "id": "nivel.19.nombre",
+   "where": "23 Vías: nombre",
+   "from": "Vías",
+   "to": "Tracks"
+  },
+  {
+   "id": "nivel.19.farol1",
+   "where": "23 Vías: farol 1",
+   "from": "La chapa vuelve. Siempre vuelve.",
+   "to": "The metal sheet comes back. It always comes back."
+  },
+  {
+   "id": "nivel.19.farol3",
+   "where": "23 Vías: farol 3",
+   "from": "La última vía. Contá una vuelta y salí.",
+   "to": "The last track. Count one lap and get out."
+  },
+  {
+   "id": "nivel.19.note0",
+   "where": "23 Vías: Cartel para leer",
+   "from": "D33: no vale espiar. Contá bien. (Está escrito con crayón.)",
+   "to": "D33: no peeking. Count properly. (It's written in crayon.)"
+  },
+  {
+   "id": "nivel.210.nombre",
+   "where": "24 Señales: nombre",
+   "from": "Señales",
+   "to": "Signals"
+  },
+  {
+   "id": "nivel.210.inicio",
+   "where": "24 Señales: al empezar",
+   "from": "La luz del tren llega antes que el tren.",
+   "to": "The train's light arrives before the train."
+  },
+  {
+   "id": "nivel.210.farol1",
+   "where": "24 Señales: farol 1",
+   "from": "Dos vías, cuatro trenes. Elegí la que esté más lejos de los cables.",
+   "to": "Two tracks, four trains. Pick the one farthest from the wires."
+  },
+  {
+   "id": "nivel.210.farol2",
+   "where": "24 Señales: farol 2",
+   "from": "El cartel tapa la vía. Soltate, rebotá en la viga y volvé a caer.",
+   "to": "The sign blocks the track. Let go, bounce off the beam and drop again."
+  },
+  {
+   "id": "nivel.210.note0",
+   "where": "24 Señales: Cartel para leer",
+   "from": "SEÑAL 7: verde. SEÑAL 8: verde. SEÑAL 9: verde. (Nadie las volvió a poner en rojo.)",
+   "to": "SIGNAL 7: green. SIGNAL 8: green. SIGNAL 9: green. (Nobody ever set them back to red.)"
+  },
+  {
+   "id": "nivel.210.d330",
+   "where": "24 Señales: D33",
+   "from": "Shh. Luces. Vienen de a dos.|Las de adelante no saben que las siguen.",
+   "to": "Shh. Lights. They come in pairs.|The ones in front don't know they're being followed."
+  },
+  {
+   "id": "nivel.21.nombre",
+   "where": "25 Subte: nombre",
+   "from": "Subte",
+   "to": "Subway"
+  },
+  {
+   "id": "nivel.21.inicio",
+   "where": "25 Subte: al empezar",
+   "from": "La última estación. Más allá, las vías se hunden.",
+   "to": "The last station. Beyond it, the tracks sink."
+  },
+  {
+   "id": "nivel.21.farol2",
+   "where": "25 Subte: farol 2",
+   "from": "La salida está arriba.",
+   "to": "The exit is up."
+  },
+  {
+   "id": "nivel.21.d330",
+   "where": "25 Subte: D33",
+   "from": "Acá jugábamos cuando llovía. Ella decía: vos contá, y después buscame.|Voy por mil cuatrocientos millones. Más o menos.",
+   "to": "We played here when it rained. She'd say: you count, then find me.|I'm at one billion four hundred million. More or less."
+  },
+  {
+   "id": "nivel.101.nombre",
+   "where": "26 Filtración: nombre",
+   "from": "Filtración",
+   "to": "Seepage"
+  },
+  {
+   "id": "nivel.101.inicio",
+   "where": "26 Filtración: al empezar",
+   "from": "Cuidado, hay lugares con mucha agua.",
+   "to": "Careful, some places have a lot of water."
+  },
+  {
+   "id": "nivel.101.aprende",
+   "where": "26 Filtración: qué se aprende",
+   "from": "el agua",
+   "to": "water"
+  },
+  {
+   "id": "nivel.101.farol2",
+   "where": "26 Filtración: farol 2",
+   "from": "Si caés, buscá una pared y trepá.",
+   "to": "If you fall, find a wall and climb."
+  },
+  {
+   "id": "nivel.101.d330",
+   "where": "26 Filtración: D33",
+   "from": "Shh. Gotas. Una. Una. Una.|Son todas la misma, ¿no?",
+   "to": "Shh. Drops. One. One. One.|They're all the same one, right?"
+  },
+  {
+   "id": "nivel.101.note0",
+   "where": "26 Filtración: Cartel para leer",
+   "from": "DESAGÜE 7. Agua de la ciudad de arriba. No beber. No preguntar.",
+   "to": "DRAIN 7. Water from the city above. Do not drink. Do not ask."
+  },
+  {
+   "id": "nivel.211.nombre",
+   "where": "27 Remanso: nombre",
+   "from": "Remanso",
+   "to": "Still Water"
+  },
+  {
+   "id": "nivel.211.inicio",
+   "where": "27 Remanso: al empezar",
+   "from": "Acá el agua se quedó quieta, y algo aprendió a brillar.",
+   "to": "Here the water stood still, and something learned to shine."
+  },
+  {
+   "id": "nivel.211.farol1",
+   "where": "27 Remanso: farol 1",
+   "from": "Está hondo, pero no hay apuro.",
+   "to": "It's deep, but there's no rush."
+  },
+  {
+   "id": "nivel.211.farol2",
+   "where": "27 Remanso: farol 2",
+   "from": "De piedra en piedra. Las ranas ya saben.",
+   "to": "Stone to stone. The frogs already know."
+  },
+  {
+   "id": "nivel.211.folk0",
+   "where": "27 Remanso: Jardinera",
+   "from": "Nadie plantó nada acá. Cayó agua, cayó una semilla, y listo.|A veces no hace falta un plan.",
+   "to": "Nobody planted anything here. Water fell, a seed fell, and that was it.|Sometimes you don't need a plan."
+  },
+  {
+   "id": "nivel.211.d330",
+   "where": "27 Remanso: D33",
+   "from": "Diecinueve ranas. Se callan cuando las cuento.|Me hago el distraído.",
+   "to": "Nineteen frogs. They go quiet when I count them.|I pretend not to notice."
+  },
+  {
+   "id": "nivel.102.nombre",
+   "where": "28 Válvulas: nombre",
+   "from": "Válvulas",
+   "to": "Valves"
+  },
+  {
+   "id": "nivel.102.inicio",
+   "where": "28 Válvulas: al empezar",
+   "from": "Una válvula mueve el agua por un rato. Girala y corré.",
+   "to": "A valve moves the water for a while. Turn it and run."
+  },
+  {
+   "id": "nivel.102.aprende",
+   "where": "28 Válvulas: qué se aprende",
+   "from": "válvulas",
+   "to": "valves"
+  },
+  {
+   "id": "nivel.102.folk0",
+   "where": "28 Válvulas: Barrendero",
+   "from": "Un día la calle se hizo río. Bajé con ella.|Acá abajo también hay polvo. Pero flota.",
+   "to": "One day the street became a river. I came down with it.|There's dust down here too. But it floats."
+  },
+  {
+   "id": "nivel.102.note0",
+   "where": "28 Válvulas: Cartel para leer",
+   "from": "Cuanto más se bañan arriba, más llueve acá abajo.",
+   "to": "The more they bathe up there, the more it rains down here."
+  },
+  {
+   "id": "nivel.103.nombre",
+   "where": "29 A la deriva: nombre",
+   "from": "A la deriva",
+   "to": "Adrift"
+  },
+  {
+   "id": "nivel.103.d330",
+   "where": "29 A la deriva: D33",
+   "from": "Pasó un barquito de papel. Lo seguí tres cuadras.|Adentro decía: contá conmigo.",
+   "to": "A paper boat went by. I followed it for three blocks.|Inside it said: count on me."
+  },
+  {
+   "id": "nivel.104.nombre",
+   "where": "30 Desagüe: nombre",
+   "from": "Desagüe",
+   "to": "Drain"
+  },
+  {
+   "id": "nivel.104.inicio",
+   "where": "30 Desagüe: al empezar",
+   "from": "Una cascada te empuja para abajo.",
+   "to": "A waterfall pushes you down."
+  },
+  {
+   "id": "nivel.104.aprende",
+   "where": "30 Desagüe: qué se aprende",
+   "from": "cascadas",
+   "to": "waterfalls"
+  },
+  {
+   "id": "nivel.104.folk0",
+   "where": "30 Desagüe: Músico",
+   "from": "La cascada toca mejor que yo.|Eso sí: siempre la misma.",
+   "to": "The waterfall plays better than I do.|Mind you: always the same song."
+  },
+  {
+   "id": "nivel.212.nombre",
+   "where": "31 Dos válvulas: nombre",
+   "from": "Dos válvulas",
+   "to": "Two Valves"
+  },
+  {
+   "id": "nivel.212.inicio",
+   "where": "31 Dos válvulas: al empezar",
+   "from": "Una baja el agua y la otra la sube. No da lo mismo cuál va primero.",
+   "to": "One lowers the water and the other raises it. The order matters."
+  },
+  {
+   "id": "nivel.212.farol1",
+   "where": "31 Dos válvulas: farol 1",
+   "from": "La válvula está abajo del agua. Tocala y subite a la tabla.",
+   "to": "The valve is underwater. Touch it and get on the plank."
+  },
+  {
+   "id": "nivel.212.farol2",
+   "where": "31 Dos válvulas: farol 2",
+   "from": "Dos relojes a la vez. El segundo empieza cuando vos quieras.",
+   "to": "Two clocks at once. The second one starts whenever you want."
+  },
+  {
+   "id": "nivel.212.note0",
+   "where": "31 Dos válvulas: Cartel para leer",
+   "from": "PRIMERO la de la izquierda. DESPUÉS la otra. (Abajo, con otra letra: ¿la izquierda de quién?)",
+   "to": "LEFT ONE FIRST. THEN the other. (Below, in different handwriting: whose left?)"
+  },
+  {
+   "id": "nivel.212.collector0",
+   "where": "31 Dos válvulas: Juntador",
+   "from": "Una se abre y la otra se cierra. Nunca las dos.|Me pasa algo parecido. No sé con quién.",
+   "to": "One opens and the other closes. Never both.|Something like that happens to me. I don't know with whom."
+  },
+  {
+   "id": "nivel.105.nombre",
+   "where": "32 Corto: nombre",
+   "from": "Corto",
+   "to": "Short Circuit"
+  },
+  {
+   "id": "nivel.105.inicio",
+   "where": "32 Corto: al empezar",
+   "from": "Un cable tocó el agua.",
+   "to": "A wire touched the water."
+  },
+  {
+   "id": "nivel.105.aprende",
+   "where": "32 Corto: qué se aprende",
+   "from": "agua con corriente",
+   "to": "electrified water"
+  },
+  {
+   "id": "nivel.105.note0",
+   "where": "32 Corto: Cartel para leer",
+   "from": "PELIGRO: AGUA CON CORRIENTE. Se repara el lunes. (Nadie anotó de qué año.)",
+   "to": "DANGER: ELECTRIFIED WATER. Repairs on Monday. (Nobody wrote down which year.)"
+  },
+  {
+   "id": "nivel.213.nombre",
+   "where": "33 Tablas: nombre",
+   "from": "Tablas",
+   "to": "Planks"
+  },
+  {
+   "id": "nivel.213.inicio",
+   "where": "33 Tablas: al empezar",
+   "from": "El agua tiene corriente. La madera, no; pero se hunde.",
+   "to": "The water carries current. The wood doesn't, but it sinks."
+  },
+  {
+   "id": "nivel.213.farol1",
+   "where": "33 Tablas: farol 1",
+   "from": "Techo bajo: saltos cortos y sin frenar.",
+   "to": "Low ceiling: short jumps, no stopping."
+  },
+  {
+   "id": "nivel.213.farol2",
+   "where": "33 Tablas: farol 2",
+   "from": "Una cascada te baja la luz y las ganas. Esperá que se corte.",
+   "to": "A waterfall drains your light and your will. Wait for it to stop."
+  },
+  {
+   "id": "nivel.213.folk0",
+   "where": "33 Tablas: Músico",
+   "from": "La madera suena a do. El agua, a peligro.|Con eso ya tenés una canción corta.",
+   "to": "Wood sounds like a C. Water sounds like danger.|That's already a short song."
+  },
+  {
+   "id": "nivel.108.nombre",
+   "where": "34 Descarte: nombre",
+   "from": "Descarte",
+   "to": "Discards"
+  },
+  {
+   "id": "nivel.108.aprende",
+   "where": "34 Descarte: qué se aprende",
+   "from": "agua contaminada",
+   "to": "tainted water"
+  },
+  {
+   "id": "nivel.108.farol3",
+   "where": "34 Descarte: farol 3",
+   "from": "Se mezcló todo. No toques nada.",
+   "to": "Everything got mixed. Don't touch anything."
+  },
+  {
+   "id": "nivel.108.note0",
+   "where": "34 Descarte: Cartel para leer",
+   "from": "DESCARTE. Lote 4. Cápsulas usadas. Vacías. Contadas dos veces.",
+   "to": "DISCARDS. Batch 4. Used capsules. Empty. Counted twice."
+  },
+  {
+   "id": "nivel.108.d330",
+   "where": "34 Descarte: D33",
+   "from": "Cuarenta y dos tubos rotos. Adentro no hay nadie.|Los conté igual. Por si alguno se escondía.",
+   "to": "Forty-two broken tubes. Nobody inside.|I counted them anyway. In case someone was hiding."
+  },
+  {
+   "id": "nivel.106.nombre",
+   "where": "35 Crecida: nombre",
+   "from": "Crecida",
+   "to": "Flood"
+  },
+  {
+   "id": "nivel.106.inicio",
+   "where": "35 Crecida: al empezar",
+   "from": "El agua sube. Vos también.",
+   "to": "The water rises. So do you."
+  },
+  {
+   "id": "nivel.106.aprende",
+   "where": "35 Crecida: qué se aprende",
+   "from": "inundación",
+   "to": "flooding"
+  },
+  {
+   "id": "nivel.106.note0",
+   "where": "35 Crecida: Cartel para leer",
+   "from": "MARCA DE CRECIDA: hasta acá. (Hay otra más arriba. Y otra. Y otra.)",
+   "to": "FLOOD MARK: up to here. (There's another one higher up. And another. And another.)"
+  },
+  {
+   "id": "nivel.214.nombre",
+   "where": "36 Segunda crecida: nombre",
+   "from": "Segunda crecida",
+   "to": "Second Flood"
+  },
+  {
+   "id": "nivel.214.inicio",
+   "where": "36 Segunda crecida: al empezar",
+   "from": "Otra vez sube. Esta vez el camino no va derecho.",
+   "to": "It's rising again. This time the way isn't straight."
+  },
+  {
+   "id": "nivel.214.farol1",
+   "where": "36 Segunda crecida: farol 1",
+   "from": "La corta tiene cables. La larga da la vuelta. Las dos llegan.",
+   "to": "The short way has wires. The long way goes around. Both get there."
+  },
+  {
+   "id": "nivel.214.farol2",
+   "where": "36 Segunda crecida: farol 2",
+   "from": "Dejá que el agua te traiga la tabla. Arriba hay dónde descansar.",
+   "to": "Let the water bring you the plank. There's a place to rest up top."
+  },
+  {
+   "id": "nivel.214.farol3",
+   "where": "36 Segunda crecida: farol 3",
+   "from": "Un piso más. Ya no te alcanza.",
+   "to": "One more floor. It can't reach you anymore."
+  },
+  {
+   "id": "nivel.214.note0",
+   "where": "36 Segunda crecida: Cartel para leer",
+   "from": "MARCA DE CRECIDA: esta es la última, seguro. (Tachado.)",
+   "to": "FLOOD MARK: this is the last one, for sure. (Crossed out.)"
+  },
+  {
+   "id": "nivel.107.nombre",
+   "where": "37 Colector: nombre",
+   "from": "Colector",
+   "to": "Collector"
+  },
+  {
+   "id": "nivel.107.farol3",
+   "where": "37 Colector: farol 3",
+   "from": "Ya se ven las raíces.",
+   "to": "You can see the roots now."
+  },
+  {
+   "id": "nivel.107.d330",
+   "where": "37 Colector: D33",
+   "from": "¿Olés eso? Es verde.|No sé contar olores. Voy a intentar.",
+   "to": "Do you smell that? It's green.|I don't know how to count smells. I'll try."
+  },
+  {
+   "id": "nivel.107.note0",
+   "where": "37 Colector: Cartel para leer",
+   "from": "Las raíces bajaron a buscar agua. No las corten.",
+   "to": "The roots came down looking for water. Don't cut them."
+  },
+  {
+   "id": "nivel.13.nombre",
+   "where": "38 Tendido: nombre",
+   "from": "Tendido",
+   "to": "Power Lines"
+  },
+  {
+   "id": "nivel.13.inicio",
+   "where": "38 Tendido: al empezar",
+   "from": "Las marañas cuelgan de las paredes.",
+   "to": "Tangles hang from the walls."
+  },
+  {
+   "id": "nivel.13.farol1",
+   "where": "38 Tendido: farol 1",
+   "from": "Soltate de la pared antes de la maraña.",
+   "to": "Let go of the wall before the tangle."
+  },
+  {
+   "id": "nivel.13.farol2",
+   "where": "38 Tendido: farol 2",
+   "from": "Ahora hacia arriba: rebotá en los tramos limpios.",
+   "to": "Now upward: bounce off the clean stretches."
+  },
+  {
+   "id": "nivel.13.folk0",
+   "where": "38 Tendido: Vigía",
+   "from": "Acá se veían las estrellas. Después pusieron la tapa.|Igual subo todas las noches. Por las dudas.",
+   "to": "You could see the stars from here. Then they put the lid on.|I still come up every night. Just in case."
+  },
+  {
+   "id": "nivel.14.nombre",
+   "where": "39 Avenida: nombre",
+   "from": "Avenida",
+   "to": "Avenue"
+  },
+  {
+   "id": "nivel.14.inicio",
+   "where": "39 Avenida: al empezar",
+   "from": "La avenida entera. Cada farol es un respiro.",
+   "to": "The whole avenue. Every lamp is a breather."
+  },
+  {
+   "id": "nivel.14.farol1",
+   "where": "39 Avenida: farol 1",
+   "from": "Las chapas van desfasadas: esperá a que se acerquen.",
+   "to": "The metal sheets are out of sync: wait for them to come close."
+  },
+  {
+   "id": "nivel.14.farol2",
+   "where": "39 Avenida: farol 2",
+   "from": "Último tramo. No pares de rebotar.",
+   "to": "Last stretch. Don't stop bouncing."
+  },
+  {
+   "id": "nivel.14.d330",
+   "where": "39 Avenida: D33",
+   "from": "¿Sabés cuántas luces había en esta avenida? Yo sí.|Ahora hay una. Me gusta más.",
+   "to": "Do you know how many lights this avenue had? I do.|Now there's one. I like it better."
+  },
+  {
+   "id": "nivel.202.nombre",
+   "where": "40 Onda verde: nombre",
+   "from": "Onda verde",
+   "to": "Green Wave"
+  },
+  {
+   "id": "nivel.202.inicio",
+   "where": "40 Onda verde: al empezar",
+   "from": "Las sendas están mientras se ve al caminante. Cuando titila, se van.",
+   "to": "The crosswalks are there while the walking figure shows. When it blinks, they're gone."
+  },
+  {
+   "id": "nivel.202.aprende",
+   "where": "40 Onda verde: qué se aprende",
+   "from": "sendas",
+   "to": "crosswalks"
+  },
+  {
+   "id": "nivel.202.farol1",
+   "where": "40 Onda verde: farol 1",
+   "from": "Se encienden una atrás de la otra. Si salís con la primera, no frenes.",
+   "to": "They light up one after another. If you leave with the first, don't stop."
+  },
+  {
+   "id": "nivel.202.farol2",
+   "where": "40 Onda verde: farol 2",
+   "from": "La onda también sube.",
+   "to": "The wave goes up, too."
+  },
+  {
+   "id": "nivel.202.farol3",
+   "where": "40 Onda verde: farol 3",
+   "from": "Estas se turnan. Saltá antes de que aparezca la próxima.",
+   "to": "These take turns. Jump before the next one appears."
+  },
+  {
+   "id": "nivel.202.folk0",
+   "where": "40 Onda verde: Guarda",
+   "from": "El diez pasa cada diez minutos. Lo dice el cartel.|Hace cuarenta años que lo dice. Alguna vez va a acertar.",
+   "to": "The 10 comes every ten minutes. The sign says so.|It's been saying so for forty years. Someday it'll be right."
+  },
+  {
+   "id": "nivel.202.d330",
+   "where": "40 Onda verde: D33",
+   "from": "El muñequito dice que espere. Espero.|¿Vos sabías que se puede cruzar en rojo si no hay nadie?",
+   "to": "The little man says wait. I'm waiting.|Did you know you can cross on red if nobody's around?"
+  },
+  {
+   "id": "nivel.215.nombre",
+   "where": "41 Siesta: nombre",
+   "from": "Siesta",
+   "to": "Siesta"
+  },
+  {
+   "id": "nivel.215.inicio",
+   "where": "41 Siesta: al empezar",
+   "from": "Las sogas ceden con tu peso. Pisá y seguí.",
+   "to": "The ropes give under your weight. Step and keep going."
+  },
+  {
+   "id": "nivel.215.aprende",
+   "where": "41 Siesta: qué se aprende",
+   "from": "sogas que ceden",
+   "to": "sagging ropes"
+  },
+  {
+   "id": "nivel.215.farol1",
+   "where": "41 Siesta: farol 1",
+   "from": "De ventana a ventana. Alguien dejó la ropa colgada.",
+   "to": "Window to window. Someone left the laundry out."
+  },
+  {
+   "id": "nivel.215.farol2",
+   "where": "41 Siesta: farol 2",
+   "from": "Esta soga baja hasta el patio. Dejate llevar.",
+   "to": "This rope goes down to the courtyard. Let it take you."
+  },
+  {
+   "id": "nivel.215.folk0",
+   "where": "41 Siesta: Músico",
+   "from": "A esta hora no se toca. La gente duerme.|Hace cuarenta años que son las tres de la tarde.",
+   "to": "No playing at this hour. People are sleeping.|It's been three in the afternoon for forty years."
+  },
+  {
+   "id": "nivel.215.d330",
+   "where": "41 Siesta: D33",
+   "from": "Doce medias colgadas. Ningún par.|Son como yo: vinieron de a una.",
+   "to": "Twelve socks hanging. Not one pair.|They're like me: they came one at a time."
+  },
+  {
+   "id": "nivel.203.nombre",
+   "where": "42 Toldos: nombre",
+   "from": "Toldos",
+   "to": "Awnings"
+  },
+  {
+   "id": "nivel.203.inicio",
+   "where": "42 Toldos: al empezar",
+   "from": "La lona devuelve todo. Caé encima y te tira para donde baja.",
+   "to": "The canvas gives everything back. Land on it and it throws you the way it slopes."
+  },
+  {
+   "id": "nivel.203.aprende",
+   "where": "42 Toldos: qué se aprende",
+   "from": "toldos",
+   "to": "awnings"
+  },
+  {
+   "id": "nivel.203.farol1",
+   "where": "42 Toldos: farol 1",
+   "from": "De vereda a vereda, y para arriba.",
+   "to": "Sidewalk to sidewalk, and up."
+  },
+  {
+   "id": "nivel.203.farol2",
+   "where": "42 Toldos: farol 2",
+   "from": "El estallido vuelve en cada toldo. Usalo sin miedo.",
+   "to": "Your burst comes back on every awning. Use it freely."
+  },
+  {
+   "id": "nivel.203.farol3",
+   "where": "42 Toldos: farol 3",
+   "from": "A veces conviene ir para atrás.",
+   "to": "Sometimes it pays to go backward."
+  },
+  {
+   "id": "nivel.203.d330",
+   "where": "42 Toldos: D33",
+   "from": "Shh. Rayas. Amarilla, blanca, amarilla.|Siempre gana la amarilla.",
+   "to": "Shh. Stripes. Yellow, white, yellow.|Yellow always wins."
+  },
+  {
+   "id": "nivel.203.folk0",
+   "where": "42 Toldos: Jardinera",
+   "from": "Cuando taparon el cielo se secaron todos. Este no: este cambió.|No tiene hojas. Tiene hambre de luz. Prestale un poco.",
+   "to": "When they covered the sky, they all dried up. Not this one: this one changed.|It has no leaves. It's hungry for light. Lend it some."
+  },
+  {
+   "id": "nivel.216.nombre",
+   "where": "43 Galería: nombre",
+   "from": "Galería",
+   "to": "Arcade"
+  },
+  {
+   "id": "nivel.216.inicio",
+   "where": "43 Galería: al empezar",
+   "from": "Las persianas tiemblan antes de caer. Pasá cuando suben.",
+   "to": "Shutters shake before they drop. Pass when they go up."
+  },
+  {
+   "id": "nivel.216.aprende",
+   "where": "43 Galería: qué se aprende",
+   "from": "persianas",
+   "to": "shutters"
+  },
+  {
+   "id": "nivel.216.farol1",
+   "where": "43 Galería: farol 1",
+   "from": "Entre vidriera y vidriera no hay piso.",
+   "to": "There's no floor between shop windows."
+  },
+  {
+   "id": "nivel.216.farol2",
+   "where": "43 Galería: farol 2",
+   "from": "Tres pisos, y en cada uno se camina para el otro lado.",
+   "to": "Three floors, and on each one you walk the other way."
+  },
+  {
+   "id": "nivel.216.note0",
+   "where": "43 Galería: Cartel para leer",
+   "from": "LIQUIDACIÓN POR CIERRE. Últimos días. (Debajo, cientos de rayitas.)",
+   "to": "CLOSING DOWN SALE. Last days. (Underneath, hundreds of tally marks.)"
+  },
+  {
+   "id": "nivel.204.nombre",
+   "where": "44 Gomería: nombre",
+   "from": "Gomería",
+   "to": "Tire Shop"
+  },
+  {
+   "id": "nivel.204.inicio",
+   "where": "44 Gomería: al empezar",
+   "from": "Las ruedas tiemblan antes de soltarse. Lo que viene rodando no frena.",
+   "to": "The tires shake before they come loose. What comes rolling doesn't stop."
+  },
+  {
+   "id": "nivel.204.aprende",
+   "where": "44 Gomería: qué se aprende",
+   "from": "ruedas sueltas",
+   "to": "loose tires"
+  },
+  {
+   "id": "nivel.204.farol1",
+   "where": "44 Gomería: farol 1",
+   "from": "Techo bajo y vienen de a tres. Los balcones son para esperar.",
+   "to": "Low ceiling and they come in threes. The balconies are for waiting."
+  },
+  {
+   "id": "nivel.204.farol2",
+   "where": "44 Gomería: farol 2",
+   "from": "Cada piso tiene su mano. Mirá para dónde va.",
+   "to": "Each floor has its own direction. Watch where they go."
+  },
+  {
+   "id": "nivel.204.farol3",
+   "where": "44 Gomería: farol 3",
+   "from": "Donde la calle se corta, ellas caen.",
+   "to": "Where the street breaks off, they fall."
+  },
+  {
+   "id": "nivel.204.note0",
+   "where": "44 Gomería: Cartel para leer",
+   "from": "GOMERÍA. Abierto las 24 horas. (Las ruedas se lo tomaron en serio.)",
+   "to": "TIRE SHOP. Open 24 hours. (The tires took it seriously.)"
+  },
+  {
+   "id": "nivel.204.d330",
+   "where": "44 Gomería: D33",
+   "from": "Ciento doce vueltas dio esa. La seguí hasta que se cayó.|No vuelven. Las ruedas no saben volver.",
+   "to": "That one spun a hundred and twelve times. I followed it until it fell.|They don't come back. Tires don't know how to come back."
+  },
+  {
+   "id": "nivel.217.nombre",
+   "where": "45 Corte de luz: nombre",
+   "from": "Corte de luz",
+   "to": "Blackout"
+  },
+  {
+   "id": "nivel.217.inicio",
+   "where": "45 Corte de luz: al empezar",
+   "from": "Los semáforos no tienen corriente. Saltá al lado de la caja y dales la tuya.",
+   "to": "The traffic lights have no power. Jump next to the box and give them yours."
+  },
+  {
+   "id": "nivel.217.farol1",
+   "where": "45 Corte de luz: farol 1",
+   "from": "La caja está arriba. La senda, abajo.",
+   "to": "The box is up. The crosswalk, down."
+  },
+  {
+   "id": "nivel.217.farol2",
+   "where": "45 Corte de luz: farol 2",
+   "from": "Cada esquina prende la que sigue.",
+   "to": "Each corner lights up the next."
+  },
+  {
+   "id": "nivel.217.folk0",
+   "where": "45 Corte de luz: Vigía",
+   "from": "El día que se cortó la luz, todos miraron para arriba.|Fue la última noche con estrellas. Nadie pidió que la arreglaran.",
+   "to": "The day the power went out, everyone looked up.|It was the last night with stars. Nobody asked for it to be fixed."
+  },
+  {
+   "id": "nivel.217.d330",
+   "where": "45 Corte de luz: D33",
+   "from": "Vos hacés andar los semáforos. Yo los cuento.|Somos una buena municipalidad.",
+   "to": "You make the traffic lights work. I count them.|We make a good city council."
+  },
+  {
+   "id": "nivel.218.nombre",
+   "where": "46 Colectivo 10: nombre",
+   "from": "Colectivo 10",
+   "to": "Bus 10"
+  },
+  {
+   "id": "nivel.218.inicio",
+   "where": "46 Colectivo 10: al empezar",
+   "from": "El único que todavía anda. No para: hay que subirse.",
+   "to": "The only one still running. It doesn't stop: you have to hop on."
+  },
+  {
+   "id": "nivel.218.farol1",
+   "where": "46 Colectivo 10: farol 1",
+   "from": "Carteles arriba, postes abajo. De a uno.",
+   "to": "Signs above, posts below. One at a time."
+  },
+  {
+   "id": "nivel.218.farol2",
+   "where": "46 Colectivo 10: farol 2",
+   "from": "Acá dobla. Bajate en el toldo y esperá el de vuelta.",
+   "to": "It turns here. Get off on the awning and wait for the one coming back."
+  },
+  {
+   "id": "nivel.218.folk0",
+   "where": "46 Colectivo 10: Guarda",
+   "from": "El diez. ¿Viste? Yo sabía que iba a acertar.|No frena. Pero pasa.",
+   "to": "The 10. See? I knew it would be right someday.|It doesn't stop. But it comes."
+  },
+  {
+   "id": "nivel.218.note0",
+   "where": "46 Colectivo 10: Cartel para leer",
+   "from": "RAMAL 10. Próxima parada: consulte. (El chofer no contesta. No hay chofer.)",
+   "to": "ROUTE 10. Next stop: ask. (The driver doesn't answer. There is no driver.)"
+  },
+  {
+   "id": "nivel.219.nombre",
+   "where": "47 Autopista: nombre",
+   "from": "Autopista",
+   "to": "Highway"
+  },
+  {
+   "id": "nivel.219.inicio",
+   "where": "47 Autopista: al empezar",
+   "from": "Se cortó por la mitad. Las ruedas no se enteraron.",
+   "to": "It was cut in half. The tires didn't notice."
+  },
+  {
+   "id": "nivel.219.farol1",
+   "where": "47 Autopista: farol 1",
+   "from": "Quedaron los pilares. Y los toldos de los que vendían abajo.",
+   "to": "The pillars are still here. And the awnings of the vendors below."
+  },
+  {
+   "id": "nivel.219.farol2",
+   "where": "47 Autopista: farol 2",
+   "from": "Por adentro del pilar, para arriba.",
+   "to": "Inside the pillar, upward."
+  },
+  {
+   "id": "nivel.219.farol3",
+   "where": "47 Autopista: farol 3",
+   "from": "Ahora vienen de atrás. Corré con ellas.",
+   "to": "Now they come from behind. Run with them."
+  },
+  {
+   "id": "nivel.219.billboard0",
+   "where": "47 Autopista: Cartelera",
+   "from": "EL FUTURO ES HOY",
+   "to": "THE FUTURE IS NOW"
+  },
+  {
+   "id": "nivel.219.note0",
+   "where": "47 Autopista: Cartel para leer",
+   "from": "PEAJE. Tenga el cambio justo. (La barrera está levantada. Hay una moneda en el piso.)",
+   "to": "TOLL. Have exact change ready. (The barrier is up. There's a coin on the ground.)"
+  },
+  {
+   "id": "nivel.219.d330",
+   "where": "47 Autopista: D33",
+   "from": "Desde arriba parece una regla rota.|Medí con ella. Falta un pedazo así de grande.",
+   "to": "From above it looks like a broken ruler.|I measured with it. A piece this big is missing."
+  },
+  {
+   "id": "nivel.205.nombre",
+   "where": "48 Hora pico: nombre",
+   "from": "Hora pico",
+   "to": "Rush Hour"
+  },
+  {
+   "id": "nivel.205.inicio",
+   "where": "48 Hora pico: al empezar",
+   "from": "Todos a la vez, como antes.",
+   "to": "Everything at once, like before."
+  },
+  {
+   "id": "nivel.205.farol1",
+   "where": "48 Hora pico: farol 1",
+   "from": "El toldo te deja en la senda. Fijate que esté.",
+   "to": "The awning drops you on the crosswalk. Make sure it's there."
+  },
+  {
+   "id": "nivel.205.farol2",
+   "where": "48 Hora pico: farol 2",
+   "from": "Esperá el caminante, pero no arriba de la calle.",
+   "to": "Wait for the walking figure, but not on the street."
+  },
+  {
+   "id": "nivel.205.farol3",
+   "where": "48 Hora pico: farol 3",
+   "from": "Ya está. Caminá tranquilo.",
+   "to": "That's it. Walk easy."
+  },
+  {
+   "id": "nivel.205.folk0",
+   "where": "48 Hora pico: Cartero",
+   "from": "Con tanto tránsito no llego nunca.|No hay tránsito, ya sé. Pero suena mejor.",
+   "to": "With all this traffic I'll never get there.|There's no traffic, I know. But it sounds better."
+  },
+  {
+   "id": "nivel.205.note0",
+   "where": "48 Hora pico: Cartel para leer",
+   "from": "PLAZA. Prohibido pisar el césped. (El césped tachó el cartel.)",
+   "to": "PARK. Keep off the grass. (The grass crossed out the sign.)"
+  },
+  {
+   "id": "nivel.205.d330",
+   "where": "48 Hora pico: D33",
+   "from": "Cuatro árboles. Dos se murieron de pie. Los cuento igual.|Los otros dos no sé si son árboles. Los anoté aparte.",
+   "to": "Four trees. Two died standing. I count them anyway.|I'm not sure the other two are trees. I wrote them down separately."
+  },
+  {
+   "id": "nivel.220.nombre",
+   "where": "49 La última cuadra: nombre",
+   "from": "La última cuadra",
+   "to": "The Last Block"
+  },
+  {
+   "id": "nivel.220.inicio",
+   "where": "49 La última cuadra: al empezar",
+   "from": "Todo lo que la calle sabe hacer, en una sola cuadra.",
+   "to": "Everything the street can do, in a single block."
+  },
+  {
+   "id": "nivel.220.farol1",
+   "where": "49 La última cuadra: farol 1",
+   "from": "Soga, senda, soga, toldo.",
+   "to": "Rope, crosswalk, rope, awning."
+  },
+  {
+   "id": "nivel.220.farol2",
+   "where": "49 La última cuadra: farol 2",
+   "from": "Dale corriente a la senda y tomá el diez.",
+   "to": "Power up the crosswalk and catch the 10."
+  },
+  {
+   "id": "nivel.220.farol3",
+   "where": "49 La última cuadra: farol 3",
+   "from": "Llegaste a la puerta. Del otro lado hay escaleras.",
+   "to": "You reached the door. On the other side there are stairs."
+  },
+  {
+   "id": "nivel.220.folk0",
+   "where": "49 La última cuadra: Cartero",
+   "from": "Última cuadra. Después, edificios. En uno de esos estaba el cuarto B.|Si lo ves, decile que sigo en camino.",
+   "to": "Last block. Then, buildings. Room B was in one of them.|If you see it, tell it I'm still on my way."
+  },
+  {
+   "id": "nivel.220.d330",
+   "where": "49 La última cuadra: D33",
+   "from": "¿Contaste cuántas veces casi te pisan? Yo sí.|No te lo digo. Te vas a asustar.",
+   "to": "Did you count how many times you almost got run over? I did.|I won't tell you. You'd get scared."
+  },
+  {
+   "id": "nivel.22.nombre",
+   "where": "50 Cristal: nombre",
+   "from": "Cristal",
+   "to": "Crystal"
+  },
+  {
+   "id": "nivel.22.inicio",
+   "where": "50 Cristal: al empezar",
+   "from": "Encendelos con tu brillo.",
+   "to": "Light them up with your glow."
+  },
+  {
+   "id": "nivel.22.aprende",
+   "where": "50 Cristal: qué se aprende",
+   "from": "cristales",
+   "to": "crystals"
+  },
+  {
+   "id": "nivel.221.nombre",
+   "where": "51 Cuarto B: nombre",
+   "from": "Cuarto B",
+   "to": "Room B"
+  },
+  {
+   "id": "nivel.221.inicio",
+   "where": "51 Cuarto B: al empezar",
+   "from": "No hay apuro. Mirá todo lo que quieras.",
+   "to": "No rush. Look at everything you want."
+  },
+  {
+   "id": "nivel.221.farol1",
+   "where": "51 Cuarto B: farol 1",
+   "from": "Pasillo, puerta, y adentro.",
+   "to": "Hallway, door, and inside."
+  },
+  {
+   "id": "nivel.221.farol2",
+   "where": "51 Cuarto B: farol 2",
+   "from": "El balcón da a la calle.",
+   "to": "The balcony faces the street."
+  },
+  {
+   "id": "nivel.221.note0",
+   "where": "51 Cuarto B: Cartel para leer",
+   "from": "PARA EL CARTERO: si no estoy, pasala por debajo de la puerta. Vuelvo el lunes. B.",
+   "to": "FOR THE MAILMAN: if I'm not in, slip it under the door. Back on Monday. B."
+  },
+  {
+   "id": "nivel.221.note1",
+   "where": "51 Cuarto B: Cartel para leer",
+   "from": "(En la pared, marcas de lápiz.) 3 años. 4 años. 5 años y D33 no cuenta, porque es un volador.",
+   "to": "(On the wall, pencil marks.) 3 years. 4 years. 5 years and D33 doesn't count, because he flies."
+  },
+  {
+   "id": "nivel.221.d330",
+   "where": "51 Cuarto B: D33",
+   "from": "Acá no jugábamos. Acá era casa.|Uno, dos, tres piezas. La cuarta era la de ella.",
+   "to": "We didn't play here. This was home.|One, two, three rooms. The fourth was hers."
+  },
+  {
+   "id": "nivel.23.nombre",
+   "where": "52 Hollín: nombre",
+   "from": "Hollín",
+   "to": "Soot"
+  },
+  {
+   "id": "nivel.23.aprende",
+   "where": "52 Hollín: qué se aprende",
+   "from": "hollín",
+   "to": "soot"
+  },
+  {
+   "id": "nivel.23.note0",
+   "where": "52 Hollín: Cartel para leer",
+   "from": "PROYECTO SEMILLA. Si algo vivo responde a la luz, no la apaguen.",
+   "to": "SEED PROJECT. If something alive responds to light, don't turn it off."
+  },
+  {
+   "id": "nivel.222.nombre",
+   "where": "53 Ascensor: nombre",
+   "from": "Ascensor",
+   "to": "Elevator"
+  },
+  {
+   "id": "nivel.222.inicio",
+   "where": "53 Ascensor: al empezar",
+   "from": "Dos cabinas y una soga. La que pisás baja; la otra sube.",
+   "to": "Two cars and one rope. The one you stand on goes down; the other goes up."
+  },
+  {
+   "id": "nivel.222.aprende",
+   "where": "53 Ascensor: qué se aprende",
+   "from": "contrapesos",
+   "to": "counterweights"
+  },
+  {
+   "id": "nivel.222.farol1",
+   "where": "53 Ascensor: farol 1",
+   "from": "Bajá con una para que suba la otra. Después, cambiate rápido.",
+   "to": "Ride one down so the other comes up. Then switch fast."
+  },
+  {
+   "id": "nivel.222.farol2",
+   "where": "53 Ascensor: farol 2",
+   "from": "Esta te lleva al sótano. La que subiste te espera del otro lado.",
+   "to": "This one takes you to the basement. The one you rode up waits on the other side."
+  },
+  {
+   "id": "nivel.222.folk0",
+   "where": "53 Ascensor: Barrendero",
+   "from": "Para que uno suba, otro tiene que bajar. Yo bajo.|Total, el polvo está abajo.",
+   "to": "For one to go up, another has to come down. I'll go down.|The dust is down there anyway."
+  },
+  {
+   "id": "nivel.24.nombre",
+   "where": "54 Vitrales: nombre",
+   "from": "Vitrales",
+   "to": "Stained Glass"
+  },
+  {
+   "id": "nivel.24.folk0",
+   "where": "54 Vitrales: Jardinera",
+   "from": "Seiscientas semillas. Hoy salió una. Justo cuando pasaste vos.|¿Te quedás un ratito? No es por mí. Es por ella.",
+   "to": "Six hundred seeds. One came up today. Right when you passed by.|Will you stay a little while? Not for me. For her."
+  },
+  {
+   "id": "nivel.25.nombre",
+   "where": "55 Raíces: nombre",
+   "from": "Raíces",
+   "to": "Roots"
+  },
+  {
+   "id": "nivel.25.d330",
+   "where": "55 Raíces: D33",
+   "from": "Las raíces van todas para el mismo lado.|Están buscando algo. Como yo.",
+   "to": "All the roots go the same way.|They're looking for something. Like me."
+  },
+  {
+   "id": "nivel.223.nombre",
+   "where": "56 Oficina 14: nombre",
+   "from": "Oficina 14",
+   "to": "Office 14"
+  },
+  {
+   "id": "nivel.223.inicio",
+   "where": "56 Oficina 14: al empezar",
+   "from": "El hollín tapa lo que hay atrás. Un salto cerca, y se ve.",
+   "to": "Soot hides what's behind it. Jump close, and you'll see."
+  },
+  {
+   "id": "nivel.223.farol1",
+   "where": "56 Oficina 14: farol 1",
+   "from": "Los cristales aguantan lo que dura tu luz.",
+   "to": "Crystals hold as long as your light lasts."
+  },
+  {
+   "id": "nivel.223.farol2",
+   "where": "56 Oficina 14: farol 2",
+   "from": "El archivo llega hasta el techo.",
+   "to": "The filing cabinet reaches the ceiling."
+  },
+  {
+   "id": "nivel.223.note0",
+   "where": "56 Oficina 14: Cartel para leer",
+   "from": "OFICINA 14. Reclamos por falta de sol: complete el formulario 9. Formularios 9 agotados.",
+   "to": "OFFICE 14. Complaints about lack of sun: fill in form 9. Form 9 out of stock."
+  },
+  {
+   "id": "nivel.223.d330",
+   "where": "56 Oficina 14: D33",
+   "from": "Shh. Ficheros. Están todos vacíos.|Alguien se llevó los nombres.",
+   "to": "Shh. Filing drawers. All empty.|Someone took the names."
+  },
+  {
+   "id": "nivel.26.nombre",
+   "where": "57 Penumbra: nombre",
+   "from": "Penumbra",
+   "to": "Half Light"
+  },
+  {
+   "id": "nivel.26.note0",
+   "where": "57 Penumbra: Cartel para leer",
+   "from": "SEMILLA. Unidades 1 a 9: apagadas. Unidad 10: no despertar todavía.",
+   "to": "SEED. Units 1 to 9: switched off. Unit 10: do not wake yet."
+  },
+  {
+   "id": "nivel.224.nombre",
+   "where": "58 Escalera de incendio: nombre",
+   "from": "Escalera de incendio",
+   "to": "Fire Escape"
+  },
+  {
+   "id": "nivel.224.inicio",
+   "where": "58 Escalera de incendio: al empezar",
+   "from": "Los peldaños se sueltan. No mires cuál.",
+   "to": "The steps come loose. Don't look at which."
+  },
+  {
+   "id": "nivel.224.farol1",
+   "where": "58 Escalera de incendio: farol 1",
+   "from": "Por afuera, de losa en losa.",
+   "to": "Outside, slab to slab."
+  },
+  {
+   "id": "nivel.224.farol2",
+   "where": "58 Escalera de incendio: farol 2",
+   "from": "El último tramo está peor que los otros.",
+   "to": "The last stretch is worse than the others."
+  },
+  {
+   "id": "nivel.224.note0",
+   "where": "58 Escalera de incendio: Cartel para leer",
+   "from": "EN CASO DE INCENDIO use la escalera. En caso de escalera, rece.",
+   "to": "IN CASE OF FIRE use the stairs. In case of stairs, pray."
+  },
+  {
+   "id": "nivel.27.nombre",
+   "where": "59 Brotes: nombre",
+   "from": "Brotes",
+   "to": "Sprouts"
+  },
+  {
+   "id": "nivel.27.d330",
+   "where": "59 Brotes: D33",
+   "from": "Fui a mirar atrás. Lo que hiciste crecer sigue prendido.",
+   "to": "I went back to look. What you made grow is still lit."
+  },
+  {
+   "id": "nivel.225.nombre",
+   "where": "60 Cuarto de máquinas: nombre",
+   "from": "Cuarto de máquinas",
+   "to": "Machine Room"
+  },
+  {
+   "id": "nivel.225.inicio",
+   "where": "60 Cuarto de máquinas: al empezar",
+   "from": "Todas las sogas del edificio terminan acá.",
+   "to": "Every rope in the building ends here."
+  },
+  {
+   "id": "nivel.225.farol1",
+   "where": "60 Cuarto de máquinas: farol 1",
+   "from": "Pisá una, mirá la otra, saltá.",
+   "to": "Step on one, watch the other, jump."
+  },
+  {
+   "id": "nivel.225.farol2",
+   "where": "60 Cuarto de máquinas: farol 2",
+   "from": "Bajá, cruzá y volvé a subir. El rayo se corta.",
+   "to": "Go down, cross and come back up. The ray cuts out."
+  },
+  {
+   "id": "nivel.225.d330",
+   "where": "60 Cuarto de máquinas: D33",
+   "from": "¡Vos bajás y eso sube! ¡Vos bajás y eso sube!|Perdón. Es que nunca me había dado un número tan justo.",
+   "to": "You go down and that goes up! You go down and that goes up!|Sorry. I've just never been given such an exact number."
+  },
+  {
+   "id": "nivel.225.collector0",
+   "where": "60 Cuarto de máquinas: Juntador",
+   "from": "Todas las sogas van a un solo lugar.|Tiré de una. Me pareció que alguien tiraba del otro lado.",
+   "to": "All the ropes go to one place.|I pulled one. It felt like someone pulled back from the other side."
+  },
+  {
+   "id": "nivel.28.nombre",
+   "where": "61 Invernadero: nombre",
+   "from": "Invernadero",
+   "to": "Greenhouse"
+  },
+  {
+   "id": "nivel.28.inicio",
+   "where": "61 Invernadero: al empezar",
+   "from": "El invernadero roto.",
+   "to": "The broken greenhouse."
+  },
+  {
+   "id": "nivel.28.farol2",
+   "where": "61 Invernadero: farol 2",
+   "from": "Hacia arriba, de luz en luz.",
+   "to": "Upward, light to light."
+  },
+  {
+   "id": "nivel.28.d330",
+   "where": "61 Invernadero: D33",
+   "from": "Te esperé un ratito. Treinta y dos minutos. Un ratito.",
+   "to": "I waited for you a little. Thirty-two minutes. A little."
+  },
+  {
+   "id": "nivel.28.collector0",
+   "where": "61 Invernadero: Juntador",
+   "from": "Cuando termino, miro para arriba.|No está en mis instrucciones.",
+   "to": "When I'm done, I look up.|It's not in my instructions."
+  },
+  {
+   "id": "nivel.29.nombre",
+   "where": "62 Ventilación: nombre",
+   "from": "Ventilación",
+   "to": "Ventilation"
+  },
+  {
+   "id": "nivel.29.inicio",
+   "where": "62 Ventilación: al empezar",
+   "from": "Las corrientes de aire te suben.",
+   "to": "Air currents lift you up."
+  },
+  {
+   "id": "nivel.29.aprende",
+   "where": "62 Ventilación: qué se aprende",
+   "from": "corrientes",
+   "to": "air currents"
+  },
+  {
+   "id": "nivel.29.folk0",
+   "where": "62 Ventilación: Barrendero",
+   "from": "¿Sentís el viento? Si entra aire, hay un agujero.|Y si hay un agujero, capaz que entra el sol.",
+   "to": "Feel the wind? If air gets in, there's a hole.|And if there's a hole, maybe the sun gets in."
+  },
+  {
+   "id": "nivel.226.nombre",
+   "where": "63 Terraza: nombre",
+   "from": "Terraza",
+   "to": "Terrace"
+  },
+  {
+   "id": "nivel.226.inicio",
+   "where": "63 Terraza: al empezar",
+   "from": "Corre un poco de aire. La ropa ya se secó.",
+   "to": "A little air is blowing. The laundry is dry already."
+  },
+  {
+   "id": "nivel.226.farol1",
+   "where": "63 Terraza: farol 1",
+   "from": "La brisa viene de los dos lados. En el medio, nada.",
+   "to": "The breeze comes from both sides. In the middle, nothing."
+  },
+  {
+   "id": "nivel.226.farol2",
+   "where": "63 Terraza: farol 2",
+   "from": "Los palomares tienen lugar para uno más.",
+   "to": "The pigeon coops have room for one more."
+  },
+  {
+   "id": "nivel.226.folk0",
+   "where": "63 Terraza: Jardinera",
+   "from": "Lavaron la ropa el último día. ¿Quién lava la ropa el último día?|Alguien que pensaba volver.",
+   "to": "They did the laundry on the last day. Who does laundry on the last day?|Someone who planned to come back."
+  },
+  {
+   "id": "nivel.227.nombre",
+   "where": "64 Tanques: nombre",
+   "from": "Tanques",
+   "to": "Tanks"
+  },
+  {
+   "id": "nivel.227.inicio",
+   "where": "64 Tanques: al empezar",
+   "from": "Los tanques están flojos. Aguantan un paso, no dos.",
+   "to": "The tanks are loose. They hold one step, not two."
+  },
+  {
+   "id": "nivel.227.farol1",
+   "where": "64 Tanques: farol 1",
+   "from": "En fila y sin parar. En el medio hay dónde pisar.",
+   "to": "In a row, without stopping. There's somewhere to step in the middle."
+  },
+  {
+   "id": "nivel.227.farol2",
+   "where": "64 Tanques: farol 2",
+   "from": "Para arriba es lo mismo, pero más rápido.",
+   "to": "Going up is the same, but faster."
+  },
+  {
+   "id": "nivel.227.note0",
+   "where": "64 Tanques: Cartel para leer",
+   "from": "AGUA POTABLE. Capacidad: 5000 litros. (Rayado: 4000. 3000. 12.)",
+   "to": "DRINKING WATER. Capacity: 5000 liters. (Scratched out: 4000. 3000. 12.)"
+  },
+  {
+   "id": "nivel.30.nombre",
+   "where": "65 Corriente: nombre",
+   "from": "Corriente",
+   "to": "Draft"
+  },
+  {
+   "id": "nivel.30.inicio",
+   "where": "65 Corriente: al empezar",
+   "from": "El viento empuja de costado.",
+   "to": "The wind pushes sideways."
+  },
+  {
+   "id": "nivel.30.aprende",
+   "where": "65 Corriente: qué se aprende",
+   "from": "viento de costado",
+   "to": "crosswind"
+  },
+  {
+   "id": "nivel.30.farol1",
+   "where": "65 Corriente: farol 1",
+   "from": "Con el viento atrás, soltá la dirección antes de caer.",
+   "to": "With the wind at your back, let go of the direction before you land."
+  },
+  {
+   "id": "nivel.30.farol3",
+   "where": "65 Corriente: farol 3",
+   "from": "De a tramos cortos. El viento no se cansa; vos tampoco.",
+   "to": "In short stretches. The wind doesn't get tired; neither do you."
+  },
+  {
+   "id": "nivel.30.farol4",
+   "where": "65 Corriente: farol 4",
+   "from": "Ahora de los dos lados.",
+   "to": "Now from both sides."
+  },
+  {
+   "id": "nivel.30.note0",
+   "where": "65 Corriente: Cartel para leer",
+   "from": "La tapa se cierra hoy. Dicen que es por el humo.",
+   "to": "The lid closes today. They say it's because of the smoke."
+  },
+  {
+   "id": "nivel.228.nombre",
+   "where": "66 Limpiavidrios: nombre",
+   "from": "Limpiavidrios",
+   "to": "Window Washers"
+  },
+  {
+   "id": "nivel.228.inicio",
+   "where": "66 Limpiavidrios: al empezar",
+   "from": "Las góndolas bajan con vos. Mirá abajo antes de soltarte.",
+   "to": "The gondolas go down with you. Look below before you let go."
+  },
+  {
+   "id": "nivel.228.farol1",
+   "where": "66 Limpiavidrios: farol 1",
+   "from": "Dos góndolas y una misma soga.",
+   "to": "Two gondolas and one rope."
+  },
+  {
+   "id": "nivel.228.farol2",
+   "where": "66 Limpiavidrios: farol 2",
+   "from": "Caída larga. Buscá la próxima luz y apuntale.",
+   "to": "Long drop. Find the next light and aim for it."
+  },
+  {
+   "id": "nivel.228.d330",
+   "where": "66 Limpiavidrios: D33",
+   "from": "Tienen un trapito cada una. Limpiaban para que se viera el cielo.|Después quedó limpio el vidrio y no había qué ver.",
+   "to": "Each one has a little rag. They cleaned so the sky could be seen.|Then the glass was clean and there was nothing to see."
+  },
+  {
+   "id": "nivel.31.nombre",
+   "where": "67 Chimenea: nombre",
+   "from": "Chimenea",
+   "to": "Chimney"
+  },
+  {
+   "id": "nivel.31.inicio",
+   "where": "67 Chimenea: al empezar",
+   "from": "Arriba se siente un aire distinto.",
+   "to": "Up there the air feels different."
+  },
+  {
+   "id": "nivel.31.d330",
+   "where": "67 Chimenea: D33",
+   "from": "Soñé que éramos dos. Qué número raro.",
+   "to": "I dreamed there were two of us. What a strange number."
+  },
+  {
+   "id": "nivel.229.nombre",
+   "where": "68 Pararrayos: nombre",
+   "from": "Pararrayos",
+   "to": "Lightning Rod"
+  },
+  {
+   "id": "nivel.229.inicio",
+   "where": "68 Pararrayos: al empezar",
+   "from": "Donde el piso hormiguea en rosa, cae. Un momento después.",
+   "to": "Where the floor tingles pink, it strikes. A moment later."
+  },
+  {
+   "id": "nivel.229.aprende",
+   "where": "68 Pararrayos: qué se aprende",
+   "from": "rayos",
+   "to": "lightning"
+  },
+  {
+   "id": "nivel.229.farol1",
+   "where": "68 Pararrayos: farol 1",
+   "from": "Uno por terraza. Pisá cuando recién cayó.",
+   "to": "One per terrace. Step on it right after it strikes."
+  },
+  {
+   "id": "nivel.229.farol2",
+   "where": "68 Pararrayos: farol 2",
+   "from": "Viene atrás tuyo. No frenes.",
+   "to": "It's coming behind you. Don't stop."
+  },
+  {
+   "id": "nivel.229.farol3",
+   "where": "68 Pararrayos: farol 3",
+   "from": "El rayo pega en una losa y en la otra. Estate en la otra.",
+   "to": "The lightning hits one slab and then the other. Be on the other."
+  },
+  {
+   "id": "nivel.229.folk0",
+   "where": "68 Pararrayos: Vigía",
+   "from": "No son tormentas. Es la tapa, que descarga lo que le sobra.|Igual pido un deseo con cada uno.",
+   "to": "These aren't storms. It's the lid, discharging what it doesn't need.|I still make a wish with every one."
+  },
+  {
+   "id": "nivel.229.note0",
+   "where": "68 Pararrayos: Cartel para leer",
+   "from": "PARARRAYOS FUERA DE SERVICIO. Mantenga la calma. Mantenga la distancia. Mantenga algo.",
+   "to": "LIGHTNING ROD OUT OF ORDER. Keep calm. Keep your distance. Keep something."
+  },
+  {
+   "id": "nivel.32.nombre",
+   "where": "69 Tormenta: nombre",
+   "from": "Tormenta",
+   "to": "Storm"
+  },
+  {
+   "id": "nivel.32.inicio",
+   "where": "69 Tormenta: al empezar",
+   "from": "La ciudad no te la hace fácil.",
+   "to": "The city doesn't make it easy for you."
+  },
+  {
+   "id": "nivel.32.folk0",
+   "where": "69 Tormenta: Vigía",
+   "from": "El volador ese pasa siempre por acá. Pregunta si volvió alguien.|Nunca sé cómo decirle.",
+   "to": "That flying one always comes by here. He asks if anyone came back.|I never know how to tell him."
+  },
+  {
+   "id": "nivel.33.nombre",
+   "where": "70 Grúa: nombre",
+   "from": "Grúa",
+   "to": "Crane"
+  },
+  {
+   "id": "nivel.33.inicio",
+   "where": "70 Grúa: al empezar",
+   "from": "Las grúas todavía se mueven solas.",
+   "to": "The cranes still move on their own."
+  },
+  {
+   "id": "nivel.33.note0",
+   "where": "70 Grúa: Cartel para leer",
+   "from": "Si leés esto, estás más arriba que todos nosotros.",
+   "to": "If you're reading this, you're higher up than all of us."
+  },
+  {
+   "id": "nivel.230.nombre",
+   "where": "71 Contraviento: nombre",
+   "from": "Contraviento",
+   "to": "Headwind"
+  },
+  {
+   "id": "nivel.230.inicio",
+   "where": "71 Contraviento: al empezar",
+   "from": "La veleta gira antes que el viento. Hacele caso.",
+   "to": "The weather vane turns before the wind. Trust it."
+  },
+  {
+   "id": "nivel.230.aprende",
+   "where": "71 Contraviento: qué se aprende",
+   "from": "viento que cambia",
+   "to": "shifting wind"
+  },
+  {
+   "id": "nivel.230.farol1",
+   "where": "71 Contraviento: farol 1",
+   "from": "Las vigas son finas. Saltá en la calma.",
+   "to": "The beams are thin. Jump in the lull."
+  },
+  {
+   "id": "nivel.230.farol2",
+   "where": "71 Contraviento: farol 2",
+   "from": "Para arriba, y siempre de costado.",
+   "to": "Upward, and always sideways."
+  },
+  {
+   "id": "nivel.230.farol3",
+   "where": "71 Contraviento: farol 3",
+   "from": "Todo lo de acá arriba, y además viento.",
+   "to": "Everything up here, plus wind."
+  },
+  {
+   "id": "nivel.230.d330",
+   "where": "71 Contraviento: D33",
+   "from": "Shh. Vueltas de la veleta. Va, viene.|Cada vez que viene me parece que trae a alguien.",
+   "to": "Shh. Turns of the weather vane. There, back.|Every time it comes back, it seems to bring someone."
+  },
+  {
+   "id": "nivel.34.nombre",
+   "where": "72 Último tramo: nombre",
+   "from": "Último tramo",
+   "to": "Final Stretch"
+  },
+  {
+   "id": "nivel.34.inicio",
+   "where": "72 Último tramo: al empezar",
+   "from": "Arriba hay luz.",
+   "to": "There's light above."
+  },
+  {
+   "id": "nivel.34.farol3",
+   "where": "72 Último tramo: farol 3",
+   "from": "Un aire tibio baja desde arriba.",
+   "to": "Warm air comes down from above."
+  },
+  {
+   "id": "nivel.34.d330",
+   "where": "72 Último tramo: D33",
+   "from": "Arriba hay una ciudad que no se apaga. Ya la busqué ahí. Me sacaron a escobazos.|Pero si subís vos, sube uno más. No me hagas repetirlo.",
+   "to": "Up there is a city that never goes dark. I looked for her there. They chased me out with brooms.|But if you go up, one more goes up. Don't make me say it again."
+  },
+  {
+   "id": "nivel.35.nombre",
+   "where": "73 Superficie: nombre",
+   "from": "Superficie",
+   "to": "Surface"
+  },
+  {
+   "id": "nivel.35.inicio",
+   "where": "73 Superficie: al empezar",
+   "from": "Arriba se filtra una luz que no es tuya.",
+   "to": "Light that isn't yours seeps in from above."
+  },
+  {
+   "id": "nivel.35.farol6",
+   "where": "73 Superficie: farol 6",
+   "from": "Ya casi.",
+   "to": "Almost there."
+  },
+  {
+   "id": "nivel.35.d330",
+   "where": "73 Superficie: D33",
+   "from": "¡El cielo! Esperá. No. ¿Qué es todo eso?",
+   "to": "The sky! Wait. No. What is all that?"
+  },
+  {
+   "id": "nivel.231.nombre",
+   "where": "74 Vestuario: nombre",
+   "from": "Vestuario",
+   "to": "Locker Room"
+  },
+  {
+   "id": "nivel.231.inicio",
+   "where": "74 Vestuario: al empezar",
+   "from": "Hay un uniforme de tu talla. Hay cien.",
+   "to": "There's a uniform in your size. There are a hundred."
+  },
+  {
+   "id": "nivel.231.farol1",
+   "where": "74 Vestuario: farol 1",
+   "from": "El vapor de las duchas sube. Vos también, si querés.",
+   "to": "The steam from the showers rises. So can you."
+  },
+  {
+   "id": "nivel.231.farol2",
+   "where": "74 Vestuario: farol 2",
+   "from": "Uno solo de guardia, y mira para otro lado.",
+   "to": "Only one on guard, and he's looking the other way."
+  },
+  {
+   "id": "nivel.231.note0",
+   "where": "74 Vestuario: Cartel para leer",
+   "from": "UNIFORMES. Talla única. (Son todos de tu talla.)",
+   "to": "UNIFORMS. One size. (They're all your size.)"
+  },
+  {
+   "id": "nivel.231.d330",
+   "where": "74 Vestuario: D33",
+   "from": "Hay noventa y nueve colgados y una percha sola.|No me gusta esa percha.",
+   "to": "There are ninety-nine hanging and one empty hanger.|I don't like that hanger."
+  },
+  {
+   "id": "nivel.36.nombre",
+   "where": "75 Arriba: nombre",
+   "from": "Arriba",
+   "to": "Up"
+  },
+  {
+   "id": "nivel.36.inicio",
+   "where": "75 Arriba: al empezar",
+   "from": "Los trepadores dan toda la vuelta.",
+   "to": "The crawlers go all the way around."
+  },
+  {
+   "id": "nivel.36.aprende",
+   "where": "75 Arriba: qué se aprende",
+   "from": "trepadores y paredes lisas",
+   "to": "crawlers and smooth walls"
+  },
+  {
+   "id": "nivel.36.farol1",
+   "where": "75 Arriba: farol 1",
+   "from": "Acá la luz no se gasta.",
+   "to": "Here the light doesn't run out."
+  },
+  {
+   "id": "nivel.36.folk0",
+   "where": "75 Arriba: De la ciudad",
+   "from": "BIENVENIDO. SU LUGAR YA ESTÁ ASIGNADO.|QUÉDESE QUIETO Y SONRÍA.",
+   "to": "WELCOME. YOUR PLACE HAS ALREADY BEEN ASSIGNED.|STAND STILL AND SMILE."
+  },
+  {
+   "id": "nivel.232.nombre",
+   "where": "76 Lavadero: nombre",
+   "from": "Lavadero",
+   "to": "Laundry"
+  },
+  {
+   "id": "nivel.232.inicio",
+   "where": "76 Lavadero: al empezar",
+   "from": "El vapor te sostiene mientras estés adentro.",
+   "to": "The steam holds you up while you're inside."
+  },
+  {
+   "id": "nivel.232.farol1",
+   "where": "76 Lavadero: farol 1",
+   "from": "Subí esquivando apenas. Salí por arriba.",
+   "to": "Go up, just dodging. Leave from the top."
+  },
+  {
+   "id": "nivel.232.farol2",
+   "where": "76 Lavadero: farol 2",
+   "from": "Dos columnas juntas: pasá de una a la otra.",
+   "to": "Two columns together: go from one to the other."
+  },
+  {
+   "id": "nivel.232.folk0",
+   "where": "76 Lavadero: De la ciudad",
+   "from": "LIMPIO. LIMPIO. LIMPIO.|NO PREGUNTE QUÉ SE LAVA.",
+   "to": "CLEAN. CLEAN. CLEAN.|DO NOT ASK WHAT IS BEING WASHED."
+  },
+  {
+   "id": "nivel.37.nombre",
+   "where": "77 Cintas: nombre",
+   "from": "Cintas",
+   "to": "Belts"
+  },
+  {
+   "id": "nivel.37.inicio",
+   "where": "77 Cintas: al empezar",
+   "from": "Las prensas tiemblan antes de caer.",
+   "to": "The presses shake before they drop."
+  },
+  {
+   "id": "nivel.37.aprende",
+   "where": "77 Cintas: qué se aprende",
+   "from": "cintas y prensas",
+   "to": "belts and presses"
+  },
+  {
+   "id": "nivel.37.d330",
+   "where": "77 Cintas: D33",
+   "from": "No mires adentro de los tubos. Yo miré. Buscaba a alguien.|Me voy. Vos tampoco te quedes.",
+   "to": "Don't look inside the tubes. I looked. I was looking for someone.|I'm leaving. Don't you stay either."
+  },
+  {
+   "id": "nivel.233.nombre",
+   "where": "78 Depósito: nombre",
+   "from": "Depósito",
+   "to": "Storage"
+  },
+  {
+   "id": "nivel.233.inicio",
+   "where": "78 Depósito: al empezar",
+   "from": "Por arriba es corto. Por abajo es largo. Los dos salen al mismo lugar.",
+   "to": "The top way is short. The bottom way is long. Both come out in the same place."
+  },
+  {
+   "id": "nivel.233.farol1",
+   "where": "78 Depósito: farol 1",
+   "from": "Lo que se cae, se cae siempre en el mismo lugar.",
+   "to": "What falls always falls in the same place."
+  },
+  {
+   "id": "nivel.233.farol2",
+   "where": "78 Depósito: farol 2",
+   "from": "Caja sobre caja. Los trepadores dan toda la vuelta.",
+   "to": "Box on box. The crawlers go all the way around."
+  },
+  {
+   "id": "nivel.233.note0",
+   "where": "78 Depósito: Cartel para leer",
+   "from": "DEPÓSITO 3. Contenido: recuerdos varios. Frágil. No apilar.",
+   "to": "STORAGE 3. Contents: assorted memories. Fragile. Do not stack."
+  },
+  {
+   "id": "nivel.38.nombre",
+   "where": "79 Luz dura: nombre",
+   "from": "Luz dura",
+   "to": "Hard Light"
+  },
+  {
+   "id": "nivel.38.inicio",
+   "where": "79 Luz dura: al empezar",
+   "from": "Los láseres titilan antes de encenderse.",
+   "to": "The lasers flicker before they switch on."
+  },
+  {
+   "id": "nivel.38.aprende",
+   "where": "79 Luz dura: qué se aprende",
+   "from": "láseres",
+   "to": "lasers"
+  },
+  {
+   "id": "nivel.38.d330",
+   "where": "79 Luz dura: D33",
+   "from": "Hablá bajito. Acá hasta el techo mira.",
+   "to": "Speak softly. Here even the ceiling watches."
+  },
+  {
+   "id": "nivel.38.operator0",
+   "where": "79 Luz dura: Operadora",
+   "from": "Cámara 6. Uno con sombrero junta cosas.|La miro más que a las otras. No sé por qué.",
+   "to": "Camera 6. One with a hat collects things.|I watch it more than the others. I don't know why."
+  },
+  {
+   "id": "nivel.234.nombre",
+   "where": "80 Turno noche: nombre",
+   "from": "Turno noche",
+   "to": "Night Shift"
+  },
+  {
+   "id": "nivel.234.inicio",
+   "where": "80 Turno noche: al empezar",
+   "from": "Cada guardia tiene su paso. Contalos antes de entrar.",
+   "to": "Each guard has their own pace. Count them before going in."
+  },
+  {
+   "id": "nivel.234.farol1",
+   "where": "80 Turno noche: farol 1",
+   "from": "Un piso cada uno. Subí por donde se van.",
+   "to": "One floor each. Go up where they leave."
+  },
+  {
+   "id": "nivel.234.farol2",
+   "where": "80 Turno noche: farol 2",
+   "from": "Cambio de turno: hay un momento en que nadie mira.",
+   "to": "Shift change: there's a moment when nobody's looking."
+  },
+  {
+   "id": "nivel.234.d330",
+   "where": "80 Turno noche: D33",
+   "from": "Tres guardias. Nueve pasos cada uno. Me dormí en el veinti...",
+   "to": "Three guards. Nine steps each. I fell asleep at twenty..."
+  },
+  {
+   "id": "nivel.234.operator0",
+   "where": "80 Turno noche: Operadora",
+   "from": "Turno noche. Acá no hay noche. Igual se siente.|El del sombrero está sentado. Mira una tuerca.",
+   "to": "Night shift. There's no night here. You feel it anyway.|The one with the hat is sitting down. Looking at a nut."
+  },
+  {
+   "id": "nivel.39.nombre",
+   "where": "81 Los que miran: nombre",
+   "from": "Los que miran",
+   "to": "The Watchers"
+  },
+  {
+   "id": "nivel.39.inicio",
+   "where": "81 Los que miran: al empezar",
+   "from": "Hacen siempre el mismo recorrido.",
+   "to": "They always walk the same route."
+  },
+  {
+   "id": "nivel.39.aprende",
+   "where": "81 Los que miran: qué se aprende",
+   "from": "vigías",
+   "to": "sentries"
+  },
+  {
+   "id": "nivel.39.folk0",
+   "where": "81 Los que miran: De la ciudad",
+   "from": "NO MIRE ADENTRO.|GRACIAS POR NO PREGUNTAR.",
+   "to": "DO NOT LOOK INSIDE.|THANK YOU FOR NOT ASKING."
+  },
+  {
+   "id": "nivel.235.nombre",
+   "where": "82 Reciclado: nombre",
+   "from": "Reciclado",
+   "to": "Recycling"
+  },
+  {
+   "id": "nivel.235.inicio",
+   "where": "82 Reciclado: al empezar",
+   "from": "La cinta te lleva de vuelta. Las prensas también.",
+   "to": "The belt takes you back. So do the presses."
+  },
+  {
+   "id": "nivel.235.farol1",
+   "where": "82 Reciclado: farol 1",
+   "from": "Entre cinta y cinta no hay nada. Saltá antes del borde.",
+   "to": "There's nothing between belts. Jump before the edge."
+  },
+  {
+   "id": "nivel.235.farol2",
+   "where": "82 Reciclado: farol 2",
+   "from": "Tres pisos para el mismo lado: el que no conviene.",
+   "to": "Three floors going the same way: the wrong one."
+  },
+  {
+   "id": "nivel.235.folk0",
+   "where": "82 Reciclado: De la ciudad",
+   "from": "TODO SE APROVECHA.|USTED TAMBIÉN.",
+   "to": "EVERYTHING IS PUT TO USE.|YOU TOO."
+  },
+  {
+   "id": "nivel.236.nombre",
+   "where": "83 Montacargas: nombre",
+   "from": "Montacargas",
+   "to": "Freight Lift"
+  },
+  {
+   "id": "nivel.236.inicio",
+   "where": "83 Montacargas: al empezar",
+   "from": "Subí. El vapor hace la mitad.",
+   "to": "Go up. The steam does half the work."
+  },
+  {
+   "id": "nivel.236.farol1",
+   "where": "83 Montacargas: farol 1",
+   "from": "A un costado, vapor. Al otro, no.",
+   "to": "Steam on one side. Not on the other."
+  },
+  {
+   "id": "nivel.236.farol2",
+   "where": "83 Montacargas: farol 2",
+   "from": "Queda un piso. Está vigilado.",
+   "to": "One floor left. It's guarded."
+  },
+  {
+   "id": "nivel.236.note0",
+   "where": "83 Montacargas: Cartel para leer",
+   "from": "CARGA MÁXIMA: 40 cápsulas. VACÍAS: no figura en el manual.",
+   "to": "MAXIMUM LOAD: 40 capsules. EMPTY: not listed in the manual."
+  },
+  {
+   "id": "nivel.40.nombre",
+   "where": "84 Llaves: nombre",
+   "from": "Llaves",
+   "to": "Switches"
+  },
+  {
+   "id": "nivel.40.inicio",
+   "where": "84 Llaves: al empezar",
+   "from": "Una compuerta cerrada tiene sus llaves cerca.",
+   "to": "A closed gate has its switches nearby."
+  },
+  {
+   "id": "nivel.40.aprende",
+   "where": "84 Llaves: qué se aprende",
+   "from": "interruptores",
+   "to": "switches"
+  },
+  {
+   "id": "nivel.40.farol1",
+   "where": "84 Llaves: farol 1",
+   "from": "Esta pide dos.",
+   "to": "This one needs two."
+  },
+  {
+   "id": "nivel.40.farol3",
+   "where": "84 Llaves: farol 3",
+   "from": "Tres llaves.",
+   "to": "Three switches."
+  },
+  {
+   "id": "nivel.40.d330",
+   "where": "84 Llaves: D33",
+   "from": "Me vieron. A vos no. Vos seguí.|Contá hasta cien. Después te busco.",
+   "to": "They saw me. Not you. Keep going.|Count to a hundred. Then I'll come find you."
+  },
+  {
+   "id": "nivel.237.nombre",
+   "where": "85 Control de calidad: nombre",
+   "from": "Control de calidad",
+   "to": "Quality Control"
+  },
+  {
+   "id": "nivel.237.inicio",
+   "where": "85 Control de calidad: al empezar",
+   "from": "Todo lo que pasa por la nave, pasa por acá.",
+   "to": "Everything that passes through the ship passes through here."
+  },
+  {
+   "id": "nivel.237.farol1",
+   "where": "85 Control de calidad: farol 1",
+   "from": "Vapor, guardia, cinta, vapor.",
+   "to": "Steam, guard, belt, steam."
+  },
+  {
+   "id": "nivel.237.farol2",
+   "where": "85 Control de calidad: farol 2",
+   "from": "La puerta tiene su llave arriba.",
+   "to": "The door has its switch up top."
+  },
+  {
+   "id": "nivel.237.farol3",
+   "where": "85 Control de calidad: farol 3",
+   "from": "Lo último que revisan sos vos.",
+   "to": "The last thing they check is you."
+  },
+  {
+   "id": "nivel.237.note0",
+   "where": "85 Control de calidad: Cartel para leer",
+   "from": "CONTROL DE CALIDAD. Motivo de rechazo: despierta. Motivo de rechazo: despierta. Motivo de rechazo: pregunta por su mamá.",
+   "to": "QUALITY CONTROL. Reason for rejection: wakes up. Reason for rejection: wakes up. Reason for rejection: asks for its mom."
+  },
+  {
+   "id": "nivel.237.folk0",
+   "where": "85 Control de calidad: De la ciudad",
+   "from": "APROBADO. APROBADO. APROBADO.|HACE AÑOS QUE NO MIRO QUÉ APRUEBO.",
+   "to": "APPROVED. APPROVED. APPROVED.|I HAVEN'T LOOKED AT WHAT I APPROVE IN YEARS."
+  },
+  {
+   "id": "nivel.238.nombre",
+   "where": "86 Paseo: nombre",
+   "from": "Paseo",
+   "to": "Promenade"
+  },
+  {
+   "id": "nivel.238.inicio",
+   "where": "86 Paseo: al empezar",
+   "from": "Una calle perfecta.",
+   "to": "A perfect street."
+  },
+  {
+   "id": "nivel.238.farol1",
+   "where": "86 Paseo: farol 1",
+   "from": "La fuente anda. Nadie la mira.",
+   "to": "The fountain works. Nobody looks at it."
+  },
+  {
+   "id": "nivel.238.farol2",
+   "where": "86 Paseo: farol 2",
+   "from": "Desde acá se ve todo lo que no se ve desde abajo.",
+   "to": "From here you see everything you can't see from below."
+  },
+  {
+   "id": "nivel.238.folk0",
+   "where": "86 Paseo: De la ciudad",
+   "from": "HERMOSO DÍA.|TODOS LOS DÍAS SON ESTE DÍA.",
+   "to": "LOVELY DAY.|EVERY DAY IS THIS DAY."
+  },
+  {
+   "id": "nivel.238.note0",
+   "where": "86 Paseo: Cartel para leer",
+   "from": "PLAZA DE LOS AGRADECIDOS. Los bancos se limpian solos cada una hora.",
+   "to": "SQUARE OF THE GRATEFUL. The benches clean themselves every hour."
+  },
+  {
+   "id": "nivel.41.nombre",
+   "where": "87 Línea de montaje: nombre",
+   "from": "Línea de montaje",
+   "to": "Assembly Line"
+  },
+  {
+   "id": "nivel.41.inicio",
+   "where": "87 Línea de montaje: al empezar",
+   "from": "La cinta te lleva hacia las prensas.",
+   "to": "The belt carries you toward the presses."
+  },
+  {
+   "id": "nivel.41.note0",
+   "where": "87 Línea de montaje: Cartel para leer",
+   "from": "LÍNEA 4. Ocupación: completa. Novedades: ninguna. Ninguna. Ninguna.",
+   "to": "LINE 4. Occupancy: full. News: none. None. None."
+  },
+  {
+   "id": "nivel.41.operator0",
+   "where": "87 Línea de montaje: Operadora",
+   "from": "Hoy miró para arriba. Justo a la cámara.|Se me saltó un fusible. No lo reporté.",
+   "to": "Today it looked up. Right at the camera.|A fuse blew on me. I didn't report it."
+  },
+  {
+   "id": "nivel.239.nombre",
+   "where": "88 Correo: nombre",
+   "from": "Correo",
+   "to": "Mail"
+  },
+  {
+   "id": "nivel.239.inicio",
+   "where": "88 Correo: al empezar",
+   "from": "La boca celeste traga. La amarilla escupe.",
+   "to": "The blue mouth swallows. The yellow one spits."
+  },
+  {
+   "id": "nivel.239.aprende",
+   "where": "88 Correo: qué se aprende",
+   "from": "tubos de correo",
+   "to": "mail tubes"
+  },
+  {
+   "id": "nivel.239.farol1",
+   "where": "88 Correo: farol 1",
+   "from": "Tres bocas. No todas van para adelante.",
+   "to": "Three mouths. Not all of them go forward."
+  },
+  {
+   "id": "nivel.239.farol2",
+   "where": "88 Correo: farol 2",
+   "from": "Al salir tenés el salto y el estallido otra vez.",
+   "to": "When you come out you have your jump and your burst again."
+  },
+  {
+   "id": "nivel.239.note0",
+   "where": "88 Correo: Cartel para leer",
+   "from": "DEVUELTA AL REMITENTE: cuarto B. Destinatario: no se despierta.",
+   "to": "RETURN TO SENDER: room B. Addressee: does not wake up."
+  },
+  {
+   "id": "nivel.239.operator0",
+   "where": "88 Correo: Operadora",
+   "from": "Llegó una carta de abajo. Sin nombre. Adentro hay una tuerca.|Está prohibido guardar cosas. La guardé.",
+   "to": "A letter came from below. No name. There's a nut inside.|Keeping things is forbidden. I kept it."
+  },
+  {
+   "id": "nivel.240.nombre",
+   "where": "89 Jardín de luz: nombre",
+   "from": "Jardín de luz",
+   "to": "Light Garden"
+  },
+  {
+   "id": "nivel.240.inicio",
+   "where": "89 Jardín de luz: al empezar",
+   "from": "Las plantas con borde sostienen. Las otras son solo luz.",
+   "to": "Plants with an edge hold you. The others are only light."
+  },
+  {
+   "id": "nivel.240.aprende",
+   "where": "89 Jardín de luz: qué se aprende",
+   "from": "plantas de holograma",
+   "to": "hologram plants"
+  },
+  {
+   "id": "nivel.240.farol1",
+   "where": "89 Jardín de luz: farol 1",
+   "from": "Desde lejos parecen iguales. Mirá cuál alumbra.",
+   "to": "From afar they look the same. See which one shines."
+  },
+  {
+   "id": "nivel.240.farol2",
+   "where": "89 Jardín de luz: farol 2",
+   "from": "Estas necesitan que les des un poco de la tuya.",
+   "to": "These need you to give them a bit of yours."
+  },
+  {
+   "id": "nivel.240.note0",
+   "where": "89 Jardín de luz: Cartel para leer",
+   "from": "JARDÍN. No riegue. No toque. No huela: no se programó olor.",
+   "to": "GARDEN. Do not water. Do not touch. Do not smell: no scent was programmed."
+  },
+  {
+   "id": "nivel.42.nombre",
+   "where": "90 Ronda: nombre",
+   "from": "Ronda",
+   "to": "Patrol"
+  },
+  {
+   "id": "nivel.42.inicio",
+   "where": "90 Ronda: al empezar",
+   "from": "Los guardias no te buscan. Solo pasan.",
+   "to": "The guards aren't looking for you. They just pass by."
+  },
+  {
+   "id": "nivel.42.folk0",
+   "where": "90 Ronda: De la ciudad",
+   "from": "YO CUIDO. YO CUIDO. ¿A QUIÉN CUIDO?|SI LO SABE, NO ME LO DIGA.",
+   "to": "I GUARD. I GUARD. WHOM DO I GUARD?|IF YOU KNOW, DON'T TELL ME."
+  },
+  {
+   "id": "nivel.241.nombre",
+   "where": "91 Vidriera: nombre",
+   "from": "Vidriera",
+   "to": "Shop Window"
+  },
+  {
+   "id": "nivel.241.inicio",
+   "where": "91 Vidriera: al empezar",
+   "from": "El rayo va y viene. Cuando se corta, fijate de qué lado quedó.",
+   "to": "The beam comes and goes. When it cuts out, check which side it's on."
+  },
+  {
+   "id": "nivel.241.aprende",
+   "where": "91 Vidriera: qué se aprende",
+   "from": "láseres que barren",
+   "to": "sweeping lasers"
+  },
+  {
+   "id": "nivel.241.farol1",
+   "where": "91 Vidriera: farol 1",
+   "from": "Los pedestales son para esperar.",
+   "to": "The pedestals are for waiting."
+  },
+  {
+   "id": "nivel.241.farol2",
+   "where": "91 Vidriera: farol 2",
+   "from": "Acá suben y bajan. No se cortan nunca: pasá por donde ya pasaron.",
+   "to": "Here they go up and down. They never cut out: go where they've already been."
+  },
+  {
+   "id": "nivel.241.folk0",
+   "where": "91 Vidriera: De la ciudad",
+   "from": "MIRE. NO TOQUE.|YO MIRO DESDE QUE ME ENCENDIERON.",
+   "to": "LOOK. DON'T TOUCH.|I HAVE BEEN LOOKING SINCE THEY SWITCHED ME ON."
+  },
+  {
+   "id": "nivel.43.nombre",
+   "where": "92 Archivo: nombre",
+   "from": "Archivo",
+   "to": "Archive"
+  },
+  {
+   "id": "nivel.43.inicio",
+   "where": "92 Archivo: al empezar",
+   "from": "Subí.",
+   "to": "Go up."
+  },
+  {
+   "id": "nivel.43.farol3",
+   "where": "92 Archivo: farol 3",
+   "from": "Estas ya estaban abiertas.",
+   "to": "These were already open."
+  },
+  {
+   "id": "nivel.242.nombre",
+   "where": "93 Compuertas: nombre",
+   "from": "Compuertas",
+   "to": "Gates"
+  },
+  {
+   "id": "nivel.242.inicio",
+   "where": "93 Compuertas: al empezar",
+   "from": "La llave se suelta sola. Tocala y corré.",
+   "to": "The switch releases on its own. Touch it and run."
+  },
+  {
+   "id": "nivel.242.farol1",
+   "where": "93 Compuertas: farol 1",
+   "from": "Tres seguidas. Cada una empieza cuando termina la otra.",
+   "to": "Three in a row. Each starts when the other ends."
+  },
+  {
+   "id": "nivel.242.farol2",
+   "where": "93 Compuertas: farol 2",
+   "from": "La llave está arriba y la puerta abajo. Lo más rápido es caer.",
+   "to": "The switch is up and the door is down. Falling is fastest."
+  },
+  {
+   "id": "nivel.242.note0",
+   "where": "93 Compuertas: Cartel para leer",
+   "from": "LAS PUERTAS SE CIERRAN POR SU SEGURIDAD. La seguridad está del otro lado.",
+   "to": "DOORS CLOSE FOR YOUR SAFETY. Safety is on the other side."
+  },
+  {
+   "id": "nivel.44.nombre",
+   "where": "94 Núcleo: nombre",
+   "from": "Núcleo",
+   "to": "Core"
+  },
+  {
+   "id": "nivel.44.inicio",
+   "where": "94 Núcleo: al empezar",
+   "from": "Todo lo que aprendiste acá arriba.",
+   "to": "Everything you learned up here."
+  },
+  {
+   "id": "nivel.44.note0",
+   "where": "94 Núcleo: Cartel para leer",
+   "from": "UNIDAD D33. Cuenta lo que no debe. Retenida en la nave, pasando la segunda batería.",
+   "to": "UNIT D33. Counts what it shouldn't. Held on the ship, past the second battery."
+  },
+  {
+   "id": "nivel.44.operator0",
+   "where": "94 Núcleo: Operadora",
+   "from": "El informe pide un motivo. Puse: extraño.|No sé qué significa eso.",
+   "to": "The report asks for a reason. I wrote: I miss.|I don't know what that means."
+  },
+  {
+   "id": "nivel.243.nombre",
+   "where": "95 Vigilancia: nombre",
+   "from": "Vigilancia",
+   "to": "Surveillance"
+  },
+  {
+   "id": "nivel.243.inicio",
+   "where": "95 Vigilancia: al empezar",
+   "from": "Te miran desde todos lados. Los tubos no.",
+   "to": "They watch you from everywhere. Not the tubes."
+  },
+  {
+   "id": "nivel.243.farol1",
+   "where": "95 Vigilancia: farol 1",
+   "from": "Hay un tubo que saltea un piso entero.",
+   "to": "There's a tube that skips a whole floor."
+  },
+  {
+   "id": "nivel.243.farol2",
+   "where": "95 Vigilancia: farol 2",
+   "from": "La de arriba no sostiene. No le creas.",
+   "to": "The top one doesn't hold. Don't trust it."
+  },
+  {
+   "id": "nivel.243.operator0",
+   "where": "95 Vigilancia: Operadora",
+   "from": "Cámara 11. Uno chiquito, con luz. No figura en ninguna lista.|Bajé el volumen de la alarma. Un poquito nomás.",
+   "to": "Camera 11. A little one, with a light. It's not on any list.|I turned the alarm down. Just a little."
+  },
+  {
+   "id": "nivel.244.nombre",
+   "where": "96 Doble fondo: nombre",
+   "from": "Doble fondo",
+   "to": "False Bottom"
+  },
+  {
+   "id": "nivel.244.inicio",
+   "where": "96 Doble fondo: al empezar",
+   "from": "Por adentro de las paredes. Para abajo.",
+   "to": "Inside the walls. Downward."
+  },
+  {
+   "id": "nivel.244.farol1",
+   "where": "96 Doble fondo: farol 1",
+   "from": "Caé de a poco. Elegí el hueco antes de soltarte.",
+   "to": "Drop bit by bit. Pick the gap before you let go."
+  },
+  {
+   "id": "nivel.244.farol2",
+   "where": "96 Doble fondo: farol 2",
+   "from": "Estos tubos van por adentro de la pared.",
+   "to": "These tubes run inside the wall."
+  },
+  {
+   "id": "nivel.244.note0",
+   "where": "96 Doble fondo: Cartel para leer",
+   "from": "(Raspado en la chapa, a la altura de un nene.) POR ACÁ SE SALE.",
+   "to": "(Scratched into the metal, at a child's height.) THIS WAY OUT."
+  },
+  {
+   "id": "nivel.244.note1",
+   "where": "96 Doble fondo: Cartel para leer",
+   "from": "MANTENIMIENTO. Se oyen números adentro de la pared. Revisar cañería.",
+   "to": "MAINTENANCE. Numbers can be heard inside the wall. Check the pipes."
+  },
+  {
+   "id": "nivel.45.nombre",
+   "where": "97 Escape: nombre",
+   "from": "Escape",
+   "to": "Escape"
+  },
+  {
+   "id": "nivel.45.inicio",
+   "where": "97 Escape: al empezar",
+   "from": "¡Corré!",
+   "to": "Run!"
+  },
+  {
+   "id": "nivel.46.nombre",
+   "where": "98 Rocío: nombre",
+   "from": "Rocío",
+   "to": "Dew"
+  },
+  {
+   "id": "nivel.46.inicio",
+   "where": "98 Rocío: al empezar",
+   "from": "Los hongos rosados rebotan.",
+   "to": "Pink mushrooms bounce."
+  },
+  {
+   "id": "nivel.46.farol2",
+   "where": "98 Rocío: farol 2",
+   "from": "Ramas finas.",
+   "to": "Thin branches."
+  },
+  {
+   "id": "nivel.46.d330",
+   "where": "98 Rocío: D33",
+   "from": "Nunca me habían encontrado. Siempre me tocaba contar.|Dos. Somos dos. Qué número lindo.",
+   "to": "Nobody had ever found me. I always had to count.|Two. There are two of us. What a nice number."
+  },
+  {
+   "id": "nivel.47.nombre",
+   "where": "99 No despertar: nombre",
+   "from": "No despertar",
+   "to": "Do Not Wake"
+  },
+  {
+   "id": "nivel.47.inicio",
+   "where": "99 No despertar: al empezar",
+   "from": "Duermen. Un salto cerca los despierta.",
+   "to": "They're sleeping. A jump nearby wakes them."
+  },
+  {
+   "id": "nivel.47.aprende",
+   "where": "99 No despertar: qué se aprende",
+   "from": "dormidos",
+   "to": "sleepers"
+  },
+  {
+   "id": "nivel.47.folk0",
+   "where": "99 No despertar: Musgoso",
+   "from": "Shh. Acá duermen los grandes.|Los que vinieron de arriba prendieron treinta y un fogones. Un día no prendieron más.",
+   "to": "Shh. The big ones sleep here.|The ones who came from above lit thirty-one campfires. One day they didn't light any more."
+  },
+  {
+   "id": "nivel.47.d330",
+   "where": "99 No despertar: D33",
+   "from": "Los grandes roncan. Conté cuatro ronquidos.",
+   "to": "The big ones snore. I counted four snores."
+  },
+  {
+   "id": "nivel.245.nombre",
+   "where": "100 Claro: nombre",
+   "from": "Claro",
+   "to": "Clearing"
+  },
+  {
+   "id": "nivel.245.inicio",
+   "where": "100 Claro: al empezar",
+   "from": "Nada te apura. Quedate un rato.",
+   "to": "Nothing is rushing you. Stay a while."
+  },
+  {
+   "id": "nivel.245.farol1",
+   "where": "100 Claro: farol 1",
+   "from": "El agua es bajita. Se puede cruzar caminando.",
+   "to": "The water is shallow. You can walk across."
+  },
+  {
+   "id": "nivel.245.farol2",
+   "where": "100 Claro: farol 2",
+   "from": "Hay lugar para todos.",
+   "to": "There's room for everyone."
+  },
+  {
+   "id": "nivel.245.folk0",
+   "where": "100 Claro: Musgoso",
+   "from": "Acá no pasa nada. Es lo mejor que tenemos.|Sentate. El bosque ya sabe que llegaste.",
+   "to": "Nothing happens here. It's the best thing we have.|Sit down. The forest already knows you're here."
+  },
+  {
+   "id": "nivel.245.d330",
+   "where": "100 Claro: D33",
+   "from": "Mariposas: siete. Ranas: dos. Árboles: no sé, se mueven.|Me equivoqué tres veces y no pasó nada.",
+   "to": "Butterflies: seven. Frogs: two. Trees: I don't know, they move.|I got it wrong three times and nothing happened."
+  },
+  {
+   "id": "nivel.246.nombre",
+   "where": "101 Corona de hongos: nombre",
+   "from": "Corona de hongos",
+   "to": "Mushroom Crown"
+  },
+  {
+   "id": "nivel.246.inicio",
+   "where": "101 Corona de hongos: al empezar",
+   "from": "Si no tocás el piso, no hay piso.",
+   "to": "If you don't touch the ground, there is no ground."
+  },
+  {
+   "id": "nivel.246.farol1",
+   "where": "101 Corona de hongos: farol 1",
+   "from": "Hacia arriba. Cada hongo mira al próximo.",
+   "to": "Upward. Each mushroom looks at the next."
+  },
+  {
+   "id": "nivel.246.farol2",
+   "where": "101 Corona de hongos: farol 2",
+   "from": "Los huecos son anchos: el salto del aire guardalo para el final.",
+   "to": "The gaps are wide: save your air jump for the end."
+  },
+  {
+   "id": "nivel.246.d330",
+   "where": "101 Corona de hongos: D33",
+   "from": "Salté uno. Yo vuelo, no hace falta que salte.|Igual salté uno.",
+   "to": "I jumped one. I fly, I don't need to jump.|I jumped one anyway."
+  },
+  {
+   "id": "nivel.48.nombre",
+   "where": "102 Bulbos: nombre",
+   "from": "Bulbos",
+   "to": "Bulbs"
+  },
+  {
+   "id": "nivel.48.inicio",
+   "where": "102 Bulbos: al empezar",
+   "from": "Los bulbos abren las raíces.",
+   "to": "The bulbs open the roots."
+  },
+  {
+   "id": "nivel.48.aprende",
+   "where": "102 Bulbos: qué se aprende",
+   "from": "bulbos",
+   "to": "bulbs"
+  },
+  {
+   "id": "nivel.48.d330",
+   "where": "102 Bulbos: D33",
+   "from": "Treinta y un fogones. Ninguno era de ella.|Igual me senté un rato en cada uno.",
+   "to": "Thirty-one campfires. None of them were hers.|I sat by each one for a while anyway."
+  },
+  {
+   "id": "nivel.49.nombre",
+   "where": "103 Fogones: nombre",
+   "from": "Fogones",
+   "to": "Campfires"
+  },
+  {
+   "id": "nivel.49.inicio",
+   "where": "103 Fogones: al empezar",
+   "from": "Por acá pasó alguien.",
+   "to": "Someone came through here."
+  },
+  {
+   "id": "nivel.49.farol2",
+   "where": "103 Fogones: farol 2",
+   "from": "Dejaron las trampas armadas.",
+   "to": "They left the traps set."
+  },
+  {
+   "id": "nivel.49.folk0",
+   "where": "103 Fogones: Cuidador",
+   "from": "Shh. Se está por dormir.|Yo armaba puentes. Una noche la escuché llorar entre los fierros.|No sé si lo hago bien. Pero no la suelto.",
+   "to": "Shh. She's about to fall asleep.|I used to build bridges. One night I heard her crying among the girders.|I don't know if I'm doing it right. But I won't let go."
+  },
+  {
+   "id": "nivel.49.note0",
+   "where": "103 Fogones: Cartel para leer",
+   "from": "Un dibujo con crayón: uno grande, uno chiquito y un puente. El grande no le suelta la mano.",
+   "to": "A crayon drawing: a big one, a small one and a bridge. The big one won't let go of her hand."
+  },
+  {
+   "id": "nivel.247.nombre",
+   "where": "104 Tres dormidos: nombre",
+   "from": "Tres dormidos",
+   "to": "Three Sleepers"
+  },
+  {
+   "id": "nivel.247.inicio",
+   "where": "104 Tres dormidos: al empezar",
+   "from": "Son tres. Con que se despierte uno, alcanza.",
+   "to": "There are three. One waking up is enough."
+  },
+  {
+   "id": "nivel.247.farol1",
+   "where": "104 Tres dormidos: farol 1",
+   "from": "Saltá antes de llegar, no al lado.",
+   "to": "Jump before you get there, not next to them."
+  },
+  {
+   "id": "nivel.247.farol2",
+   "where": "104 Tres dormidos: farol 2",
+   "from": "Bajá despacio. Abajo duermen los tres.",
+   "to": "Go down slowly. All three sleep below."
+  },
+  {
+   "id": "nivel.247.folk0",
+   "where": "104 Tres dormidos: Musgoso",
+   "from": "Tres hermanos. Los apagaron juntos y se durmieron juntos.|Si despertás a uno, pregunta por los otros.",
+   "to": "Three brothers. They were switched off together and fell asleep together.|If you wake one, he asks about the others."
+  },
+  {
+   "id": "nivel.247.note0",
+   "where": "104 Tres dormidos: Cartel para leer",
+   "from": "Pasé caminando y no se despertaron. Si leés esto, sacate los zapatos.",
+   "to": "I walked past and they didn't wake up. If you're reading this, take off your shoes."
+  },
+  {
+   "id": "nivel.50.nombre",
+   "where": "105 Copas: nombre",
+   "from": "Copas",
+   "to": "Treetops"
+  },
+  {
+   "id": "nivel.50.inicio",
+   "where": "105 Copas: al empezar",
+   "from": "Hacia arriba, entre las ramas.",
+   "to": "Upward, among the branches."
+  },
+  {
+   "id": "nivel.50.farol3",
+   "where": "105 Copas: farol 3",
+   "from": "Ya casi.",
+   "to": "Almost there."
+  },
+  {
+   "id": "nivel.50.d330",
+   "where": "105 Copas: D33",
+   "from": "Subiste todo eso a los saltos. Yo lo subí silbando.",
+   "to": "You climbed all that jumping. I climbed it whistling."
+  },
+  {
+   "id": "nivel.51.nombre",
+   "where": "106 Ciénaga: nombre",
+   "from": "Ciénaga",
+   "to": "Marsh"
+  },
+  {
+   "id": "nivel.51.inicio",
+   "where": "106 Ciénaga: al empezar",
+   "from": "Las hojas se hunden.",
+   "to": "The leaves sink."
+  },
+  {
+   "id": "nivel.51.d330",
+   "where": "106 Ciénaga: D33",
+   "from": "Dejé de contar. ¿Te diste cuenta? Desde la nave.",
+   "to": "I stopped counting. Did you notice? Since the ship."
+  },
+  {
+   "id": "nivel.51.folk0",
+   "where": "106 Ciénaga: Musgoso, si D33 está libre",
+   "from": "El volador que soltaste habla dormido. Dice números.|Anoche no dijo ninguno.",
+   "to": "The flying one you freed talks in his sleep. He says numbers.|Last night he didn't say any."
+  },
+  {
+   "id": "nivel.51.folk0.si-no",
+   "where": "106 Ciénaga: Musgoso, si no",
+   "from": "Cayó un volador echando humo. Iba por el noventa.|Le dije que siguiera el pasto prendido.",
+   "to": "A flying one fell, trailing smoke. He was at ninety-something.|I told him to follow the lit grass."
+  },
+  {
+   "id": "nivel.52.nombre",
+   "where": "107 Andamios: nombre",
+   "from": "Andamios",
+   "to": "Scaffolding"
+  },
+  {
+   "id": "nivel.52.inicio",
+   "where": "107 Andamios: al empezar",
+   "from": "Quedó a medio hacer.",
+   "to": "It was left half built."
+  },
+  {
+   "id": "nivel.52.d330",
+   "where": "107 Andamios: D33",
+   "from": "Falta poco. No lo digo por los números.",
+   "to": "We're almost there. I'm not saying it because of the numbers."
+  },
+  {
+   "id": "nivel.52.note0",
+   "where": "107 Andamios: Cartel para leer",
+   "from": "Le dimos todo lo que teníamos y no alcanzó. La máquina no quiere cables. Quiere algo que esté vivo.",
+   "to": "We gave it everything we had and it wasn't enough. The machine doesn't want wires. It wants something alive."
+  },
+  {
+   "id": "nivel.54.nombre",
+   "where": "108 El guardián: nombre",
+   "from": "El guardián",
+   "to": "The Guardian"
+  },
+  {
+   "id": "nivel.54.farol1",
+   "where": "108 El guardián: farol 1",
+   "from": "Cuidado donde se marca la tierra.",
+   "to": "Watch out where the ground gets marked."
+  },
+  {
+   "id": "nivel.54.farol2",
+   "where": "108 El guardián: farol 2",
+   "from": "Trepa. Trepá vos también.",
+   "to": "It climbs. You climb too."
+  },
+  {
+   "id": "nivel.54.farol5",
+   "where": "108 El guardián: farol 5",
+   "from": "Un poco más.",
+   "to": "A little more."
+  },
+  {
+   "id": "nivel.53.nombre",
+   "where": "109 El cielo: nombre",
+   "from": "El cielo",
+   "to": "The Sky"
+  },
+  {
+   "id": "nivel.53.inicio",
+   "where": "109 El cielo: al empezar",
+   "from": "Falta poco.",
+   "to": "Almost there."
+  },
+  {
+   "id": "nivel.53.aprende",
+   "where": "109 El cielo: qué se aprende",
+   "from": "a reparar",
+   "to": "repairing"
+  },
+  {
+   "id": "nivel.53.farol1",
+   "where": "109 El cielo: farol 1",
+   "from": "El aire de arriba empuja.",
+   "to": "The air from above pushes."
+  },
+  {
+   "id": "nivel.53.farol2",
+   "where": "109 El cielo: farol 2",
+   "from": "El aire de arriba ya no es de acá.",
+   "to": "The air from above isn't from here anymore."
+  },
+  {
+   "id": "nivel.53.farol3",
+   "where": "109 El cielo: farol 3",
+   "from": "Ahí está. Rota, pero ahí está.",
+   "to": "There it is. Broken, but there it is."
+  },
+  {
+   "id": "nivel.53.farol4",
+   "where": "109 El cielo: farol 4",
+   "from": "Tres piezas, tres cristales, tres pulsadores.",
+   "to": "Three parts, three crystals, three buttons."
+  },
+  {
+   "id": "nivel.53.note0",
+   "where": "109 El cielo: Cartel para leer",
+   "from": "Si llegás y falta luz, no estés solo.",
+   "to": "If you get there and there isn't enough light, don't be alone."
+  },
+  {
+   "id": "nivel.53.d330",
+   "where": "109 El cielo: D33, con todas las luciérnagas",
+   "from": "Las tenés todas. {luces}. A ella le hubieras caído bien.|Esa máquina pide mucho. No me gusta cómo nos mira.",
+   "to": "You have them all. {luces}. She would have liked you.|That machine asks for a lot. I don't like how it looks at us."
+  },
+  {
+   "id": "nivel.53.d330.si-no",
+   "where": "109 El cielo: D33, si no",
+   "from": "Faltan {faltan} luciérnagas. Por una vez no me importa la cuenta.|Somos dos. Con eso se empuja.",
+   "to": "{faltan} fireflies missing. For once I don't care about the count.|There are two of us. That's enough to push."
+  },
+  {
+   "id": "intro.1",
+   "where": "Introducción 1",
+   "from": "La guerra terminó hace tanto que nadie recuerda quién ganó.",
+   "to": "The war ended so long ago that nobody remembers who won."
+  },
+  {
+   "id": "intro.2",
+   "where": "Introducción 2",
+   "from": "La ciudad quedó tapada por sus propios escombros y la luz dejó de entrar.",
+   "to": "The city was buried under its own rubble and the light stopped coming in."
+  },
+  {
+   "id": "intro.3",
+   "where": "Introducción 3",
+   "from": "Abajo, en el silencio, algo quedó esperando.",
+   "to": "Below, in the silence, something was left waiting."
+  },
+  {
+   "id": "cierre.1",
+   "where": "Créditos 1",
+   "from": "Más allá de los escombros de una guerra antigua,",
+   "to": "Beyond the rubble of an ancient war,"
+  },
+  {
+   "id": "cierre.2",
+   "where": "Créditos 2",
+   "from": "el sol todavía brilla en el cielo.",
+   "to": "the sun still shines in the sky."
+  },
+  {
+   "id": "final.gift.nombre",
+   "where": "Un final: nombre",
+   "from": "La última luz",
+   "to": "The Last Light"
+  },
+  {
+   "id": "final.gift.frase",
+   "where": "Un final: La última luz",
+   "from": "D33 terminó la cuenta.",
+   "to": "D33 finished the count."
+  },
+  {
+   "id": "final.shared.nombre",
+   "where": "Un final: nombre",
+   "from": "Mitad y mitad",
+   "to": "Half and Half"
+  },
+  {
+   "id": "final.shared.frase",
+   "where": "Un final: Mitad y mitad",
+   "from": "Ninguno tuvo que darlo todo.",
+   "to": "Neither had to give everything."
+  },
+  {
+   "id": "final.alone.nombre",
+   "where": "Un final: nombre",
+   "from": "Luz propia",
+   "to": "Its Own Light"
+  },
+  {
+   "id": "final.alone.frase",
+   "where": "Un final: Luz propia",
+   "from": "b10s dio la última que le quedaba. Alcanzó para todos.",
+   "to": "b10s gave the last of its light. It was enough for everyone."
+  },
+  {
+   "id": "final.fallen.nombre",
+   "where": "Un final: nombre",
+   "from": "Nadie se apaga solo",
+   "to": "Nobody Goes Dark Alone"
+  },
+  {
+   "id": "final.fallen.frase",
+   "where": "Un final: Nadie se apaga solo",
+   "from": "Hay mucha luz de sobra ahora.",
+   "to": "There's plenty of light to spare now."
+  },
+  {
+   "id": "ficha.grass.nombre",
+   "where": "Vida: nombre",
+   "from": "Pasto",
+   "to": "Grass"
+  },
+  {
+   "id": "ficha.grass.texto",
+   "where": "Vida: Pasto",
+   "from": "Creció donde pisé. Creo que fui yo.",
+   "to": "It grew where I stepped. I think it was me."
+  },
+  {
+   "id": "ficha.sprout.nombre",
+   "where": "Vida: nombre",
+   "from": "Brote",
+   "to": "Sprout"
+  },
+  {
+   "id": "ficha.sprout.texto",
+   "where": "Vida: Brote",
+   "from": "Mide lo mismo que mi mano. Puede más que una baldosa.",
+   "to": "It's as big as my hand. Stronger than a floor tile."
+  },
+  {
+   "id": "ficha.flower.nombre",
+   "where": "Vida: nombre",
+   "from": "Flor",
+   "to": "Flower"
+  },
+  {
+   "id": "ficha.flower.texto",
+   "where": "Vida: Flor",
+   "from": "Roja, ámbar o celeste. No sirve para nada. La miré un rato largo.",
+   "to": "Red, amber or sky blue. It's good for nothing. I looked at it for a long time."
+  },
+  {
+   "id": "ficha.mushroom.nombre",
+   "where": "Vida: nombre",
+   "from": "Hongo",
+   "to": "Mushroom"
+  },
+  {
+   "id": "ficha.mushroom.texto",
+   "where": "Vida: Hongo",
+   "from": "Da su propia luz. Nos llevamos bien.",
+   "to": "It makes its own light. We get along."
+  },
+  {
+   "id": "ficha.fern.nombre",
+   "where": "Vida: nombre",
+   "from": "Helecho",
+   "to": "Fern"
+  },
+  {
+   "id": "ficha.fern.texto",
+   "where": "Vida: Helecho",
+   "from": "Se desenrosca despacio, como quien se despierta.",
+   "to": "It uncurls slowly, like someone waking up."
+  },
+  {
+   "id": "ficha.vine.nombre",
+   "where": "Vida: nombre",
+   "from": "Enredadera",
+   "to": "Vine"
+  },
+  {
+   "id": "ficha.vine.texto",
+   "where": "Vida: Enredadera",
+   "from": "Cuelga de los techos rotos. Baja a ver quién vino.",
+   "to": "It hangs from broken ceilings. It comes down to see who's here."
+  },
+  {
+   "id": "ficha.mouse.nombre",
+   "where": "Vida: nombre",
+   "from": "Ratón",
+   "to": "Mouse"
+  },
+  {
+   "id": "ficha.mouse.texto",
+   "where": "Vida: Ratón",
+   "from": "Se asusta si corro. Si me quedo quieto, el curioso es él.",
+   "to": "It gets scared if I run. If I stay still, it's the curious one."
+  },
+  {
+   "id": "ficha.snail.nombre",
+   "where": "Vida: nombre",
+   "from": "Caracol",
+   "to": "Snail"
+  },
+  {
+   "id": "ficha.snail.texto",
+   "where": "Vida: Caracol",
+   "from": "Lleva la casa encima. Buena idea.",
+   "to": "It carries its house on its back. Good idea."
+  },
+  {
+   "id": "ficha.moth.nombre",
+   "where": "Vida: nombre",
+   "from": "Polilla",
+   "to": "Moth"
+  },
+  {
+   "id": "ficha.moth.texto",
+   "where": "Vida: Polilla",
+   "from": "Vino por la luz. Se quedó por la charla.",
+   "to": "It came for the light. It stayed for the chat."
+  },
+  {
+   "id": "ficha.birds.nombre",
+   "where": "Vida: nombre",
+   "from": "Pajaritos",
+   "to": "Little Birds"
+  },
+  {
+   "id": "ficha.birds.texto",
+   "where": "Vida: Pajaritos",
+   "from": "Se van todos juntos y vuelven todos juntos.",
+   "to": "They all leave together and they all come back together."
+  },
+  {
+   "id": "ficha.butterfly.nombre",
+   "where": "Vida: nombre",
+   "from": "Mariposa",
+   "to": "Butterfly"
+  },
+  {
+   "id": "ficha.butterfly.texto",
+   "where": "Vida: Mariposa",
+   "from": "Si espero sin moverme, se posa.",
+   "to": "If I wait without moving, it lands."
+  },
+  {
+   "id": "ficha.fish.nombre",
+   "where": "Vida: nombre",
+   "from": "Pececito",
+   "to": "Little Fish"
+  },
+  {
+   "id": "ficha.fish.texto",
+   "where": "Vida: Pececito",
+   "from": "Vino a ver la luz. Yo fui a ver el agua. Nos entendimos.",
+   "to": "It came to see the light. I went to see the water. We understood each other."
+  },
+  {
+   "id": "ficha.bell.nombre",
+   "where": "Vida: nombre",
+   "from": "Campana",
+   "to": "Bellflower"
+  },
+  {
+   "id": "ficha.bell.texto",
+   "where": "Vida: Campana",
+   "from": "Flor del bosque. Se enciende, pero no suena. Probé.",
+   "to": "A forest flower. It lights up, but it doesn't ring. I tried."
+  },
+  {
+   "id": "ficha.coral.nombre",
+   "where": "Vida: nombre",
+   "from": "Coral",
+   "to": "Coral"
+  },
+  {
+   "id": "ficha.coral.texto",
+   "where": "Vida: Coral",
+   "from": "No sabe que el mar está lejos.",
+   "to": "It doesn't know the sea is far away."
+  },
+  {
+   "id": "ficha.lure.nombre",
+   "where": "Vida: nombre",
+   "from": "Señuelo",
+   "to": "Lure"
+  },
+  {
+   "id": "ficha.lure.texto",
+   "where": "Vida: Señuelo",
+   "from": "Una gota de luz en la punta. No me la comí.",
+   "to": "A drop of light at the tip. I didn't eat it."
+  },
+  {
+   "id": "ficha.tree.nombre",
+   "where": "Vida: nombre",
+   "from": "Árbol de la calle",
+   "to": "Street Tree"
+  },
+  {
+   "id": "ficha.tree.texto",
+   "where": "Vida: Árbol de la calle",
+   "from": "Sin sol, casi todos se secaron. Este aprendió a esperar a que pase alguien con luz.",
+   "to": "Without sun, almost all of them dried up. This one learned to wait for someone with light to pass."
+  },
+  {
+   "id": "ficha.cat.nombre",
+   "where": "Vida: nombre",
+   "from": "Gato",
+   "to": "Cat"
+  },
+  {
+   "id": "ficha.cat.texto",
+   "where": "Vida: Gato",
+   "from": "Me miró, bostezó y siguió. No sé qué hice bien.",
+   "to": "It looked at me, yawned and moved on. I don't know what I did right."
+  },
+  {
+   "id": "ficha.bat.nombre",
+   "where": "Vida: nombre",
+   "from": "Murciélago",
+   "to": "Bat"
+  },
+  {
+   "id": "ficha.bat.texto",
+   "where": "Vida: Murciélago",
+   "from": "Dormía al revés. Le di luz sin querer. Se enojó un rato.",
+   "to": "It was sleeping upside down. I shone on it by accident. It was annoyed for a while."
+  },
+  {
+   "id": "ficha.frog.nombre",
+   "where": "Vida: nombre",
+   "from": "Rana",
+   "to": "Frog"
+  },
+  {
+   "id": "ficha.frog.texto",
+   "where": "Vida: Rana",
+   "from": "Casi no ve. Me escuchó llegar igual.",
+   "to": "It can barely see. It heard me coming anyway."
+  },
+  {
+   "id": "ficha.jelly.nombre",
+   "where": "Vida: nombre",
+   "from": "Medusa",
+   "to": "Jellyfish"
+  },
+  {
+   "id": "ficha.jelly.texto",
+   "where": "Vida: Medusa",
+   "from": "Nada en el aire. Nadie le avisó.",
+   "to": "It swims in the air. Nobody told it."
+  },
+  {
+   "id": "ficha.d33.nombre",
+   "where": "Robots: nombre",
+   "from": "D33",
+   "to": "D33"
+  },
+  {
+   "id": "ficha.d33.texto",
+   "where": "Robots: D33",
+   "from": "Cuenta todo. De él no dice nada.",
+   "to": "It counts everything. It says nothing about itself."
+  },
+  {
+   "id": "ficha.folk:0.nombre",
+   "where": "Robots: nombre",
+   "from": "Barrendero",
+   "to": "Sweeper"
+  },
+  {
+   "id": "ficha.folk:0.texto",
+   "where": "Robots: Barrendero",
+   "from": "Barre lo mismo todos los días. No parece triste.",
+   "to": "It sweeps the same spot every day. It doesn't seem sad."
+  },
+  {
+   "id": "ficha.collector.nombre",
+   "where": "Robots: nombre",
+   "from": "Juntador",
+   "to": "Collector"
+  },
+  {
+   "id": "ficha.collector.texto",
+   "where": "Robots: Juntador",
+   "from": "Ordena los escombros. Extraña a alguien y no sabe a quién. Lleva una luz violeta en el pecho.",
+   "to": "It sorts the rubble. It misses someone and doesn't know who. It carries a violet light in its chest."
+  },
+  {
+   "id": "ficha.folk:1.nombre",
+   "where": "Robots: nombre",
+   "from": "Cartero",
+   "to": "Mailman"
+  },
+  {
+   "id": "ficha.folk:1.texto",
+   "where": "Robots: Cartero",
+   "from": "Le falta la dirección. Le sobran ganas.",
+   "to": "It's missing the address. It has plenty of drive."
+  },
+  {
+   "id": "ficha.folk:5.nombre",
+   "where": "Robots: nombre",
+   "from": "Músico",
+   "to": "Musician"
+  },
+  {
+   "id": "ficha.folk:5.texto",
+   "where": "Robots: Músico",
+   "from": "Toca bajito, por si alguno duerme.",
+   "to": "It plays softly, in case someone is sleeping."
+  },
+  {
+   "id": "ficha.folk:4.nombre",
+   "where": "Robots: nombre",
+   "from": "Vigía",
+   "to": "Lookout"
+  },
+  {
+   "id": "ficha.folk:4.texto",
+   "where": "Robots: Vigía",
+   "from": "Mira para arriba. Todavía.",
+   "to": "It looks up. Still."
+  },
+  {
+   "id": "ficha.folk:3.nombre",
+   "where": "Robots: nombre",
+   "from": "Guarda",
+   "to": "Conductor"
+  },
+  {
+   "id": "ficha.folk:3.texto",
+   "where": "Robots: Guarda",
+   "from": "Me pidió boleto. Era un chiste.",
+   "to": "It asked me for a ticket. It was a joke."
+  },
+  {
+   "id": "ficha.folk:2.nombre",
+   "where": "Robots: nombre",
+   "from": "Jardinera",
+   "to": "Gardener"
+  },
+  {
+   "id": "ficha.folk:2.texto",
+   "where": "Robots: Jardinera",
+   "from": "Seiscientas semillas y una maceta en la cabeza.",
+   "to": "Six hundred seeds and a flowerpot on its head."
+  },
+  {
+   "id": "ficha.folk:6.nombre",
+   "where": "Robots: nombre",
+   "from": "De la ciudad",
+   "to": "City Dweller"
+  },
+  {
+   "id": "ficha.folk:6.texto",
+   "where": "Robots: De la ciudad",
+   "from": "Sonríe. No tiene con qué, pero sonríe.",
+   "to": "It smiles. It has nothing to smile with, but it smiles."
+  },
+  {
+   "id": "ficha.operator.nombre",
+   "where": "Robots: nombre",
+   "from": "Operadora",
+   "to": "Operator"
+  },
+  {
+   "id": "ficha.operator.texto",
+   "where": "Robots: Operadora",
+   "from": "Me vio por la cámara y no avisó. Siempre deja prendida la misma pantalla. Lleva una luz verde en el pecho.",
+   "to": "She saw me on camera and didn't report it. She always leaves the same screen on. She carries a green light in her chest."
+  },
+  {
+   "id": "ficha.sweeper.nombre",
+   "where": "Robots: nombre",
+   "from": "Barredor",
+   "to": "Sweeper Bot"
+  },
+  {
+   "id": "ficha.sweeper.texto",
+   "where": "Robots: Barredor",
+   "from": "Chiquito. Si me acerco, me mira y se corre.",
+   "to": "Tiny. If I get close, it looks at me and moves aside."
+  },
+  {
+   "id": "ficha.mender.nombre",
+   "where": "Robots: nombre",
+   "from": "Reparador",
+   "to": "Mender"
+  },
+  {
+   "id": "ficha.mender.texto",
+   "where": "Robots: Reparador",
+   "from": "Baja del techo, suelda y se esconde.",
+   "to": "It comes down from the ceiling, welds and hides."
+  },
+  {
+   "id": "ficha.lens.nombre",
+   "where": "Robots: nombre",
+   "from": "Cámara",
+   "to": "Camera"
+  },
+  {
+   "id": "ficha.lens.texto",
+   "where": "Robots: Cámara",
+   "from": "Me sigue con la mirada. Yo también la miro.",
+   "to": "It follows me with its eye. I look back at it."
+  },
+  {
+   "id": "ficha.courier.nombre",
+   "where": "Robots: nombre",
+   "from": "Mensajero",
+   "to": "Courier"
+  },
+  {
+   "id": "ficha.courier.texto",
+   "where": "Robots: Mensajero",
+   "from": "Lleva una cápsula. No pregunté de quién.",
+   "to": "It carries a capsule. I didn't ask whose."
+  },
+  {
+   "id": "ficha.drone.nombre",
+   "where": "Robots: nombre",
+   "from": "Dron",
+   "to": "Drone"
+  },
+  {
+   "id": "ficha.drone.texto",
+   "where": "Robots: Dron",
+   "from": "No es malo. Tiene una sola idea.",
+   "to": "It isn't bad. It has just one idea."
+  },
+  {
+   "id": "ficha.guard.nombre",
+   "where": "Robots: nombre",
+   "from": "Guardia",
+   "to": "Guard"
+  },
+  {
+   "id": "ficha.guard.texto",
+   "where": "Robots: Guardia",
+   "from": "Va y viene. Conviene pasar cuando va.",
+   "to": "It comes and goes. Best to pass while it goes."
+  },
+  {
+   "id": "ficha.crawler.nombre",
+   "where": "Robots: nombre",
+   "from": "Trepador",
+   "to": "Crawler"
+  },
+  {
+   "id": "ficha.crawler.texto",
+   "where": "Robots: Trepador",
+   "from": "Le da lo mismo piso que techo.",
+   "to": "Floor or ceiling, it doesn't care."
+  },
+  {
+   "id": "ficha.sentinel.nombre",
+   "where": "Robots: nombre",
+   "from": "Dormido",
+   "to": "Sleeper"
+  },
+  {
+   "id": "ficha.sentinel.texto",
+   "where": "Robots: Dormido",
+   "from": "Que siga así.",
+   "to": "Let's keep it that way."
+  },
+  {
+   "id": "ficha.folk:7.nombre",
+   "where": "Robots: nombre",
+   "from": "Musgoso",
+   "to": "Mossy"
+  },
+  {
+   "id": "ficha.folk:7.texto",
+   "where": "Robots: Musgoso",
+   "from": "Se sentó un rato hace mucho.",
+   "to": "It sat down for a while, long ago."
+  },
+  {
+   "id": "ficha.folk:8.nombre",
+   "where": "Robots: nombre",
+   "from": "Cuidador",
+   "to": "Keeper"
+  },
+  {
+   "id": "ficha.folk:8.texto",
+   "where": "Robots: Cuidador",
+   "from": "Armaba puentes. Ahora cuida a alguien. Le queda bien.",
+   "to": "It used to build bridges. Now it looks after someone. It suits it."
+  },
+  {
+   "id": "ficha.m:wake.nombre",
+   "where": "Lo que pasó: nombre",
+   "from": "La cápsula",
+   "to": "The Capsule"
+  },
+  {
+   "id": "ficha.m:wake.texto",
+   "where": "Lo que pasó: La cápsula",
+   "from": "Se abrió sola. O alguien la abrió. Me desperté rodeado de bichos.",
+   "to": "It opened on its own. Or someone opened it. I woke up surrounded by critters."
+  },
+  {
+   "id": "ficha.fallen.nombre",
+   "where": "Lo que pasó: nombre",
+   "from": "Uno igual a mí",
+   "to": "One Like Me"
+  },
+  {
+   "id": "ficha.fallen.texto",
+   "where": "Lo que pasó: Uno igual a mí",
+   "from": "El mismo molde. Le hablé un rato. Un poco se le prendió el visor.",
+   "to": "The same mold. I talked to it for a while. Its visor lit up a little."
+  },
+  {
+   "id": "ficha.teddy.nombre",
+   "where": "Lo que pasó: nombre",
+   "from": "Un osito",
+   "to": "A Teddy Bear"
+  },
+  {
+   "id": "ficha.teddy.texto",
+   "where": "Lo que pasó: Un osito",
+   "from": "Alguien lo dejó para volver a buscarlo.",
+   "to": "Someone left it meaning to come back for it."
+  },
+  {
+   "id": "ficha.helmet.nombre",
+   "where": "Lo que pasó: nombre",
+   "from": "Un casco",
+   "to": "A Helmet"
+  },
+  {
+   "id": "ficha.helmet.texto",
+   "where": "Lo que pasó: Un casco",
+   "from": "Le creció una flor adentro.",
+   "to": "A flower grew inside it."
+  },
+  {
+   "id": "ficha.bus.nombre",
+   "where": "Lo que pasó: nombre",
+   "from": "El 10",
+   "to": "The 10"
+  },
+  {
+   "id": "ficha.bus.texto",
+   "where": "Lo que pasó: El 10",
+   "from": "Tiene agujeros de los dos lados. Nadie llegó a tocar el timbre.",
+   "to": "It has holes on both sides. Nobody got to ring the bell."
+  },
+  {
+   "id": "ficha.phone.nombre",
+   "where": "Lo que pasó: nombre",
+   "from": "Un teléfono",
+   "to": "A Phone"
+  },
+  {
+   "id": "ficha.phone.texto",
+   "where": "Lo que pasó: Un teléfono",
+   "from": "Sonó. Atendí. Del otro lado también esperaban a alguien.",
+   "to": "It rang. I answered. On the other end, they were waiting for someone too."
+  },
+  {
+   "id": "ficha.tire.nombre",
+   "where": "Lo que pasó: nombre",
+   "from": "Una rueda",
+   "to": "A Tire"
+  },
+  {
+   "id": "ficha.tire.texto",
+   "where": "Lo que pasó: Una rueda",
+   "from": "Sigue de viaje. El auto no.",
+   "to": "It's still traveling. The car isn't."
+  },
+  {
+   "id": "ficha.wagon.nombre",
+   "where": "Lo que pasó: nombre",
+   "from": "Un vagón",
+   "to": "A Subway Car"
+  },
+  {
+   "id": "ficha.wagon.texto",
+   "where": "Lo que pasó: Un vagón",
+   "from": "Se bajaron todos en la misma estación. No tenía nombre.",
+   "to": "Everyone got off at the same station. It had no name."
+  },
+  {
+   "id": "ficha.train.nombre",
+   "where": "Lo que pasó: nombre",
+   "from": "El que sigue andando",
+   "to": "The One Still Running"
+  },
+  {
+   "id": "ficha.train.texto",
+   "where": "Lo que pasó: El que sigue andando",
+   "from": "No lleva a nadie y no se detiene. Viajé en el techo. No me cobraron.",
+   "to": "It carries no one and doesn't stop. I rode on the roof. Nobody charged me."
+  },
+  {
+   "id": "ficha.hoist.nombre",
+   "where": "Lo que pasó: nombre",
+   "from": "Dos cabinas",
+   "to": "Two Cars"
+  },
+  {
+   "id": "ficha.hoist.texto",
+   "where": "Lo que pasó: Dos cabinas",
+   "from": "Si una baja, la otra sube. Nunca se cruzan más que en el medio.",
+   "to": "If one goes down, the other goes up. They only ever meet in the middle."
+  },
+  {
+   "id": "ficha.desk.nombre",
+   "where": "Lo que pasó: nombre",
+   "from": "Un escritorio",
+   "to": "A Desk"
+  },
+  {
+   "id": "ficha.desk.texto",
+   "where": "Lo que pasó: Un escritorio",
+   "from": "El monitor seguía esperando que alguien terminara la frase.",
+   "to": "The monitor was still waiting for someone to finish the sentence."
+  },
+  {
+   "id": "ficha.clothes.nombre",
+   "where": "Lo que pasó: nombre",
+   "from": "Ropa tendida",
+   "to": "Hanging Laundry"
+  },
+  {
+   "id": "ficha.clothes.texto",
+   "where": "Lo que pasó: Ropa tendida",
+   "from": "Ya se secó. Hace rato.",
+   "to": "It's dry now. Has been for a while."
+  },
+  {
+   "id": "ficha.vane.nombre",
+   "where": "Lo que pasó: nombre",
+   "from": "Una veleta",
+   "to": "A Weather Vane"
+  },
+  {
+   "id": "ficha.vane.texto",
+   "where": "Lo que pasó: Una veleta",
+   "from": "Se da vuelta un ratito antes que el viento. Se lo agradecí.",
+   "to": "It turns a moment before the wind does. I thanked it."
+  },
+  {
+   "id": "ficha.watertank.nombre",
+   "where": "Lo que pasó: nombre",
+   "from": "Un tanque",
+   "to": "A Tank"
+  },
+  {
+   "id": "ficha.watertank.texto",
+   "where": "Lo que pasó: Un tanque",
+   "from": "Le queda una gota. La va soltando de a poco.",
+   "to": "It has one drop left. It's letting it go little by little."
+  },
+  {
+   "id": "ficha.walker.nombre",
+   "where": "Lo que pasó: nombre",
+   "from": "Máquina de guerra",
+   "to": "War Machine"
+  },
+  {
+   "id": "ficha.walker.texto",
+   "where": "Lo que pasó: Máquina de guerra",
+   "from": "Era enorme. Ahora anidan pájaros.",
+   "to": "It was huge. Now birds nest in it."
+  },
+  {
+   "id": "ficha.m:branch.nombre",
+   "where": "Lo que pasó: nombre",
+   "from": "Una rama",
+   "to": "A Branch"
+  },
+  {
+   "id": "ficha.m:branch.texto",
+   "where": "Lo que pasó: Una rama",
+   "from": "Aguantó hasta que no aguantó más. Ella volvió a su lugar. Yo caí.",
+   "to": "It held until it couldn't. It went back to its place. I fell."
+  },
+  {
+   "id": "ficha.m:company.nombre",
+   "where": "Lo que pasó: nombre",
+   "from": "Visita",
+   "to": "A Visit"
+  },
+  {
+   "id": "ficha.m:company.texto",
+   "where": "Lo que pasó: Visita",
+   "from": "Se me posó una mariposa. No me moví por las dudas.",
+   "to": "A butterfly landed on me. I didn't move, just in case."
+  },
+  {
+   "id": "ficha.m:sewer.nombre",
+   "where": "Lo que pasó: nombre",
+   "from": "Las cloacas",
+   "to": "The Sewers"
+  },
+  {
+   "id": "ficha.m:sewer.texto",
+   "where": "Lo que pasó: Las cloacas",
+   "from": "Toda el agua de arriba termina acá. Nadie bajó a preguntar si sobraba.",
+   "to": "All the water from above ends up here. Nobody came down to ask if there was too much."
+  },
+  {
+   "id": "ficha.m:spill.nombre",
+   "where": "Lo que pasó: nombre",
+   "from": "Agua de color",
+   "to": "Colored Water"
+  },
+  {
+   "id": "ficha.m:spill.texto",
+   "where": "Lo que pasó: Agua de color",
+   "from": "Brillaba lindo y me apagaba. Las dos cosas a la vez.",
+   "to": "It glowed beautifully and it put me out. Both at once."
+  },
+  {
+   "id": "ficha.m:city.nombre",
+   "where": "Lo que pasó: nombre",
+   "from": "Arriba",
+   "to": "Above"
+  },
+  {
+   "id": "ficha.m:city.texto",
+   "where": "Lo que pasó: Arriba",
+   "from": "Pensé que era el cielo. Era una ciudad.",
+   "to": "I thought it was the sky. It was a city."
+  },
+  {
+   "id": "ficha.chute.nombre",
+   "where": "Lo que pasó: nombre",
+   "from": "Correo",
+   "to": "Mail"
+  },
+  {
+   "id": "ficha.chute.texto",
+   "where": "Lo que pasó: Correo",
+   "from": "Me tragó por un lado y me escupió por el otro. Creo que me mandaron a mí.",
+   "to": "It swallowed me on one side and spat me out the other. I think they mailed me."
+  },
+  {
+   "id": "ficha.m:tube.nombre",
+   "where": "Lo que pasó: nombre",
+   "from": "Los tubos",
+   "to": "The Tubes"
+  },
+  {
+   "id": "ficha.m:tube.texto",
+   "where": "Lo que pasó: Los tubos",
+   "from": "Hay alguien adentro. Hay alguien en cada uno.",
+   "to": "There's someone inside. There's someone in every one."
+  },
+  {
+   "id": "ficha.phantom.nombre",
+   "where": "Lo que pasó: nombre",
+   "from": "Un recuerdo",
+   "to": "A Memory"
+  },
+  {
+   "id": "ficha.phantom.texto",
+   "where": "Lo que pasó: Un recuerdo",
+   "from": "Un árbol hecho de luz. Lo atravesé y pedí perdón.",
+   "to": "A tree made of light. I walked through it and said sorry."
+  },
+  {
+   "id": "ficha.m:rescue.nombre",
+   "where": "Lo que pasó: nombre",
+   "from": "Piedra libre",
+   "to": "Home Free"
+  },
+  {
+   "id": "ficha.m:rescue.texto",
+   "where": "Lo que pasó: Piedra libre",
+   "from": "Un segundo quieto con todo cayéndose atrás. Valió la pena.",
+   "to": "One second standing still with everything falling behind. It was worth it."
+  },
+  {
+   "id": "ficha.m:crash.nombre",
+   "where": "Lo que pasó: nombre",
+   "from": "De cabeza",
+   "to": "Headfirst"
+  },
+  {
+   "id": "ficha.m:crash.texto",
+   "where": "Lo que pasó: De cabeza",
+   "from": "Del aterrizaje recuerdo el cielo, las ramas y tierra.",
+   "to": "All I remember from the landing is sky, branches and dirt."
+  },
+  {
+   "id": "ficha.tent.nombre",
+   "where": "Lo que pasó: nombre",
+   "from": "Una carpa",
+   "to": "A Tent"
+  },
+  {
+   "id": "ficha.tent.texto",
+   "where": "Lo que pasó: Una carpa",
+   "from": "Alguien durmió acá. Dejó la entrada abierta.",
+   "to": "Someone slept here. They left the entrance open."
+  },
+  {
+   "id": "ficha.mural.nombre",
+   "where": "Lo que pasó: nombre",
+   "from": "Un dibujo",
+   "to": "A Drawing"
+  },
+  {
+   "id": "ficha.mural.texto",
+   "where": "Lo que pasó: Un dibujo",
+   "from": "Contaron todo en una piedra. Se entiende.",
+   "to": "They told everything on a stone. It makes sense."
+  },
+  {
+   "id": "ficha.m:giant.nombre",
+   "where": "Lo que pasó: nombre",
+   "from": "El guardián",
+   "to": "The Guardian"
+  },
+  {
+   "id": "ficha.m:giant.texto",
+   "where": "Lo que pasó: El guardián",
+   "from": "Vino por su nave. Le grité perdón. No sé si escuchó.",
+   "to": "It came for its ship. I shouted sorry. I don't know if it heard."
+  },
+  {
+   "id": "ficha.machine.nombre",
+   "where": "Lo que pasó: nombre",
+   "from": "La máquina",
+   "to": "The Machine"
+  },
+  {
+   "id": "ficha.machine.texto",
+   "where": "Lo que pasó: La máquina",
+   "from": "Mira para arriba. Le faltaban cosas. Las encontré todas menos una.",
+   "to": "It looks up. It was missing things. I found them all but one."
+  },
+  {
+   "id": "memoria.parcels.title",
+   "where": "Reparto: title",
+   "from": "Reparto",
+   "to": "Deliveries"
+  },
+  {
+   "id": "memoria.parcels.who",
+   "where": "Reparto: who",
+   "from": "D33",
+   "to": "D33"
+  },
+  {
+   "id": "memoria.parcels.open",
+   "where": "Reparto: open",
+   "from": "Esto es de antes. De cuando había luz en todas las ventanas.",
+   "to": "This is from before. From when there was light in every window."
+  },
+  {
+   "id": "memoria.parcels.how",
+   "where": "Reparto: how",
+   "from": "Flechas: volar. Apoyá cada paquete despacio, donde marca la luz.",
+   "to": "Arrows: fly. Set each parcel down gently, where the light marks."
+  },
+  {
+   "id": "memoria.parcels.howTouch",
+   "where": "Reparto: howTouch",
+   "from": "Arrastrá el dedo para volar. Apoyá cada paquete despacio, donde marca la luz.",
+   "to": "Drag your finger to fly. Set each parcel down gently, where the light marks."
+  },
+  {
+   "id": "memoria.parcels.start",
+   "where": "Reparto: start",
+   "from": "¡D33! Cinco paquetes y a casa. Este es para enfrente.",
+   "to": "D33! Five parcels and then home. This one goes across the street."
+  },
+  {
+   "id": "memoria.parcels.n1",
+   "where": "Reparto: n1",
+   "from": "¡Uno!",
+   "to": "One!"
+  },
+  {
+   "id": "memoria.parcels.box",
+   "where": "Reparto: box",
+   "from": "¡Gracias, lindo!",
+   "to": "Thank you, sweetie!"
+  },
+  {
+   "id": "memoria.parcels.plant",
+   "where": "Reparto: plant",
+   "from": "¿Me subís esta planta a la terraza más alta? Que le dé la luz.",
+   "to": "Can you take this plant up to the highest terrace? So it gets the light."
+  },
+  {
+   "id": "memoria.parcels.n2",
+   "where": "Reparto: n2",
+   "from": "¡Dos!",
+   "to": "Two!"
+  },
+  {
+   "id": "memoria.parcels.roof",
+   "where": "Reparto: roof",
+   "from": "Acá va a crecer. Mirá, a la nave tampoco le falta tanto.",
+   "to": "It'll grow here. Look, the ship isn't far from done either."
+  },
+  {
+   "id": "memoria.parcels.radio",
+   "where": "Reparto: radio",
+   "from": "Esta radio ya anda. Es para abajo, por el pasaje. Ojo, que pesa.",
+   "to": "This radio works now. It goes downstairs, through the passage. Careful, it's heavy."
+  },
+  {
+   "id": "memoria.parcels.n3",
+   "where": "Reparto: n3",
+   "from": "¡Tres!",
+   "to": "Three!"
+  },
+  {
+   "id": "memoria.parcels.works",
+   "where": "Reparto: works",
+   "from": "¡Anda! Mi hermano trabaja ahí arriba. Dice que va a haber lugar para todos.",
+   "to": "It works! My brother works up there. He says there'll be room for everyone."
+  },
+  {
+   "id": "memoria.parcels.cake",
+   "where": "Reparto: cake",
+   "from": "Llevá esta torta enfrente. Derechita, eh.",
+   "to": "Take this cake across. Keep it level!"
+  },
+  {
+   "id": "memoria.parcels.n4",
+   "where": "Reparto: n4",
+   "from": "¡Cuatro!",
+   "to": "Four!"
+  },
+  {
+   "id": "memoria.parcels.party",
+   "where": "Reparto: party",
+   "from": "¡Entera! Sos el mejor.",
+   "to": "In one piece! You're the best."
+  },
+  {
+   "id": "memoria.parcels.bent",
+   "where": "Reparto: bent",
+   "from": "Un poco torcida. Va a estar rica igual.",
+   "to": "A little lopsided. It'll still taste good."
+  },
+  {
+   "id": "memoria.parcels.gift",
+   "where": "Reparto: gift",
+   "from": "Y este es para tu casa. Te están esperando en la terraza.",
+   "to": "And this one is for your home. They're waiting for you on the terrace."
+  },
+  {
+   "id": "memoria.parcels.n5",
+   "where": "Reparto: n5",
+   "from": "¡Cinco!",
+   "to": "Five!"
+  },
+  {
+   "id": "memoria.parcels.home",
+   "where": "Reparto: home",
+   "from": "¡Viniste! ¿Cuántos hoy?",
+   "to": "You came! How many today?"
+  },
+  {
+   "id": "memoria.parcels.five",
+   "where": "Reparto: five",
+   "from": "¡Cinco! Los conté.",
+   "to": "Five! I counted them."
+  },
+  {
+   "id": "memoria.parcels.wait",
+   "where": "Reparto: wait",
+   "from": "Vení, mirá. Hoy le prendieron más.",
+   "to": "Come, look. They lit more of it today."
+  },
+  {
+   "id": "memoria.parcels.ask",
+   "where": "Reparto: ask",
+   "from": "¿Cuántas luces tiene?",
+   "to": "How many lights does it have?"
+  },
+  {
+   "id": "memoria.parcels.all",
+   "where": "Reparto: all",
+   "from": "Uno. Dos. Tres. Cuatro...",
+   "to": "One. Two. Three. Four..."
+  },
+  {
+   "id": "memoria.parcels.end1",
+   "where": "Reparto: end1",
+   "from": "Todas las noches la mirábamos crecer.",
+   "to": "Every night we watched it grow."
+  },
+  {
+   "id": "memoria.parcels.end2",
+   "where": "Reparto: end2",
+   "from": "Yo contaba las luces. Ella contaba los días.",
+   "to": "I counted the lights. She counted the days."
+  },
+  {
+   "id": "memoria.launch.title",
+   "where": "Despegue: title",
+   "from": "Despegue",
+   "to": "Liftoff"
+  },
+  {
+   "id": "memoria.launch.who",
+   "where": "Despegue: who",
+   "from": "D33",
+   "to": "D33"
+  },
+  {
+   "id": "memoria.launch.open",
+   "where": "Despegue: open",
+   "from": "La noche que despegó la primera, todos salieron a mirar. Nosotros buscamos el mejor lugar.",
+   "to": "The night the first one lifted off, everyone went out to watch. We looked for the best spot."
+  },
+  {
+   "id": "memoria.launch.how",
+   "where": "Despegue: how",
+   "from": "Flechas: volar. Los faroles se prenden al tocarlos. Bajala despacio donde marca la luz.",
+   "to": "Arrows: fly. The lanterns light up when you touch them. Set her down gently where the light marks."
+  },
+  {
+   "id": "memoria.launch.howTouch",
+   "where": "Despegue: howTouch",
+   "from": "Arrastrá el dedo para volar. Los faroles se prenden al tocarlos. Bajala despacio donde marca la luz.",
+   "to": "Drag your finger to fly. The lanterns light up when you touch them. Set her down gently where the light marks."
+  },
+  {
+   "id": "memoria.launch.start",
+   "where": "Despegue: start",
+   "from": "¡Es hoy! Llevame arriba, a donde se vea todo.",
+   "to": "It's today! Take me up to see it all."
+  },
+  {
+   "id": "memoria.launch.rule",
+   "where": "Despegue: rule",
+   "from": "Y contamos los faroles. Uno cada uno.",
+   "to": "And we count the lanterns. One each."
+  },
+  {
+   "id": "memoria.launch.hold",
+   "where": "Despegue: hold",
+   "from": "Agarrate fuerte.",
+   "to": "Hold on tight."
+  },
+  {
+   "id": "memoria.launch.nums",
+   "where": "Despegue: nums",
+   "from": "¡Uno!|¡Dos!|¡Tres!|¡Cuatro!|¡Cinco!|¡Seis!|¡Siete!|¡Ocho!|¡Nueve!|¡Diez!|¡Once!|¡Doce!",
+   "to": "One!|Two!|Three!|Four!|Five!|Six!|Seven!|Eight!|Nine!|Ten!|Eleven!|Twelve!"
+  },
+  {
+   "id": "memoria.launch.granny",
+   "where": "Despegue: granny",
+   "from": "¡Ahí va mi repartidor!",
+   "to": "There goes my delivery boy!"
+  },
+  {
+   "id": "memoria.launch.mechanic",
+   "where": "Despegue: mechanic",
+   "from": "¡Guarda con la viga!",
+   "to": "Watch out for the beam!"
+  },
+  {
+   "id": "memoria.launch.sign",
+   "where": "Despegue: sign",
+   "from": "No, acá el cartel tapa todo.",
+   "to": "No, the sign blocks everything here."
+  },
+  {
+   "id": "memoria.launch.higher",
+   "where": "Despegue: higher",
+   "from": "Más arriba.",
+   "to": "Higher."
+  },
+  {
+   "id": "memoria.launch.half",
+   "where": "Despegue: half",
+   "from": "Casi. Igual todavía falta un rato...",
+   "to": "Almost. There's still a while to go, though..."
+  },
+  {
+   "id": "memoria.launch.hide",
+   "where": "Despegue: hide",
+   "from": "¿Jugamos? Vos contá, y después buscame.",
+   "to": "Want to play? You count, then find me."
+  },
+  {
+   "id": "memoria.launch.count",
+   "where": "Despegue: count",
+   "from": "Uno... Dos... Tres... Cuatro... ¡Cinco!",
+   "to": "One... Two... Three... Four... Five!"
+  },
+  {
+   "id": "memoria.launch.found",
+   "where": "Despegue: found",
+   "from": "¡Siempre me encontrás!",
+   "to": "You always find me!"
+  },
+  {
+   "id": "memoria.launch.last",
+   "where": "Despegue: last",
+   "from": "Dale, un poquito más.",
+   "to": "Come on, a little more."
+  },
+  {
+   "id": "memoria.launch.here",
+   "where": "Despegue: here",
+   "from": "¡Acá! Acá se ve todo.",
+   "to": "Here! You can see everything from here."
+  },
+  {
+   "id": "memoria.launch.many",
+   "where": "Despegue: many",
+   "from": "Prendimos {n} faroles.",
+   "to": "We lit {n} lanterns."
+  },
+  {
+   "id": "memoria.launch.look",
+   "where": "Despegue: look",
+   "from": "¡Mirá, mirá! ¡Ahí sube!",
+   "to": "Look, look! There it goes!"
+  },
+  {
+   "id": "memoria.launch.moon",
+   "where": "Despegue: moon",
+   "from": "¿Y la luna?",
+   "to": "And the moon?"
+  },
+  {
+   "id": "memoria.launch.behind",
+   "where": "Despegue: behind",
+   "from": "Quedó atrás.",
+   "to": "It's behind it."
+  },
+  {
+   "id": "memoria.launch.dark",
+   "where": "Despegue: dark",
+   "from": "Está muy oscuro.",
+   "to": "It's really dark."
+  },
+  {
+   "id": "memoria.launch.glow",
+   "where": "Despegue: glow",
+   "from": "Yo te alumbro.",
+   "to": "I'll light the way."
+  },
+  {
+   "id": "memoria.launch.end1",
+   "where": "Despegue: end1",
+   "from": "Esa noche la luna no volvió a salir.",
+   "to": "That night the moon never came out again."
+  },
+  {
+   "id": "memoria.launch.end2",
+   "where": "Despegue: end2",
+   "from": "Conté hasta cien para que se durmiera.",
+   "to": "I counted to a hundred so she would fall asleep."
+  },
+  {
+   "id": "memoria.remedy.title",
+   "where": "Antes de cien: title",
+   "from": "Antes de cien",
+   "to": "Before a Hundred"
+  },
+  {
+   "id": "memoria.remedy.who",
+   "where": "Antes de cien: who",
+   "from": "D33",
+   "to": "D33"
+  },
+  {
+   "id": "memoria.remedy.open",
+   "where": "Antes de cien: open",
+   "from": "Ya nadie se acordaba del color del cielo. Y en casa había alguien que no se levantaba.",
+   "to": "Nobody remembered the color of the sky anymore. And at home there was someone who wouldn't get up."
+  },
+  {
+   "id": "memoria.remedy.how",
+   "where": "Antes de cien: how",
+   "from": "Flechas: volar. Llegá a la farmacia antes de que baje la persiana.",
+   "to": "Arrows: fly. Reach the pharmacy before the shutter comes down."
+  },
+  {
+   "id": "memoria.remedy.howTouch",
+   "where": "Antes de cien: howTouch",
+   "from": "Arrastrá el dedo para volar. Llegá a la farmacia antes de que baje la persiana.",
+   "to": "Drag your finger to fly. Reach the pharmacy before the shutter comes down."
+  },
+  {
+   "id": "memoria.remedy.cough",
+   "where": "Antes de cien: cough",
+   "from": "Cof, cof...",
+   "to": "Cough, cough..."
+  },
+  {
+   "id": "memoria.remedy.ask",
+   "where": "Antes de cien: ask",
+   "from": "¿Vas vos? Cierran temprano.",
+   "to": "Will you go? They close early."
+  },
+  {
+   "id": "memoria.remedy.promise",
+   "where": "Antes de cien: promise",
+   "from": "Contá hasta cien. Vuelvo antes.",
+   "to": "Count to a hundred. I'll be back before then."
+  },
+  {
+   "id": "memoria.remedy.f1",
+   "where": "Antes de cien: f1",
+   "from": "¿Esta es la fila de las lámparas?",
+   "to": "Is this the line for the lamps?"
+  },
+  {
+   "id": "memoria.remedy.f2",
+   "where": "Antes de cien: f2",
+   "from": "Mi nene hace una semana que no se levanta.",
+   "to": "My boy hasn't gotten up in a week."
+  },
+  {
+   "id": "memoria.remedy.f3",
+   "where": "Antes de cien: f3",
+   "from": "Ayer soñé con la luna.",
+   "to": "Yesterday I dreamed about the moon."
+  },
+  {
+   "id": "memoria.remedy.f4",
+   "where": "Antes de cien: f4",
+   "from": "Es la falta de luz. Le pasa a todo el mundo.",
+   "to": "It's the lack of light. It happens to everyone."
+  },
+  {
+   "id": "memoria.remedy.f5",
+   "where": "Antes de cien: f5",
+   "from": "Arriba tienen de sobra.",
+   "to": "Up there they have plenty."
+  },
+  {
+   "id": "memoria.remedy.closing",
+   "where": "Antes de cien: closing",
+   "from": "Justo estaba cerrando.",
+   "to": "I was just closing."
+  },
+  {
+   "id": "memoria.remedy.left",
+   "where": "Antes de cien: left",
+   "from": "Es lo último que me queda. Una por día, y que le dé la luz.",
+   "to": "It's the last one I have. One a day, and let her get some light."
+  },
+  {
+   "id": "memoria.remedy.nolight",
+   "where": "Antes de cien: nolight",
+   "from": "Luz no hay.",
+   "to": "There's no light."
+  },
+  {
+   "id": "memoria.remedy.stay",
+   "where": "Antes de cien: stay",
+   "from": "Entonces quedate al lado.",
+   "to": "Then stay by her side."
+  },
+  {
+   "id": "memoria.remedy.rumble",
+   "where": "Antes de cien: rumble",
+   "from": "¿Qué fue eso?",
+   "to": "What was that?"
+  },
+  {
+   "id": "memoria.remedy.go",
+   "where": "Antes de cien: go",
+   "from": "¡Voy! ¡Ya voy!",
+   "to": "Coming! I'm coming!"
+  },
+  {
+   "id": "memoria.remedy.end1",
+   "where": "Antes de cien: end1",
+   "from": "Era el último remedio de la ciudad.",
+   "to": "It was the last medicine in the city."
+  },
+  {
+   "id": "memoria.remedy.end2",
+   "where": "Antes de cien: end2",
+   "from": "Yo iba por el sesenta y dos.",
+   "to": "I was at sixty-two."
+  },
+  {
+   "id": "memoria.raid.title",
+   "where": "Cien: title",
+   "from": "Cien",
+   "to": "A Hundred"
+  },
+  {
+   "id": "memoria.raid.who",
+   "where": "Cien: who",
+   "from": "D33",
+   "to": "D33"
+  },
+  {
+   "id": "memoria.raid.open",
+   "where": "Cien: open",
+   "from": "Los de abajo se cansaron de la oscuridad. Los de arriba contestaron. Yo tenía que llegar a casa.",
+   "to": "The ones below grew tired of the dark. The ones above answered. I had to get home."
+  },
+  {
+   "id": "memoria.raid.how",
+   "where": "Cien: how",
+   "from": "Flechas: volar. Lo que está en rosa va a explotar.",
+   "to": "Arrows: fly. Whatever is pink is about to explode."
+  },
+  {
+   "id": "memoria.raid.howTouch",
+   "where": "Cien: howTouch",
+   "from": "Arrastrá el dedo para volar. Lo que está en rosa va a explotar.",
+   "to": "Drag your finger to fly. Whatever is pink is about to explode."
+  },
+  {
+   "id": "memoria.raid.c1",
+   "where": "Cien: c1",
+   "from": "Sesenta y tres.",
+   "to": "Sixty-three."
+  },
+  {
+   "id": "memoria.raid.c2",
+   "where": "Cien: c2",
+   "from": "Setenta.",
+   "to": "Seventy."
+  },
+  {
+   "id": "memoria.raid.c3",
+   "where": "Cien: c3",
+   "from": "Setenta y ocho.",
+   "to": "Seventy-eight."
+  },
+  {
+   "id": "memoria.raid.c4",
+   "where": "Cien: c4",
+   "from": "Ochenta y seis.",
+   "to": "Eighty-six."
+  },
+  {
+   "id": "memoria.raid.c5",
+   "where": "Cien: c5",
+   "from": "Noventa y cuatro.",
+   "to": "Ninety-four."
+  },
+  {
+   "id": "memoria.raid.c6",
+   "where": "Cien: c6",
+   "from": "Noventa y nueve...",
+   "to": "Ninety-nine..."
+  },
+  {
+   "id": "memoria.raid.home",
+   "where": "Cien: home",
+   "from": "¡Cien! ¡Ya estoy! ¡Ya estoy acá!",
+   "to": "A hundred! I'm here! I'm right here!"
+  },
+  {
+   "id": "memoria.raid.end1",
+   "where": "Cien: end1",
+   "from": "Llegué hasta cien.",
+   "to": "I made it to a hundred."
+  },
+  {
+   "id": "memoria.raid.end2",
+   "where": "Cien: end2",
+   "from": "Ahí se me corta.",
+   "to": "That's where it cuts off."
+  },
+  {
+   "id": "memoria.flood.title",
+   "where": "¿Por cuánto iba?: title",
+   "from": "¿Por cuánto iba?",
+   "to": "Where Was I?"
+  },
+  {
+   "id": "memoria.flood.who",
+   "where": "¿Por cuánto iba?: who",
+   "from": "D33",
+   "to": "D33"
+  },
+  {
+   "id": "memoria.flood.open",
+   "where": "¿Por cuánto iba?: open",
+   "from": "Después hay un pedazo largo que no está.",
+   "to": "After that there's a long piece that's missing."
+  },
+  {
+   "id": "memoria.flood.how",
+   "where": "¿Por cuánto iba?: how",
+   "from": "Flechas: volar. Se cansa: descansá en los bordes. El agua sube.",
+   "to": "Arrows: fly. He gets tired: rest on the ledges. The water is rising."
+  },
+  {
+   "id": "memoria.flood.howTouch",
+   "where": "¿Por cuánto iba?: howTouch",
+   "from": "Arrastrá el dedo para volar. Se cansa: descansá en los bordes. El agua sube.",
+   "to": "Drag your finger to fly. He gets tired: rest on the ledges. The water is rising."
+  },
+  {
+   "id": "memoria.flood.wake",
+   "where": "¿Por cuánto iba?: wake",
+   "from": "...",
+   "to": "..."
+  },
+  {
+   "id": "memoria.flood.lost",
+   "where": "¿Por cuánto iba?: lost",
+   "from": "¿Por cuánto iba?",
+   "to": "Where was I?"
+  },
+  {
+   "id": "memoria.flood.box",
+   "where": "¿Por cuánto iba?: box",
+   "from": "El remedio. Todavía lo tengo.",
+   "to": "The medicine. I still have it."
+  },
+  {
+   "id": "memoria.flood.late",
+   "where": "¿Por cuánto iba?: late",
+   "from": "Se me hizo tarde.",
+   "to": "I'm late."
+  },
+  {
+   "id": "memoria.flood.lamp",
+   "where": "¿Por cuánto iba?: lamp",
+   "from": "Este lo prendimos nosotros.",
+   "to": "We lit this one."
+  },
+  {
+   "id": "memoria.flood.street",
+   "where": "¿Por cuánto iba?: street",
+   "from": "Esta es mi cuadra.",
+   "to": "This is my block."
+  },
+  {
+   "id": "memoria.flood.back",
+   "where": "¿Por cuánto iba?: back",
+   "from": "¡Volví!",
+   "to": "I'm back!"
+  },
+  {
+   "id": "memoria.flood.here",
+   "where": "¿Por cuánto iba?: here",
+   "from": "Traje el remedio.",
+   "to": "I brought the medicine."
+  },
+  {
+   "id": "memoria.flood.again",
+   "where": "¿Por cuánto iba?: again",
+   "from": "Voy a contar hasta cien. Por las dudas.",
+   "to": "I'll count to a hundred. Just in case."
+  },
+  {
+   "id": "memoria.flood.count",
+   "where": "¿Por cuánto iba?: count",
+   "from": "Uno... Dos... Tres...",
+   "to": "One... Two... Three..."
+  },
+  {
+   "id": "memoria.flood.end1",
+   "where": "¿Por cuánto iba?: end1",
+   "from": "Conté hasta cien. Después, otra vez.",
+   "to": "I counted to a hundred. Then again."
+  },
+  {
+   "id": "memoria.flood.end2",
+   "where": "¿Por cuánto iba?: end2",
+   "from": "La ventana no se prendió.",
+   "to": "The window didn't light up."
+  },
+  {
+   "id": "memoria.chase.title",
+   "where": "Sin registro: title",
+   "from": "Sin registro",
+   "to": "No Record"
+  },
+  {
+   "id": "memoria.chase.who",
+   "where": "Sin registro: who",
+   "from": "D33",
+   "to": "D33"
+  },
+  {
+   "id": "memoria.chase.open",
+   "where": "Sin registro: open",
+   "from": "Me dijeron que la gente se había ido para arriba. Fui a preguntar.",
+   "to": "They told me people had gone up. I went to ask."
+  },
+  {
+   "id": "memoria.chase.how",
+   "where": "Sin registro: how",
+   "from": "Flechas: volar. No dejes que te alcancen.",
+   "to": "Arrows: fly. Don't let them catch you."
+  },
+  {
+   "id": "memoria.chase.howTouch",
+   "where": "Sin registro: howTouch",
+   "from": "Arrastrá el dedo para volar. No dejes que te alcancen.",
+   "to": "Drag your finger to fly. Don't let them catch you."
+  },
+  {
+   "id": "memoria.chase.wow",
+   "where": "Sin registro: wow",
+   "from": "Una. Dos. Tres... ¡Cuántas!",
+   "to": "One. Two. Three... So many!"
+  },
+  {
+   "id": "memoria.chase.lit",
+   "where": "Sin registro: lit",
+   "from": "Acá arriba está toda la luz.",
+   "to": "All the light is up here."
+  },
+  {
+   "id": "memoria.chase.halt",
+   "where": "Sin registro: halt",
+   "from": "Volador D33. ¿Dueño?",
+   "to": "Flying unit D33. Owner?"
+  },
+  {
+   "id": "memoria.chase.waits",
+   "where": "Sin registro: waits",
+   "from": "Me está esperando.",
+   "to": "She's waiting for me."
+  },
+  {
+   "id": "memoria.chase.none",
+   "where": "Sin registro: none",
+   "from": "Sin registro.",
+   "to": "No record."
+  },
+  {
+   "id": "memoria.chase.hostile",
+   "where": "Sin registro: hostile",
+   "from": "Unidad hostil.",
+   "to": "Hostile unit."
+  },
+  {
+   "id": "memoria.chase.me",
+   "where": "Sin registro: me",
+   "from": "¿Yo?",
+   "to": "Me?"
+  },
+  {
+   "id": "memoria.chase.end1",
+   "where": "Sin registro: end1",
+   "from": "Nadie me preguntó a quién buscaba.",
+   "to": "Nobody asked me who I was looking for."
+  },
+  {
+   "id": "memoria.chase.end2",
+   "where": "Sin registro: end2",
+   "from": "Se rompió un vidrio, y caí.",
+   "to": "A window broke, and I fell."
+  },
+  {
+   "id": "memoria.factory.title",
+   "where": "Unidad diez: title",
+   "from": "Unidad diez",
+   "to": "Unit Ten"
+  },
+  {
+   "id": "memoria.factory.who",
+   "where": "Unidad diez: who",
+   "from": "D33",
+   "to": "D33"
+  },
+  {
+   "id": "memoria.factory.open",
+   "where": "Unidad diez: open",
+   "from": "Era una fábrica. Tenía la pared llena de números, y a mí los números me calman.",
+   "to": "It was a factory. The wall was full of numbers, and numbers calm me down."
+  },
+  {
+   "id": "memoria.factory.how",
+   "where": "Unidad diez: how",
+   "from": "Flechas: volar. Salto o luz: prender y apagar la luz. A oscuras no te ven.",
+   "to": "Arrows: fly. Jump or light: turn your light on and off. In the dark they can't see you."
+  },
+  {
+   "id": "memoria.factory.howTouch",
+   "where": "Unidad diez: howTouch",
+   "from": "Arrastrá el dedo para volar. LUZ: prender y apagar. A oscuras no te ven.",
+   "to": "Drag your finger to fly. LIGHT: turn it on and off. In the dark they can't see you."
+  },
+  {
+   "id": "memoria.factory.down",
+   "where": "Unidad diez: down",
+   "from": "Me buscan. Mejor apago.",
+   "to": "They're looking for me. Better switch off."
+  },
+  {
+   "id": "memoria.factory.pods",
+   "where": "Unidad diez: pods",
+   "from": "¿Qué son? Voy a contarlos.",
+   "to": "What are these? I'll count them."
+  },
+  {
+   "id": "memoria.factory.n1",
+   "where": "Unidad diez: n1",
+   "from": "Uno. Apagado.",
+   "to": "One. Off."
+  },
+  {
+   "id": "memoria.factory.n2",
+   "where": "Unidad diez: n2",
+   "from": "Dos. Apagado.",
+   "to": "Two. Off."
+  },
+  {
+   "id": "memoria.factory.n3",
+   "where": "Unidad diez: n3",
+   "from": "Tres.",
+   "to": "Three."
+  },
+  {
+   "id": "memoria.factory.n4",
+   "where": "Unidad diez: n4",
+   "from": "Cuatro. Tampoco.",
+   "to": "Four. Not this one either."
+  },
+  {
+   "id": "memoria.factory.n5",
+   "where": "Unidad diez: n5",
+   "from": "Cinco.",
+   "to": "Five."
+  },
+  {
+   "id": "memoria.factory.n6",
+   "where": "Unidad diez: n6",
+   "from": "Seis. ¿Hola?",
+   "to": "Six. Hello?"
+  },
+  {
+   "id": "memoria.factory.n7",
+   "where": "Unidad diez: n7",
+   "from": "Siete.",
+   "to": "Seven."
+  },
+  {
+   "id": "memoria.factory.n8",
+   "where": "Unidad diez: n8",
+   "from": "Ocho. Todos apagados.",
+   "to": "Eight. All switched off."
+  },
+  {
+   "id": "memoria.factory.n9",
+   "where": "Unidad diez: n9",
+   "from": "Nueve.",
+   "to": "Nine."
+  },
+  {
+   "id": "memoria.factory.gate",
+   "where": "Unidad diez: gate",
+   "from": "Se abrió algo.",
+   "to": "Something opened."
+  },
+  {
+   "id": "memoria.factory.ten",
+   "where": "Unidad diez: ten",
+   "from": "Diez...",
+   "to": "Ten..."
+  },
+  {
+   "id": "memoria.factory.lit",
+   "where": "Unidad diez: lit",
+   "from": "¡Diez prende!",
+   "to": "Ten lights up!"
+  },
+  {
+   "id": "memoria.factory.alone",
+   "where": "Unidad diez: alone",
+   "from": "Te dejaron solo.",
+   "to": "They left you alone."
+  },
+  {
+   "id": "memoria.factory.alarm",
+   "where": "Unidad diez: alarm",
+   "from": "¡Unidad diez fuera de lugar!",
+   "to": "Unit ten out of place!"
+  },
+  {
+   "id": "memoria.factory.mine",
+   "where": "Unidad diez: mine",
+   "from": "No. Está conmigo.",
+   "to": "No. It's with me."
+  },
+  {
+   "id": "memoria.factory.end1",
+   "where": "Unidad diez: end1",
+   "from": "Nueve apagados, y uno que no.",
+   "to": "Nine switched off, and one that wasn't."
+  },
+  {
+   "id": "memoria.factory.end2",
+   "where": "Unidad diez: end2",
+   "from": "Esta vez no iba a llegar tarde.",
+   "to": "This time I wasn't going to be late."
+  },
+  {
+   "id": "memoria.rescue.title",
+   "where": "Vos quedate ahí: title",
+   "from": "Vos quedate ahí",
+   "to": "You Stay There"
+  },
+  {
+   "id": "memoria.rescue.who",
+   "where": "Vos quedate ahí: who",
+   "from": "D33",
+   "to": "D33"
+  },
+  {
+   "id": "memoria.rescue.open",
+   "where": "Vos quedate ahí: open",
+   "from": "Pesaba más que una radio. Más que todo lo que llevé en mi vida.",
+   "to": "It weighed more than a radio. More than anything I ever carried."
+  },
+  {
+   "id": "memoria.rescue.how",
+   "where": "Vos quedate ahí: how",
+   "from": "Flechas: volar. La cápsula pesa: usala para empujarlos. Que no te toquen a vos.",
+   "to": "Arrows: fly. The capsule is heavy: use it to push them. Don't let them touch you."
+  },
+  {
+   "id": "memoria.rescue.howTouch",
+   "where": "Vos quedate ahí: howTouch",
+   "from": "Arrastrá el dedo para volar. La cápsula pesa: usala para empujarlos. Que no te toquen a vos.",
+   "to": "Drag your finger to fly. The capsule is heavy: use it to push them. Don't let them touch you."
+  },
+  {
+   "id": "memoria.rescue.start",
+   "where": "Vos quedate ahí: start",
+   "from": "Agarrate fuerte, Diez.",
+   "to": "Hold on tight, Ten."
+  },
+  {
+   "id": "memoria.rescue.out",
+   "where": "Vos quedate ahí: out",
+   "from": "Eso de ahí es afuera. Ya lo vas a ver.",
+   "to": "That over there is outside. You'll see it soon."
+  },
+  {
+   "id": "memoria.rescue.talk",
+   "where": "Vos quedate ahí: talk",
+   "from": "¿Sabés jugar a las escondidas?",
+   "to": "Do you know how to play hide and seek?"
+  },
+  {
+   "id": "memoria.rescue.safe",
+   "where": "Vos quedate ahí: safe",
+   "from": "¡Los perdimos! ¡Diez, los perdimos!",
+   "to": "We lost them! Ten, we lost them!"
+  },
+  {
+   "id": "memoria.rescue.creak",
+   "where": "Vos quedate ahí: creak",
+   "from": "¿Qué hace ese ruido?",
+   "to": "What's making that noise?"
+  },
+  {
+   "id": "memoria.rescue.no",
+   "where": "Vos quedate ahí: no",
+   "from": "No. No, no, no.",
+   "to": "No. No, no, no."
+  },
+  {
+   "id": "memoria.rescue.stay",
+   "where": "Vos quedate ahí: stay",
+   "from": "¡Diez! ¡Quedate ahí!",
+   "to": "Ten! Stay there!"
+  },
+  {
+   "id": "memoria.rescue.seek",
+   "where": "Vos quedate ahí: seek",
+   "from": "¡Yo cuento, y después te busco!",
+   "to": "I'll count, then I'll find you!"
+  },
+  {
+   "id": "memoria.rescue.end1",
+   "where": "Vos quedate ahí: end1",
+   "from": "Conté. Conté muchísimo.",
+   "to": "I counted. I counted so much."
+  },
+  {
+   "id": "memoria.rescue.end2",
+   "where": "Vos quedate ahí: end2",
+   "from": "Y después salí a buscarlo.",
+   "to": "And then I went out to find him."
+  },
+  {
+   "id": "memoria.next",
+   "where": "Al mirar una memoria",
+   "from": "Seguir",
+   "to": "Continue"
+  },
+  {
+   "id": "memoria.leave",
+   "where": "Al mirar una memoria",
+   "from": "Esc: salir",
+   "to": "Esc: leave"
+  },
+  {
+   "id": "memoria.leaveTouch",
+   "where": "Al mirar una memoria",
+   "from": "Salir",
+   "to": "Leave"
+  },
+  {
+   "id": "memoria.tag",
+   "where": "Al mirar una memoria",
+   "from": "Memoria {n}",
+   "to": "Memory {n}"
+  },
+  {
+   "id": "memoria.retake",
+   "where": "Al mirar una memoria",
+   "from": "No. No fue así.",
+   "to": "No. That's not how it went."
+  },
+  {
+   "id": "memoria.light",
+   "where": "Al mirar una memoria",
+   "from": "Luz",
+   "to": "Light"
+  },
+  {
+   "id": "cinta.0.nombre",
+   "where": "Cinta 1: nombre",
+   "from": "Antes de despertar",
+   "to": "Before Waking"
+  },
+  {
+   "id": "cinta.0.texto",
+   "where": "Cinta 1: Antes de despertar",
+   "from": "Alguien grabó la ciudad cuando todavía dormía.",
+   "to": "Someone recorded the city while it was still asleep."
+  },
+  {
+   "id": "cinta.0.lado1",
+   "where": "Cinta 1: Antes de despertar, lado A",
+   "from": "Ciudad dormida",
+   "to": "Sleeping City"
+  },
+  {
+   "id": "cinta.0.lado2",
+   "where": "Cinta 1: Antes de despertar, lado B",
+   "from": "La pregunta",
+   "to": "The Question"
+  },
+  {
+   "id": "cinta.1.nombre",
+   "where": "Cinta 2: nombre",
+   "from": "Calle y túnel",
+   "to": "Street and Tunnel"
+  },
+  {
+   "id": "cinta.1.texto",
+   "where": "Cinta 2: Calle y túnel",
+   "from": "De un lado hay viento. Del otro, un tren que no llega.",
+   "to": "On one side there's wind. On the other, a train that never arrives."
+  },
+  {
+   "id": "cinta.1.lado1",
+   "where": "Cinta 2: Calle y túnel, lado A",
+   "from": "Avenida vacía",
+   "to": "Empty Avenue"
+  },
+  {
+   "id": "cinta.1.lado2",
+   "where": "Cinta 2: Calle y túnel, lado B",
+   "from": "Último tren",
+   "to": "Last Train"
+  },
+  {
+   "id": "cinta.2.nombre",
+   "where": "Cinta 3: nombre",
+   "from": "Vidrio y aire",
+   "to": "Glass and Air"
+  },
+  {
+   "id": "cinta.2.texto",
+   "where": "Cinta 3: Vidrio y aire",
+   "from": "Suena como cuando algo crece y no hace ruido.",
+   "to": "It sounds like something growing without making a sound."
+  },
+  {
+   "id": "cinta.2.lado1",
+   "where": "Cinta 3: Vidrio y aire, lado A",
+   "from": "Vidrio de noche",
+   "to": "Glass at Night"
+  },
+  {
+   "id": "cinta.2.lado2",
+   "where": "Cinta 3: Vidrio y aire, lado B",
+   "from": "Hacia arriba",
+   "to": "Upward"
+  },
+  {
+   "id": "cinta.3.nombre",
+   "where": "Cinta 4: nombre",
+   "from": "Primer viaje",
+   "to": "First Trip"
+  },
+  {
+   "id": "cinta.3.texto",
+   "where": "Cinta 4: Primer viaje",
+   "from": "Cayó de arriba. Todavía no sé qué hay arriba.",
+   "to": "It fell from above. I still don't know what's up there."
+  },
+  {
+   "id": "cinta.3.lado1",
+   "where": "Cinta 4: Primer viaje, lado A",
+   "from": "Ciudad fría",
+   "to": "Cold City"
+  },
+  {
+   "id": "cinta.3.lado2",
+   "where": "Cinta 4: Primer viaje, lado B",
+   "from": "Canción de cuna",
+   "to": "Lullaby"
+  },
+  {
+   "id": "cinta.4.nombre",
+   "where": "Cinta 5: nombre",
+   "from": "Órbita",
+   "to": "Orbit"
+  },
+  {
+   "id": "cinta.4.texto",
+   "where": "Cinta 5: Órbita",
+   "from": "Da vueltas. Yo también, un poco.",
+   "to": "It goes around and around. So do I, a little."
+  },
+  {
+   "id": "cinta.4.lado1",
+   "where": "Cinta 5: Órbita, lado A",
+   "from": "Órbita",
+   "to": "Orbit"
+  },
+  {
+   "id": "cinta.4.lado2",
+   "where": "Cinta 5: Órbita, lado B",
+   "from": "Órbita dormida",
+   "to": "Sleeping Orbit"
+  },
+  {
+   "id": "cinta.5.nombre",
+   "where": "Cinta 6: nombre",
+   "from": "Cielo frío",
+   "to": "Cold Sky"
+  },
+  {
+   "id": "cinta.5.texto",
+   "where": "Cinta 6: Cielo frío",
+   "from": "Es linda y no hay nadie. Las dos cosas a la vez.",
+   "to": "It's beautiful and there's nobody around. Both at once."
+  },
+  {
+   "id": "cinta.5.lado1",
+   "where": "Cinta 6: Cielo frío, lado A",
+   "from": "Cielo frío",
+   "to": "Cold Sky"
+  },
+  {
+   "id": "cinta.5.lado2",
+   "where": "Cinta 6: Cielo frío, lado B",
+   "from": "Cielo dormido",
+   "to": "Sleeping Sky"
+  },
+  {
+   "id": "cinta.6.nombre",
+   "where": "Cinta 7: nombre",
+   "from": "Dos huidas",
+   "to": "Two Escapes"
+  },
+  {
+   "id": "cinta.6.texto",
+   "where": "Cinta 7: Dos huidas",
+   "from": "La escuché quieto y se me movieron los pies igual.",
+   "to": "I listened standing still and my feet moved anyway."
+  },
+  {
+   "id": "cinta.6.lado1",
+   "where": "Cinta 7: Dos huidas, lado A",
+   "from": "Alarma",
+   "to": "Alarm"
+  },
+  {
+   "id": "cinta.6.lado2",
+   "where": "Cinta 7: Dos huidas, lado B",
+   "from": "Sin piso",
+   "to": "No Floor"
+  },
+  {
+   "id": "cinta.7.nombre",
+   "where": "Cinta 8: nombre",
+   "from": "Fuga y refugio",
+   "to": "Flight and Shelter"
+  },
+  {
+   "id": "cinta.7.texto",
+   "where": "Cinta 8: Fuga y refugio",
+   "from": "Un lado corre. El otro ya llegó.",
+   "to": "One side runs. The other has already arrived."
+  },
+  {
+   "id": "cinta.7.lado1",
+   "where": "Cinta 8: Fuga y refugio, lado A",
+   "from": "La primera fuga",
+   "to": "The First Escape"
+  },
+  {
+   "id": "cinta.7.lado2",
+   "where": "Cinta 8: Fuga y refugio, lado B",
+   "from": "Madera y agua",
+   "to": "Wood and Water"
+  },
+  {
+   "id": "cinta.8.nombre",
+   "where": "Cinta 9: nombre",
+   "from": "Otras caídas",
+   "to": "Other Falls"
+  },
+  {
+   "id": "cinta.8.texto",
+   "where": "Cinta 9: Otras caídas",
+   "from": "Se cae distinto cada vez. Se aterriza parecido.",
+   "to": "You fall differently every time. You land about the same."
+  },
+  {
+   "id": "cinta.8.lado1",
+   "where": "Cinta 9: Otras caídas, lado A",
+   "from": "Réquiem",
+   "to": "Requiem"
+  },
+  {
+   "id": "cinta.8.lado2",
+   "where": "Cinta 9: Otras caídas, lado B",
+   "from": "Cajita rota",
+   "to": "Broken Music Box"
+  },
+  {
+   "id": "cinta.9.nombre",
+   "where": "Cinta 10: nombre",
+   "from": "Luciérnagas",
+   "to": "Fireflies"
+  },
+  {
+   "id": "cinta.9.texto",
+   "where": "Cinta 10: Luciérnagas",
+   "from": "Vinieron todas a escuchar. No aplaudieron, pero brillaron.",
+   "to": "They all came to listen. They didn't clap, but they glowed."
+  },
+  {
+   "id": "cinta.9.lado1",
+   "where": "Cinta 10: Luciérnagas, lado A",
+   "from": "Luciérnagas",
+   "to": "Fireflies"
+  },
+  {
+   "id": "cinta.9.lado2",
+   "where": "Cinta 10: Luciérnagas, lado B",
+   "from": "Luciérnagas en marcha",
+   "to": "Fireflies on the Move"
+  },
+  {
+   "id": "cinta.10.nombre",
+   "where": "Cinta 11: nombre",
+   "from": "El que no duerme",
+   "to": "The Sleepless One"
+  },
+  {
+   "id": "cinta.10.texto",
+   "where": "Cinta 11: El que no duerme",
+   "from": "Alguien canta entre los árboles. No es para mí.",
+   "to": "Someone sings among the trees. It isn't for me."
+  },
+  {
+   "id": "cinta.10.lado1",
+   "where": "Cinta 11: El que no duerme, lado A",
+   "from": "El que no duerme",
+   "to": "The Sleepless One"
+  },
+  {
+   "id": "cinta.10.lado2",
+   "where": "Cinta 11: El que no duerme, lado B",
+   "from": "El que camina",
+   "to": "The Walking One"
+  },
+  {
+   "id": "cinta.11.nombre",
+   "where": "Cinta 12: nombre",
+   "from": "Sol lento",
+   "to": "Slow Sun"
+  },
+  {
+   "id": "cinta.11.texto",
+   "where": "Cinta 12: Sol lento",
+   "from": "El lado B está en blanco. Me quedé escuchándolo igual.",
+   "to": "Side B is blank. I kept listening to it anyway."
+  },
+  {
+   "id": "cinta.11.lado1",
+   "where": "Cinta 12: Sol lento, lado A",
+   "from": "Sol lento",
+   "to": "Slow Sun"
+  },
+  {
+   "id": "cinta.12.nombre",
+   "where": "Cinta 13: nombre",
+   "from": "Algo vive abajo",
+   "to": "Something Lives Below"
+  },
+  {
+   "id": "cinta.12.texto",
+   "where": "Cinta 13: Algo vive abajo",
+   "from": "Caños que se contestan. Me quedé esperando mi turno.",
+   "to": "Pipes answering each other. I kept waiting for my turn."
+  },
+  {
+   "id": "cinta.12.lado1",
+   "where": "Cinta 13: Algo vive abajo, lado A",
+   "from": "Algo vive abajo",
+   "to": "Something Lives Below"
+  },
+  {
+   "id": "cinta.12.lado2",
+   "where": "Cinta 13: Algo vive abajo, lado B",
+   "from": "Derretida",
+   "to": "Melted"
+  },
+  {
+   "id": "cinta.13.nombre",
+   "where": "Cinta 14: nombre",
+   "from": "Óxido",
+   "to": "Rust"
+  },
+  {
+   "id": "cinta.13.texto",
+   "where": "Cinta 14: Óxido",
+   "from": "Pesa. La caja, digo. Bueno, la canción también.",
+   "to": "It's heavy. The box, I mean. Well, the song too."
+  },
+  {
+   "id": "cinta.13.lado1",
+   "where": "Cinta 14: Óxido, lado A",
+   "from": "Óxido",
+   "to": "Rust"
+  },
+  {
+   "id": "cinta.13.lado2",
+   "where": "Cinta 14: Óxido, lado B",
+   "from": "Óxido líquido",
+   "to": "Liquid Rust"
+  },
+  {
+   "id": "cinta.14.nombre",
+   "where": "Cinta 15: nombre",
+   "from": "Dos crecidas",
+   "to": "Two Floods"
+  },
+  {
+   "id": "cinta.14.texto",
+   "where": "Cinta 15: Dos crecidas",
+   "from": "De un lado corre el agua. Del otro, yo.",
+   "to": "On one side the water runs. On the other, I do."
+  },
+  {
+   "id": "cinta.14.lado1",
+   "where": "Cinta 15: Dos crecidas, lado A",
+   "from": "Corriente",
+   "to": "Current"
+  },
+  {
+   "id": "cinta.14.lado2",
+   "where": "Cinta 15: Dos crecidas, lado B",
+   "from": "Sube y sube",
+   "to": "Rising and Rising"
+  },
+  {
+   "id": "logro.ESCOMBROS.nombre",
+   "where": "Logro: nombre",
+   "from": "Encendido",
+   "to": "Switched On"
+  },
+  {
+   "id": "logro.ESCOMBROS.frase",
+   "where": "Logro: Encendido",
+   "from": "Terminá Escombros.",
+   "to": "Finish Rubble."
+  },
+  {
+   "id": "logro.SUBTERRANEO.nombre",
+   "where": "Logro: nombre",
+   "from": "Próximo tren",
+   "to": "Next Train"
+  },
+  {
+   "id": "logro.SUBTERRANEO.frase",
+   "where": "Logro: Próximo tren",
+   "from": "Terminá Subterráneo.",
+   "to": "Finish Underground."
+  },
+  {
+   "id": "logro.CLOACAS.nombre",
+   "where": "Logro: nombre",
+   "from": "Con el agua hasta acá",
+   "to": "Water Up to Here"
+  },
+  {
+   "id": "logro.CLOACAS.frase",
+   "where": "Logro: Con el agua hasta acá",
+   "from": "Terminá Cloacas.",
+   "to": "Finish Sewers."
+  },
+  {
+   "id": "logro.AVENIDA.nombre",
+   "where": "Logro: nombre",
+   "from": "Onda verde",
+   "to": "Green Wave"
+  },
+  {
+   "id": "logro.AVENIDA.frase",
+   "where": "Logro: Onda verde",
+   "from": "Terminá Avenida.",
+   "to": "Finish Avenue."
+  },
+  {
+   "id": "logro.EDIFICIOS.nombre",
+   "where": "Logro: nombre",
+   "from": "Planta alta",
+   "to": "Upper Floor"
+  },
+  {
+   "id": "logro.EDIFICIOS.frase",
+   "where": "Logro: Planta alta",
+   "from": "Terminá Edificios en ruinas.",
+   "to": "Finish Ruined Buildings."
+  },
+  {
+   "id": "logro.CIMA.nombre",
+   "where": "Logro: nombre",
+   "from": "Sin baranda",
+   "to": "No Railing"
+  },
+  {
+   "id": "logro.CIMA.frase",
+   "where": "Logro: Sin baranda",
+   "from": "Terminá Cima de los edificios.",
+   "to": "Finish Rooftops."
+  },
+  {
+   "id": "logro.NAVES.nombre",
+   "where": "Logro: nombre",
+   "from": "Personal no autorizado",
+   "to": "Unauthorized Personnel"
+  },
+  {
+   "id": "logro.NAVES.frase",
+   "where": "Logro: Personal no autorizado",
+   "from": "Terminá Naves.",
+   "to": "Finish Ships."
+  },
+  {
+   "id": "logro.CIELOS.nombre",
+   "where": "Logro: nombre",
+   "from": "Salida de emergencia",
+   "to": "Emergency Exit"
+  },
+  {
+   "id": "logro.CIELOS.frase",
+   "where": "Logro: Salida de emergencia",
+   "from": "Terminá Ciudad en los cielos.",
+   "to": "Finish City in the Skies."
+  },
+  {
+   "id": "logro.BOSQUE.nombre",
+   "where": "Logro: nombre",
+   "from": "Cielo abierto",
+   "to": "Open Sky"
+  },
+  {
+   "id": "logro.BOSQUE.frase",
+   "where": "Logro: Cielo abierto",
+   "from": "Terminá Bosque.",
+   "to": "Finish Forest."
+  },
+  {
+   "id": "logro.RESCATE.nombre",
+   "where": "Logro: nombre",
+   "from": "Ciento seis",
+   "to": "One Hundred and Six"
+  },
+  {
+   "id": "logro.RESCATE.frase",
+   "where": "Logro: Ciento seis",
+   "from": "Sacaste a D33 de la jaula.",
+   "to": "You got D33 out of the cage."
+  },
+  {
+   "id": "logro.LUCES_50.nombre",
+   "where": "Logro: nombre",
+   "from": "Cincuenta luces",
+   "to": "Fifty Lights"
+  },
+  {
+   "id": "logro.LUCES_50.frase",
+   "where": "Logro: Cincuenta luces",
+   "from": "Juntá 50 luciérnagas.",
+   "to": "Collect 50 fireflies."
+  },
+  {
+   "id": "logro.LUCES_TODAS.nombre",
+   "where": "Logro: nombre",
+   "from": "No falta ninguna",
+   "to": "None Missing"
+  },
+  {
+   "id": "logro.LUCES_TODAS.frase",
+   "where": "Logro: No falta ninguna",
+   "from": "Juntá todas las luciérnagas.",
+   "to": "Collect every firefly."
+  },
+  {
+   "id": "logro.RINCONES.nombre",
+   "where": "Logro: nombre",
+   "from": "Rincón completo",
+   "to": "Whole Corner"
+  },
+  {
+   "id": "logro.RINCONES.frase",
+   "where": "Logro: Rincón completo",
+   "from": "Juntá las tres luciérnagas en 10 niveles.",
+   "to": "Collect all three fireflies in 10 levels."
+  },
+  {
+   "id": "logro.MEMORIAS.nombre",
+   "where": "Logro: nombre",
+   "from": "Memoria llena",
+   "to": "Full Memory"
+  },
+  {
+   "id": "logro.MEMORIAS.frase",
+   "where": "Logro: Memoria llena",
+   "from": "Mirá todas las memorias hasta el final.",
+   "to": "Watch every memory to the end."
+  },
+  {
+   "id": "logro.CINTAS.nombre",
+   "where": "Logro: nombre",
+   "from": "Lado B",
+   "to": "Side B"
+  },
+  {
+   "id": "logro.CINTAS.frase",
+   "where": "Logro: Lado B",
+   "from": "Encontrá todas las cintas.",
+   "to": "Find every tape."
+  },
+  {
+   "id": "logro.CARTELES.nombre",
+   "where": "Logro: nombre",
+   "from": "Letra chica",
+   "to": "Fine Print"
+  },
+  {
+   "id": "logro.CARTELES.frase",
+   "where": "Logro: Letra chica",
+   "from": "Leé todos los carteles.",
+   "to": "Read every sign."
+  },
+  {
+   "id": "logro.EXTRANO.nombre",
+   "where": "Logro: nombre",
+   "from": "Extraño",
+   "to": "I Miss"
+  },
+  {
+   "id": "logro.EXTRANO.frase",
+   "where": "Logro: Extraño",
+   "from": "Escuchaste a los dos en todos los lugares. Ellos no.",
+   "to": "You heard both of them in every place. They never heard each other."
+  },
+  {
+   "id": "logro.QUIETO.nombre",
+   "where": "Logro: nombre",
+   "from": "Quieto",
+   "to": "Still"
+  },
+  {
+   "id": "logro.QUIETO.frase",
+   "where": "Logro: Quieto",
+   "from": "Dejá que una mariposa se te pose.",
+   "to": "Let a butterfly land on you."
+  },
+  {
+   "id": "logro.VESTUARIO.nombre",
+   "where": "Logro: nombre",
+   "from": "Nada que ponerme",
+   "to": "Nothing to Wear"
+  },
+  {
+   "id": "logro.VESTUARIO.frase",
+   "where": "Logro: Nada que ponerme",
+   "from": "Abrí todo el vestuario.",
+   "to": "Unlock the whole wardrobe."
+  },
+  {
+   "id": "logro.EDITOR.nombre",
+   "where": "Logro: nombre",
+   "from": "Obra propia",
+   "to": "My Own Work"
+  },
+  {
+   "id": "logro.EDITOR.frase",
+   "where": "Logro: Obra propia",
+   "from": "Hacé un nivel en el editor y terminalo.",
+   "to": "Make a level in the editor and finish it."
+  },
+  {
+   "id": "ropa.b10s.nombre",
+   "where": "Apariencia: nombre",
+   "from": "b10s",
+   "to": "b10s"
+  },
+  {
+   "id": "ropa.b10s.frase",
+   "where": "Apariencia: b10s",
+   "from": "Como despertó.",
+   "to": "As it woke up."
+  },
+  {
+   "id": "ropa.oxido.nombre",
+   "where": "Apariencia: nombre",
+   "from": "Óxido",
+   "to": "Rust"
+  },
+  {
+   "id": "ropa.oxido.frase",
+   "where": "Apariencia: Óxido",
+   "from": "Cien inviernos bajo la lluvia.",
+   "to": "A hundred winters in the rain."
+  },
+  {
+   "id": "ropa.brote.nombre",
+   "where": "Apariencia: nombre",
+   "from": "Maceta",
+   "to": "Flowerpot"
+  },
+  {
+   "id": "ropa.brote.frase",
+   "where": "Apariencia: Maceta",
+   "from": "Algo le empezó a crecer.",
+   "to": "Something started growing on it."
+  },
+  {
+   "id": "ropa.buzo.nombre",
+   "where": "Apariencia: nombre",
+   "from": "Escafandra",
+   "to": "Diving Suit"
+  },
+  {
+   "id": "ropa.buzo.frase",
+   "where": "Apariencia: Escafandra",
+   "from": "Para lo hondo de la ciudad.",
+   "to": "For the depths of the city."
+  },
+  {
+   "id": "ropa.monociclo.nombre",
+   "where": "Apariencia: nombre",
+   "from": "Rodante",
+   "to": "Roller"
+  },
+  {
+   "id": "ropa.monociclo.frase",
+   "where": "Apariencia: Rodante",
+   "from": "Cambió las patas por una rueda. No se arrepiente.",
+   "to": "It traded its legs for a wheel. No regrets."
+  },
+  {
+   "id": "ropa.portatil.nombre",
+   "where": "Apariencia: nombre",
+   "from": "Cuatro tonos",
+   "to": "Four Shades"
+  },
+  {
+   "id": "ropa.portatil.frase",
+   "where": "Apariencia: Cuatro tonos",
+   "from": "Funciona con pilas. Con muchas.",
+   "to": "Runs on batteries. Lots of them."
+  },
+  {
+   "id": "ropa.caballero.nombre",
+   "where": "Apariencia: nombre",
+   "from": "Yelmo",
+   "to": "Helm"
+  },
+  {
+   "id": "ropa.caballero.frase",
+   "where": "Apariencia: Yelmo",
+   "from": "No le preguntes por la espada.",
+   "to": "Don't ask about the sword."
+  },
+  {
+   "id": "ropa.mago.nombre",
+   "where": "Apariencia: nombre",
+   "from": "Conjuro",
+   "to": "Spell"
+  },
+  {
+   "id": "ropa.mago.frase",
+   "where": "Apariencia: Conjuro",
+   "from": "Nivel 1 de magia. Nivel 99 de paciencia.",
+   "to": "Magic level 1. Patience level 99."
+  },
+  {
+   "id": "ropa.recreativa.nombre",
+   "where": "Apariencia: nombre",
+   "from": "Ficha",
+   "to": "Token"
+  },
+  {
+   "id": "ropa.recreativa.frase",
+   "where": "Apariencia: Ficha",
+   "from": "Inserte moneda para continuar.",
+   "to": "Insert coin to continue."
+  },
+  {
+   "id": "ropa.astronauta.nombre",
+   "where": "Apariencia: nombre",
+   "from": "Órbita",
+   "to": "Orbit"
+  },
+  {
+   "id": "ropa.astronauta.frase",
+   "where": "Apariencia: Órbita",
+   "from": "Llegó más arriba que nadie.",
+   "to": "It went higher than anyone."
+  },
+  {
+   "id": "ropa.luciernaga.nombre",
+   "where": "Apariencia: nombre",
+   "from": "Una más",
+   "to": "One More"
+  },
+  {
+   "id": "ropa.luciernaga.frase",
+   "where": "Apariencia: Una más",
+   "from": "Las otras ya lo tratan como de la familia.",
+   "to": "The others already treat it like family."
+  },
+  {
+   "id": "ropa.amanecer.nombre",
+   "where": "Apariencia: nombre",
+   "from": "Amanecer",
+   "to": "Dawn"
+  },
+  {
+   "id": "ropa.amanecer.frase",
+   "where": "Apariencia: Amanecer",
+   "from": "Se acuerda del sol.",
+   "to": "It remembers the sun."
+  },
+  {
+   "id": "calle.1",
+   "where": "Cartelera de la calle",
+   "from": "EL FUTURO ES HOY",
+   "to": "THE FUTURE IS NOW"
+  },
+  {
+   "id": "calle.2",
+   "where": "Cartelera de la calle",
+   "from": "MAS LUZ PARA TODOS",
+   "to": "MORE LIGHT FOR EVERYONE"
+  },
+  {
+   "id": "calle.3",
+   "where": "Neón roto",
+   "from": "BAR",
+   "to": "BAR"
+  },
+  {
+   "id": "calle.4",
+   "where": "Cartelera de la calle",
+   "from": "PROXIMO TREN",
+   "to": "NEXT TRAIN"
+  },
+  {
+   "id": "calle.5",
+   "where": "Cartelera de la calle",
+   "from": "CONSTRUIMOS LA PAZ",
+   "to": "WE BUILD PEACE"
+  },
+  {
+   "id": "calle.6",
+   "where": "Cartelera de la calle",
+   "from": "LLEGUE ANTES",
+   "to": "ARRIVE EARLY"
+  },
+  {
+   "id": "calle.7",
+   "where": "Cartelera de la calle",
+   "from": "VUELVA PRONTO",
+   "to": "COME BACK SOON"
+  },
+  {
+   "id": "calle.8",
+   "where": "Cartelera de la calle",
+   "from": "AGUA PARA ARRIBA",
+   "to": "WATER FOR THE CITY ABOVE"
+  },
+  {
+   "id": "calle.9",
+   "where": "Cartelera de la calle",
+   "from": "PROXIMO TREN",
+   "to": "NEXT TRAIN"
+  },
+  {
+   "id": "calle.10",
+   "where": "Cartelera de la calle",
+   "from": "CONSTRUIMOS LA PAZ",
+   "to": "WE BUILD PEACE"
+  },
+  {
+   "id": "calle.11",
+   "where": "Neón roto",
+   "from": "HOTEL",
+   "to": "HOTEL"
+  },
+  {
+   "id": "calle.12",
+   "where": "Neón roto",
+   "from": "CINE",
+   "to": "CINEMA"
+  },
+  {
+   "id": "calle.13",
+   "where": "Neón roto",
+   "from": "ABIERTO",
+   "to": "OPEN"
+  },
+  {
+   "id": "calle.14",
+   "where": "Neón roto",
+   "from": "FARMACIA",
+   "to": "PHARMACY"
+  },
+  {
+   "id": "calle.15",
+   "where": "Neón roto",
+   "from": "PIZZA",
+   "to": "PIZZA"
+  },
+  {
+   "id": "calle.16",
+   "where": "Neón roto",
+   "from": "BAILE",
+   "to": "DANCE"
+  },
+  {
+   "id": "menu.play",
+   "where": "Menú",
+   "from": "Jugar",
+   "to": "Play"
+  },
+  {
+   "id": "menu.resumeGame",
+   "where": "Menú",
+   "from": "Seguir",
+   "to": "Continue"
+  },
+  {
+   "id": "menu.levels",
+   "where": "Menú",
+   "from": "Niveles",
+   "to": "Levels"
+  },
+  {
+   "id": "menu.wardrobe",
+   "where": "Menú",
+   "from": "Vestuario",
+   "to": "Wardrobe"
+  },
+  {
+   "id": "menu.tapes",
+   "where": "Menú",
+   "from": "Cintas",
+   "to": "Tapes"
+  },
+  {
+   "id": "menu.achievements",
+   "where": "Menú",
+   "from": "Logros",
+   "to": "Achievements"
+  },
+  {
+   "id": "menu.options",
+   "where": "Menú",
+   "from": "Opciones",
+   "to": "Options"
+  },
+  {
+   "id": "menu.version",
+   "where": "Menú",
+   "from": "Versión",
+   "to": "Version"
+  },
+  {
+   "id": "menu.install",
+   "where": "Menú",
+   "from": "Instalar app",
+   "to": "Install app"
+  },
+  {
+   "id": "menu.back",
+   "where": "Menú",
+   "from": "Volver",
+   "to": "Back"
+  },
+  {
+   "id": "menu.slogan",
+   "where": "Menú",
+   "from": "La luz nace de cada paso",
+   "to": "Light is born from every step"
+  },
+  {
+   "id": "menu.controls",
+   "where": "Menú",
+   "from": "Flechas: mover  Z: salto  X: luz  Esc: pausa",
+   "to": "Arrows: move  Z: jump  X: light  Esc: pause"
+  },
+  {
+   "id": "menu.controlsTouch",
+   "where": "Menú",
+   "from": "Stick a la izquierda. Salto y luz a la derecha",
+   "to": "Stick on the left. Jump and light on the right"
+  },
+  {
+   "id": "menu.music",
+   "where": "Menú",
+   "from": "Música",
+   "to": "Music"
+  },
+  {
+   "id": "menu.tape",
+   "where": "Menú",
+   "from": "Cinta",
+   "to": "Tape"
+  },
+  {
+   "id": "menu.noTapes",
+   "where": "Menú",
+   "from": "Todavía ninguna",
+   "to": "None yet"
+  },
+  {
+   "id": "menu.levelMusic",
+   "where": "Menú",
+   "from": "La del nivel",
+   "to": "Level music"
+  },
+  {
+   "id": "menu.sounds",
+   "where": "Menú",
+   "from": "Sonidos",
+   "to": "Sounds"
+  },
+  {
+   "id": "menu.ambient",
+   "where": "Menú",
+   "from": "Ambiente",
+   "to": "Ambience"
+  },
+  {
+   "id": "menu.haptics",
+   "where": "Menú",
+   "from": "Vibración",
+   "to": "Vibration"
+  },
+  {
+   "id": "menu.shake",
+   "where": "Menú",
+   "from": "Temblor",
+   "to": "Screen shake"
+  },
+  {
+   "id": "menu.camera",
+   "where": "Menú",
+   "from": "Cámara",
+   "to": "Camera"
+  },
+  {
+   "id": "menu.near",
+   "where": "Menú",
+   "from": "Cerca",
+   "to": "Near"
+  },
+  {
+   "id": "menu.far",
+   "where": "Menú",
+   "from": "Lejos",
+   "to": "Far"
+  },
+  {
+   "id": "menu.ownLevels",
+   "where": "Menú",
+   "from": "Mis niveles",
+   "to": "My levels"
+  },
+  {
+   "id": "menu.language",
+   "where": "Menú",
+   "from": "Idioma",
+   "to": "Language"
+  },
+  {
+   "id": "menu.yes",
+   "where": "Menú",
+   "from": "SÍ",
+   "to": "YES"
+  },
+  {
+   "id": "menu.no",
+   "where": "Menú",
+   "from": "NO",
+   "to": "NO"
+  },
+  {
+   "id": "menu.pause",
+   "where": "Menú",
+   "from": "Pausa",
+   "to": "Pause"
+  },
+  {
+   "id": "menu.continue",
+   "where": "Menú",
+   "from": "Continuar",
+   "to": "Continue"
+  },
+  {
+   "id": "menu.restart",
+   "where": "Menú",
+   "from": "Reiniciar nivel",
+   "to": "Restart level"
+  },
+  {
+   "id": "menu.exit",
+   "where": "Menú",
+   "from": "Salir al inicio",
+   "to": "Back to title"
+  },
+  {
+   "id": "menu.quit",
+   "where": "Menú",
+   "from": "Salir",
+   "to": "Quit"
+  },
+  {
+   "id": "menu.full",
+   "where": "Menú",
+   "from": "Pantalla completa",
+   "to": "Fullscreen"
+  },
+  {
+   "id": "menu.levelDone",
+   "where": "Menú",
+   "from": "Un rincón encendido",
+   "to": "A corner lit up"
+  },
+  {
+   "id": "menu.next",
+   "where": "Menú",
+   "from": "Siguiente",
+   "to": "Next"
+  },
+  {
+   "id": "menu.again",
+   "where": "Menú",
+   "from": "Repetir",
+   "to": "Retry"
+  },
+  {
+   "id": "menu.backToTitle",
+   "where": "Menú",
+   "from": "Volver al inicio",
+   "to": "Back to title"
+  },
+  {
+   "id": "menu.doneLevel",
+   "where": "Menú",
+   "from": "Nivel",
+   "to": "Level"
+  },
+  {
+   "id": "menu.doneLife",
+   "where": "Menú",
+   "from": "Vida descubierta",
+   "to": "Life discovered"
+  },
+  {
+   "id": "menu.doneFlies",
+   "where": "Menú",
+   "from": "Luciérnagas",
+   "to": "Fireflies"
+  },
+  {
+   "id": "menu.doneTime",
+   "where": "Menú",
+   "from": "Tiempo",
+   "to": "Time"
+  },
+  {
+   "id": "menu.doneSkin",
+   "where": "Menú",
+   "from": "Apariencia nueva",
+   "to": "New look"
+  },
+  {
+   "id": "menu.levelNew",
+   "where": "Menú",
+   "from": "nuevo",
+   "to": "new"
+  },
+  {
+   "id": "menu.levelLife",
+   "where": "Menú",
+   "from": "vida {n}",
+   "to": "life {n}"
+  },
+  {
+   "id": "play.achieved",
+   "where": "Mientras se juega",
+   "from": "Logro",
+   "to": "Achievement"
+  },
+  {
+   "id": "play.achievedMany",
+   "where": "Mientras se juega",
+   "from": "{n} ya eran tuyos",
+   "to": "{n} were already yours"
+  },
+  {
+   "id": "play.level",
+   "where": "Mientras se juega",
+   "from": "Nivel {n}",
+   "to": "Level {n}"
+  },
+  {
+   "id": "play.chapter",
+   "where": "Mientras se juega",
+   "from": "Capítulo {n}",
+   "to": "Chapter {n}"
+  },
+  {
+   "id": "play.chapterExtra",
+   "where": "Mientras se juega",
+   "from": "Capítulo extra",
+   "to": "Extra chapter"
+  },
+  {
+   "id": "play.newLevels",
+   "where": "Mientras se juega",
+   "from": "Nuevos",
+   "to": "New"
+  },
+  {
+   "id": "play.learn",
+   "where": "Mientras se juega",
+   "from": "Aprendés: {idea}",
+   "to": "You learn: {idea}"
+  },
+  {
+   "id": "play.life",
+   "where": "Mientras se juega",
+   "from": "vida {n}",
+   "to": "life {n}"
+  },
+  {
+   "id": "play.skip",
+   "where": "Mientras se juega",
+   "from": "Salto: saltear",
+   "to": "Jump: skip"
+  },
+  {
+   "id": "play.skipTouch",
+   "where": "Mientras se juega",
+   "from": "Tocá para saltear",
+   "to": "Tap to skip"
+  },
+  {
+   "id": "play.jumpButton",
+   "where": "Mientras se juega",
+   "from": "SALTO",
+   "to": "JUMP"
+  },
+  {
+   "id": "play.lightButton",
+   "where": "Mientras se juega",
+   "from": "LUZ",
+   "to": "LIGHT"
+  },
+  {
+   "id": "play.slick",
+   "where": "Mientras se juega",
+   "from": "Esa pared es lisa, no hay de dónde agarrarse.",
+   "to": "That wall is smooth, there's nothing to hold on to."
+  },
+  {
+   "id": "play.laptop",
+   "where": "Mientras se juega",
+   "from": "Todavía tiene batería. Con {luz} le das energía.",
+   "to": "It still has some battery. With {luz} you give it power."
+  },
+  {
+   "id": "play.tapeFound",
+   "where": "Mientras se juega",
+   "from": "Una cinta de música. Se escucha en la laptop.",
+   "to": "A music tape. You can play it on the laptop."
+  },
+  {
+   "id": "play.tapeToast",
+   "where": "Mientras se juega",
+   "from": "Cinta: {nombre}",
+   "to": "Tape: {nombre}"
+  },
+  {
+   "id": "play.part",
+   "where": "Mientras se juega",
+   "from": "Una pieza. Llevala hasta la máquina.",
+   "to": "A part. Take it to the machine."
+  },
+  {
+   "id": "play.whole",
+   "where": "Mientras se juega",
+   "from": "Está entera. Ahora le falta luz.",
+   "to": "It's whole. Now it needs light."
+  },
+  {
+   "id": "death.short",
+   "where": "Al apagarse",
+   "from": "Cortocircuito",
+   "to": "Short circuit"
+  },
+  {
+   "id": "death.dark",
+   "where": "Al apagarse",
+   "from": "Tu luz se apagó",
+   "to": "Your light went out"
+  },
+  {
+   "id": "death.giant",
+   "where": "Al apagarse",
+   "from": "El gigante te alcanzó",
+   "to": "The giant caught you"
+  },
+  {
+   "id": "death.fire",
+   "where": "Al apagarse",
+   "from": "El derrumbe te alcanzó",
+   "to": "The collapse caught you"
+  },
+  {
+   "id": "death.fall",
+   "where": "Al apagarse",
+   "from": "Caíste a la oscuridad",
+   "to": "You fell into the dark"
+  },
+  {
+   "id": "death.water",
+   "where": "Al apagarse",
+   "from": "El agua te apagó",
+   "to": "The water put you out"
+  },
+  {
+   "id": "log.here",
+   "where": "Laptop",
+   "from": "Este lugar",
+   "to": "This place"
+  },
+  {
+   "id": "log.life",
+   "where": "Laptop",
+   "from": "Vida",
+   "to": "Life"
+  },
+  {
+   "id": "log.robots",
+   "where": "Laptop",
+   "from": "Robots",
+   "to": "Robots"
+  },
+  {
+   "id": "log.moments",
+   "where": "Laptop",
+   "from": "Lo que pasó",
+   "to": "What happened"
+  },
+  {
+   "id": "log.notes",
+   "where": "Laptop",
+   "from": "Carteles",
+   "to": "Signs"
+  },
+  {
+   "id": "log.discs",
+   "where": "Laptop",
+   "from": "Memorias",
+   "to": "Memories"
+  },
+  {
+   "id": "log.tapes",
+   "where": "Laptop",
+   "from": "Cintas",
+   "to": "Tapes"
+  },
+  {
+   "id": "log.achievements",
+   "where": "Laptop",
+   "from": "Logros",
+   "to": "Achievements"
+  },
+  {
+   "id": "log.awake",
+   "where": "Laptop",
+   "from": "Vida despierta",
+   "to": "Life awakened"
+  },
+  {
+   "id": "log.flies",
+   "where": "Laptop",
+   "from": "Luciérnagas",
+   "to": "Fireflies"
+  },
+  {
+   "id": "log.notesToday",
+   "where": "Laptop",
+   "from": "Carteles leídos hoy",
+   "to": "Signs read today"
+  },
+  {
+   "id": "log.tapeHere",
+   "where": "Laptop",
+   "from": "Cinta de música",
+   "to": "Music tape"
+  },
+  {
+   "id": "log.signal",
+   "where": "Laptop",
+   "from": "Hay señal",
+   "to": "Signal"
+  },
+  {
+   "id": "log.noSignal",
+   "where": "Laptop",
+   "from": "Sin señal",
+   "to": "No signal"
+  },
+  {
+   "id": "log.have",
+   "where": "Laptop",
+   "from": "Ya la tenés",
+   "to": "You have it"
+  },
+  {
+   "id": "log.oneHere",
+   "where": "Laptop",
+   "from": "Hay una",
+   "to": "There's one here"
+  },
+  {
+   "id": "log.disc",
+   "where": "Laptop",
+   "from": "Memoria {n}",
+   "to": "Memory {n}"
+  },
+  {
+   "id": "log.discText",
+   "where": "Laptop",
+   "from": "Está entera. La laptop la reconoce, pero todavía no la puede abrir.",
+   "to": "It's intact. The laptop recognizes it, but can't open it yet."
+  },
+  {
+   "id": "log.discReady",
+   "where": "Laptop",
+   "from": "Es de otra persona: {quien}. Todavía tiene algo para contar.",
+   "to": "It belongs to someone else: {quien}. It still has something to tell."
+  },
+  {
+   "id": "log.discSeen",
+   "where": "Laptop",
+   "from": "Es de {quien}. Ya la viste. Se puede volver a mirar.",
+   "to": "It belongs to {quien}. You've seen it. You can watch it again."
+  },
+  {
+   "id": "log.remember",
+   "where": "Laptop",
+   "from": "Recordar",
+   "to": "Remember"
+  },
+  {
+   "id": "log.keysDiscs",
+   "where": "Laptop",
+   "from": "Flechas: mirar  Z: recordar  X: apagar",
+   "to": "Arrows: look  Z: remember  X: turn off"
+  },
+  {
+   "id": "log.discMissing",
+   "where": "Laptop",
+   "from": "Falta. Las memorias no alumbran, pero se escuchan de cerca.",
+   "to": "Missing. Memories don't glow, but you can hear them up close."
+  },
+  {
+   "id": "log.tapeMissing",
+   "where": "Laptop",
+   "from": "Falta. Las cintas no suenan, pero brillan un poco en los rincones.",
+   "to": "Missing. Tapes don't play, but they glow a little in the corners."
+  },
+  {
+   "id": "log.unseen",
+   "where": "Laptop",
+   "from": "Todavía no lo viste.",
+   "to": "You haven't seen it yet."
+  },
+  {
+   "id": "log.stillPlaying",
+   "where": "Laptop",
+   "from": "Sigue sonando mientras jugás.",
+   "to": "It keeps playing while you play."
+  },
+  {
+   "id": "log.keys",
+   "where": "Laptop",
+   "from": "Flechas: mirar  Z: otra solapa  X: apagar",
+   "to": "Arrows: look  Z: next tab  X: turn off"
+  },
+  {
+   "id": "log.keysTapes",
+   "where": "Laptop",
+   "from": "Flechas: mirar  Z: escuchar  X: apagar",
+   "to": "Arrows: look  Z: listen  X: turn off"
+  },
+  {
+   "id": "log.keysAlone",
+   "where": "Laptop",
+   "from": "Flechas: mirar  X: volver",
+   "to": "Arrows: look  X: back"
+  },
+  {
+   "id": "log.achievementHidden",
+   "where": "Laptop",
+   "from": "Este no dice cómo se gana.",
+   "to": "This one doesn't say how to get it."
+  },
+  {
+   "id": "wardrobe.worn",
+   "where": "Vestuario",
+   "from": "Puesta.",
+   "to": "Wearing it."
+  },
+  {
+   "id": "wardrobe.flies",
+   "where": "Vestuario",
+   "from": "Luciérnagas",
+   "to": "Fireflies"
+  },
+  {
+   "id": "wardrobe.life",
+   "where": "Vestuario",
+   "from": "Vida descubierta",
+   "to": "Life discovered"
+  },
+  {
+   "id": "wardrobe.perfect",
+   "where": "Vestuario",
+   "from": "Niveles con las 3 luciérnagas",
+   "to": "Levels with all 3 fireflies"
+  },
+  {
+   "id": "wardrobe.level",
+   "where": "Vestuario",
+   "from": "Terminá el nivel {n}",
+   "to": "Finish level {n}"
+  },
+  {
+   "id": "story.start",
+   "where": "Inicio y créditos",
+   "from": "Tocá o apretá salto para empezar",
+   "to": "Tap or press jump to start"
+  },
+  {
+   "id": "story.thanks",
+   "where": "Inicio y créditos",
+   "from": "Gracias por darnos tu luz.",
+   "to": "Thank you for giving us your light."
+  },
+  {
+   "id": "story.ending",
+   "where": "Inicio y créditos",
+   "from": "Final: {nombre}",
+   "to": "Ending: {nombre}"
+  },
+  {
+   "id": "story.totals",
+   "where": "Inicio y créditos",
+   "from": "Luciérnagas {luces}   Vida {vida}   Carteles {carteles}",
+   "to": "Fireflies {luces}   Life {vida}   Signs {carteles}"
+  },
+  {
+   "id": "guardian.first",
+   "where": "108: el guardián",
+   "from": "DESTRUISTE TODO",
+   "to": "YOU DESTROYED EVERYTHING"
+  },
+  {
+   "id": "guardian.last",
+   "where": "108: el guardián",
+   "from": "YA NO ME QUEDA ENERGÍA",
+   "to": "I HAVE NO ENERGY LEFT"
+  },
+  {
+   "id": "cage.far",
+   "where": "D33 en la jaula",
+   "from": "¡Ciento cuatro! ¡Ciento cinco! ¡Acá!",
+   "to": "One hundred four! One hundred five! Over here!"
+  },
+  {
+   "id": "cage.near",
+   "where": "D33 en la jaula",
+   "from": "¡Un segundo! ¡Quedate un segundo!",
+   "to": "One second! Stay one second!"
+  },
+  {
+   "id": "cage.free",
+   "where": "D33 en la jaula",
+   "from": "¡Piedra libre! ¡Corré, corré!",
+   "to": "Home free! Run, run!"
+  },
+  {
+   "id": "finale.giftMissing",
+   "where": "D33 en el final",
+   "from": "A veces puede faltar una.",
+   "to": "Sometimes one can be missing."
+  },
+  {
+   "id": "finale.giftGives",
+   "where": "D33 en el final",
+   "from": "Pero esta vez, yo puedo contarme.",
+   "to": "But this time, I can count myself."
+  },
+  {
+   "id": "finale.sharedAsks",
+   "where": "D33 en el final",
+   "from": "¿Ponemos un poco de energía los dos?",
+   "to": "Shall we both put in a little energy?"
+  },
+  {
+   "id": "finale.sharedDone",
+   "where": "D33 en el final",
+   "from": "Uno. Dos. Listo.",
+   "to": "One. Two. Done."
+  },
+  {
+   "id": "finale.fallenNear",
+   "where": "D33 en el final",
+   "from": "Noventa y nueve.",
+   "to": "Ninety-nine."
+  },
+  {
+   "id": "finale.fallenFound",
+   "where": "D33 en el final",
+   "from": "Cien. Te encontré.",
+   "to": "A hundred. Found you."
+  }
+ ]
+}
