@@ -1,4 +1,5 @@
 import { dot } from "@/game/decor/kit";
+import type { HeroSpot } from "@/game/hero/auraDraw";
 import { armAngle, armsOpen, rolled, sway, teeterPose, topSway, type Teeter } from "@/game/hero/balance";
 import { EMOTE_TIME, type Emote, type Mood } from "@/game/hero/mood";
 import type { Eye, HeroArt, Lean, Stance } from "@/game/hero/suit";
@@ -127,9 +128,9 @@ export function drawTeetering(g: CanvasRenderingContext2D, body: HeroArt, t: num
   drawTeeterArms(easel, x - 1, feetY, b, shift);
 }
 
-/** `sink` lo baja lo que cede la viga que pisa. */
-export function drawHero(v: View, p: Player, look: HeroLook, mood: Mood, sink = 0) {
-  if (look.flicker && Math.floor(v.t * 20) % 2 === 0) return;
+/** `sink` lo baja lo que cede la viga que pisa. Devuelve dónde quedó, para su brillo propio. */
+export function drawHero(v: View, p: Player, look: HeroLook, mood: Mood, sink = 0): HeroSpot | null {
+  if (look.flicker && Math.floor(v.t * 20) % 2 === 0) return null;
   const { g } = v;
   const s = spriteFor(v, p, look, mood);
   const w = Math.max(6, Math.round(s.w * look.sx * (1 - mood.stretch * 0.6)));
@@ -141,8 +142,9 @@ export function drawHero(v: View, p: Player, look: HeroLook, mood: Mood, sink = 
   const left = feetX - Math.round(w / 2);
   const cx = p.facing === 1 ? feetX - 1 : feetX;
   const b = p.grounded ? mood.teeter : null;
+  let shift = 0;
   if (b) {
-    const shift = drawTeeter(v, img, s, b, { left, top: feetY - h, w, h }, p.facing);
+    shift = drawTeeter(v, img, s, b, { left, top: feetY - h, w, h }, p.facing);
     drawTeeterArms(v, cx, feetY, b, shift);
     if (b.out) drawArm(v, cx, feetY, mood);
   } else {
@@ -154,4 +156,7 @@ export function drawHero(v: View, p: Player, look: HeroLook, mood: Mood, sink = 
     const wx = p.wallL ? feetX - 5 : feetX + 4;
     dot(g, wx, feetY - 9 + (Math.floor(v.t * 20) % 3), PAL.emberLight);
   }
+  const still = !look.dashing && p.grounded && Math.abs(p.vx) <= 12 && !look.gaze;
+  const drop = s === v.sprites.hero.down ? 1 : still ? ({ sit: 2, sunk: 1 } as Partial<Record<string, number>>)[mood.stance] ?? 0 : 0;
+  return { left, top: feetY - h, w, h, sw: s.w, sh: s.h, facing: p.facing, drop, shift };
 }

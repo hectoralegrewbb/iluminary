@@ -92,7 +92,7 @@ Build estático: `npm run build` (sale en `dist/`). `npm run build:docs` deja un
 - **Personajes y carteles:** robots que siguen con lo suyo y cuentan algo al pasar, sin frenar el juego, y carteles que quedan anotados al leerlos. Lo que dicen puede depender de las luciérnagas, los carteles leídos o D33.
 - **Finales:** según si D33 está libre y si están todas las luciérnagas (tres por nivel). La tabla está en `finale/outcome.ts`.
 - **Descanso:** al lado de un farol encendido la luz no baja, se recarga. Con un bichito posado baja al 30 % de lo normal. Así se lo puede ver quieto en las etapas donde la luz se gasta.
-- **Vestuario:** doce apariencias que se abren con luciérnagas, vida descubierta, niveles perfectos y finales de capítulo. No cambian la física. Se calculan desde la partida guardada, así que lo ya jugado cuenta.
+- **Vestuario:** doce apariencias que se abren con luciérnagas, vida descubierta, niveles perfectos y finales de capítulo. No cambian la física. Se calculan desde la partida guardada, así que lo ya jugado cuenta. Cada una tiene su efecto propio: el color de su luz, lo que suelta al moverse (escamas de óxido, burbujas, monedas, estrellas) y un brillo sobre el cuerpo que se ve a oscuras; en el vestuario se ven en grande. Con poca luz todas vuelven a las chispas rosadas del aviso.
 - **Restos del mundo anterior:** excavadoras, robots caídos, generadores, expendedoras, pantallas y neones rotos en los niveles 1 a 44. Los pone solo `placeRemains.ts`, detrás de todo: no se pisan, no tapan y su luz no despierta vida.
 - **El rosa lastima:** todo lo que daña tiene rosa o rojo; nada inofensivo los usa.
 - **Balizas:** una luz ámbar muy tenue marca el borde donde se cae después de un hueco.
@@ -197,7 +197,7 @@ npm run empaquetar   # deja la carpeta para subir en desktop/salida
 
 `src/game/awakening/`: el comienzo. `awakening.ts` (los tiempos y quién hace qué), `pod.ts` (la cápsula), `spill.ts` (la energía que se derrama) y `bugs.ts` (los bichitos). Los tiempos están juntos en `HATCH` y `WAKE`.
 
-`src/game/hero/`: b10s. `suit.ts` (arma las poses desde un dibujo de cabeza, torso y patas), `skins.ts` (las apariencias y qué pide cada una), `wardrobe.ts` y `wardrobeView.ts` (qué está abierto y su pantalla), `mood.ts` (qué hace cuando está quieto), `interests.ts` (qué le llama la atención), `guests.ts` (quién se le posa), `rest.ts` (descanso) y `heroDraw.ts`. Para sumar una apariencia alcanza con una entrada en `SKINS`.
+`src/game/hero/`: b10s. `suit.ts` (arma las poses desde un dibujo de cabeza, torso y patas), `skins.ts` (las apariencias y qué pide cada una), `wardrobe.ts` y `wardrobeView.ts` (qué está abierto y su pantalla), `mood.ts` (qué hace cuando está quieto), `interests.ts` (qué le llama la atención), `guests.ts` (quién se le posa), `rest.ts` (descanso) y `heroDraw.ts`; `auras.ts` (el efecto propio de cada apariencia) y `auraDraw.ts` (su brillo sobre el cuerpo). Para sumar una apariencia alcanza con una entrada en `SKINS` y su efecto en `AURAS`.
 
 `src/game/decor/`: `forge.ts` (pinceles de metal), `remainsArt.ts` y `remains.ts` (los restos) y `placeRemains.ts` (dónde van, según el capítulo). `avenueArt.ts` y `avenue.ts`: lo de la calle (colectivos acribillados y quemados, parada, puesto, farola, teléfono) y `streetTree.ts` (los árboles, secos o mutados).
 

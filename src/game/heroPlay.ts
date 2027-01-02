@@ -3,25 +3,41 @@ import type { Fx } from "@/game/fx";
 import { PAL } from "@/game/palette";
 import { HERO_H, HERO_W, type PhysEvent, type Player } from "@/game/player";
 import type { HeroLook } from "@/game/hero/heroDraw";
+import type { Aura, Origin } from "@/game/hero/auras";
 
-/** Chispas que deja al moverse. Con poca luz son siempre rosadas: es un aviso. */
-export function heroTrail(p: Player, brasa: number, colors: [string, string], fx: Fx) {
-  if (Math.abs(p.vx) <= 30 && p.grounded) return;
-  fx.particles.push({
-    x: p.x + HERO_W / 2 - p.facing * 3,
-    y: p.y + 7,
-    vx: -p.facing * 10,
-    vy: -12,
-    life: 0.35,
-    max: 0.4,
-    color: brasa < 0.3 ? PAL.rose : colors[Math.random() < 0.5 ? 0 : 1],
-    grav: -10,
-    size: 1,
-  });
+/** Desde dónde suelta lo suyo la apariencia puesta. */
+function originOf(p: Player): Origin {
+  const feet = p.y + HERO_H;
+  return { x: p.x + HERO_W / 2, chest: p.y + 7, feet, top: feet - 14, facing: p.facing, grounded: p.grounded };
+}
+
+/** Lo que deja al moverse, según la apariencia. Con poca luz son siempre chispas rosadas: es un aviso. */
+export function heroTrail(p: Player, brasa: number, aura: Aura, fx: Fx) {
+  const moving = Math.abs(p.vx) > 30 || !p.grounded;
+  if (brasa < 0.3) {
+    if (moving) fx.particles.push({ x: p.x + HERO_W / 2 - p.facing * 3, y: p.y + 7, vx: -p.facing * 10, vy: -12, life: 0.35, max: 0.4, color: PAL.rose, grav: -10, size: 1 });
+    return;
+  }
+  if (Math.random() > (moving ? aura.rate : aura.idle ? aura.rate * 0.15 : 0)) return;
+  const bit = aura.bit(originOf(p));
+  if (bit) fx.particles.push(bit);
+}
+
+/** Un puñado de lo suyo, de golpe, en el doble salto. */
+function auraPop(p: Player, aura: Aura, fx: Fx) {
+  const o = originOf(p);
+  for (let i = 0; i < 6; i++) {
+    const bit = aura.bit({ ...o, grounded: false });
+    if (!bit) continue;
+    const a = (i / 6) * Math.PI * 2;
+    bit.vx += Math.cos(a) * 35;
+    bit.vy += Math.sin(a) * 25 - 10;
+    fx.particles.push(bit);
+  }
 }
 
 /** Partículas, sonido, vibración y estirón del robot en cada acción. Devuelve la luz que gana. */
-export function heroFeedback(e: PhysEvent, p: Player, fx: Fx, audio: Sfx, look: HeroLook): number {
+export function heroFeedback(e: PhysEvent, p: Player, fx: Fx, audio: Sfx, look: HeroLook, aura?: Aura): number {
   const x = p.x + HERO_W / 2;
   const y = p.y + HERO_H;
   const cy = p.y + HERO_H / 2;
@@ -38,6 +54,7 @@ export function heroFeedback(e: PhysEvent, p: Player, fx: Fx, audio: Sfx, look: 
       return 0.06;
     case "djump":
       fx.burst(x, y, PAL.sparkLight, 10, 60, 60);
+      if (aura) auraPop(p, aura, fx);
       audio.jump(true);
       fx.haptic(12);
       squash(0.7, 1.35);

@@ -1,5 +1,9 @@
 import { drawText, drawTextCentered, textWidth, wrapText, LINE_H } from "@/game/font";
 import { drawTeetering } from "@/game/hero/heroDraw";
+import { drawShine } from "@/game/hero/auraDraw";
+import type { Aura } from "@/game/hero/auras";
+import { stepParticles, type Particle } from "@/game/fx";
+import { drawParticle } from "@/game/particleDraw";
 import { SKINS } from "@/game/hero/skins";
 import type { Eye, Stance } from "@/game/hero/suit";
 import type { Status } from "@/game/hero/wardrobe";
@@ -56,6 +60,26 @@ const TEETERS = 8;
 /** Lugar para los brazos abiertos. */
 const STUDIO = { w: 34, h: 18 };
 let studio: HTMLCanvasElement | null = null;
+
+/** Lo que va soltando la que está en la vidriera, en píxeles del dibujo desde sus pies. */
+const shown: Particle[] = [];
+const showcase = { id: "", last: 0, emit: 0 };
+
+function stepShowcase(id: string, aura: Aura, running: boolean, t: number) {
+  if (showcase.id !== id) {
+    shown.length = 0;
+    showcase.id = id;
+  }
+  const dt = Math.min(0.1, Math.max(0, t - showcase.last));
+  showcase.last = t;
+  stepParticles(shown, dt);
+  showcase.emit -= dt;
+  if (showcase.emit > 0) return;
+  showcase.emit = 0.06;
+  if (Math.random() > (running ? aura.rate : aura.idle ? aura.rate * 0.3 : 0)) return;
+  const bit = aura.bit({ x: 0, chest: -6, feet: 0, top: -14, facing: 1, grounded: true });
+  if (bit && shown.length < 80) shown.push(bit);
+}
 
 /** Lo que hace en la vidriera: corre, mira, se alegra y se sienta. */
 function showPose(k: number): [Eye, Stance] {
@@ -114,6 +138,19 @@ export function drawWardrobe(g: G, w: number, h: number, list: Status[], sel: nu
     drawTeetering(own, bodyOf(s.skin), k - TEETERS, STUDIO.w / 2, STUDIO.h);
     g.drawImage(studio, cx - (STUDIO.w / 2) * zoom + 2, floor - STUDIO.h * zoom, STUDIO.w * zoom, STUDIO.h * zoom);
   } else g.drawImage(s.open ? art.right : shade(art), cx - Math.floor((art.w * zoom) / 2) + 2, floor - art.h * zoom, art.w * zoom, art.h * zoom);
+  if (s.open) {
+    // su efecto propio, en grande: lo que suelta y su brillo
+    stepShowcase(s.skin.id, s.skin.aura, k < 2.6, t);
+    g.save();
+    g.beginPath();
+    g.rect(p.x + 2, p.y + 14, gx - p.x - 4, floor - p.y - 12);
+    g.clip();
+    g.translate(cx + 2, floor);
+    for (const bit of shown) drawParticle(g, bit, bit.x, bit.y, zoom);
+    g.restore();
+    const drop = stance === "sit" ? 2 : 0;
+    if (!teeters) drawShine(g, { left: cx - Math.floor((art.w * zoom) / 2) + 2, top: floor - art.h * zoom, w: art.w * zoom, h: art.h * zoom, sw: art.w, sh: art.h, facing: 1, drop, shift: 0 }, s.skin.suit, s.skin.aura, t);
+  }
 
   const y = gy + rows * CELL + 1;
   const back = sel === BACK;

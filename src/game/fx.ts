@@ -13,7 +13,17 @@ export type Particle = {
   color: string;
   grav: number;
   size: number;
+  /** Cómo se dibuja; sin nada, un cuadradito. */
+  shape?: Shape;
+  /** Va por encima de la oscuridad: brilla aunque no le llegue luz. */
+  glow?: boolean;
+  /** Vaivén de costado, en píxeles. */
+  wob?: number;
+  /** Colores de nueva a vieja; reemplaza a `color` a medida que se apaga. */
+  fade?: string[];
 };
+
+export type Shape = "star" | "ring" | "coin" | "leaf" | "blink" | "twinkle";
 
 type Flash = Light & { life: number; max: number };
 
@@ -107,15 +117,7 @@ export function createFx(): Fx {
       t += dt;
       if (freeze > 0) freeze -= dt;
       trauma = Math.max(0, trauma - dt * 1.8);
-      for (let i = particles.length - 1; i >= 0; i--) {
-        const p = particles[i];
-        p.life -= dt;
-        p.x += p.vx * dt;
-        p.y += p.vy * dt;
-        p.vy += p.grav * dt;
-        p.vx *= Math.exp(-2 * dt);
-        if (p.life <= 0) particles.splice(i, 1);
-      }
+      stepParticles(particles, dt);
       for (let i = flashes.length - 1; i >= 0; i--) {
         flashes[i].life -= dt;
         if (flashes[i].life <= 0) flashes.splice(i, 1);
@@ -142,4 +144,17 @@ export function createFx(): Fx {
       freeze = 0;
     },
   };
+}
+
+/** Mueve las partículas y saca las que se apagaron. */
+export function stepParticles(particles: Particle[], dt: number) {
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.life -= dt;
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.vy += p.grav * dt;
+    p.vx *= Math.exp(-2 * dt);
+    if (p.life <= 0) particles.splice(i, 1);
+  }
 }

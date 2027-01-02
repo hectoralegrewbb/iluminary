@@ -1,4 +1,5 @@
 import { PAL } from "@/game/palette";
+import { AURAS, type Aura } from "@/game/hero/auras";
 import type { Suit } from "@/game/hero/suit";
 
 /**
@@ -16,9 +17,8 @@ export type Need =
   /** Haber terminado ese nivel. */
   | { kind: "level"; n: number };
 
-export type Skin = { id: string; name: string; tip: string; need: Need; suit: Suit; /** Chispas que deja al correr. */ trail: [string, string] };
+export type Skin = { id: string; name: string; tip: string; need: Need; suit: Suit; /** Su luz, lo que va soltando y su brillo propio. */ aura: Aura };
 
-const EMBER: [string, string] = [PAL.emberLight, PAL.ember];
 const STEEL = { k: PAL.void, v: PAL.void, l: PAL.metalLight, s: PAL.metal, d: PAL.metalDark, y: PAL.emberLight, r: PAL.ember, e: PAL.sparkLight, b: PAL.spark };
 
 /** La rueda ocupa el torso y las patas; al rodar cambian los rayos. */
@@ -27,7 +27,7 @@ const WHEEL_TURN = [".wdkkkdw..", ".wkkgkkw..", ".wdkkkdw..", "..wwwww..."];
 
 export const SKINS: Skin[] = [
   {
-    id: "b10s", name: "b10s", tip: "Como despertó.", need: { kind: "always" }, trail: EMBER,
+    id: "b10s", name: "b10s", tip: "Como despertó.", need: { kind: "always" }, aura: AURAS.b10s,
     suit: {
       head: ["....k.....", "...kyk....", "....k.....", ".kkkkkkk..", "kllllllsk.", "klvvvvvsk.", "klvvvebsk.", "kllllllsk."],
       torso: [".kssyrsk..", ".ksdrydk.."],
@@ -35,7 +35,7 @@ export const SKINS: Skin[] = [
     },
   },
   {
-    id: "oxido", name: "Óxido", tip: "Cien inviernos bajo la lluvia.", need: { kind: "fireflies", n: 12 }, trail: [PAL.rustLight, PAL.rust],
+    id: "oxido", name: "Óxido", tip: "Cien inviernos bajo la lluvia.", need: { kind: "fireflies", n: 12 }, aura: AURAS.oxido,
     suit: {
       head: ["..k.......", ".kyk......", "..kk......", ".kkkkkkk..", "kllMlllsk.", "klvvvvvsk.", "kMvvvebsk.", "kllllMgsk."],
       torso: [".kMsyrsk..", ".ksdrygk.."],
@@ -43,7 +43,7 @@ export const SKINS: Skin[] = [
     },
   },
   {
-    id: "brote", name: "Maceta", tip: "Algo le empezó a crecer.", need: { kind: "life", n: 120 }, trail: [PAL.leaf, PAL.mossLight],
+    id: "brote", name: "Maceta", tip: "Algo le empezó a crecer.", need: { kind: "life", n: 120 }, aura: AURAS.brote,
     suit: {
       head: [".gg..gg...", "..ggggg...", "....G.....", "kkkkkkkkk.", "ktttttlsk.", ".kvvvvvk..", ".kvvvebk..", ".kllllsk.."],
       torso: ["..klssk...", "..kssdk..."],
@@ -51,7 +51,7 @@ export const SKINS: Skin[] = [
     },
   },
   {
-    id: "buzo", name: "Escafandra", tip: "Para lo hondo de la ciudad.", need: { kind: "fireflies", n: 30 }, trail: [PAL.sparkLight, PAL.spark],
+    id: "buzo", name: "Escafandra", tip: "Para lo hondo de la ciudad.", need: { kind: "fireflies", n: 30 }, aura: AURAS.buzo,
     suit: {
       head: ["....k.....", "...kck....", "..kkkkk...", ".kcCCcck..", "kcCvvvcdk.", "kCvvvvvdk.", "kCvvvebdk.", "kcdvvvddk."],
       torso: [".kkcccdk..", ".kttTttk.."],
@@ -59,7 +59,7 @@ export const SKINS: Skin[] = [
     },
   },
   {
-    id: "monociclo", name: "Rodante", tip: "Cambió las patas por una rueda. No se arrepiente.", need: { kind: "perfect", n: 8 }, trail: [PAL.gold, PAL.goldDark],
+    id: "monociclo", name: "Rodante", tip: "Cambió las patas por una rueda. No se arrepiente.", need: { kind: "perfect", n: 8 }, aura: AURAS.monociclo,
     suit: {
       head: ["..k...k...", "...k.k....", ".kkkkkkk..", "kaaaaaack.", "kavvvvvck.", "kavvvvvck.", "kavvvebck.", "kkkkkkkkk."],
       torso: ["..wwwww...", ".wkkkkkw.."],
@@ -68,7 +68,7 @@ export const SKINS: Skin[] = [
     },
   },
   {
-    id: "portatil", name: "Cuatro tonos", tip: "Funciona con pilas. Con muchas.", need: { kind: "fireflies", n: 50 }, trail: [PAL.firefly, PAL.fireflyDark],
+    id: "portatil", name: "Cuatro tonos", tip: "Funciona con pilas. Con muchas.", need: { kind: "fireflies", n: 50 }, aura: AURAS.portatil,
     suit: {
       head: ["..........", "..kkkkk...", "..kllsk...", "kkkkkkkkk.", "kllllllsk.", "klvvvvvsk.", "klvvvebsk.", "kllllllsk."],
       torso: [".kslslsk..", ".ksslssk.."],
@@ -76,7 +76,7 @@ export const SKINS: Skin[] = [
     },
   },
   {
-    id: "caballero", name: "Yelmo", tip: "No le preguntes por la espada.", need: { kind: "life", n: 500 }, trail: [PAL.rose, PAL.roseDark],
+    id: "caballero", name: "Yelmo", tip: "No le preguntes por la espada.", need: { kind: "life", n: 500 }, aura: AURAS.caballero,
     suit: {
       head: ["..ppp.....", ".pPpppp...", ".PkkkkPp..", ".kllllsk..", "klllllssk.", "kkvvvvvkk.", "klvvvebsk.", ".ksksksk.."],
       torso: [".ksPpPsk..", ".ksPgPsk.."],
@@ -84,7 +84,7 @@ export const SKINS: Skin[] = [
     },
   },
   {
-    id: "mago", name: "Conjuro", tip: "Nivel 1 de magia. Nivel 99 de paciencia.", need: { kind: "level", n: 35 }, trail: [PAL.violet, PAL.sparkLight],
+    id: "mago", name: "Conjuro", tip: "Nivel 1 de magia. Nivel 99 de paciencia.", need: { kind: "level", n: 35 }, aura: AURAS.mago,
     suit: {
       head: ["......k...", "....kVk...", "...kpVVk..", "..kVgVVk..", "kkkkkkkkk.", ".kvvvvvk..", ".kvvvebk..", ".kwwwwwk.."],
       torso: [".kVwwwVk..", ".kVVwVVk.."],
@@ -92,7 +92,7 @@ export const SKINS: Skin[] = [
     },
   },
   {
-    id: "recreativa", name: "Ficha", tip: "Inserte moneda para continuar.", need: { kind: "fireflies", n: 90 }, trail: [PAL.gold, PAL.rose],
+    id: "recreativa", name: "Ficha", tip: "Inserte moneda para continuar.", need: { kind: "fireflies", n: 90 }, aura: AURAS.recreativa,
     suit: {
       head: ["kkkkkkkkk.", "kgpgpgpgk.", "kkkkkkkkk.", "kaaaaaaak.", "kavvvvvak.", "kavvvvvak.", "kavvvebak.", "kkkkkkkkk."],
       torso: ["kakpkgkak.", ".kaaaaak.."],
@@ -100,7 +100,7 @@ export const SKINS: Skin[] = [
     },
   },
   {
-    id: "astronauta", name: "Órbita", tip: "Llegó más arriba que nadie.", need: { kind: "level", n: 45 }, trail: [PAL.bone, PAL.ash],
+    id: "astronauta", name: "Órbita", tip: "Llegó más arriba que nadie.", need: { kind: "level", n: 45 }, aura: AURAS.astronauta,
     suit: {
       head: ["..........", "......r...", "..kkkkkk..", ".kwwwwwk..", "kwvvvvvak.", "kwvvvvvak.", "kwvvvebak.", ".kwwwaak.."],
       torso: ["kwkwrwakk.", "kwkwwaakk."],
@@ -108,7 +108,7 @@ export const SKINS: Skin[] = [
     },
   },
   {
-    id: "luciernaga", name: "Una más", tip: "Las otras ya lo tratan como de la familia.", need: { kind: "fireflies", n: 140 }, trail: [PAL.firefly, PAL.leaf],
+    id: "luciernaga", name: "Una más", tip: "Las otras ya lo tratan como de la familia.", need: { kind: "fireflies", n: 140 }, aura: AURAS.luciernaga,
     suit: {
       head: [".F.....F..", "..k...k...", "..kkkkk...", ".knnnnnk..", "knvvvvvsk.", "knvvvebsk.", ".knnnssk..", ".wkkkkkw.."],
       torso: ["wkfFFFfkw.", ".kfFFFfk.."],
@@ -116,7 +116,7 @@ export const SKINS: Skin[] = [
     },
   },
   {
-    id: "amanecer", name: "Amanecer", tip: "Se acuerda del sol.", need: { kind: "level", n: 53 }, trail: [PAL.sun, PAL.gold],
+    id: "amanecer", name: "Amanecer", tip: "Se acuerda del sol.", need: { kind: "level", n: 53 }, aura: AURAS.amanecer,
     suit: {
       head: ["....y.....", ".y..y..y..", "..y.y.y...", ".kkkkkkk..", "kllllllsk.", "klvvvvvsk.", "klvvvebsk.", "kllllllsk."],
       torso: [".kssyrsk..", ".ksdrydk.."],

@@ -1,5 +1,6 @@
 import { backdropOf } from "@/game/themes/backdrops";
 import type { Fx } from "@/game/fx";
+import { drawParticle } from "@/game/particleDraw";
 import { PAL } from "@/game/palette";
 import type { Sprite, SpriteBank } from "@/game/sprites";
 import { T_SPIKE, T_THORN, TILE } from "@/game/levelTypes";
@@ -204,13 +205,9 @@ export function drawPortal(v: View, stage: Stage) {
   }
 }
 
-export function drawParticles(v: View, fx: Fx) {
-  const { g } = v;
-  for (const p of fx.particles) {
-    const k = p.life / p.max;
-    if (k < 0.25 && Math.floor(p.life * 40) % 2 === 0) continue;
-    px(g, p.x - v.camX, p.y - v.camY, p.color, p.size, p.size);
-  }
+/** `glow`: solo las que brillan por encima de la oscuridad; si no, las demás. */
+export function drawParticles(v: View, fx: Fx, glow = false) {
+  for (const p of fx.particles) if (!p.glow === !glow) drawParticle(v.g, p, p.x - v.camX, p.y - v.camY);
 }
 
 /** Polvo y luciérnagas que viven por encima de la oscuridad, para que el vacío no se sienta muerto. */

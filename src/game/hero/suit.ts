@@ -20,7 +20,7 @@ export type Suit = { head: string[]; torso: [string, string]; legs?: Partial<Rec
 
 const BLANK = "..........";
 
-const LEGS: Record<Legs, string[]> = {
+export const LEGS: Record<Legs, string[]> = {
   stand: [".ksssssk..", "..kd.dk...", "..kd.dk...", ".kkk.kkk.."],
   tap: [".ksssssk..", "..kd.dk...", "..kd.kdk..", ".kkk..kk.."],
   sit: [".ksssssk..", ".kkkdkkdk."],

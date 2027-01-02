@@ -29,6 +29,7 @@ import { touchesFoe } from "@/game/foes";
 import { heroFeedback, heroTrail } from "@/game/heroPlay";
 import { hintAlpha, hintTime, hintWords } from "@/game/hint";
 import { drawGhosts, drawHero, type Ghost, type HeroLook } from "@/game/hero/heroDraw";
+import { drawShine, type HeroSpot } from "@/game/hero/auraDraw";
 import { createMood, hasCompany, stepMood } from "@/game/hero/mood";
 import { COMPANY_DRAIN, restsAtLamp } from "@/game/hero/rest";
 import { newSkins, wardrobe, wornSkin } from "@/game/hero/wardrobe";
@@ -139,6 +140,8 @@ export function startGame(root: HTMLElement, trial: Trial | null = null) {
   let spawn = { x: 0, y: 0 };
   let ghostT = 0;
   let trailT = 0;
+  /** Dónde quedó b10s en el último cuadro, para dibujarle su brillo por encima de la oscuridad. */
+  let heroSpot: HeroSpot | null = null;
   let blinkT = 2;
   const ghosts: Ghost[] = [];
   let mood = createMood();
@@ -285,7 +288,7 @@ export function startGame(root: HTMLElement, trial: Trial | null = null) {
       y: player.y + HERO_H * 0.55,
       r: (28 + brasa * 40 + motion * 8 + flick + followers() * 5) * (0.4 + 0.6 * stage.water.breath),
       a: 0.5 + glow() * 0.5,
-      tint: glow() < 0.3 ? "rose" : "ember",
+      tint: glow() < 0.3 ? "rose" : wornSkin(save).aura.tint,
     };
   }
 
@@ -320,7 +323,7 @@ export function startGame(root: HTMLElement, trial: Trial | null = null) {
   function onEvent(e: PhysEvent) {
     const light = actionFlash(e, player);
     if (light) fx.flash(light.x, light.y, light.r, light.life, light.tint, light.a);
-    brasa = Math.min(1, brasa + heroFeedback(e, player, fx, audio, look));
+    brasa = Math.min(1, brasa + heroFeedback(e, player, fx, audio, look, wornSkin(save).aura));
   }
 
   function die(msg: string) {
@@ -465,7 +468,7 @@ export function startGame(root: HTMLElement, trial: Trial | null = null) {
     trailT -= dt;
     if (trailT <= 0) {
       trailT = 0.06;
-      heroTrail(player, brasa, wornSkin(save).trail, fx);
+      heroTrail(player, brasa, wornSkin(save).aura, fx);
     }
 
     // Brasa: se carga moviéndote, se apaga si te quedás quieto.
@@ -802,7 +805,7 @@ export function startGame(root: HTMLElement, trial: Trial | null = null) {
     if (withHero) {
       if (opening) drawAwakeningBack(view, opening);
       drawGhosts(view, ghosts);
-      if (deathT <= 0) drawHero(view, player, look, mood, stage.nature.sink);
+      heroSpot = deathT <= 0 ? drawHero(view, player, look, mood, stage.nature.sink) : null;
       drawSceneFront(view, stage);
       if (opening) drawAwakeningFront(view, opening);
     }
@@ -810,6 +813,8 @@ export function startGame(root: HTMLElement, trial: Trial | null = null) {
     let lights = worldLights();
     if (!withHero) lights = lights.concat(titleLights(view, titleCamT, fx));
     wg.drawImage(lighting.render(lights, view.camX, view.camY, ambient(view.camY)), 0, 0);
+    draw.drawParticles(view, fx, true);
+    if (withHero && heroSpot && glow() >= 0.3) drawShine(wg, heroSpot, sprites.body.suit, wornSkin(save).aura, t);
     drawSceneGlow(view, stage);
     draw.drawMotes(view, stage.index, stage.theme.motes);
   }
